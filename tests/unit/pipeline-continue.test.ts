@@ -45,7 +45,7 @@ vi.mock("@/server/glossary", async (orig) => ({
   matchUserTerms: vi.fn(async () => []),
 }));
 vi.mock("@/server/chat/warnings", () => ({
-  checkWarnings: vi.fn(async () => ({ warnings: [], fresh: [] })),
+  checkWarnings: vi.fn(async () => ({ warnings: [], fresh: [], exposedChecks: {}, exposed: { judged: 0, failed: 0, pending: 0 } })),
 }));
 
 import type { ChatEvent } from "@/server/chat/events";

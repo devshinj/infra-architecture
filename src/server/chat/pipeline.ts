@@ -499,7 +499,9 @@ async function lockedTurn(args: TurnArgs, sessionId: string | null, followUp: bo
       status = "aborted";
       if (timeout.aborted && !args.signal.aborted) emit({ t: "error", message: TIMEOUT_MESSAGE });
     }
-    state = { ...state, warnings: checked.warnings };
+    // DB 노출 판정 지문도 상태에 넣어 버전과 함께 저장한다. 비었으면 필드를 뺀다.
+    const { exposedChecks: _old, ...rest } = state;
+    state = { ...rest, warnings: checked.warnings, ...(Object.keys(checked.exposedChecks).length ? { exposedChecks: checked.exposedChecks } : {}) };
     fresh = checked.fresh;
     // 주의 칩: 새 경고만 세면 그대로 남은 경고·해결한 경고가 안 보인다. 화면 경고(무시 제외) 전후로 센다.
     const delta = warningDelta(turnStartState, state, knowledge ?? undefined);

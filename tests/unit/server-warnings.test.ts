@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 import type { GroupKind, NodeKind } from "@/domain/catalog";
 import { emptyState, type DiagramState, type DNode, type Warning } from "@/domain/types";
 import { evaluateRules, RULES } from "@/domain/warnings";
-import { checkCodeWarnings, checkWarnings } from "@/server/chat/warnings";
+import { checkCodeWarnings, checkWarnings, exposedFingerprint, pickExposedTargets } from "@/server/chat/warnings";
 import type { ClefAnswers, ClefClient } from "@/server/llm/clef";
 import type { ChatMessage, QwenClient } from "@/server/llm/qwen";
 
@@ -288,8 +288,10 @@ describe("checkCodeWarnings", () => {
     const viaCheck = await checkWarnings(s, p, { clef, qwen: null }, AbortSignal.abort(), { knowledge: KNOWLEDGE });
     const viaFail = await checkWarnings(s, p, { clef, qwen: null }, live(), { knowledge: KNOWLEDGE });
     const code = checkCodeWarnings(s, p, KNOWLEDGE);
-    expect(code).toEqual(viaCheck);
-    expect(code).toEqual(viaFail);
+    // checkWarnings 는 지문·판정 수도 돌려준다. 경고 부분만 견준다.
+    const pickWarnings = (r: { warnings: Warning[]; fresh: Warning[] }) => ({ warnings: r.warnings, fresh: r.fresh });
+    expect(code).toEqual(pickWarnings(viaCheck));
+    expect(code).toEqual(pickWarnings(viaFail));
     expect(code.warnings.some((w) => w.rule.startsWith("link_"))).toBe(true);
     for (const w of code.warnings.filter((x) => x.rule.startsWith("link_"))) expect(w.text).not.toBe("지난 문구");
     expect(byId(code.warnings, "spof:was")!.text).toBe("지난 문구");
@@ -313,5 +315,137 @@ describe("checkCodeWarnings", () => {
     const r = checkCodeWarnings(s, undefined, KNOWLEDGE);
     expect(r.warnings).toEqual(evaluateRules(s, KNOWLEDGE));
     expect(r.fresh.map((w) => w.id)).toEqual(r.warnings.map((w) => w.id).filter((id) => id !== "spof:db"));
+  });
+});
+
+describe("exposed fingerprints", () => {
+  // 연결 없는 데이터 노드 7개.
+  const seven = () => build(Array.from({ length: 7 }, (_, i) => node(`db-${i}`, "db_rdb", `DB${i}`)));
+  const ids = (ns: DNode[]) => ns.map((n) => n.id);
+
+  test("fingerprint changes when a neighbour edge or ancestor label changes", () => {
+    const s = build([node("db", "db_rdb", "DB", "priv"), node("w", "was", "WAS")], [["priv", "subnet_private", null]]);
+    const fp = exposedFingerprint(s, s.nodes.db!);
+    expect(fp).toMatch(/^[0-9a-f]{16}$/);
+    const withEdge: DiagramState = { ...s, edges: { e1: { id: "e1", from: "w", to: "db", edgeKind: "request" } } };
+    expect(exposedFingerprint(withEdge, withEdge.nodes.db!)).not.toBe(fp);
+    const renamed: DiagramState = { ...s, groups: { priv: { ...s.groups.priv!, label: "내부망" } } };
+    expect(exposedFingerprint(renamed, renamed.nodes.db!)).not.toBe(fp);
+    const more: DiagramState = { ...s, nodes: { ...s.nodes, x: node("x", "cache", "캐시") } };
+    expect(exposedFingerprint(more, more.nodes.db!)).toBe(fp);
+  });
+
+  test("old state without exposedChecks judges five and records five", async () => {
+    const { clef, calls } = fakeClef();
+    const r = await checkWarnings(seven(), undefined, { clef, qwen: null }, live());
+    expect(calls).toHaveLength(5);
+    expect(Object.keys(r.exposedChecks).length).toBe(5);
+    expect(r.exposed).toEqual({ judged: 5, failed: 0, pending: 2 });
+  });
+
+  test("second pass judges only the remaining two", async () => {
+    const s = seven();
+    const first = await checkWarnings(s, undefined, { clef: fakeClef().clef, qwen: null }, live());
+    const { clef, calls } = fakeClef();
+    const r = await checkWarnings({ ...s, exposedChecks: first.exposedChecks }, first.warnings, { clef, qwen: null }, live());
+    expect(calls).toHaveLength(2);
+    expect(calls.map((c) => c.state.split("\n")[0])).toEqual([expect.stringContaining("db-5"), expect.stringContaining("db-6")]);
+    expect(Object.keys(r.exposedChecks).sort()).toEqual(Object.keys(s.nodes).sort());
+    expect(r.exposed).toEqual({ judged: 2, failed: 0, pending: 0 });
+  });
+
+  test("unchanged nodes carry their previous warning without judging", async () => {
+    const s = build([node("db-0", "db_rdb", "DB0"), node("db-1", "cache", "캐시")]);
+    const first = await checkWarnings(s, undefined, { clef: fakeClef(() => 0.9).clef, qwen: null }, live());
+    const prev = first.warnings.map((w) => (w.rule === "db_exposed" ? { ...w, text: "예전 판정" } : w));
+    const { clef, calls } = fakeClef(() => 0);
+    const r = await checkWarnings({ ...s, exposedChecks: first.exposedChecks }, prev, { clef, qwen: null }, live());
+    expect(calls).toHaveLength(0);
+    expect(byId(r.warnings, "db_exposed:db-0")).toEqual(byId(prev, "db_exposed:db-0"));
+    expect(byId(r.warnings, "db_exposed:db-1")).toEqual(byId(prev, "db_exposed:db-1"));
+    expect(r.exposedChecks).toEqual(first.exposedChecks);
+    expect(r.exposed).toEqual({ judged: 0, failed: 0, pending: 0 });
+  });
+
+  // 지문은 모두 "new", 이미 본 노드(c*)는 "old" 로 적혀 있어 바뀐 노드가 된다. u 는 지문이 같다.
+  const pick = (eligibleIds: string[], limit = 5) => {
+    const eligible = eligibleIds.map((id) => node(id, "db_rdb", id));
+    const fingerprints = new Map(eligibleIds.map((id) => [id, "new"]));
+    const checks = Object.fromEntries(eligibleIds.filter((id) => !id.startsWith("f")).map((id) => [id, id === "u" ? "new" : "old"]));
+    return pickExposedTargets(eligible, fingerprints, checks, limit);
+  };
+
+  test("renaming a zone over many nodes still judges two never-seen nodes", () => {
+    const r = pick(["f0", "u", "c0", "c1", "c2", "f1", "c3", "c4", "c5", "f2"]);
+    expect(ids(r.targets)).toEqual(["c0", "c1", "c2", "f0", "f1"]);
+    expect(ids(r.carried)).toEqual(["u", "c3", "c4", "c5", "f2"]);
+    expect(r.pending).toBe(4);
+  });
+
+  test("few changed nodes give their slots to never-seen nodes", () => {
+    const r = pick(["f0", "f1", "c0", "f2", "f3", "f4", "f5"]);
+    expect(ids(r.targets)).toEqual(["c0", "f0", "f1", "f2", "f3"]);
+    expect(ids(r.carried)).toEqual(["f4", "f5"]);
+    expect(r.pending).toBe(2);
+  });
+
+  test("below-threshold success still records a fingerprint; failure does not", async () => {
+    const s = build([node("a", "db_rdb", "A"), node("b", "cache", "B"), node("c", "search", "C"), node("d", "db_nosql", "D")]);
+    const clef: ClefClient = {
+      decide: vi.fn(async (state: unknown): Promise<ClefAnswers> => {
+        const t = state as string;
+        if (t.includes('"A"')) return { q: { type: "noul", probability: 0.1 } };
+        if (t.includes('"B"')) throw new Error("Clef is not configured");
+        return {}; // 읽을 수 없는 답
+      }),
+      classifyIntent: vi.fn(async () => null),
+    };
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const r = await checkWarnings(s, undefined, { clef, qwen: null }, live());
+      expect(r.exposedChecks).toEqual({ a: exposedFingerprint(s, s.nodes.a!) });
+      expect(r.warnings.filter((w) => w.rule === "db_exposed")).toEqual([]);
+      expect(r.exposed).toEqual({ judged: 1, failed: 3, pending: 0 });
+      const gaveUp = warn.mock.calls.filter((c) => c[0] === "[exposed] gave up");
+      expect(gaveUp).toHaveLength(1);
+      expect(gaveUp[0]![1]).toEqual({ stage: "judge", reason: "unreadable", failed: 3, reasons: { "error Error": 1, unreadable: 2 } });
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  test("prunes fingerprints of removed or db_public nodes", async () => {
+    const s0 = build([node("db", "db_rdb", "DB"), node("pubdb", "db_rdb", "공개 DB", "pub")], [["pub", "subnet_public", null]]);
+    const fp = exposedFingerprint(s0, s0.nodes.db!);
+    const s = { ...s0, exposedChecks: { db: fp, pubdb: "0123456789abcdef", gone: "fedcba9876543210" } };
+    const { clef, calls } = fakeClef();
+    const r = await checkWarnings(s, undefined, { clef, qwen: null }, live());
+    expect(calls).toHaveLength(0);
+    expect(r.exposedChecks).toEqual({ db: fp });
+  });
+
+  test("aborted signal keeps exposedChecks unchanged", async () => {
+    const s0 = seven();
+    const checks = { "db-0": exposedFingerprint(s0, s0.nodes["db-0"]!), gone: "fedcba9876543210" };
+    const s = { ...s0, exposedChecks: checks };
+    const { clef, calls } = fakeClef();
+    const r = await checkWarnings(s, undefined, { clef, qwen: null }, AbortSignal.abort());
+    expect(calls).toHaveLength(0);
+    expect(r.exposedChecks).toEqual(checks);
+    expect(r.exposed).toEqual({ judged: 0, failed: 0, pending: 6 });
+    // 지문이 없던 옛 상태는 빈 지문 그대로, 후보는 모두 다음으로 넘긴다.
+    const old = await checkWarnings(s0, undefined, { clef, qwen: null }, AbortSignal.abort());
+    expect(old.exposedChecks).toEqual({});
+    expect(old.exposed).toEqual({ judged: 0, failed: 0, pending: 7 });
+    // 판정 단계가 throw 한 길도 같다.
+    const throwing: ClefClient = {
+      decide: () => {
+        throw new Error("sync");
+      },
+      classifyIntent: vi.fn(async () => null),
+    };
+    const t = await checkWarnings(s, undefined, { clef: throwing, qwen: null }, live());
+    expect(t.exposedChecks).toEqual(checks);
+    expect(t.exposed).toEqual({ judged: 0, failed: 0, pending: 6 });
   });
 });
