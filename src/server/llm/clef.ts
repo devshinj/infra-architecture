@@ -1,3 +1,5 @@
+import { failReason, logGaveUp } from "@/server/llm/failReason";
+
 export type Intent = "structure_change" | "question" | "missing_info_answer" | "history" | "layout" | "other";
 
 export interface ClefAnswer {
@@ -308,7 +310,8 @@ export function createClefClient(
       const conf = Number(a.confidence);
       if (!Number.isFinite(conf)) return null;
       return { intent: a.choice as Intent, confidence: Math.min(1, Math.max(0, conf)) };
-    } catch {
+    } catch (err) {
+      logGaveUp("clef-intent", { stage: "classify", reason: failReason(err, signal) });
       return null;
     }
   }

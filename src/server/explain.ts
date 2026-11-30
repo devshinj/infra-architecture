@@ -22,6 +22,7 @@ import { buildExplainMessages } from "@/server/chat/prompt";
 import { BACKGROUND_WAIT_MS, withBackgroundSlot } from "@/server/chat/userTurns";
 import { addAiTerm, ensureSeeded, findTerm, type AiTermInput, type GlossaryRow } from "@/server/glossary";
 import { EXPLAIN_SCORE_QUESTION, scoreValue, type ClefClient } from "@/server/llm/clef";
+import { failReason, logGaveUp } from "@/server/llm/failReason";
 import type { ChatMessage, QwenClient } from "@/server/llm/qwen";
 import type { AuthoredExplains } from "@/domain/guides/types";
 import { isLearning, LEARNING_LOCKED_MESSAGE } from "@/server/guide/runs";
@@ -249,8 +250,15 @@ async function easeScore(clef: ClefClient, e: Explanation, signal?: AbortSignal)
       clef.decide(`설명: ${JSON.stringify(scoredText(e))}`, { q: EXPLAIN_SCORE_QUESTION }, combined, { capMs: CLEF_CAP_MS, maxRetries: 0 }),
       ended,
     ]);
-    return answers ? scoreValue(answers.q) : null;
-  } catch {
+    if (!answers) {
+      logGaveUp("explain", { stage: "ease", reason: failReason(new DOMException("", "AbortError"), signal) });
+      return null;
+    }
+    const value = scoreValue(answers.q);
+    if (value === null) logGaveUp("explain", { stage: "ease", reason: "unreadable" });
+    return value;
+  } catch (err) {
+    logGaveUp("explain", { stage: "ease", reason: failReason(err, signal) });
     return null;
   } finally {
     clearTimeout(timer);
@@ -271,7 +279,8 @@ async function complete(qwen: QwenClient, messages: ChatMessage[], signal?: Abor
       },
     });
     return r.text || streamed;
-  } catch {
+  } catch (err) {
+    logGaveUp("explain", { stage: "complete", reason: failReason(err, signal) });
     return null;
   }
 }
@@ -424,6 +433,7 @@ export async function explainTarget(
       const out = await complete(qwen, firstMessages, opts.signal);
       if (out === null) return fail();
       draft = parseDraft(out, targetKind, needDefinition);
+      if (!draft) logGaveUp("explain", { stage: "parse", reason: "unreadable" });
     }
     if (!draft) return fail();
 

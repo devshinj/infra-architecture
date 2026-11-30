@@ -3,6 +3,7 @@ import type { NetworkKnowledge } from "@/domain/network";
 import { DATA_KINDS, evaluateRules, FIXED_TEXT_RULES, RULES } from "@/domain/warnings";
 import type { ClefClient } from "@/server/llm/clef";
 import { noulProbability } from "@/server/llm/clef";
+import { failReason, logGaveUp } from "@/server/llm/failReason";
 import { createJsonlParser } from "@/server/llm/jsonl";
 import type { QwenClient } from "@/server/llm/qwen";
 
@@ -178,8 +179,9 @@ async function writeTexts(
       stopped,
     ]);
     if (!combined.aborted) parser.end();
-  } catch {
+  } catch (err) {
     // 실패·시간 초과: 받지 못한 경고는 정해진 문구(template)를 쓴다.
+    logGaveUp("warning-text", { stage: "write", reason: failReason(err, signal) });
   } finally {
     clearTimeout(handle);
     detach();

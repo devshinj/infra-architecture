@@ -2,6 +2,7 @@ import { computeMissing } from "@/domain/missing";
 import type { DiagramState } from "@/domain/types";
 import type { Intent } from "@/server/llm/clef";
 import { cachedNodeExplanation } from "@/server/explain";
+import { failReason, logGaveUp } from "@/server/llm/failReason";
 import { createThinkStripper } from "@/server/llm/think";
 import { matchUserTerms } from "@/server/glossary";
 import { getNetworkKnowledge } from "@/server/network";
@@ -156,7 +157,8 @@ async function askInSession(
   const intent: Intent | null = await resolveIntent(args.text, async () => {
     try {
       return await deps.clef.classifyIntent(args.text, { lastAssistant, openItems: [] }, signal);
-    } catch {
+    } catch (err) {
+      logGaveUp("ask-intent", { stage: "classify", reason: failReason(err, signal), diagramId });
       return null;
     }
   });
