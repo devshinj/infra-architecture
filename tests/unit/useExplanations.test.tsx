@@ -346,3 +346,48 @@ test("retryFailed re-sends a rewrite that failed on the AI side with its instruc
   await waitFor(() => expect(posts).toHaveLength(3));
   expect(posts[2]!.body).toEqual({ targetKind: "node", targetId: "a", instruction: "더 쉽게" });
 });
+
+test("retryFailed skips the key that is running and does not re-send its old instruction", async () => {
+  const s = mkState(["a"]);
+  const { posts, result } = setup({}, { state: s });
+  await waitFor(() => expect(posts).toHaveLength(1));
+  await answer(posts[0]!, ok(s, "node", "a", nodeEx("처음")));
+  act(() => result.current.rewrite("node", "a", "옛"));
+  await waitFor(() => expect(posts).toHaveLength(2));
+  await answer(posts[1]!, { ok: false, message: FAIL });
+  act(() => result.current.rewrite("node", "a", "새"));
+  await waitFor(() => expect(posts).toHaveLength(3));
+  act(() => result.current.retryFailed()); // 새 다시 쓰기가 도는 중에 AI 가 살아남
+  await answer(posts[2]!, ok(s, "node", "a", nodeEx("새 글")));
+  await flush();
+  expect(posts).toHaveLength(3);
+  expect(result.current.get("node", "a")).toMatchObject({ status: "ready", data: { definition: "새 글" } });
+});
+
+test("retryFailed does not replace a pending request with the old instruction", async () => {
+  const s = mkState(["a"]);
+  const { posts, result, rerender } = setup({}, { state: s });
+  await waitFor(() => expect(posts).toHaveLength(1));
+  await answer(posts[0]!, ok(s, "node", "a", nodeEx("처음")));
+  act(() => result.current.rewrite("node", "a", "옛"));
+  await waitFor(() => expect(posts).toHaveLength(2));
+  await answer(posts[1]!, { ok: false, message: FAIL });
+  rerender({ state: s, live: true, busy: true, selectedId: null });
+  act(() => result.current.rewrite("node", "a", "새")); // 아직 시작 못 한 요청
+  act(() => result.current.retryFailed());
+  rerender({ state: s, live: true, busy: false, selectedId: null });
+  await waitFor(() => expect(posts).toHaveLength(3));
+  expect(posts[2]!.body).toEqual({ targetKind: "node", targetId: "a", instruction: "새" });
+});
+
+test("a refusal flag does not stick once a later response replaces the entry", async () => {
+  const s = mkState(["a"]);
+  const { posts, result } = setup({}, { state: s });
+  await waitFor(() => expect(posts).toHaveLength(1));
+  await answer(posts[0]!, { error: "이유" }, 400);
+  act(() => result.current.retry("node", "a"));
+  await waitFor(() => expect(posts).toHaveLength(2));
+  await answer(posts[1]!, { ok: false, message: FAIL });
+  act(() => result.current.retryFailed());
+  await waitFor(() => expect(posts).toHaveLength(3));
+});

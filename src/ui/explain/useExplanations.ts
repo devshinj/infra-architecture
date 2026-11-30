@@ -286,7 +286,8 @@ export function useExplanations({ diagramId, state, live, busy, selectedId, fetc
   // AI 서버가 살아났을 때: AI 쪽 실패만 다시 만든다. 이유 있는 거절(rejected)은 그대로 둔다.
   // 정체성을 고정한다(ref 와 setter 만 쓴다).
   const retryFailed = useCallback(() => {
-    const failed = Object.entries(entriesRef.current).filter(([, e]) => e.status === "error" && !e.rejected);
+    // 지금 돌고 있는 키는 건드리지 않는다(끝나면 그 결과가 항목을 갈아 끼운다).
+    const failed = Object.entries(entriesRef.current).filter(([k, e]) => e.status === "error" && !e.rejected && k !== runningRef.current);
     if (!failed.length) return;
     const withInstruction: Record<string, Request> = {};
     for (const [key, e] of failed) {
@@ -296,7 +297,11 @@ export function useExplanations({ diagramId, state, live, busy, selectedId, fetc
     }
     const keys = new Set(failed.map(([k]) => k));
     setEntries((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !keys.has(k))));
-    if (Object.keys(withInstruction).length) setRequests((r) => ({ ...r, ...withInstruction }));
+    // 이미 기다리는 요청(더 새 요청 한 줄일 수 있다)은 덮어쓰지 않는다.
+    setRequests((r) => {
+      const add = Object.entries(withInstruction).filter(([k]) => !r[k]);
+      return add.length ? { ...r, ...Object.fromEntries(add) } : r;
+    });
   }, []);
 
   return { get, rewrite, retry, retryFailed, terms };
