@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { auth } from "@/auth";
+import { MESSAGE_MAX } from "@/domain/message";
 import { NODE_GONE_MESSAGE, runAskTurn, type AskTurnResult } from "@/server/chat/ask";
 import { defaultChatDeps } from "@/server/chat/deps";
 import { SESSION_GONE_MESSAGE } from "@/server/chat/events";
@@ -17,7 +18,7 @@ export const maxDuration = 300;
 
 const BodySchema = z.object({
   nodeId: z.string().min(1).max(200),
-  text: z.string().trim().min(1).max(4000),
+  text: z.string().trim().min(1).max(MESSAGE_MAX),
   sessionId: z.uuid().optional(),
 });
 

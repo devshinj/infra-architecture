@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { auth } from "@/auth";
+import { MESSAGE_MAX } from "@/domain/message";
 import { defaultChatDeps } from "@/server/chat/deps";
 import { SESSION_GONE_MESSAGE } from "@/server/chat/events";
 import {
@@ -24,7 +25,7 @@ export const maxDuration = 300;
 // sessionId: 이어 갈 구성도 대화 세션. newSession: 이 메시지로 새 구성도 대화 세션을 만든다. 둘 다 없으면 기본 대화.
 const BodySchema = z
   .object({
-    text: z.string().trim().min(1).max(4000),
+    text: z.string().trim().min(1).max(MESSAGE_MAX),
     sessionId: z.uuid().optional(),
     newSession: z.literal(true).optional(),
     // 되묻기에 고른 답(가정 key → 값). 모르는 key·값은 서버가 버린다.

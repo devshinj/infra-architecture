@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, test, vi } from "vitest";
 
 import { db } from "@/db/client";
-import { chatSessions, explanations, turnLogs } from "@/db/schema";
+import { chatSessions, explanations, messages, turnLogs } from "@/db/schema";
 import type { NodeExplanation } from "@/domain/explain";
 import { signatureOf } from "@/domain/explain";
 import { computeMissing } from "@/domain/missing";
@@ -442,6 +442,9 @@ describe("runAskTurn", () => {
     expect(result).toEqual({ status: "busy" });
     expect(events).toEqual([{ t: "error", message: BUSY }]);
     expect(await sessionsOf(ids.diagramId)).toEqual([]);
+    // 거절한 질문 글은 저장하지 않는다.
+    const saved = await db.select().from(messages).where(eq(messages.diagramId, ids.diagramId));
+    expect(saved.map((m) => m.content)).not.toContain("뭐야?");
     release();
     await main;
   });
