@@ -9,3 +9,9 @@ export function checkProductionEnv(): void {
   console.error("[env] 운영 설정이 맞지 않아 서버를 켜지 않습니다.");
   process.exit(1);
 }
+
+/** 서버가 켜진 뒤 도는 뒷일. DB 연결을 빌드·Edge 에서 불러오지 않도록 여기서 늦게 가져온다. */
+export async function startBackgroundJobs(): Promise<void> {
+  const { startTurnLogPurge } = await import("@/server/turnLogs");
+  startTurnLogPurge();
+}

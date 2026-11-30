@@ -12,8 +12,10 @@ import type { ClefClient, Intent } from "@/server/llm/clef";
 import { createJsonlParser } from "@/server/llm/jsonl";
 import { createThinkStripper } from "@/server/llm/think";
 import type { QwenClient } from "@/server/llm/qwen";
+import { db } from "@/db/client";
 import { getOwnedDiagram, NotFoundError, ValidationError } from "@/server/projects";
-import { createVersion, getLatestState } from "@/server/versions";
+import { writeTurnLog } from "@/server/turnLogs";
+import { createVersion, getLatestState, lockLatestNumber, StaleVersionError } from "@/server/versions";
 import { applyFlowOps, listFlows, rewriteFlows } from "@/server/flows";
 import { choiceValue, choicesNote, CLARIFY_AUTO, CLARIFY_REPLY, detectForks, validChoices, type ClarifyQuestion } from "@/domain/clarify";
 import { matchUserTerms } from "@/server/glossary";
@@ -33,6 +35,8 @@ import { settleTurn } from "./settle";
 import { createSkipTally, skipKey } from "./skips";
 import { buildMessages, parseMentions, REPLAY_COMMANDS_MAX, type HistoryItem } from "./prompt";
 import { createSession, getSession, touchSession } from "./sessions";
+import { failReason } from "@/server/llm/failReason";
+import { endStatus, errorText, startTurnLog, type TurnRecorder } from "./turnLog";
 
 export interface ChatDeps {
   qwen: QwenClient | null;
@@ -53,6 +57,8 @@ export const HISTORY_REPLY = "변경 이력은 오른쪽 '이력' 탭에서 보�
 export const LAYOUT_REPLY = "구성도를 다시 정렬했어요.";
 export const TIMEOUT_MESSAGE = "응답 시간이 너무 길어 중단했어요.";
 export const GENERIC_ERROR_MESSAGE = "응답을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+/** 차례 도중 다른 쓰기가 버전을 만들어 이번 차례의 저장을 통째로 버렸을 때 남기는 안내. */
+export const STALE_TURN_MESSAGE = "다른 곳에서 구성도가 바뀌어 이번 변경을 저장하지 못했어요. 바뀐 구성도를 보고 다시 보내 주세요.";
 
 const TURN_TIMEOUT_MS = 240_000;
 /** 출력 한도(finish_reason "length")로 끊긴 명령 차례를 이어 쓰게 하는 최대 횟수. 처음 요청까지 최대 1+2 번 부른다. */
@@ -82,32 +88,43 @@ interface TurnArgs {
  * 남의 구성도·세션은 NotFoundError, 노드 질문 세션 id 면 ValidationError 를 던진다.
  */
 export async function runChatTurn(args: TurnArgs, deps: ChatDeps): Promise<ChatTurnResult> {
-  await getOwnedDiagram(args.userId, args.diagramId); // NotFoundError 는 그대로 던진다
-  const target = args.session;
-  if (target !== undefined && target !== "new") {
-    const row = await getSession(args.diagramId, target.id);
-    if (!row) throw new NotFoundError();
-    // 노드 질문 세션은 /ask 로만 이어 간다(구성을 바꾸지 않는다).
-    if (row.kind !== "diagram") throw new ValidationError("구성도 대화 세션이 아니에요");
+  // 차례가 어떻게 끝나든(거절·바쁨·예외 포함) 기록 한 줄을 남긴다. 기록은 저장 트랜잭션 밖에서 넣고, 실패해도 던지지 않는다.
+  const log = startTurnLog("chat", args.userId, args.diagramId);
+  try {
+    await getOwnedDiagram(args.userId, args.diagramId); // NotFoundError 는 그대로 던진다
+    const target = args.session;
+    if (target !== undefined && target !== "new") {
+      const row = await getSession(args.diagramId, target.id);
+      if (!row) throw new NotFoundError();
+      // 노드 질문 세션은 /ask 로만 이어 간다(구성을 바꾸지 않는다).
+      if (row.kind !== "diagram") throw new ValidationError("구성도 대화 세션이 아니에요");
+    }
+    // 학습 대화는 기본 대화에만 쌓는다. 학습 중에는 구성도 대화 세션을 쓰지 않는다.
+    if (target !== undefined && (await isLearning(args.diagramId))) throw new ValidationError(LEARNING_LOCKED_MESSAGE);
+    const emit = guardEmit(args.emit);
+    const turnArgs = { ...args, emit };
+    // 계정의 동시 차례 자리를 먼저 잡는다(자리가 없으면 잠금용 연결도 열지 않는다).
+    const slot = await withUserTurnSlot(args.userId, () =>
+      withDiagramLock(args.diagramId, () => sessionTurn(turnArgs, deps, log), { waitMs: USER_TURN_LOCK_WAIT_MS }),
+    );
+    const locked = slot.ok ? slot.value : slot;
+    if (!locked.ok) {
+      log.set({ status: "busy" });
+      emit({ t: "error", message: BUSY_MESSAGE });
+      return { status: "busy" };
+    }
+    if (locked.value === "session_gone") {
+      log.set({ status: "session_gone" });
+      emit({ t: "error", message: SESSION_GONE_MESSAGE });
+      return { status: "session_gone" };
+    }
+    return { status: "ok" };
+  } catch (err) {
+    if (!log.reject(err)) log.fail(err);
+    throw err;
+  } finally {
+    await writeTurnLog(log);
   }
-  // 학습 대화는 기본 대화에만 쌓는다. 학습 중에는 구성도 대화 세션을 쓰지 않는다.
-  if (target !== undefined && (await isLearning(args.diagramId))) throw new ValidationError(LEARNING_LOCKED_MESSAGE);
-  const emit = guardEmit(args.emit);
-  const turnArgs = { ...args, emit };
-  // 계정의 동시 차례 자리를 먼저 잡는다(자리가 없으면 잠금용 연결도 열지 않는다).
-  const slot = await withUserTurnSlot(args.userId, () =>
-    withDiagramLock(args.diagramId, () => sessionTurn(turnArgs, deps), { waitMs: USER_TURN_LOCK_WAIT_MS }),
-  );
-  const locked = slot.ok ? slot.value : slot;
-  if (!locked.ok) {
-    emit({ t: "error", message: BUSY_MESSAGE });
-    return { status: "busy" };
-  }
-  if (locked.value === "session_gone") {
-    emit({ t: "error", message: SESSION_GONE_MESSAGE });
-    return { status: "session_gone" };
-  }
-  return { status: "ok" };
 }
 
 /** 전송이 끊겨 emit 이 던져도 차례는 끝까지 돌아 버전·메시지를 저장하게 감싼다. */
@@ -157,10 +174,10 @@ const SKIP_PREFIX = "건너뜀: ";
 const SKIP_MAX = 120;
 
 /** 잠금 안: 새 세션이면 만들고 알린 뒤 차례를 돌리고, 세션이면 최근 이어간 순서를 갱신한다. */
-async function sessionTurn(args: TurnArgs, deps: ChatDeps): Promise<"ok" | "session_gone"> {
+async function sessionTurn(args: TurnArgs, deps: ChatDeps, log: TurnRecorder): Promise<"ok" | "session_gone"> {
   const target = args.session;
   if (target === undefined) {
-    await lockedTurn(args, null, false, deps);
+    await lockedTurn(args, null, false, deps, log);
     return "ok";
   }
   let sessionId: string;
@@ -175,7 +192,7 @@ async function sessionTurn(args: TurnArgs, deps: ChatDeps): Promise<"ok" | "sess
   }
   // 예상치 못한 예외로 끝나도 세션 순서(최근 이어감)는 갱신한다.
   try {
-    await lockedTurn(args, sessionId, target !== "new", deps);
+    await lockedTurn(args, sessionId, target !== "new", deps, log);
     return "ok";
   } finally {
     await touchSession(sessionId).catch((err) => console.error("chat touch session failed", err));
@@ -183,7 +200,7 @@ async function sessionTurn(args: TurnArgs, deps: ChatDeps): Promise<"ok" | "sess
 }
 
 /** sessionId 가 null 이면 기본 대화. followUp 이 false 인 새 세션은 기록이 없어 읽지 않는다. */
-async function lockedTurn(args: TurnArgs, sessionId: string | null, followUp: boolean, deps: ChatDeps): Promise<void> {
+async function lockedTurn(args: TurnArgs, sessionId: string | null, followUp: boolean, deps: ChatDeps, log: TurnRecorder): Promise<void> {
   const { diagramId, emit } = args;
   const { signal, timeout } = turnSignals(args.signal, deps);
 
@@ -233,11 +250,15 @@ async function lockedTurn(args: TurnArgs, sessionId: string | null, followUp: bo
       { userId: args.userId, diagramId, text: args.text, userMessageId: userMsg.id, state, knowledge, run: guideRun, signal, emit },
       { clef: deps.clef },
     );
-    if (guided.handled) return;
+    if (guided.handled) {
+      log.set({ route: "guide", status: "complete" });
+      return;
+    }
     guideIntent = guided.intent;
   }
 
   if (!deps.qwen) {
+    log.set({ route: "none", status: "ai_unavailable" });
     emit({ t: "start", messageId: userMsg.id, intent: null });
     emit({ t: "error", message: AI_UNAVAILABLE_MESSAGE });
     // 응답 메시지는 남기지 않는다. 클라이언트가 깨끗이 정리하도록 done 을 보낸다.
@@ -252,17 +273,19 @@ async function lockedTurn(args: TurnArgs, sessionId: string | null, followUp: bo
   // 되묻기에 답한 차례는 분류하지 않는다(이미 구성 변경으로 분류된 요청을 이어 그린다).
   // Clef 가 실제로 낸 판정(확신 미달로 버린 것 포함). 부르지 않았으면 undefined, 답을 못 받았으면 null.
   const clefSeen: { raw?: Awaited<ReturnType<typeof deps.clef.classifyIntent>> } = {};
-  const classifyStart = Date.now();
   const intent: Intent | null =
     guideIntent ??
     (pendingText
       ? "structure_change"
-      : await resolveIntent(args.text, async () => (clefSeen.raw = await deps.clef.classifyIntent(clean, { lastAssistant, openItems }, signal))));
-  // 분류가 어디서 틀리는지 나중에 볼 수 있게 판정·확신도·걸린 시간을 남긴다. 사용자 글은 남기지 않는다.
+      : await log.time("classifyMs", () =>
+          resolveIntent(args.text, async () => (clefSeen.raw = await deps.clef.classifyIntent(clean, { lastAssistant, openItems }, signal))),
+        ));
+  // 분류가 어디서 틀리는지 나중에 볼 수 있게 판정·확신도를 기록에 남긴다(걸린 시간은 classifyMs). 사용자 글은 남기지 않는다.
+  log.set({ intent });
   if (!pendingText && !guideIntent) {
     const raw = clefSeen.raw;
     const why = raw === undefined ? "not_called" : raw === null ? "no_answer" : intent === null ? "low_confidence" : "ok";
-    console.info("[chat] intent", { diagramId, routed: intent, clef: raw?.intent ?? null, confidence: raw?.confidence ?? null, why, ms: Date.now() - classifyStart });
+    log.set({ clefIntent: raw?.intent ?? null, clefConfidence: raw?.confidence ?? null, clefWhy: why });
   }
   emit({ t: "start", messageId: userMsg.id, intent });
 
@@ -274,34 +297,41 @@ async function lockedTurn(args: TurnArgs, sessionId: string | null, followUp: bo
   // 흐름 명령은 구성도 상태에 적용하지 않고 모았다가 차례 끝 상태로 흐름 저장소에 적용한다(이어 쓰기 사이에도 모은다).
   const pendingFlowOps: FlowOp[] = [];
   let flowsSaved = 0;
-  let plainLines = 0; // 명령 모드에서 일반 글이라 say 로 보여 준 줄 수(서버 로그용)
+  let plainLines = 0; // 명령 모드에서 일반 글이라 say 로 보여 준 줄 수(차례 기록용)
+  let continuations = 0; // 출력 한도로 끊겨 이어 쓴 횟수(차례 기록용)
+  let retried = false; // 반영 0 이라 다그쳐 다시 부른 차례(차례 기록용)
   // 명령 경로 차례에 실제로 적용한 명령. 다음 차례 기록에 JSON 줄로 다시 보낸다(명령 경로가 아니면 undefined).
   let turnCommands: Command[] | undefined;
   // 그리기 전에 물을 갈림길. 구성 변경 요청이고, 방금 되묻기에 답한 차례가 아닐 때만 본다.
   const forks: ClarifyQuestion[] = intent === "structure_change" && !pendingText ? detectForks(clean, state) : [];
   const tally = createSkipTally();
-  let status: "complete" | "aborted" | "error" = "complete";
+  // 단언으로 두어 아래 콜백(log.time) 안에서 바꾼 값이 좁혀진 "complete" 로 굳지 않게 한다.
+  let status = "complete" as "complete" | "aborted" | "error";
   const skip = (reason: string, key: string) => {
     tally.add(key);
     emit({ t: "skip", reason: (SKIP_PREFIX + reason).slice(0, SKIP_MAX) });
   };
 
   if (intent === "history") {
+    log.set({ route: "history" });
     says.push(HISTORY_REPLY);
     emit({ t: "say", text: HISTORY_REPLY });
     emit({ t: "open_history" });
   } else if (intent === "layout") {
     // 배치는 클라이언트가 한다. 구성은 그대로라 AI 를 부르지 않고 버전도 만들지 않는다.
+    log.set({ route: "layout" });
     says.push(LAYOUT_REPLY);
     emit({ t: "say", text: LAYOUT_REPLY });
     emit({ t: "relayout" });
   } else if (forks.length > 0) {
     // AI 를 부르지 않고 선택지만 보낸다. 구성은 그대로라 버전도 만들지 않는다.
+    log.set({ route: "clarify" });
     says.push(CLARIFY_REPLY);
     emit({ t: "say", text: CLARIFY_REPLY });
     emit({ t: "clarify", questions: forks });
   } else {
     const answerMode = intent === "question" || intent === "other";
+    log.set({ route: answerMode ? "answer" : "draw" });
     // 흐름 목록을 못 읽어도 차례는 이어 간다(흐름 없이 프롬프트를 만든다).
     const flows = await listFlows(args.userId, diagramId).catch((err) => {
       console.error("chat list flows failed", err);
@@ -420,56 +450,63 @@ async function lockedTurn(args: TurnArgs, sessionId: string | null, followUp: bo
       shown += text;
       emit({ t: "answer", delta: text });
     });
-    try {
-      if (answerMode) {
-        await deps.qwen.streamCompletion(messages, {
-          signal,
-          onDelta(delta) {
-            if (!signal.aborted) stripper.push(delta);
-          },
-        });
-        if (signal.aborted) throw abortError();
-        stripper.end();
-      } else {
-        // 명령 경로: 출력 한도로 끊기면(finish_reason "length") 지금까지 반영한 상태를 다시 보내 이어 쓰게 한다.
-        // 같은 차례라 cmd 는 계속 같은 스트림으로 가고, 버전은 차례 끝에 한 번만 만든다.
-        const qwen = deps.qwen;
-        const draw = async (first: typeof messages) => {
-          let msgs = first;
-          for (let part = 1; ; part++) {
-            const appliedBefore = applied;
-            const parser = createJsonlParser(onLine, onBad, onText);
-            const r = await qwen.streamCompletion(msgs, {
-              signal,
-              onDelta(delta) {
-                if (!signal.aborted) parser.push(delta);
-              },
-            });
-            if (signal.aborted) throw abortError();
-            // 이번 호출이 아무것도 반영하지 못했으면(같은 걸 되풀이하는 등) 더 이어 쓰지 않는다. 미뤄 둔 연결 지우기도 반영으로 센다.
-            const more = r.finishReason === "length" && part <= MAX_CONTINUATIONS && (applied > appliedBefore || edges.pending() > 0);
-            // 이어 쓸 때만 끊긴 마지막 줄을 조용히 버린다(마지막 시도까지 끊기면 지금처럼 건너뜀으로 센다).
-            parser.end({ dropPartial: more });
-            if (!more) break;
-            // 이어 쓰기는 지금 상태를 보고 쓰므로, 미뤄 둔 지우기를 먼저 적용한다.
-            flushEdges();
-            const n = part + 1;
-            console.info("[chat] output cut by length, continuing", { diagramId, part: n });
-            emit({ t: "status", phase: "drawing", part: { n, of: MAX_CONTINUATIONS + 1 } });
-            msgs = buildMessages({ intent, text: drawText, state, mentions, history, missing: openMissing, continuation: true, flows, ...network });
+    const qwen = deps.qwen;
+    // Qwen 단계 전체(이어 쓰기·다그침 재시도 포함)를 modelMs 로 잰다.
+    await log.time("modelMs", async () => {
+      try {
+        if (answerMode) {
+          await qwen.streamCompletion(messages, {
+            signal,
+            onDelta(delta) {
+              if (!signal.aborted) stripper.push(delta);
+            },
+          });
+          if (signal.aborted) throw abortError();
+          stripper.end();
+        } else {
+          // 명령 경로: 출력 한도로 끊기면(finish_reason "length") 지금까지 반영한 상태를 다시 보내 이어 쓰게 한다.
+          // 같은 차례라 cmd 는 계속 같은 스트림으로 가고, 버전은 차례 끝에 한 번만 만든다.
+          const draw = async (first: typeof messages) => {
+            let msgs = first;
+            for (let part = 1; ; part++) {
+              const appliedBefore = applied;
+              const parser = createJsonlParser(onLine, onBad, onText);
+              const r = await qwen.streamCompletion(msgs, {
+                signal,
+                onDelta(delta) {
+                  if (!signal.aborted) parser.push(delta);
+                },
+              });
+              if (signal.aborted) throw abortError();
+              // 이번 호출이 아무것도 반영하지 못했으면(같은 걸 되풀이하는 등) 더 이어 쓰지 않는다. 미뤄 둔 연결 지우기도 반영으로 센다.
+              const more = r.finishReason === "length" && part <= MAX_CONTINUATIONS && (applied > appliedBefore || edges.pending() > 0);
+              // 이어 쓸 때만 끊긴 마지막 줄을 조용히 버린다(마지막 시도까지 끊기면 지금처럼 건너뜀으로 센다).
+              parser.end({ dropPartial: more });
+              if (!more) break;
+              // 이어 쓰기는 지금 상태를 보고 쓰므로, 미뤄 둔 지우기를 먼저 적용한다.
+              flushEdges();
+              continuations++;
+              const n = part + 1;
+              console.info("[chat] output cut by length, continuing", { diagramId, part: n });
+              emit({ t: "status", phase: "drawing", part: { n, of: MAX_CONTINUATIONS + 1 } });
+              msgs = buildMessages({ intent, text: drawText, state, mentions, history, missing: openMissing, continuation: true, flows, ...network });
+            }
+          };
+          await draw(messages);
+          // 구성 변경 요청인데 아무것도 반영하지 못했으면(say 만 쓰고 멈추는 흔들림) 다그치는 한 줄을 붙여 한 번만 다시 부른다.
+          if (intent === "structure_change" && applied === 0 && edges.pending() === 0) {
+            console.info("[chat] no change on a structure request, retrying once", { diagramId });
+            retried = true;
+            emit({ t: "status", phase: "drawing", retry: true });
+            await draw(buildMessages({ intent, text: drawText, state, mentions, history, missing: openMissing, retry: true, flows, ...network }));
           }
-        };
-        await draw(messages);
-        // 구성 변경 요청인데 아무것도 반영하지 못했으면(say 만 쓰고 멈추는 흔들림) 다그치는 한 줄을 붙여 한 번만 다시 부른다.
-        if (intent === "structure_change" && applied === 0 && edges.pending() === 0) {
-          console.info("[chat] no change on a structure request, retrying once", { diagramId });
-          emit({ t: "status", phase: "drawing", retry: true });
-          await draw(buildMessages({ intent, text: drawText, state, mentions, history, missing: openMissing, retry: true, flows, ...network }));
         }
+      } catch (err) {
+        status = streamFailure(err, { outer: args.signal, signal, timeout }, emit);
+        if (status === "error") log.set({ error: failReason(err, args.signal) });
       }
-    } catch (err) {
-      status = streamFailure(err, { outer: args.signal, signal, timeout }, emit);
-    }
+    });
+    log.set({ continuations, retried, plainLines });
     // 중단·오류여도 미뤄 둔 지우기는 적용한다(바로 적용했을 때와 같은 결과). 그다음 흐름 명령을 마지막 짝 정보로 바꾼다.
     flushEdges();
     const preparedFlows = flowCmds.map((c) => prepareFlow(c));
@@ -478,12 +515,12 @@ async function lockedTurn(args: TurnArgs, sessionId: string | null, followUp: bo
     answer = shown.trim();
   }
 
-  let version: number | null = null;
   let fresh: Warning[] = [];
   let warningCounts: WarningCounts | undefined;
   // 이번 차례에 망연계(guess)가 끼어든 연결. 흐름 단계를 나누는 데 쓴다.
   let splits: StepSplit[] = [];
   // 구성도를 바꾼 명령(구성·가정)이 있을 때만 정리·점검·버전을 한다. 흐름만 바꾼 차례는 버전을 만들지 않는다.
+  // 점검은 AI 를 부르므로 저장 트랜잭션 앞에서 한다.
   if (changed + assumed > 0) {
     // 비게 된 영역 지우기와 망연계 기록. 클라이언트도 같은 명령으로 맞추도록 적용한 순서대로 보낸다.
     const settled = settleTurn(turnStartState, state);
@@ -493,73 +530,138 @@ async function lockedTurn(args: TurnArgs, sessionId: string | null, followUp: bo
     // 변경이 있었던 차례만 점검한다. 중단·오류면 이미 중단된 신호로 불러 코드 규칙만 받는다.
     if (status === "complete") emit({ t: "status", phase: "checking" });
     const checkSignal = status === "complete" ? signal : AbortSignal.abort();
-    const checked = await checkWarnings(state, prevWarnings, { clef: deps.clef, qwen: deps.qwen }, checkSignal, knowledge ? { knowledge } : {});
+    const checked = await log.time("checkMs", () =>
+      checkWarnings(state, prevWarnings, { clef: deps.clef, qwen: deps.qwen }, checkSignal, knowledge ? { knowledge } : {}),
+    );
+    log.set({ exposedJudged: checked.exposed.judged, exposedFailed: checked.exposed.failed, exposedPending: checked.exposed.pending });
     // 점검 중 중단·시간 초과면 버전·메타·done 모두 중단됨으로 따른다.
     if (status === "complete" && signal.aborted) {
       status = "aborted";
       if (timeout.aborted && !args.signal.aborted) emit({ t: "error", message: TIMEOUT_MESSAGE });
     }
-    state = { ...state, warnings: checked.warnings };
+    // DB 노출 판정 지문도 상태에 넣어 버전과 함께 저장한다. 비었으면 필드를 뺀다.
+    const { exposedChecks: _old, ...rest } = state;
+    state = { ...rest, warnings: checked.warnings, ...(Object.keys(checked.exposedChecks).length ? { exposedChecks: checked.exposedChecks } : {}) };
     fresh = checked.fresh;
     // 주의 칩: 새 경고만 세면 그대로 남은 경고·해결한 경고가 안 보인다. 화면 경고(무시 제외) 전후로 센다.
     const delta = warningDelta(turnStartState, state, knowledge ?? undefined);
     if (delta.fresh > 0 || delta.resolved > 0) warningCounts = delta;
-    // 이력 한 줄: 사용자 요청 글(노드 참조는 이름으로) · 증감. 되묻기에 답한 차례면 처음 요청 글이다.
-    const v = await createVersion(diagramId, state, {
-      source: "ai",
-      status: status === "complete" ? "complete" : "aborted",
-      messageId: userMsg.id,
-      summary: turnVersionSummary(clean, turnStartState, state),
-    });
-    version = v.number;
-  }
-  // 망연계가 끼어든 연결을 지나던 흐름 단계를 둘로 나눈다. AI 흐름 명령보다 먼저 한다. 실패해도 차례는 마친다.
-  if (splits.length > 0) {
-    try {
-      await rewriteFlows(diagramId, (f) => {
-        const next = splitFlowSteps(f, splits);
-        return next && next.steps.length <= FLOW_LIMITS.steps ? next : null;
-      });
-    } catch (err) {
-      console.error("chat split flow steps failed", err);
-    }
-  }
-  // 흐름은 차례가 끝난 상태로 검사해 저장한다(같은 차례에 만든 연결도 가리킬 수 있다). 거절은 건너뜀으로 알린다.
-  if (pendingFlowOps.length > 0) {
-    // 저장이 실패해도 차례는 끝까지 마친다(버전·응답 메시지·done). 흐름 저장 실패는 건너뜀 하나로 알린다.
-    try {
-      const r = await applyFlowOps(diagramId, state, pendingFlowOps, "ai");
-      flowsSaved = r.saved;
-      for (const rej of r.rejected) skip(`적용할 수 없는 흐름(${rej.id}) ${rej.reason}`, skipKey("flow", "", rej.reason));
-    } catch (err) {
-      console.error("chat apply flows failed", err);
-      skip("흐름을 저장하지 못했어요", skipKey("flow", "", "db"));
-    }
   }
 
-  const skipped = tally.total();
-  // 왜 건너뛰었는지 서버 로그에 한 줄로 남긴다(사용자 글·키는 넣지 않는다).
-  if (skipped > 0) console.info("[chat] skipped", { diagramId, counts: tally.counts() });
-  if (plainLines > 0) console.info("[chat] plain text shown as say", { diagramId, lines: plainLines });
-  const missing = computeMissing(state, knowledge ?? undefined).count;
-  const content = [...says, ...(answer ? [answer] : [])].join("\n");
-  const meta: MessageMeta = {
-    ...(intent ? { intent } : {}),
-    applied,
-    changed,
-    skipped,
-    version,
-    status,
-    says,
-    ...(forks.length > 0 ? { clarify: { questions: forks, text: args.text } } : {}),
-    ...(flowsSaved > 0 ? { flows: flowsSaved } : {}),
-    ...(changed + assumed > 0 && missing > 0 ? { missing } : {}),
-    ...(fresh.length > 0 ? { warnings: fresh } : {}),
-    ...(warningCounts ? { warningCounts } : {}),
-    ...(turnCommands ? { commands: turnCommands.slice(0, REPLAY_COMMANDS_MAX) } : {}),
-    ...counts(),
+  // 차례 끝 저장(버전·흐름·응답 메시지)은 트랜잭션 하나로 묶는다. 다 되거나 하나도 안 된다.
+  // 차례 시작 때 읽은 최신 번호와 지금 번호가 다르면(차례 도중 다른 쓰기가 버전을 만들었다) StaleVersionError 로 통째로 버린다.
+  const startNumber = latest?.number ?? 0;
+  const versionStatus = status === "complete" ? "complete" : "aborted";
+  const finalFields = (r: { version: number | null; skipped: number }) => {
+    const skipCounts = tally.counts();
+    return {
+      applied,
+      changed,
+      skipped: r.skipped,
+      flowsSaved,
+      ...(Object.keys(skipCounts).length > 0 ? { skipCounts } : {}),
+      version: r.version,
+      ...counts(),
+    };
   };
-  const assistant = await createMessage(diagramId, "assistant", content, meta, sessionId);
+  let saved: { version: number | null; skipped: number; missing: number; assistantId: string };
+  try {
+    saved = await log.time("saveMs", () =>
+      db.transaction(async (tx) => {
+        let version: number | null = null;
+        if (changed + assumed > 0) {
+          // 이력 한 줄: 사용자 요청 글(노드 참조는 이름으로) · 증감. 되묻기에 답한 차례면 처음 요청 글이다.
+          const v = await createVersion(diagramId, state, {
+            source: "ai",
+            status: versionStatus,
+            messageId: userMsg.id,
+            summary: turnVersionSummary(clean, turnStartState, state),
+            tx,
+            expectedLatest: startNumber,
+          });
+          version = v.number;
+        } else if (pendingFlowOps.length > 0) {
+          // 구성은 그대로이고 흐름만 바꾼 차례: 버전을 만들지 않지만 흐름을 저장하기 전에 같은 확인을 한다.
+          await lockLatestNumber(tx, diagramId, startNumber);
+        }
+        // 망연계가 끼어든 연결을 지나던 흐름 단계를 둘로 나눈다. AI 흐름 명령보다 먼저 한다. 실패해도 차례는 마친다.
+        // 실패해도 이어 가야 하므로 savepoint 안에서 한다(Postgres 는 문장 하나가 실패하면 트랜잭션 전체를 막는다).
+        if (splits.length > 0) {
+          try {
+            await tx.transaction((sp) =>
+              rewriteFlows(
+                diagramId,
+                (f) => {
+                  const next = splitFlowSteps(f, splits);
+                  return next && next.steps.length <= FLOW_LIMITS.steps ? next : null;
+                },
+                { tx: sp },
+              ),
+            );
+          } catch (err) {
+            console.error("chat split flow steps failed", err);
+          }
+        }
+        // 흐름은 차례가 끝난 상태로 검사해 저장한다(같은 차례에 만든 연결도 가리킬 수 있다). 거절은 건너뜀으로 알린다.
+        if (pendingFlowOps.length > 0) {
+          // 저장이 실패해도 차례는 끝까지 마친다(버전·응답 메시지·done). 흐름 저장 실패는 건너뜀 하나로 알린다. 이것도 savepoint 안에서 한다.
+          try {
+            const r = await tx.transaction((sp) => applyFlowOps(diagramId, state, pendingFlowOps, "ai", { tx: sp }));
+            flowsSaved = r.saved;
+            for (const rej of r.rejected) skip(`적용할 수 없는 흐름(${rej.id}) ${rej.reason}`, skipKey("flow", "", rej.reason));
+          } catch (err) {
+            console.error("chat apply flows failed", err);
+            skip("흐름을 저장하지 못했어요", skipKey("flow", "", "db"));
+          }
+        }
+
+        // 건너뜀 수는 흐름 거절까지 들어간 뒤에 센다.
+        const skipped = tally.total();
+        const missing = computeMissing(state, knowledge ?? undefined).count;
+        const content = [...says, ...(answer ? [answer] : [])].join("\n");
+        const meta: MessageMeta = {
+          ...(intent ? { intent } : {}),
+          applied,
+          changed,
+          skipped,
+          version,
+          status,
+          says,
+          ...(forks.length > 0 ? { clarify: { questions: forks, text: args.text } } : {}),
+          ...(flowsSaved > 0 ? { flows: flowsSaved } : {}),
+          ...(changed + assumed > 0 && missing > 0 ? { missing } : {}),
+          ...(fresh.length > 0 ? { warnings: fresh } : {}),
+          ...(warningCounts ? { warningCounts } : {}),
+          ...(turnCommands ? { commands: turnCommands.slice(0, REPLAY_COMMANDS_MAX) } : {}),
+          ...counts(),
+        };
+        const assistant = await createMessage(diagramId, "assistant", content, meta, sessionId, tx);
+        return { version, skipped, missing, assistantId: assistant.id };
+      }),
+    );
+  } catch (err) {
+    // 그 밖의 오류(DB 끊김·메시지 저장 실패 등)는 그대로 올린다. 라우트가 오류 이벤트를 보내고 기록은 error 로 남는다.
+    if (!(err instanceof StaleVersionError)) throw err;
+    // 트랜잭션은 통째로 되돌아갔다(버전·흐름·응답 메시지 모두 없음). 트랜잭션 밖에서 안내 메시지 하나만 남긴다.
+    flowsSaved = 0;
+    const skipped = tally.total();
+    const missing = computeMissing(state, knowledge ?? undefined).count;
+    log.set({ ...finalFields({ version: null, skipped }), status: "stale", error: errorText(err) });
+    const notice = await createMessage(
+      diagramId,
+      "assistant",
+      STALE_TURN_MESSAGE,
+      { ...(intent ? { intent } : {}), applied, changed, skipped, version: null, status: "error", says: [STALE_TURN_MESSAGE], ...counts() },
+      sessionId,
+    );
+    // 화면은 done 을 받으면 서버의 최신 상태를 다시 읽어, 그렸던 명령이 끼어든 쓰기의 상태로 바뀐다.
+    emit({ t: "error", message: STALE_TURN_MESSAGE });
+    emit(doneEvent({ version: null, status: "aborted", applied, changed, skipped, missing, ...counts(), assistantMessageId: notice.id }));
+    return;
+  }
+
+  const { version, skipped, missing } = saved;
+  log.set({ ...finalFields(saved), status: endStatus(status, args.signal, timeout) });
   if (fresh.length > 0) emit({ t: "warnings", items: fresh });
   emit(
     doneEvent({
@@ -572,7 +674,7 @@ async function lockedTurn(args: TurnArgs, sessionId: string | null, followUp: bo
       missing,
       ...counts(),
       ...(warningCounts ? { warningCounts } : {}),
-      assistantMessageId: assistant.id,
+      assistantMessageId: saved.assistantId,
     }),
   );
 }

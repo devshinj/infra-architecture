@@ -3,12 +3,20 @@
 # 저장소 맨 위 docker-compose.yml 은 개발용이다.
 name: infrasketch
 
+# 컨테이너 로그는 서비스마다 최대 50MB(10MB × 5개)까지만 둔다. 넘으면 오래된 것부터 지운다.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 x-db-env: &db-env
   # 비밀번호는 주소에 그대로 들어간다. 영문·숫자만 쓴다(openssl rand -hex 24).
   DATABASE_URL: postgres://infrasketch:${POSTGRES_PASSWORD:?deploy/.env 에 POSTGRES_PASSWORD 를 넣어 주세요}@db:5432/infrasketch
 
 services:
   db:
+    logging: *logging
     image: postgres:16
     restart: unless-stopped
     environment:
@@ -25,6 +33,7 @@ services:
       retries: 10
 
   app:
+    logging: *logging
     build:
       context: ..
       target: runner
@@ -48,6 +57,7 @@ services:
       start_period: 30s
 
   caddy:
+    logging: *logging
     image: caddy:2
     restart: unless-stopped
     ports:
@@ -64,6 +74,7 @@ services:
       - app
 
   backup:
+    logging: *logging
     image: postgres:16
     restart: unless-stopped
     entrypoint: ["sh", "/backup.sh"]
@@ -91,6 +102,7 @@ services:
 
   # 마이그레이션·일회성 스크립트. 늘 떠 있지 않고 docker compose run --rm tools [명령] 으로만 쓴다.
   tools:
+    logging: *logging
     build:
       context: ..
       target: tools

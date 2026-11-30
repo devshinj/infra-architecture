@@ -42,6 +42,8 @@ export interface DiagramState {
   assumptions: Record<string, Assumption>;
   warnings?: Warning[];
   ignoredWarnings?: string[];
+  /** 노드 id → 마지막으로 DB 노출 판정에 성공한 입력의 지문. 대화 차례만 고치고, 지문이 같은 노드는 다시 판정하지 않는다. */
+  exposedChecks?: Record<string, string>;
 }
 
 export const emptyState = (): DiagramState => ({ groups: {}, nodes: {}, edges: {}, assumptions: {} });

@@ -2,16 +2,19 @@ import { computeMissing } from "@/domain/missing";
 import type { DiagramState } from "@/domain/types";
 import type { Intent } from "@/server/llm/clef";
 import { cachedNodeExplanation } from "@/server/explain";
+import { failReason, logGaveUp } from "@/server/llm/failReason";
 import { createThinkStripper } from "@/server/llm/think";
 import { matchUserTerms } from "@/server/glossary";
 import { getNetworkKnowledge } from "@/server/network";
 import { getOwnedDiagram, NotFoundError, ValidationError } from "@/server/projects";
+import { writeTurnLog } from "@/server/turnLogs";
 import { getLatestState } from "@/server/versions";
 
 import { NODE_GONE_MESSAGE, SESSION_GONE_MESSAGE, sessionPayload, type ChatEvent, type MessageMeta } from "./events";
 import { resolveIntent } from "./intent";
 import { USER_TURN_LOCK_WAIT_MS, withDiagramLock } from "./lock";
 import { withUserTurnSlot } from "./userTurns";
+import { endStatus, startTurnLog, type TurnRecorder } from "./turnLog";
 import { createMessage, listMessages } from "./messages";
 import {
   AI_UNAVAILABLE_MESSAGE,
@@ -53,39 +56,51 @@ const labelOf = (state: DiagramState, nodeId: string) => state.nodes[nodeId]?.la
  * 남의 구성도·세션은 NotFoundError, 세션의 노드와 nodeId 가 다르면 ValidationError 를 던진다.
  */
 export async function runAskTurn(args: AskArgs, deps: ChatDeps): Promise<AskTurnResult> {
-  await getOwnedDiagram(args.userId, args.diagramId);
-  let session: SessionRow | null = null;
-  if (args.sessionId !== null) {
-    session = await getSession(args.diagramId, args.sessionId);
-    if (!session) throw new NotFoundError();
-    // 구성도 대화 세션은 /chat 으로만 이어 간다.
-    if (session.kind !== "node" || session.nodeId !== args.nodeId) throw new ValidationError("세션의 노드와 맞지 않아요");
-  }
-  const emit = guardEmit(args.emit, "ask");
-  const gone = (): AskTurnResult => {
-    emit({ t: "error", message: NODE_GONE_MESSAGE });
-    return { status: "gone" };
-  };
-  // 잠금 전에 노드를 확인해 없으면 세션을 만들지 않는다.
-  if (!hasNode((await getLatestState(args.diagramId))?.state, args.nodeId)) return gone();
+  // 차례가 어떻게 끝나든(거절·바쁨·예외 포함) 기록 한 줄을 남긴다. 기록은 실패해도 던지지 않는다.
+  const log = startTurnLog("ask", args.userId, args.diagramId);
+  try {
+    await getOwnedDiagram(args.userId, args.diagramId);
+    let session: SessionRow | null = null;
+    if (args.sessionId !== null) {
+      session = await getSession(args.diagramId, args.sessionId);
+      if (!session) throw new NotFoundError();
+      // 구성도 대화 세션은 /chat 으로만 이어 간다.
+      if (session.kind !== "node" || session.nodeId !== args.nodeId) throw new ValidationError("세션의 노드와 맞지 않아요");
+    }
+    const emit = guardEmit(args.emit, "ask");
+    const gone = (): AskTurnResult => {
+      log.set({ status: "rejected", rejectReason: "node_gone" });
+      emit({ t: "error", message: NODE_GONE_MESSAGE });
+      return { status: "gone" };
+    };
+    // 잠금 전에 노드를 확인해 없으면 세션을 만들지 않는다.
+    if (!hasNode((await getLatestState(args.diagramId))?.state, args.nodeId)) return gone();
 
-  // 계정의 동시 차례 자리를 먼저 잡는다(구성도 대화와 같은 한도).
-  const slot = await withUserTurnSlot(args.userId, () =>
-    withDiagramLock(args.diagramId, () => lockedAsk({ ...args, emit }, session, deps), { waitMs: USER_TURN_LOCK_WAIT_MS }),
-  );
-  const locked = slot.ok ? slot.value : slot;
-  if (!locked.ok) {
-    emit({ t: "error", message: BUSY_MESSAGE });
-    return { status: "busy" };
+    // 계정의 동시 차례 자리를 먼저 잡는다(구성도 대화와 같은 한도).
+    const slot = await withUserTurnSlot(args.userId, () =>
+      withDiagramLock(args.diagramId, () => lockedAsk({ ...args, emit }, session, deps, log), { waitMs: USER_TURN_LOCK_WAIT_MS }),
+    );
+    const locked = slot.ok ? slot.value : slot;
+    if (!locked.ok) {
+      log.set({ status: "busy" });
+      emit({ t: "error", message: BUSY_MESSAGE });
+      return { status: "busy" };
+    }
+    if (locked.value === "session_gone") {
+      log.set({ status: "session_gone" });
+      emit({ t: "error", message: SESSION_GONE_MESSAGE });
+      return { status: "session_gone" };
+    }
+    return locked.value === "gone" ? gone() : { status: "ok" };
+  } catch (err) {
+    if (!log.reject(err)) log.fail(err);
+    throw err;
+  } finally {
+    await writeTurnLog(log);
   }
-  if (locked.value === "session_gone") {
-    emit({ t: "error", message: SESSION_GONE_MESSAGE });
-    return { status: "session_gone" };
-  }
-  return locked.value === "gone" ? gone() : { status: "ok" };
 }
 
-async function lockedAsk(args: AskArgs, existing: SessionRow | null, deps: ChatDeps): Promise<"ok" | "gone" | "session_gone"> {
+async function lockedAsk(args: AskArgs, existing: SessionRow | null, deps: ChatDeps, log: TurnRecorder): Promise<"ok" | "gone" | "session_gone"> {
   const { diagramId, nodeId, emit } = args;
 
   // 잠금을 기다리는 사이 세션이 지워졌을 수 있다(삭제도 같은 잠금을 쓴다). 그러면 아무것도 쓰지 않는다.
@@ -103,7 +118,7 @@ async function lockedAsk(args: AskArgs, existing: SessionRow | null, deps: ChatD
   const sessionId = session.id;
   // 예상치 못한 예외로 끝나도 세션 순서(최근 이어감)는 갱신한다.
   try {
-    return await askInSession(args, state, sessionId, existing !== null, deps);
+    return await askInSession(args, state, sessionId, existing !== null, deps, log);
   } finally {
     await touchSession(sessionId).catch((err) => console.error("ask touch session failed", err));
   }
@@ -115,6 +130,7 @@ async function askInSession(
   sessionId: string,
   followUp: boolean,
   deps: ChatDeps,
+  log: TurnRecorder,
 ): Promise<"ok"> {
   const { diagramId, nodeId, emit } = args;
   const { signal, timeout } = turnSignals(args.signal, deps);
@@ -127,6 +143,7 @@ async function askInSession(
   const userMsg = await createMessage(diagramId, "user", args.text, {}, sessionId);
 
   const counts = { nodes: Object.keys(state.nodes).length, edges: Object.keys(state.edges).length };
+  log.set({ ...counts, version: null });
   // 빠진 정보 수는 화면 체크리스트와 같게 망 지식으로 센다. 못 읽으면 지식 없이 센다.
   const knowledge = await getNetworkKnowledge(args.userId).catch((err) => {
     console.error("ask network knowledge failed", err);
@@ -149,17 +166,20 @@ async function askInSession(
     emit({ t: "start", messageId: userMsg.id, intent: null });
     emit({ t: "error", message: AI_UNAVAILABLE_MESSAGE });
     emit(done("complete", ""));
+    log.set({ route: "none", status: "ai_unavailable" });
     return "ok";
   }
 
   // Clef 가 실패하거나 확신이 낮으면 질문으로 친다.
-  const intent: Intent | null = await resolveIntent(args.text, async () => {
+  const intent: Intent | null = await log.time("classifyMs", () => resolveIntent(args.text, async () => {
     try {
       return await deps.clef.classifyIntent(args.text, { lastAssistant, openItems: [] }, signal);
-    } catch {
+    } catch (err) {
+      logGaveUp("ask-intent", { stage: "classify", reason: failReason(err, signal), diagramId });
       return null;
     }
-  });
+  }));
+  log.set({ intent });
   emit({ t: "start", messageId: userMsg.id, intent });
 
   if (intent === "structure_change") {
@@ -169,6 +189,7 @@ async function askInSession(
     const meta: MessageMeta = { intent, handoff: true, handoffText: args.text, says: [HANDOFF_REPLY] };
     const assistant = await createMessage(diagramId, "assistant", HANDOFF_REPLY, meta, sessionId);
     emit(done("complete", assistant.id));
+    log.set({ route: "answer", status: "complete" });
     return "ok";
   }
 
@@ -198,18 +219,22 @@ async function askInSession(
     shown += text;
     emit({ t: "answer", delta: text });
   });
-  try {
-    await deps.qwen.streamCompletion(messages, {
-      signal,
-      onDelta(delta) {
-        if (!signal.aborted) stripper.push(delta);
-      },
-    });
-    if (signal.aborted) throw new DOMException("The operation was aborted.", "AbortError");
-    stripper.end();
-  } catch (err) {
-    status = streamFailure(err, { outer: args.signal, signal, timeout }, emit, "ask");
-  }
+  const qwen = deps.qwen;
+  await log.time("modelMs", async () => {
+    try {
+      await qwen.streamCompletion(messages, {
+        signal,
+        onDelta(delta) {
+          if (!signal.aborted) stripper.push(delta);
+        },
+      });
+      if (signal.aborted) throw new DOMException("The operation was aborted.", "AbortError");
+      stripper.end();
+    } catch (err) {
+      status = streamFailure(err, { outer: args.signal, signal, timeout }, emit, "ask");
+      if (status === "error") log.set({ error: failReason(err, args.signal) });
+    }
+  });
 
   const meta: MessageMeta = {
     ...(intent ? { intent } : {}),
@@ -223,5 +248,6 @@ async function askInSession(
   };
   const assistant = await createMessage(diagramId, "assistant", shown.trim(), meta, sessionId);
   emit(done(status === "complete" ? "complete" : "aborted", assistant.id));
+  log.set({ route: "answer", status: endStatus(status, args.signal, timeout) });
   return "ok";
 }

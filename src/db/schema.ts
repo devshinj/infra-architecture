@@ -6,6 +6,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  real,
   text,
   timestamp,
   unique,
@@ -19,6 +20,7 @@ import type { Flow } from "@/domain/flows";
 import type { GuideEnv } from "@/domain/guides/types";
 import type { DiagramState } from "@/domain/types";
 import type { MessageMeta } from "@/server/chat/events";
+import type { RejectReason, TurnKind, TurnRoute, TurnStatus } from "@/server/chat/turnLog";
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 
@@ -302,3 +304,49 @@ export const guideRuns = pgTable("guide_runs", {
   createdAt: createdAt(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * 대화·질문 차례마다 한 줄. 사용자 글·AI 답 글·노드 이름은 넣지 않는다. 90일이 지나면 지운다(src/server/turnLogs.ts).
+ * 구성도를 지워도 기록은 남기고(set null), 계정을 지우면 함께 지운다.
+ */
+export const turnLogs = pgTable(
+  "turn_logs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    createdAt: createdAt(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    diagramId: uuid("diagram_id").references(() => diagrams.id, { onDelete: "set null" }),
+    rejectReason: text("reject_reason").$type<RejectReason>(),
+    kind: text("kind").$type<TurnKind>().notNull(),
+    route: text("route").$type<TurnRoute>().notNull(),
+    status: text("status").$type<TurnStatus>().notNull(),
+    intent: text("intent"),
+    clefIntent: text("clef_intent"),
+    clefConfidence: real("clef_confidence"),
+    clefWhy: text("clef_why"),
+    classifyMs: integer("classify_ms"),
+    modelMs: integer("model_ms"),
+    checkMs: integer("check_ms"),
+    saveMs: integer("save_ms"),
+    totalMs: integer("total_ms").notNull(),
+    applied: integer("applied"),
+    changed: integer("changed"),
+    skipped: integer("skipped"),
+    flowsSaved: integer("flows_saved"),
+    continuations: integer("continuations"),
+    retried: boolean("retried"),
+    plainLines: integer("plain_lines"),
+    skipCounts: jsonb("skip_counts").$type<Record<string, number>>(),
+    exposedJudged: integer("exposed_judged"),
+    exposedFailed: integer("exposed_failed"),
+    exposedPending: integer("exposed_pending"),
+    version: integer("version"),
+    nodes: integer("nodes"),
+    edges: integer("edges"),
+    error: text("error"),
+  },
+  (t) => [
+    index("turn_logs_created_at_idx").on(t.createdAt),
+    index("turn_logs_user_created_idx").on(t.userId, t.createdAt),
+  ],
+);

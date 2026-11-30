@@ -12,6 +12,7 @@ import { BACKGROUND_WAIT_MS, withBackgroundSlot } from "@/server/chat/userTurns"
 import { buildFlowSuggestMessages } from "@/server/chat/prompt";
 import { applyFlowOps, FLOW_BUSY_MESSAGE } from "@/server/flows";
 import { createJsonlParser } from "@/server/llm/jsonl";
+import { failReason, logGaveUp } from "@/server/llm/failReason";
 import type { ChatMessage, QwenClient } from "@/server/llm/qwen";
 import { isLearning, LEARNING_LOCKED_MESSAGE } from "@/server/guide/runs";
 import { getOwnedDiagram } from "@/server/projects";
@@ -108,7 +109,8 @@ async function complete(qwen: QwenClient, messages: ChatMessage[], signal?: Abor
       },
     });
     return r.text || streamed;
-  } catch {
+  } catch (err) {
+    logGaveUp("flow-suggest", { stage: "complete", reason: failReason(err, signal) });
     return null;
   }
 }
@@ -189,7 +191,10 @@ export async function suggestFlows(
       for (let attempt = 0; attempt < ATTEMPTS && found.length === 0; attempt++) {
         if (opts.signal?.aborted) break;
         const out = await complete(qwen, messages, opts.signal);
-        if (out !== null) found = pickFlows(out, state, taken);
+        if (out !== null) {
+          found = pickFlows(out, state, taken);
+          if (found.length === 0) logGaveUp("flow-suggest", { stage: "parse", reason: "unreadable" });
+        }
       }
       return found;
     },

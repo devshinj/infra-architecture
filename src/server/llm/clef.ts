@@ -1,3 +1,5 @@
+import { failReason, logGaveUp } from "@/server/llm/failReason";
+
 export type Intent = "structure_change" | "question" | "missing_info_answer" | "history" | "layout" | "other";
 
 export interface ClefAnswer {
@@ -141,6 +143,14 @@ class ClefHttpError extends Error {
   }
 }
 
+/** 연결 오류·타임아웃을 감싼 오류. failReason 이 `error ClefConnectionError` 로 구분하게 이름을 붙인다. */
+class ClefConnectionError extends Error {
+  override name = "ClefConnectionError";
+  constructor() {
+    super("Clef request failed (connection error or timeout)");
+  }
+}
+
 export function createClefClient(
   cfg: { url: string; key: string; maxConcurrency: number } | null,
   deps: {
@@ -247,11 +257,11 @@ export function createClefClient(
             else throw e;
             failure = e;
           } else if (opts.retryOn429Only) {
-            throw new Error("Clef request failed (connection error or timeout)");
+            throw new ClefConnectionError();
           } else {
             // 연결 오류·타임아웃은 503 과 같게 취급한다. 원인 메시지는 주소를 담을 수 있어 버린다.
             delay = restartDelay;
-            failure = new Error("Clef request failed (connection error or timeout)");
+            failure = new ClefConnectionError();
           }
         }
         if (retry >= opts.maxRetries) throw failure;
@@ -308,7 +318,8 @@ export function createClefClient(
       const conf = Number(a.confidence);
       if (!Number.isFinite(conf)) return null;
       return { intent: a.choice as Intent, confidence: Math.min(1, Math.max(0, conf)) };
-    } catch {
+    } catch (err) {
+      logGaveUp("clef-intent", { stage: "classify", reason: failReason(err, signal) });
       return null;
     }
   }

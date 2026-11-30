@@ -237,8 +237,9 @@ async function lockedApply(input: McpApplyInput, url: string): Promise<McpApplyR
   };
   if (result.dryRun || (!touched && flowOps.length === 0)) return result;
 
-  // 잠금 없이 버전을 만드는 브라우저 쓰기(되돌리기·가정 확인 등)가 검사 뒤에 끼어들 수 있다.
-  // 구성을 바꾸는 호출은 저장 트랜잭션 안에서 번호를 잠그고 다시 확인해, 바뀌었으면 되감고 stale 로 돌려준다.
+  // 지금은 모든 버전 쓰기가 withDiagramLock 을 거치므로 검사 뒤에 다른 쓰기가 끼어들지 않는다.
+  // 그래도 잠금 연결이 끊겨 잠금이 풀리면 끼어들 수 있어, 구성을 바꾸는 호출은 저장 트랜잭션 안에서 번호를 잠그고 다시 확인한다(보험).
+  // 바뀌었으면 되감고 stale 로 돌려준다.
   // 흐름만 바꾸는 호출은 버전을 만들지 않고 base_version 도 보지 않으니 다시 확인하지 않는다.
   try {
     await db.transaction((tx) => saveInTx(tx));
@@ -284,7 +285,7 @@ export async function restoreMcpVersion(input: {
     if (!state) return { ok: false, kind: "not_found", message: `버전 ${input.number} 이(가) 없어요. list_versions 로 번호를 확인해 주세요.` };
     let v: { number: number };
     try {
-      // 저장하는 순간 번호를 잠그고 다시 확인한다(잠금 없이 버전을 만드는 브라우저 쓰기가 끼어들 수 있다).
+      // 저장하는 순간 번호를 잠그고 다시 확인한다(잠금 연결이 끊겨 잠금이 풀린 경우를 막는 보험).
       v = await createVersion(input.diagramId, state, { source: "restore", restoredFrom: input.number, via: "mcp", expectedLatest: input.baseVersion });
     } catch (err) {
       if (err instanceof StaleVersionError) return { ok: false, kind: "stale", message: staleMessage(err.latest), latestVersion: err.latest };

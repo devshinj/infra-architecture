@@ -32,8 +32,9 @@ describe("applyCommand", () => {
   });
 
   test("edge default id gets numeric suffix on collision, endpoints may be groups", () => {
-    let s = applyCommand(base(), { op: "add_edge", from: "was-1", to: "db", edge_kind: "request" }).state;
-    s = applyCommand(s, { op: "add_edge", from: "was-1", to: "db", edge_kind: "request" }).state;
+    // 같은 연결(종류·이름까지 같은 것)은 이제 거절되므로, 이름을 달리해 접미사만 확인한다.
+    let s = applyCommand(base(), { op: "add_edge", from: "was-1", to: "db", edge_kind: "request", label: "A" }).state;
+    s = applyCommand(s, { op: "add_edge", from: "was-1", to: "db", edge_kind: "request", label: "B" }).state;
     s = applyCommand(s, { op: "add_edge", from: "was-1", to: "vpc", edge_kind: "request" }).state;
     expect(Object.keys(s.edges)).toEqual(["e-was-1-db", "e-was-1-db-2", "e-was-1-db-3", "e-was-1-vpc"]);
   });
@@ -242,5 +243,56 @@ describe("망 종류·망연계 추정 표시", () => {
     const b = applyCommand(a.state, { op: "set_link_guess", id: "lnk", guess: null });
     expect(b.ok && "guess" in b.state.nodes.lnk).toBe(false);
     expect(applyCommand(withZone(), { op: "set_link_guess", id: "nope", guess }).ok).toBe(false);
+  });
+});
+
+describe("add_edge duplicates", () => {
+  const two = () =>
+    applyCommands(emptyState(), [
+      { op: "add_group", id: "vpc", group_kind: "vpc", label: "VPC", parent: null },
+      { op: "add_node", id: "a", kind: "was", label: "A", parent: "vpc" },
+      { op: "add_node", id: "b", kind: "db_rdb", label: "B", parent: "vpc" },
+    ] as Command[]).state;
+
+  test("refuses an id-less edge identical to an existing one", () => {
+    let s = two();
+    s = applyCommand(s, { op: "add_edge", from: "a", to: "b", edge_kind: "request", label: "JDBC" }).state;
+    const r = applyCommand(s, { op: "add_edge", from: "a", to: "b", edge_kind: "request", label: "JDBC" });
+    expect(r).toMatchObject({ ok: false, error: "duplicate" });
+    expect(r.state).toBe(s);
+    expect(Object.keys(r.state.edges)).toHaveLength(1);
+  });
+
+  test("treats missing label and empty label as the same", () => {
+    let s = two();
+    s = applyCommand(s, { op: "add_edge", from: "a", to: "b", edge_kind: "request" }).state;
+    const r = applyCommand(s, { op: "add_edge", from: "a", to: "b", edge_kind: "request", label: "" });
+    expect(r).toMatchObject({ ok: false, error: "duplicate" });
+  });
+
+  test("allows a different kind or label between the same nodes", () => {
+    let s = applyCommand(two(), { op: "add_edge", from: "a", to: "b", edge_kind: "request", label: "https" });
+    expect(s.ok).toBe(true);
+    s = applyCommand(s.state, { op: "add_edge", from: "a", to: "b", edge_kind: "request", label: "ssh" });
+    expect(s.ok && Object.keys(s.state.edges)).toEqual(["e-a-b", "e-a-b-2"]);
+
+    let k = applyCommand(two(), { op: "add_edge", from: "a", to: "b", edge_kind: "request", label: "A" });
+    expect(k.ok).toBe(true);
+    k = applyCommand(k.state, { op: "add_edge", from: "a", to: "b", edge_kind: "async", label: "A" });
+    expect(k.ok).toBe(true);
+  });
+
+  test("allows an identical edge when an id is given", () => {
+    let s = two();
+    s = applyCommand(s, { op: "add_edge", from: "a", to: "b", edge_kind: "request", label: "JDBC" }).state;
+    const r = applyCommand(s, { op: "add_edge", id: "e2", from: "a", to: "b", edge_kind: "request", label: "JDBC" });
+    expect(r.ok).toBe(true);
+  });
+
+  test("does not treat the reverse direction as the same", () => {
+    let s = applyCommand(two(), { op: "add_edge", from: "a", to: "b", edge_kind: "request" });
+    expect(s.ok).toBe(true);
+    s = applyCommand(s.state, { op: "add_edge", from: "b", to: "a", edge_kind: "request" });
+    expect(s.ok).toBe(true);
   });
 });

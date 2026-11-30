@@ -8,6 +8,9 @@ describe("skipKey", () => {
     expect(skipKey("apply", "add_node", "parent pair-was not found")).toBe("apply add_node parent … not found");
     expect(skipKey("apply", "add_group", "id was already exists")).toBe("apply add_group id … already exists");
   });
+  test("duplicate edge refusal keeps a readable key", () => {
+    expect(skipKey("apply", "add_edge", "duplicate")).toBe("apply add_edge duplicate");
+  });
   test("other kinds keep op and detail; long keys are capped", () => {
     expect(skipKey("invalid", "add_node", "sub: Invalid input: expected string, received null")).toBe(
       "invalid add_node sub: Invalid input: expected string, received null",

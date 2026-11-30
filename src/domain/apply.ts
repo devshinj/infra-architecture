@@ -67,6 +67,12 @@ export function applyCommand(state: DiagramState, cmd: Command, opts: ApplyOptio
       if (!endpointOk(state, cmd.to)) return fail(state, `endpoint ${cmd.to} not found`);
       let id = cmd.id;
       if (id === undefined) {
+        // id 를 안 받은 연결은 같은 연결(방향·종류·이름이 모두 같은 것)을 다시 만들지 않는다. 이름 없음과 빈 이름은 같다.
+        const name = cmd.label ?? "";
+        const dup = Object.values(state.edges).some(
+          (e) => e.from === cmd.from && e.to === cmd.to && e.edgeKind === cmd.edge_kind && (e.label ?? "") === name,
+        );
+        if (dup) return fail(state, "duplicate");
         id = freeEdgeId(state, cmd.from, cmd.to);
       } else if (idTaken(state, id)) {
         return fail(state, `id ${id} already exists`);
