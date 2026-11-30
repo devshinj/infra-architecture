@@ -32,7 +32,8 @@ import type { DiagramState } from "@/domain/types";
 import styles from "./app.module.css";
 import { Button } from "./Button";
 import { undoneVersions, type VersionRow } from "./HistoryPanel";
-import { ELSEWHERE_BUSY, type LlmHealth } from "./chat/ChatPanel";
+import { ELSEWHERE_BUSY } from "./chat/ChatPanel";
+import { useLlmHealth } from "./chat/useLlmHealth";
 import type { MentionInputHandle } from "./chat/MentionInput";
 import type { ChecklistDrafts, ChecklistExpanded, MissingChecklistProps } from "./chat/MissingChecklist";
 import { type ChatLine, type SendOptions, useChatTurn } from "./chat/useChatTurn";
@@ -725,25 +726,9 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
     body.focus();
   }, [skipPending, tab]);
 
-  // AI server health: once on mount, again whenever a new error line shows up. A failed fetch counts as down.
-  const [health, setHealth] = useState<LlmHealth | null>(null);
+  // AI server health: 마운트 때·새 오류 줄이 생길 때 확인하고, 안내 띠가 떠 있는 동안은 다시 확인한다.
   const errorLines = (chat.errors ?? 0) + chat.lines.filter((l) => l.kind === "error").length;
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      try {
-        const r = await fetch("/api/llm/health");
-        const j = (await r.json()) as Partial<LlmHealth>;
-        if (!r.ok || typeof j.qwen !== "string") throw new Error("bad health");
-        if (alive) setHealth({ qwen: j.qwen, clef: typeof j.clef === "string" ? j.clef : "down" });
-      } catch {
-        if (alive) setHealth({ qwen: "down", clef: "down" });
-      }
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [errorLines]);
+  const health = useLlmHealth(errorLines);
   /** 지금 구성도의 노드·영역 이름(질문 세션은 영역도 대상으로 받는다). 없으면 null(지워진 대상의 세션). */
   const labelOf = (nodeId: string) => current.state.nodes[nodeId]?.label ?? current.state.groups[nodeId]?.label ?? null;
   /** 차례 밖의 줄(가정 확정 실패 등)을 그 구성도 대화에 쌓는다. */
