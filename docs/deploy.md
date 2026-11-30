@@ -81,7 +81,7 @@ git pull
 1. 지금 앱 이미지를 `infrasketch-app:previous` 로 남깁니다.
 2. 앱·도구 이미지를 빌드합니다. 몇 분 걸리고, 그동안 지금 앱은 그대로 돕니다.
 3. 배포 전 백업을 한 번 뜹니다.
-4. 마이그레이션을 적용합니다(`drizzle-kit migrate`). 실패하면 여기서 멈추고 지금 앱은 그대로 돕니다.
+4. 마이그레이션을 적용합니다(`drizzle-kit migrate`). 실패하면 여기서 멈추고 지금 앱은 그대로 돕니다. 이번 배포에는 `0013`(차례 기록 표 `turn_logs` 추가)이 들어 있습니다.
 5. 앱을 새 이미지로 바꾸고 헬스체크가 통과할 때까지 최대 120초 기다립니다. 바꾸는 동안 몇 초 접속이 끊깁니다.
 
 배포하기 전에 `deploy/` 나 `Dockerfile` 이 바뀌었는지 `git log -p -- deploy Dockerfile` 로 확인하세요. `.env.example` 에 새 값이 생겼으면 `.env` 에도 넣습니다.
@@ -133,6 +133,23 @@ docker compose ps                         # 상태(헬스 포함)
 docker compose logs -f app                # 앱 로그. 재설정 링크([reset-link])와 시작 검사([env])도 여기
 docker compose restart app
 docker compose exec db psql -U infrasketch # DB 셸
+```
+
+컨테이너 로그는 서비스마다 최대 50MB(10MB × 5)까지만 남기고, 넘으면 오래된 것부터 지웁니다.
+
+## 차례 기록 보기
+
+대화 한 차례마다 `turn_logs` 에 한 줄이 쌓이고 90일이 지나면 지워집니다. 사용자 글·AI 답 글·노드 이름은 들어 있지 않습니다. 아래는 최근 7일 기준 조회 예시입니다.
+
+```bash
+# 종류(kind)·결과(status)별 차례 수
+docker compose exec db psql -U infrasketch -d infrasketch -c "select kind, status, count(*) from turn_logs where created_at > now() - interval '7 days' group by kind, status order by kind, status"
+
+# 단계별 걸린 시간 p90(ms)
+docker compose exec db psql -U infrasketch -d infrasketch -c "select percentile_cont(0.9) within group (order by classify_ms) as classify_p90, percentile_cont(0.9) within group (order by model_ms) as model_p90, percentile_cont(0.9) within group (order by check_ms) as check_p90, percentile_cont(0.9) within group (order by save_ms) as save_p90, percentile_cont(0.9) within group (order by total_ms) as total_p90 from turn_logs where created_at > now() - interval '7 days'"
+
+# 건너뛴 사유(skip_counts 키)별 합 상위 10개
+docker compose exec db psql -U infrasketch -d infrasketch -c "select e.key, sum(e.value::int) as total from turn_logs t, jsonb_each_text(t.skip_counts) e where t.created_at > now() - interval '7 days' group by e.key order by total desc limit 10"
 ```
 
 ## 설정 메모
