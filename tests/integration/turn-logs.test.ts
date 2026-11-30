@@ -39,12 +39,15 @@ describe("turn_logs", () => {
   });
 
   test("writeTurnLog swallows a foreign key failure", async () => {
-    vi.spyOn(console, "info").mockImplementation(() => {});
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
     const err = vi.spyOn(console, "error").mockImplementation(() => {});
     const { userId } = await makeOwnedDiagram();
     const rec = startTurnLog("chat", userId, randomUUID());
     await expect(writeTurnLog(rec)).resolves.toBeUndefined();
     expect(err).toHaveBeenCalledTimes(1);
+    // insert 가 실패해도 [turn] 줄은 남는다.
+    expect(info).toHaveBeenCalledTimes(1);
+    expect(info.mock.calls[0]![0]).toBe("[turn]");
     expect(await db.select().from(turnLogs).where(eq(turnLogs.userId, userId))).toHaveLength(0);
   });
 

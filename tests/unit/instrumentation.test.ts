@@ -33,4 +33,16 @@ describe("register", () => {
     expect(checkProductionEnv).toHaveBeenCalledTimes(check ? 1 : 0);
     expect(startBackgroundJobs).toHaveBeenCalledTimes(jobs ? 1 : 0);
   });
+
+  test("뒷일이 실패해도 register 는 끝나고 오류 한 줄만 남긴다", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    startBackgroundJobs.mockRejectedValueOnce(new Error("boom"));
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      await expect(register()).resolves.toBeUndefined();
+      expect(spy).toHaveBeenCalledTimes(1);
+    } finally {
+      spy.mockRestore();
+    }
+  });
 });

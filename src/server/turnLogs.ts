@@ -12,8 +12,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export async function writeTurnLog(rec: TurnRecorder): Promise<void> {
   try {
     const row = rec.row();
-    await db.insert(turnLogs).values(row);
+    // 기록 insert 가 실패해도 이 차례의 흔적이 로그에는 남도록 insert 보다 먼저 찍는다.
     console.info("[turn]", row);
+    await db.insert(turnLogs).values(row);
   } catch (err) {
     console.error("turn log insert failed", errorText(err));
   }

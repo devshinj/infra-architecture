@@ -8,6 +8,13 @@ export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs" && process.env.NEXT_PHASE !== "phase-production-build") {
     const { checkProductionEnv, startBackgroundJobs } = await import("./instrumentation-node");
     if (process.env.NODE_ENV === "production") checkProductionEnv();
-    if (process.env.NODE_ENV !== "test") await startBackgroundJobs();
+    if (process.env.NODE_ENV !== "test") {
+      // 뒷일은 없어도 서버는 돌아야 하므로 실패해도 켜기를 막지 않고 한 줄만 남긴다(위 운영 설정 검사는 그대로 켜기를 막는다).
+      try {
+        await startBackgroundJobs();
+      } catch (err) {
+        console.error("background jobs failed to start", err);
+      }
+    }
   }
 }

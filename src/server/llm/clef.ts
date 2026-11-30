@@ -143,6 +143,14 @@ class ClefHttpError extends Error {
   }
 }
 
+/** 연결 오류·타임아웃을 감싼 오류. failReason 이 `error ClefConnectionError` 로 구분하게 이름을 붙인다. */
+class ClefConnectionError extends Error {
+  override name = "ClefConnectionError";
+  constructor() {
+    super("Clef request failed (connection error or timeout)");
+  }
+}
+
 export function createClefClient(
   cfg: { url: string; key: string; maxConcurrency: number } | null,
   deps: {
@@ -249,11 +257,11 @@ export function createClefClient(
             else throw e;
             failure = e;
           } else if (opts.retryOn429Only) {
-            throw new Error("Clef request failed (connection error or timeout)");
+            throw new ClefConnectionError();
           } else {
             // 연결 오류·타임아웃은 503 과 같게 취급한다. 원인 메시지는 주소를 담을 수 있어 버린다.
             delay = restartDelay;
-            failure = new Error("Clef request failed (connection error or timeout)");
+            failure = new ClefConnectionError();
           }
         }
         if (retry >= opts.maxRetries) throw failure;

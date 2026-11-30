@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { createClefClient, INTENT_MIN_CONFIDENCE, noulProbability, scoreValue } from "@/server/llm/clef";
+import { failReason } from "@/server/llm/failReason";
 
 const cfg = { url: "http://clef.test", key: "k-secret", maxConcurrency: 2 };
 
@@ -164,6 +165,13 @@ describe("clef", () => {
     expect(ex.sleeps).toEqual([5000, 15000, 45000]);
     const to = setup([() => Promise.reject(new DOMException("t", "TimeoutError"))]);
     expect(await to.client.classifyIntent("a", {})).toBeNull();
+  });
+
+  test("connection failure surfaces a ClefConnectionError", async () => {
+    const { client } = setup([() => Promise.reject(new TypeError("fetch failed"))]);
+    const e = await client.decide("s", {}, undefined, { maxRetries: 0 }).catch((x) => x as Error);
+    expect(e.name).toBe("ClefConnectionError");
+    expect(failReason(e)).toBe("error ClefConnectionError");
   });
 
   test("error message never contains key or url", async () => {
