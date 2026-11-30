@@ -1,6 +1,6 @@
 ---
 title: "PageSkeleton.tsx"
-sidebar_position: 62
+sidebar_position: 58
 ---
 # PageSkeleton.tsx
 
@@ -35,11 +35,11 @@ sidebar_position: 62
 
 ## Relationships
 
-- [Shell.tsx](Shell.tsx.md) (4 shared connections)
+- [Shell.tsx](Shell.tsx.md) (5 shared connections)
 - [ChatPanel.tsx](ChatPanel.tsx.md) (3 shared connections)
 - [Explanation.tsx](Explanation.tsx.md) (3 shared connections)
-- [ref_react](ref_react.md) (2 shared connections)
 - [RightPanel.tsx](RightPanel.tsx.md) (2 shared connections)
+- [Sidebar.tsx](Sidebar.tsx.md) (1 shared connections)
 
 ## Source Files
 

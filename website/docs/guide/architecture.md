@@ -56,13 +56,30 @@ runChatTurn ── 계정당 동시 차례 2개 (세 번째는 잠금 연결을 
        └ 답변 경로: <think> 를 지운 글을 answer 이벤트로 흘림
   5. 적용된 명령이 있으면 먼저 비게 된 영역을 정리한다(settleTurn: pruneEmptyGroups)
      AI 가 `guess: true` 로 넣은 망연계마다 대신한 연결을 기록하고(`set_link_guess` cmd 이벤트)
-     그 뒤 경고를 점검하고(checking, 망 지식 포함) 새 버전을 만든다
-  6. 망연계가 끼어든 연결을 지나던 흐름 단계를 둘로 나누고(`rewriteFlows`),
-     모아 둔 흐름 명령을 차례가 끝난 상태로 검사해 흐름 저장소에 저장한다
-  7. 빠진 정보 수를 (망 지식으로 센 망 종류 줄을 포함해) 다시 계산하고 응답 메시지를 저장한 뒤
-     (구조 변경 경로였으면 이번에 적용한 명령을 메타 `commands` 에 함께 저장)
-     새 경고가 있으면 warnings 이벤트, 마지막으로 done 이벤트
+     그 뒤 경고를 점검한다(checking, 망 지식 포함)
+  6~7. 아래를 **트랜잭션 하나**로 저장한다(`db.transaction`)
+     새 버전(차례를 시작할 때의 최신 번호와 다르면 `StaleVersionError`, 흐름만 바꾼 차례도 `lockLatestNumber` 로 같은 확인)
+     → 망연계가 끼어든 연결을 지나던 흐름 단계를 둘로 나누고(`rewriteFlows`),
+       모아 둔 흐름 명령을 차례가 끝난 상태로 검사해 흐름 저장소에 저장한다
+       (두 흐름 저장은 savepoint(`tx.transaction`) 안에서 돌아, 실패해도 건너뜀으로 알리고 버전·응답은 남긴다)
+     → 빠진 정보 수를 (망 지식으로 센 망 종류 줄을 포함해) 다시 계산하고 응답 메시지를 저장한다
+       (구조 변경 경로였으면 이번에 적용한 명령을 메타 `commands` 에 함께 저장)
+     커밋된 뒤에야 새 경고가 있으면 warnings 이벤트, 마지막으로 done 이벤트
+     그사이 다른 곳이 새 버전을 만들었으면(stale) 아무것도 남기지 않고, 안내 메시지(`STALE_TURN_MESSAGE`) 하나만
+     트랜잭션 밖에서 저장한 뒤 error → done(`version: null`, `status: "aborted"`)을 보낸다. 브라우저는 done 뒤 늘 서버에서 다시 읽는다
+  끝. 결과와 상관없이 차례 기록 한 줄을 남긴다(아래 “차례 기록”)
 ```
+
+### 차례 기록
+
+대화 차례(`runChatTurn`)와 노드 질문 차례(`runAskTurn`)는 끝날 때마다 결과 한 줄을 `turn_logs` 표에 넣고, 같은 값을 서버 로그 `[turn]` 줄로 찍습니다(`server/chat/turnLog.ts` 의 기록 객체 `TurnRecorder`, `server/turnLogs.ts` 의 `writeTurnLog`). 로그 줄은 insert 보다 먼저 찍으므로 DB 저장이 실패해도 남고, insert 실패는 `console.error` 한 줄만 남길 뿐 차례를 깨지 않습니다.
+
+- 담는 것: 종류(`chat`/`ask`)·경로(`draw`·`answer`·`history`·`layout`·`clarify`·`guide`·`none`)·결과(`complete`·`aborted`·`timeout`·`error`·`stale`·`busy`·`ai_unavailable`·`session_gone`·`rejected`)와 거절 사유, 의도 판정(`intent`·Clef 판정·확신도·판정 없음 이유), 단계별 걸린 시간(분류·모델·점검·저장·전체), 이어 쓰기 수·다그침 재시도·적용/변경/건너뜀 수·이유별 건너뜀 수(`skip_counts`)·DB 노출 판정 수, 버전 번호와 노드·연결 수.
+- 담지 않는 것: 사용자 글·AI 답 글·노드·영역·연결 이름. 오류 글은 내부 오류만 이름과 메시지 앞 200자이고, Qwen 같은 외부 호출 오류는 `http 400`·`error TypeError` 처럼 이름·상태 코드만 남깁니다.
+- 잠금 전에 거절된 차례(남의 구성도 `not_found`, 학습 중 `learning`, 맞지 않는 세션 `not_diagram_session`, 사라진 노드 `node_gone`)도 `rejected` 로 남기고, 남의 구성도면 구성도 id 를 비웁니다.
+- 90일이 지난 줄은 서버가 켜질 때와 하루마다 지웁니다(`startTurnLogPurge`, `src/instrumentation.ts`). 운영에서 보는 조회 예시는 `docs/deploy.md` 의 「차례 기록 보기」에 있습니다.
+
+AI 보조 작업(설명·흐름 제안·의도 분류·경고 문구·DB 노출 판정)이 포기하면 `[<작업>] gave up` 줄에 단계와 원인(`timeout`·`aborted`·`http <코드>`·`unreadable`·`error <이름>`)을 남깁니다(`server/llm/failReason.ts`).
 
 ### 대화 기록 재생
 
@@ -122,6 +139,7 @@ runChatTurn ── 계정당 동시 차례 2개 (세 번째는 잠금 연결을 
 
 1. **코드 규칙** (`domain/warnings.ts` 의 `evaluateRules`): 공개 구역의 DB·캐시(`db_public`), 이중화 묶음 밖의 서버·DB·로드밸런서·DB 중계·캐시(`spof`), 외부에서 방화벽 없이 서버·DB 로 바로 오는 연결(`no_firewall`, 인그레스·배스천은 예외), 원본 DB 없는 캐시(`cache_without_db`), 서로 다른 망 사이를 방화벽·망연계·VPN 없이 바로 잇는 연결(`network_direct`), 연결이 하나도 없는 경유 노드(`unused_passthrough`: 방화벽·WAF·L4/L7 로드밸런서·API 게이트웨이·NAT·VPN·망연계·CDN, “…을(를) 지나는 연결이 없어 아무 통신도 거치지 않아요”) 여섯 가지입니다. 망 지식이 있으면 여기에 망연계 필요 예상(`link_expected`)과 보통 잇지 않는 구간(`link_unusual`) 두 가지가 더해집니다(`evaluateNetworkRules`, 위 “망 지식과 망연계 예상” 참고). 이중화 점검(`redundancyWarnings`)은 단일 장애 지점 종류(`SPOF_KINDS`: 웹 서버·WAS·앱 서버·RDB·NoSQL·L4/L7 로드밸런서·DB 중계·캐시) 노드를 보며, 상위 영역에 `cloud_region`·`vpc` 가 있으면 클라우드 규칙, 없으면 온프레미스 규칙으로 판정합니다(환경 가정은 자유 문장이라 쓰지 않습니다). **온프레미스**는 `redundancy_group`(VIP 묶음) 밖이면 `spof` 입니다. **클라우드**에서 관리형(`attrs.managed=yes`) 로드밸런서·컴퓨트·DB 중계(ALB·NLB·RDS Proxy 등)는 사업자가 여러 AZ 로 이중화하므로 보지 않고, 관리형 DB·캐시(RDS·Aurora·ElastiCache 등)는 `attrs.multi_az` 를 봐서 `no` 면 경고, 모르면 확인(`check`)인 `multi_az` 를 냅니다. 직접 운영하는 서버는 묶음 밖이면 `spof_cloud`(안내: 서로 다른 AZ 에 두고 Auto Scaling 그룹으로 묶기), 묶음 안이면 구성원의 `attrs.az` 가 2곳 이상인지 봐서 한 AZ 뿐이면 경고, 모르는 구성원이 있으면 확인인 `az_spread` 를 묶음당 하나(첫 구성원 노드에) 냅니다. 이 규칙들은 이중화 가정 값과 상관없이 켜지고, 사용자가 이중화 가정을 "이중화 없음"으로 **확정**(의도)했을 때만 모두 꺼집니다. `spof`·`spof_cloud` 문구는 이름이 끝 번호만 다른 같은 종류(`WAS #1`·`WAS #2`)가 따로 있으면 “…이(가) 이중화 묶음(VIP)에 들어 있지 않아 멈춰도 대신할 서버로 넘어가지 않아요.”(클라우드는 “같은 역할 서버 묶음”), 아니면 “…이(가) 1대뿐이라 멈추면 서비스도 멈춰요.”입니다. 이름이 다른 같은 종류(주문 DB·결제 DB)는 같은 역할로 세지 않습니다(이미 저장된 경고는 아래처럼 저장된 문구를 그대로 씁니다).
 2. **Clef 판정** (`db_exposed`): 코드 규칙에 걸리지 않은 저장소 노드(DB·캐시·검색·DB 중계·파일 저장소) 중 **최대 5개**를 Clef `noul` 질문으로 "외부에서 직접 접근될 수 있는가"를 묻습니다. Clef 응답의 실제 `noul` 칸(예: `{ type: "noul", noul: 0.97 }`)을 먼저 읽고, 없을 때만 예전 추정 모양을 봅니다. 확률 0.8 이상이면 경고(`warn`), 0.5 이상이면 확인(`check`)입니다. 이 단계는 대기열을 포함해 **3초 상한**이고 재시도하지 않습니다(다음 차례의 의도 분류가 밀리지 않게). 판정이 실패하거나 시간을 넘기거나 5개 밖에 있는 노드는 **이전 판정을 그대로 이어 갑니다**.
+   판정한 노드는 판정 입력(질문 + `describeTarget` 글)의 sha1 앞 16자를 버전 상태의 `exposedChecks` 에 지문으로 남기고, 다음 차례에는 **지문이 바뀐 노드와 처음 보는 노드만** 다시 판정합니다. 5개 가운데 2개는 처음 보는 노드 몫이라, 영역 이름을 바꿔 많은 노드의 지문이 한꺼번에 바뀌어도 새 노드가 계속 밀리지 않습니다(`pickExposedTargets`). 판정에 성공한 노드만(문턱 아래 포함) 지문을 남기고, 중단·시간 초과로 판정 없이 돈 차례는 지문을 그대로 둡니다. `exposedChecks` 가 없는 옛 버전은 모든 노드를 처음 보는 노드로 칩니다.
 3. **Qwen 문구**: 이번에 **새로 생긴 경고만**(`link_*`·`az_spread`·`multi_az` 는 정해진 문구라 뺌. `FIXED_TEXT_RULES` — 같은 id 로 확인↔경고가 바뀌거나 문구에 AZ 값이 들어가 지난 문구를 이어 쓰지도 않습니다) Qwen 한 번 호출로 쉬운 문구(80자 이내)를 받습니다. 상한은 **8초**이고, 받지 못한 경고는 규칙에 정해진 문구를 씁니다. 이미 있던 경고는 저장된 문구를 다시 씁니다.
 
 점검 결과는 버전 상태의 `warnings` 에 저장되고, 새 경고 중 사용자가 "의도된 구성"으로 무시하지 않은 것만 `warnings` 이벤트와 응답 메시지 메타로 알립니다. AI 단계가 실패해도 점검은 오류를 던지지 않습니다.
@@ -232,6 +250,8 @@ AI 는 구성도를 직접 그리지 않고 **작은 변경 명령**을 연달�
 | `set_link_guess` | 망연계 노드가 AI 추정이라는 표시와, 그 노드가 대신한 연결(`replaced`, 되돌릴 때 다시 그림)을 기록하거나 지웁니다. **서버만 만드는 명령**이라 AI 가 쓰면 건너뛰고, “바꾼 곳”에 세지 않습니다 |
 | `add_flow` / `update_flow` / `remove_flow` | 흐름 추가·수정·삭제. 구성 상태가 아니라 **흐름 저장소**에 적용하고, “바꾼 곳”에 세지 않습니다 |
 
+id 없는 `add_edge` 는 출발·도착·종류·이름(없음과 빈 이름은 같음)이 모두 같은 연결이 이미 있으면 `duplicate` 로 거절합니다(건너뜀 키 `apply add_edge duplicate`). id 를 준 연결과 반대 방향 연결은 막지 않습니다.
+
 `add_node` 에는 선택 칸 `guess`(망연계 노드를 추정으로 넣는다는 표시)가 있습니다. `add_edge`·`update_edge` 에는 선택 칸 `payload`(전달물: `api` | `file`)와 `direction`(방향: `one_way` | `two_way`)가 있습니다. 망 경계를 넘는 연결을 설명하는 칸입니다. 같은 두 명령에 선택 칸 `medium`(통신 수단)도 있습니다. 값은 `wireless`(BLE·NFC·Zigbee 같은 근거리 무선) · `video`(RTSP 같은 영상 스트림) · `media`(WebRTC 의 실시간 영상·음성) · `serial`(RS-485·RS-232 의 OSDP·Wiegand·Modbus RTU 같은 유선 직렬) · `ip`(보통의 통신, 잘못 붙은 값을 되돌릴 때 씀)이고, 없으면 보통의 IP 통신으로 봅니다. AI 가 `BLE`·`RTSP`·`WebRTC`·`RS-485`·`OSDP` 처럼 써도 `chat/normalize.ts` 가 허용값으로 바꿉니다.
 
 노드 종류(`domain/catalog.ts`)는 53개이고 분류는 사용자 · 현장 기기 · 네트워크 · 서버 · 데이터 · 외부 여섯입니다. **현장 기기**(`device`: IoT 기기, 카메라)는 사람이 쓰는 단말이 아니어서 “방화벽 없는 진입” 경고의 출발점으로 보지 않습니다. 웹 서비스 밖의 구성을 위한 종류로 관제 화면, 기기 게이트웨이, MQTT 브로커, 영상 저장·관리(NVR·VMS), AI 모델 서버(LLM·VLM·임베딩 서빙), LLM 게이트웨이, AI 에이전트, 도구 서버(MCP), 시그널링 서버, 미디어 서버(SFU·TURN), 벡터 DB 가 있습니다. 이 구성들을 그리는 규칙(무선 기기는 앱이나 게이트웨이를 거친다, 기기가 브로커로 먼저 건다, 카메라는 녹화 장비를 거쳐 관제 화면으로 간다, WebRTC 는 신호 선과 미디어 선 둘로 그린다, 모델에서 도구 서버로 바로 잇지 않는다 등)은 `drawing/rules.ts` 에 있고, 근거는 `docs/research/2026-11-12-field-realtime-ai/` 에 있습니다.
@@ -248,7 +268,7 @@ AI 는 구성도를 직접 그리지 않고 **작은 변경 명령**을 연달�
 - **그리기 규칙 공용 모듈**(`server/drawing/rules.ts`): 노드·영역·연결 종류 목록, 종류별 attrs 칸, 명령 예, 그리기 규칙 글을 한곳에 두고 Qwen 시스템 프롬프트(`chat/prompt.ts`)와 Claude Code 의 `get_guide` 가 같은 글을 씁니다. 목록은 `domain/catalog` 에서 만들어 손으로 복사하지 않습니다. Qwen 출력 방식(JSON Lines·말하기·질문·이어 쓰기)에 관한 줄만 `prompt.ts` 에 남습니다.
 - **망 지식**: 구조 변경 프롬프트에 망 블록이 붙습니다(위 “망 지식과 망연계 예상”). AI 는 망 종류를 추정해 붙이고 망연계를 추정으로 넣을 뿐, 판정은 코드(`evaluateNetworkRules`)가 합니다. 노드 질문(`ask.ts`)은 망 블록 없이 빠진 정보 수만 망 지식으로 셉니다.
 - **Clef** (`server/llm/clef.ts`): 글을 만들지 않고 선택지 확률만 돌려주는 판정 모델입니다. 세 곳에 씁니다.
-  - `classifyIntent`: 매 차례 앞의 의도 분류. 선택지는 구조 변경(노드를 다른 영역으로 옮기거나 필요 없는 것을 정리하는 요청, 흐름을 만들거나 고치거나 지우거나 보여 달라는 요청 포함)·질문(용어·구성·흐름·망에 대해 묻기만 하는 말, “브라우저 노드는 필요 없을까?”처럼 필요 여부·의견만 묻는 말 포함. “이 경로도 노드로 표현할 수 있을까?” 같은 부탁은 구조 변경)·빠진 정보 답변(연결의 전달물·방향을 알려 주는 말 포함)·이력(이전 버전으로 되돌리기, 방금 한 변경 취소 포함)·재정렬·기타(인사·감사·거절 등)입니다. 재정렬(`layout`)은 노드·연결·영역을 하나도 바꾸지 않고 화면 배치만 다시 해 달라는 요청일 때만 고릅니다. 직전 AI 답변(300자)과 열린 빠진 정보 목록(`openItems`)을 문맥으로 넘겨, 값만 알려 주는 답을 `missing_info_answer` 로 가립니다. 빠진 정보는 사용자 글·직전 AI 답에 이름이 나왔거나 참조한 대상(연결은 한쪽 끝)만 골라 "WAS: CPU·RAM" 처럼 대상별로 묶습니다(`server/chat/intent.ts` 의 `clefOpenItems`, 앞 20개·600자). 관계없는 항목을 길게 넘기면 질문과 값만 알려 주는 답의 확신도가 떨어지기 때문입니다. 대기열·재시도를 포함해 3초 상한이고, 확신도 0.6 미만이면 의도 없이 진행합니다. 차례마다 판정·확신도·걸린 시간·판정 없음 이유(`not_called`·`no_answer`·`low_confidence`·`ok`)를 서버 로그 `[chat] intent` 로 남깁니다(사용자 글은 남기지 않습니다).
+  - `classifyIntent`: 매 차례 앞의 의도 분류. 선택지는 구조 변경(노드를 다른 영역으로 옮기거나 필요 없는 것을 정리하는 요청, 흐름을 만들거나 고치거나 지우거나 보여 달라는 요청 포함)·질문(용어·구성·흐름·망에 대해 묻기만 하는 말, “브라우저 노드는 필요 없을까?”처럼 필요 여부·의견만 묻는 말 포함. “이 경로도 노드로 표현할 수 있을까?” 같은 부탁은 구조 변경)·빠진 정보 답변(연결의 전달물·방향을 알려 주는 말 포함)·이력(이전 버전으로 되돌리기, 방금 한 변경 취소 포함)·재정렬·기타(인사·감사·거절 등)입니다. 재정렬(`layout`)은 노드·연결·영역을 하나도 바꾸지 않고 화면 배치만 다시 해 달라는 요청일 때만 고릅니다. 직전 AI 답변(300자)과 열린 빠진 정보 목록(`openItems`)을 문맥으로 넘겨, 값만 알려 주는 답을 `missing_info_answer` 로 가립니다. 빠진 정보는 사용자 글·직전 AI 답에 이름이 나왔거나 참조한 대상(연결은 한쪽 끝)만 골라 "WAS: CPU·RAM" 처럼 대상별로 묶습니다(`server/chat/intent.ts` 의 `clefOpenItems`, 앞 20개·600자). 관계없는 항목을 길게 넘기면 질문과 값만 알려 주는 답의 확신도가 떨어지기 때문입니다. 대기열·재시도를 포함해 3초 상한이고, 확신도 0.6 미만이면 의도 없이 진행합니다. 차례마다 판정·확신도·걸린 시간·판정 없음 이유(`not_called`·`no_answer`·`low_confidence`·`ok`)를 차례 기록(`turn_logs`, `[turn]` 줄)에 남깁니다(사용자 글은 남기지 않습니다).
   - `decide` + `noulProbability`: 경고의 `db_exposed` 판정. 예/아니오 확률을 읽습니다.
   - `decide` + `scoreValue`: 설명 품질 검사. "쉽고 간결함 / 보통 / 어렵거나 장황함"을 점수 0~2 로 읽습니다.
 
@@ -293,7 +313,8 @@ Qwen 요청 하나는 30초 상한이고, 실패하면 "설명을 만들지 못�
 
 ### 운영 안전장치
 
-- **시작 검사**(`src/instrumentation.ts`): 운영으로 켤 때 `AUTH_SECRET` 32자 미만이나 `APP_URL` 이 없으면 이유를 적고 종료합니다. 빌드 중에는 검사하지 않습니다.
+- **시작 검사**(`src/instrumentation.ts`): 운영으로 켤 때 `AUTH_SECRET` 32자 미만이나 `APP_URL` 이 없으면 이유를 적고 종료합니다. 빌드 중에는 검사하지 않습니다. 테스트가 아니면 뒷일(`startBackgroundJobs`: 90일 지난 차례 기록 지우기)도 시작하며, 뒷일이 실패해도 서버는 뜹니다. 가져오기는 `if (NEXT_RUNTIME === "nodejs") { await import(...) }` 꼴이어야 Edge 번들에 postgres 가 묶이지 않습니다(일찍 return 하는 꼴은 번들에서 빠지지 않음).
+- **컨테이너 로그**(`deploy/compose.yml`): 모든 서비스가 `json-file` 로그를 10MB × 5개(서비스마다 50MB)까지만 둡니다.
 - **보안 헤더**(`next.config.ts`): 모든 응답에 nosniff, Referrer-Policy, 프레임 금지(X-Frame-Options·CSP frame-ancestors), Permissions-Policy 를 붙이고 `X-Powered-By` 를 뺍니다.
 - **헬스체크**(`api/health`, `server/health.ts`): 로그인 없이 DB 에 `select 1` 을 3초 안에 하면 200, 아니면 503. AI 서버는 보지 않습니다.
 - **오류 화면**: 없는 주소는 루트 `not-found`, 남의·지운 구성도는 구성도 경로의 `not-found`(셸 안), 그리다 난 오류는 `(app)/error`·`error`·`global-error` 가 공용 `ui/StatusScreen.tsx` 로 그립니다. 오류 화면은 오류 내용 대신 서버 로그와 맞춰 볼 오류 번호(digest)만 보입니다.
@@ -372,17 +393,19 @@ Claude Code 에게 알려 주는 그리기 규칙과 Qwen 프롬프트의 규칙
 | `network_types` | 계정 공통 망 종류(마이그레이션 0007). `key`(사용자 안에서 유일)·이름·별칭·설명·등급(`grade`)·망분리 대상 `separated`(마이그레이션 0009)·출처 `source`(`seed` 기본 제공 / `user` 직접 만듦)·고침 여부 `edited`·숨김 `hidden`. 기본 종류는 57개(공공·금융·의료·제어·영상·데이터센터·일반 기업·클라우드)입니다. `ensureNetworkSeeded` 는 먼저 읽어 보고, 없는 기본 종류를 넣고 사용자가 고치지 않은 기본 종류를 지금 기본값으로 맞춥니다(고친 것·숨김은 그대로). 시드는 고치거나 숨기거나 되돌릴 수 있습니다. 숨긴 종류는 망 지식에서 빠집니다 |
 | `network_rules` | 계정 공통 기관 연결 규칙(마이그레이션 0007). 두 종류(`type_a` < `type_b` 로 정렬해 저장, 짝은 유일)·방식 `method`(`firewall` / `network_link` / `direct` / `none`)·근거 `note`. 기본 제공 짝 규칙 38건은 이 테이블이 아니라 코드(`NETWORK_RULE_SEED`)에 있고, 같은 짝에 이 테이블의 규칙이 있으면 그쪽이 먼저입니다. 두 종류는 규칙을 만든 뒤 바꾸지 못하고 방식과 근거만 고칩니다 |
 | `guide_runs` | 구성도 하나의 학습 진행 상태(마이그레이션 0011·0012). 구성도마다 하나(`diagram_id` 유일, 구성도가 지워지면 함께 지움)·주제 `guide_id`·환경 `env`(고르기 전 null)·지금 단계 `step`·단계별 버전 `step_versions`·환경 확정 버전 `env_version`·가이드가 만든 버전마다의 진행 기록 `marks`(0012, 지우지 않음)·상태 `status`(`active`/`done`/`quit`) |
+| `turn_logs` | 대화·노드 질문 차례마다 결과 한 줄(마이그레이션 0013, 위 “차례 기록”). 사용자(`user_id`, 계정이 지워지면 함께 지움)·구성도(`diagram_id`, 구성도가 지워지면 비움)·종류·경로·결과·거절 사유·의도 판정·단계별 ms·각종 수·`skip_counts`(jsonb)·버전·노드/연결 수·시각. 사용자 글과 이름은 담지 않고, 90일 뒤 지웁니다. 인덱스는 `created_at`, `(user_id, created_at)` |
 | `explanations` | 노드·연결·영역 설명 캐시. 대상 종류 `target_kind` 는 `node`/`edge`/`group`(text 칸이라 마이그레이션 없음). 구성도·대상별로 하나이고, 내용 서명(`signature`)이 바뀌면 다시 만듭니다 |
 
 버전 상태(`DiagramState`, `domain/types.ts`)는 JSON 으로 저장되며 다음을 담습니다.
 
 - `groups`, `nodes`, `edges`, `assumptions`: 구성도 자체. 노드와 연결의 `unknown` 은 사용자가 "모름"으로 표시한 필수 항목 키 목록입니다. 망 영역에는 선택 칸 `netType`(`{ key, source: ai|user, confirmed }`), 망연계 노드에는 선택 칸 `guess`(추정 표시와 대신한 연결 기록)가 있습니다.
 - `warnings`: 마지막 점검의 경고 목록(규칙·대상·수준·문구·안내). 코드 규칙 경고는 화면이 지금 상태로 다시 계산하고, 저장된 문구와 Clef 판정(`db_exposed`)만 여기서 가져옵니다.
+- `exposedChecks`: DB 노출 판정 지문(노드 id → 지문). 판정한 노드만 있고, 지운 노드나 코드 규칙(`db_public`)에 걸린 노드는 빠집니다. 다른 버전 쓰기는 상태를 그대로 복사하므로 함께 따라갑니다.
 - `ignoredWarnings`: 사용자가 "의도된 구성"으로 무시한 경고 ID 목록(`link_expected:a--b` 처럼 망 짝 id 가 붙은 형태도 받습니다). 망연계 “아니에요”는 여기에 쓰지 않습니다. 설명 탭의 주의할 점에서 다시 경고하도록 되돌릴 수 있습니다.
 
 **흐름은 버전 상태에 넣지 않고 `flows` 테이블에 따로 저장합니다.** 그래서 이력에서 구성도를 되돌려도 흐름은 남습니다. 단계가 가리키는 연결이 사라지거나 방향이 어긋나는 **끊김은 저장하지 않고 불러올 때마다 최신 상태로 계산**합니다(`domain/flows.ts` 의 `checkFlow`: 없는 연결·시작 노드 불일치·앞 단계와 이어지지 않음·단방향 연결을 거슬러 감. 갈래는 허용). 끊긴 흐름은 대화로 다시 맞추거나 단계를 하나 지워 고칠 수 있고, 마지막 단계는 지울 수 없습니다.
 
-마이그레이션은 `src/db/migrations` 에 있으며, 용어 사전·설명 테이블은 `0002`, 질문 세션 테이블과 `messages.session_id` 는 `0003` 에서 추가됐습니다. `0004` 는 이미 겹친 프로젝트·구성도 이름 중 나중 것에 ` 2`, ` 3` … 을 붙여 정리한 뒤 이름 유니크 인덱스를 만들고, `0006_flows` 는 `flows` 테이블과 `diagrams.flows_suggested_at` 을 추가하고, `0007_network_knowledge` 는 `network_types`·`network_rules` 테이블을 추가하고, `0008` 은 `mcp_keys` 테이블과 `diagram_versions.via`·`summary` 를 추가하고, `0009_network_separated` 는 `network_types.separated` 를 추가하면서 이미 있던 내부 등급 망을 망분리 대상으로 표시합니다(예전에는 내부 망이 모두 외부와 망연계였으므로 그 동작을 지킵니다). `0011_guide_runs` 는 학습 진행 상태 `guide_runs` 테이블을, `0012_guide_run_marks` 는 그 진행 기록 칸 `marks` 를 추가합니다.
+마이그레이션은 `src/db/migrations` 에 있으며, 용어 사전·설명 테이블은 `0002`, 질문 세션 테이블과 `messages.session_id` 는 `0003` 에서 추가됐습니다. `0004` 는 이미 겹친 프로젝트·구성도 이름 중 나중 것에 ` 2`, ` 3` … 을 붙여 정리한 뒤 이름 유니크 인덱스를 만들고, `0006_flows` 는 `flows` 테이블과 `diagrams.flows_suggested_at` 을 추가하고, `0007_network_knowledge` 는 `network_types`·`network_rules` 테이블을 추가하고, `0008` 은 `mcp_keys` 테이블과 `diagram_versions.via`·`summary` 를 추가하고, `0009_network_separated` 는 `network_types.separated` 를 추가하면서 이미 있던 내부 등급 망을 망분리 대상으로 표시합니다(예전에는 내부 망이 모두 외부와 망연계였으므로 그 동작을 지킵니다). `0011_guide_runs` 는 학습 진행 상태 `guide_runs` 테이블을, `0012_guide_run_marks` 는 그 진행 기록 칸 `marks` 를 추가합니다. `0013_turn_logs` 는 차례 기록 `turn_logs` 표를 추가합니다.
 
 `listMessages` 는 `sessionId` 가 null 이면 구성도 대화만, 아니면 그 세션의 것만 돌려줍니다. 그래서 `pipeline.ts` 의 대화 기록과 Clef 에 넘기는 직전 AI 답변(`lastAssistant`)에는 구성도 대화 메시지만 쓰이고, 질문 세션의 글은 섞이지 않습니다.
 

@@ -1,12 +1,12 @@
 ---
 title: "NodeInfo.tsx"
-sidebar_position: 13
+sidebar_position: 14
 ---
 # NodeInfo.tsx
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 43 nodes · cohesion 0.09
+> 48 nodes · cohesion 0.08
 
 ## Key Concepts
 
@@ -14,9 +14,12 @@ sidebar_position: 13
 - **NodeInfo()** (26 connections) — `src/ui/NodeInfo.tsx`
 - **GroupInfo()** (13 connections) — `src/ui/NodeInfo.tsx`
 - **Flow** (12 connections) — `src/domain/flows.ts`
+- **groupInfo.ts** (12 connections) — `src/domain/groupInfo.ts`
 - **Arrow.tsx** (11 connections) — `src/ui/Arrow.tsx`
 - **ArrowPair()** (11 connections) — `src/ui/Arrow.tsx`
 - **NodeInfoProps** (10 connections) — `src/ui/NodeInfo.tsx`
+- **crossingEdges()** (8 connections) — `src/domain/groupInfo.ts`
+- **groupMembers()** (8 connections) — `src/domain/groupInfo.ts`
 - **AskNode()** (6 connections) — `src/ui/explain/AskNode.tsx`
 - **isEmpty()** (5 connections) — `src/domain/missing.ts`
 - **Arrow()** (5 connections) — `src/ui/Arrow.tsx`
@@ -31,30 +34,28 @@ sidebar_position: 13
 - **edgeKindName()** (3 connections) — `src/ui/NodeInfo.tsx`
 - **Fields()** (3 connections) — `src/ui/NodeInfo.tsx`
 - **nameOf()** (3 connections) — `src/ui/NodeInfo.tsx`
-- **NetTypePart()** (3 connections) — `src/ui/NodeInfo.tsx`
 - **.onSelect()** (3 connections) — `src/ui/NodeInfo.tsx`
-- **.onAsk()** (2 connections) — `src/ui/explain/AskNode.tsx`
-- **kindName()** (2 connections) — `src/ui/NodeInfo.tsx`
-- *... and 18 more nodes in this community*
+- *... and 23 more nodes in this community*
 
 ## Relationships
 
-- [missing.ts](missing.ts.md) (17 shared connections)
-- [InfoCard.tsx](InfoCard.tsx.md) (8 shared connections)
-- [(app)/actions.ts](app-actions.ts.md) (7 shared connections)
+- [domain/warnings.ts](domain-warnings.ts.md) (11 shared connections)
+- [MissingChecklist.tsx](MissingChecklist.tsx.md) (10 shared connections)
+- [domain/flows.ts](domain-flows.ts.md) (9 shared connections)
+- [Button](Button.md) (7 shared connections)
 - [Explanation.tsx](Explanation.tsx.md) (7 shared connections)
-- [MissingChecklist.tsx](MissingChecklist.tsx.md) (6 shared connections)
-- [Button](Button.md) (6 shared connections)
-- [domain/types.ts](domain-types.ts.md) (6 shared connections)
+- [prompt.ts](prompt.ts.md) (6 shared connections)
+- [(app)/actions.ts](app-actions.ts.md) (6 shared connections)
+- [catalog.ts](catalog.ts.md) (6 shared connections)
 - [RightPanel.tsx](RightPanel.tsx.md) (6 shared connections)
-- [groupInfo.ts](groupInfo.ts.md) (5 shared connections)
-- [flowSuggest.ts](flowSuggest.ts.md) (4 shared connections)
-- [domain/flows.ts](domain-flows.ts.md) (4 shared connections)
-- [domain/assumptions.ts](domain-assumptions.ts.md) (3 shared connections)
+- [domain/explain.ts](domain-explain.ts.md) (5 shared connections)
+- [FlowPanel.tsx](FlowPanel.tsx.md) (4 shared connections)
+- [DiagramState](DiagramState.md) (3 shared connections)
 
 ## Source Files
 
 - `src/domain/flows.ts`
+- `src/domain/groupInfo.ts`
 - `src/domain/missing.ts`
 - `src/ui/Arrow.tsx`
 - `src/ui/NodeInfo.tsx`
@@ -62,8 +63,8 @@ sidebar_position: 13
 
 ## Audit Trail
 
-- EXTRACTED: 178 (99%)
-- INFERRED: 2 (1%)
+- EXTRACTED: 197 (98%)
+- INFERRED: 3 (2%)
 - AMBIGUOUS: 0 (0%)
 
 ---

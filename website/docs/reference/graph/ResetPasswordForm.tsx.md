@@ -1,6 +1,6 @@
 ---
 title: "ResetPasswordForm.tsx"
-sidebar_position: 27
+sidebar_position: 36
 ---
 # ResetPasswordForm.tsx
 
@@ -39,18 +39,18 @@ sidebar_position: 27
 
 ## Relationships
 
-- [auth/actions.ts](auth-actions.ts.md) (32 shared connections)
+- [auth/actions.ts](auth-actions.ts.md) (19 shared connections)
+- [auth.ts](auth.ts.md) (14 shared connections)
+- [Button](Button.md) (10 shared connections)
 - [AuthStage.tsx](AuthStage.tsx.md) (9 shared connections)
-- [StatusScreen.tsx](StatusScreen.tsx.md) (7 shared connections)
-- [Button](Button.md) (4 shared connections)
-- [ref_react](ref_react.md) (4 shared connections)
-- [Shell.tsx](Shell.tsx.md) (3 shared connections)
-- [runs.ts](runs.ts.md) (3 shared connections)
-- [Button.tsx](Button.tsx.md) (3 shared connections)
-- [reset.ts](reset.ts.md) (3 shared connections)
+- [Shell.tsx](Shell.tsx.md) (6 shared connections)
+- [Sidebar.tsx](Sidebar.tsx.md) (5 shared connections)
+- [reset.ts](reset.ts.md) (5 shared connections)
+- [StatusScreen.tsx](StatusScreen.tsx.md) (4 shared connections)
 - [ask/route.ts](ask-route.ts.md) (2 shared connections)
-- [ValidationError](ValidationError.md) (2 shared connections)
-- [Sidebar.tsx](Sidebar.tsx.md) (2 shared connections)
+- [sessions.ts](sessions.ts.md) (2 shared connections)
+- [explain/route.ts](explain-route.ts.md) (1 shared connections)
+- [NotFoundError](NotFoundError.md) (1 shared connections)
 
 ## Source Files
 

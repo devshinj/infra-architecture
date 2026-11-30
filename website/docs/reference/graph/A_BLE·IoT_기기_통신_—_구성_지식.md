@@ -1,6 +1,6 @@
 ---
 title: "A) BLE·IoT 기기 통신 — 구성 지식"
-sidebar_position: 101
+sidebar_position: 95
 ---
 # A) BLE·IoT 기기 통신 — 구성 지식
 

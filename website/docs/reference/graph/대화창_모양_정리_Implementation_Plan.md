@@ -1,6 +1,6 @@
 ---
 title: "대화창 모양 정리 Implementation Plan"
-sidebar_position: 137
+sidebar_position: 126
 ---
 # 대화창 모양 정리 Implementation Plan
 
@@ -20,7 +20,7 @@ sidebar_position: 137
 ## Relationships
 
 - [runs.ts](runs.ts.md) (1 shared connections)
-- [GuideCard](GuideCard.md) (1 shared connections)
+- [Button](Button.md) (1 shared connections)
 - [ChatPanel.tsx](ChatPanel.tsx.md) (1 shared connections)
 
 ## Source Files

@@ -1,6 +1,6 @@
 ---
 title: "server/health.ts"
-sidebar_position: 128
+sidebar_position: 117
 ---
 # server/health.ts
 
@@ -21,7 +21,7 @@ sidebar_position: 128
 
 ## Relationships
 
-- [projects.ts](projects.ts.md) (3 shared connections)
+- [start.ts](start.ts.md) (3 shared connections)
 - [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (1 shared connections)
 
 ## Source Files

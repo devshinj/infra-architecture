@@ -1,6 +1,6 @@
 ---
 title: "getOwnedDiagram()"
-sidebar_position: 151
+sidebar_position: 139
 sidebar_label: "핵심 노드: getOwnedDiagram()"
 ---
 # getOwnedDiagram()
@@ -14,10 +14,10 @@ sidebar_label: "핵심 노드: getOwnedDiagram()"
 ## Connections by Relation
 
 ### calls
-- NotFoundError `EXTRACTED`
-- rejectLinkGuessFor() `EXTRACTED`
+- [NotFoundError](NotFoundError.md) `EXTRACTED`
 - runChatTurn() `EXTRACTED`
 - runAskTurn() `EXTRACTED`
+- rejectLinkGuessFor() `EXTRACTED`
 - saveFieldsFor() `EXTRACTED`
 - restoreMcpVersion() `EXTRACTED`
 - restoreVersionAction() `EXTRACTED`
@@ -43,14 +43,14 @@ sidebar_label: "핵심 노드: getOwnedDiagram()"
 - [(app)/actions.ts](app-actions.ts.md) `EXTRACTED`
 - [pipeline.ts](pipeline.ts.md) `EXTRACTED`
 - server/explain.ts `EXTRACTED`
-- [mcp/apply.ts](mcp-apply.ts.md) `EXTRACTED`
-- start.ts `EXTRACTED`
-- [read.ts](read.ts.md) `EXTRACTED`
+- mcp/apply.ts `EXTRACTED`
 - ask.ts `EXTRACTED`
+- [start.ts](start.ts.md) `EXTRACTED`
+- [read.ts](read.ts.md) `EXTRACTED`
 - [flowSuggest.ts](flowSuggest.ts.md) `EXTRACTED`
-- server/flows.ts `EXTRACTED`
+- [server/flows.ts](server-flows.ts.md) `EXTRACTED`
 - [samples.ts](samples.ts.md) `EXTRACTED`
-- [\[sessionId\]/route.ts]([sessionId]-route.ts.md) `EXTRACTED`
+- \[sessionId\]/route.ts `EXTRACTED`
 - [ask/route.ts](ask-route.ts.md) `EXTRACTED`
 - server/linkGuess.ts `EXTRACTED`
 - chat/route.ts `EXTRACTED`

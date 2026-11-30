@@ -1,6 +1,6 @@
 ---
 title: "Review Focus"
-sidebar_position: 161
+sidebar_position: 151
 ---
 # Review Focus
 
@@ -23,10 +23,10 @@ sidebar_position: 161
 
 - [pipeline.ts](pipeline.ts.md) (2 shared connections)
 - [ChatPanel.tsx](ChatPanel.tsx.md) (1 shared connections)
-- [\[sessionId\]/route.ts]([sessionId]-route.ts.md) (1 shared connections)
+- [samples.ts](samples.ts.md) (1 shared connections)
 - [NodeInfo.tsx](NodeInfo.tsx.md) (1 shared connections)
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (1 shared connections)
-- [NodeMenu](NodeMenu.md) (1 shared connections)
+- [Canvas.tsx](Canvas.tsx.md) (1 shared connections)
 
 ## Source Files
 

@@ -1,19 +1,18 @@
 ---
 title: "applyCommand"
-sidebar_position: 92
+sidebar_position: 93
 ---
 # applyCommand
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 14 nodes · cohesion 0.31
+> 13 nodes · cohesion 0.32
 
 ## Key Concepts
 
-- **applyCommand()** (31 connections) — `src/domain/apply.ts`
+- **applyCommand()** (32 connections) — `src/domain/apply.ts`
 - **domain/apply.ts** (30 connections) — `src/domain/apply.ts`
 - **applyCommands()** (7 connections) — `src/domain/apply.ts`
-- **freeEdgeId()** (7 connections) — `src/domain/apply.ts`
 - **has()** (7 connections) — `src/domain/apply.ts`
 - **구조 변경은 applyCommand 로만** (4 connections) — `docs/superpowers/plans/2026-10-29-infrasketch-phase1-foundation-canvas.md`
 - **idTaken()** (4 connections) — `src/domain/apply.ts`
@@ -27,18 +26,18 @@ sidebar_position: 92
 
 ## Relationships
 
-- [domain/linkGuess.ts](domain-linkGuess.ts.md) (10 shared connections)
 - [guides/apply.ts](guides-apply.ts.md) (8 shared connections)
-- [Command](Command.md) (4 shared connections)
+- [domain/linkGuess.ts](domain-linkGuess.ts.md) (8 shared connections)
+- [edgeCoalesce.ts](edgeCoalesce.ts.md) (4 shared connections)
+- [pipeline.ts](pipeline.ts.md) (4 shared connections)
 - [samples.ts](samples.ts.md) (4 shared connections)
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (4 shared connections)
-- [domain/types.ts](domain-types.ts.md) (3 shared connections)
-- [clarify.ts](clarify.ts.md) (3 shared connections)
-- [parseCommand](parseCommand.md) (3 shared connections)
 - [InfraSketch 설계 문서](InfraSketch_설계_문서.md) (2 shared connections)
+- [DiagramState](DiagramState.md) (2 shared connections)
 - [index.ts](index.ts.md) (2 shared connections)
-- [mcp/apply.ts](mcp-apply.ts.md) (2 shared connections)
-- [flowSuggest.ts](flowSuggest.ts.md) (1 shared connections)
+- [getOwnedDiagram](getOwnedDiagram.md) (2 shared connections)
+- [Claude Code 연동(MCP 서버) — 설계](Claude_Code_연동MCP_서버_—_설계.md) (2 shared connections)
+- [guides/types.ts](guides-types.ts.md) (1 shared connections)
 
 ## Source Files
 
@@ -47,8 +46,8 @@ sidebar_position: 92
 
 ## Audit Trail
 
-- EXTRACTED: 69 (87%)
-- INFERRED: 10 (13%)
+- EXTRACTED: 65 (86%)
+- INFERRED: 11 (14%)
 - AMBIGUOUS: 0 (0%)
 
 ---

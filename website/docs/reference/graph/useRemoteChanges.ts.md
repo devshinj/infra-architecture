@@ -1,6 +1,6 @@
 ---
 title: "useRemoteChanges.ts"
-sidebar_position: 96
+sidebar_position: 92
 ---
 # useRemoteChanges.ts
 
@@ -13,10 +13,10 @@ sidebar_position: 96
 - **useRemoteChanges.ts** (10 connections) — `src/ui/useRemoteChanges.ts`
 - **useRemoteChanges()** (7 connections) — `src/ui/useRemoteChanges.ts`
 - **Task 9: 열어 둔 브라우저가 변경을 알아채기** (5 connections) — `docs/superpowers/plans/2026-11-09-mcp-server.md`
+- **.pending()** (3 connections) — `src/domain/edgeCoalesce.ts`
 - **UseRemoteChangesInput** (3 connections) — `src/ui/useRemoteChanges.ts`
 - **.onFlows()** (3 connections) — `src/ui/useRemoteChanges.ts`
 - **.onVersion()** (3 connections) — `src/ui/useRemoteChanges.ts`
-- **.pending()** (2 connections) — `src/domain/edgeCoalesce.ts`
 - **isHead()** (2 connections) — `src/ui/useRemoteChanges.ts`
 - **read()** (2 connections) — `src/ui/useRemoteChanges.ts`
 - **REMOTE_CHANGED** (2 connections) — `src/ui/useRemoteChanges.ts`
@@ -27,10 +27,11 @@ sidebar_position: 96
 ## Relationships
 
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (5 shared connections)
-- [mcp/apply.ts](mcp-apply.ts.md) (1 shared connections)
-- [FlyLayer.tsx](FlyLayer.tsx.md) (1 shared connections)
-- [Command](Command.md) (1 shared connections)
-- [ref_react](ref_react.md) (1 shared connections)
+- [NotFoundError](NotFoundError.md) (1 shared connections)
+- [GhostLayer.tsx](GhostLayer.tsx.md) (1 shared connections)
+- [DiagramState](DiagramState.md) (1 shared connections)
+- [chat/warnings.ts](chat-warnings.ts.md) (1 shared connections)
+- [Shell.tsx](Shell.tsx.md) (1 shared connections)
 
 ## Source Files
 
@@ -40,8 +41,8 @@ sidebar_position: 96
 
 ## Audit Trail
 
-- EXTRACTED: 22 (85%)
-- INFERRED: 4 (15%)
+- EXTRACTED: 22 (81%)
+- INFERRED: 5 (19%)
 - AMBIGUOUS: 0 (0%)
 
 ---

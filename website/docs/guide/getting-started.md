@@ -107,7 +107,7 @@ npm run eval:guide -- --threshold 0.5  # 다른 판정 기준으로 돌려 보�
 npm run eval:guide -- --repeat 3 --update   # 지금 결과를 기준으로 저장(나빠진 문장이 있으면 --force 도 필요)
 ```
 
-학습 모드는 `guide_runs` 테이블이 필요하므로 마이그레이션(`0011`, `0012`)을 먼저 실행해 두세요.
+학습 모드는 `guide_runs` 테이블이 필요하므로 마이그레이션(`0011`, `0012`)을 먼저 실행해 두세요. 대화·노드 질문 차례는 끝날 때마다 `turn_logs` 표에 기록을 남기므로 `0013` 도 적용해 두어야 합니다(적용하지 않아도 차례는 돌고, 서버 로그에 `turn log insert failed` 가 남습니다).
 
 ## Claude Code 연결 (선택)
 

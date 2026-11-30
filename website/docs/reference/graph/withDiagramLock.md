@@ -1,22 +1,22 @@
 ---
 title: "withDiagramLock()"
-sidebar_position: 154
+sidebar_position: 141
 sidebar_label: "핵심 노드: withDiagramLock()"
 ---
 # withDiagramLock()
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> God node · 47 connections · `src/server/chat/lock.ts`
+> God node · 49 connections · `src/server/chat/lock.ts`
 
 **Community:** [getOwnedDiagram](getOwnedDiagram.md)
 
 ## Connections by Relation
 
 ### calls
-- rejectLinkGuessFor() `EXTRACTED`
 - runChatTurn() `EXTRACTED`
 - runAskTurn() `EXTRACTED`
+- rejectLinkGuessFor() `EXTRACTED`
 - saveFieldsFor() `EXTRACTED`
 - restoreMcpVersion() `EXTRACTED`
 - confirmAssumptionFor() `EXTRACTED`
@@ -41,13 +41,13 @@ sidebar_label: "핵심 노드: withDiagramLock()"
 
 ### imports
 - [pipeline.ts](pipeline.ts.md) `EXTRACTED`
-- [mcp/apply.ts](mcp-apply.ts.md) `EXTRACTED`
-- start.ts `EXTRACTED`
+- mcp/apply.ts `EXTRACTED`
 - ask.ts `EXTRACTED`
-- server/flows.ts `EXTRACTED`
+- [start.ts](start.ts.md) `EXTRACTED`
+- [server/flows.ts](server-flows.ts.md) `EXTRACTED`
 - versions.ts `EXTRACTED`
 - [samples.ts](samples.ts.md) `EXTRACTED`
-- [\[sessionId\]/route.ts]([sessionId]-route.ts.md) `EXTRACTED`
+- \[sessionId\]/route.ts `EXTRACTED`
 - server/linkGuess.ts `EXTRACTED`
 - fields.ts `EXTRACTED`
 - server/assumptions.ts `EXTRACTED`
@@ -58,14 +58,16 @@ sidebar_label: "핵심 노드: withDiagramLock()"
 - [flowSuggest.ts](flowSuggest.ts.md) `INFERRED`
 
 ### references
-- Task 6: 가이드 차례와 대화 경로 연결 `INFERRED`
+- [Task 6: 가이드 차례와 대화 경로 연결](Task_6-_가이드_차례와_대화_경로_연결.md) `INFERRED`
 - Task 5: MCP 고치기·되돌리기 서비스 `INFERRED`
 - Task 7: 시작·그만두기·되돌리기 맞추기 `INFERRED`
 - Task 2: 질문 차례(서버) `INFERRED`
 - Task 4: 흐름 저장소·조회·이름 바꾸기·삭제·확인 `INFERRED`
 - Task 7: 서버 액션 — 망 종류 확인·바꾸기, 망연계 맞아요·아니에요 `INFERRED`
+- 5·6. 차례 저장을 한 번에, 최신 확인 `INFERRED`
 - Task 6: AI 흐름 제안(처음 그린 뒤 자동 + 버튼) `INFERRED`
 - Task 4: "의도된 구성" 저장 `INFERRED`
+- Task 8: 운영 로그 크기, 조회 예시, 옛 주석 `INFERRED`
 - 5. 기록과 동시 작업 `INFERRED`
 - 구성도당 한 차례 잠금 (409) `EXTRACTED`
 

@@ -1,6 +1,6 @@
 ---
 title: "glossaryMatch.ts"
-sidebar_position: 138
+sidebar_position: 128
 ---
 # glossaryMatch.ts
 
@@ -19,10 +19,10 @@ sidebar_position: 138
 
 ## Relationships
 
+- [prompt.ts](prompt.ts.md) (3 shared connections)
 - [glossary.ts](glossary.ts.md) (3 shared connections)
-- [prompt.ts](prompt.ts.md) (2 shared connections)
 - [read.ts](read.ts.md) (2 shared connections)
-- [pipeline.ts](pipeline.ts.md) (2 shared connections)
+- [matchUserTerms](matchUserTerms.md) (1 shared connections)
 
 ## Source Files
 

@@ -1,6 +1,6 @@
 ---
 title: "commands.ts"
-sidebar_position: 51
+sidebar_position: 47
 ---
 # commands.ts
 
@@ -38,18 +38,18 @@ sidebar_position: 51
 
 ## Relationships
 
-- [domain/types.ts](domain-types.ts.md) (4 shared connections)
-- [guides/apply.ts](guides-apply.ts.md) (4 shared connections)
-- [clarify.ts](clarify.ts.md) (4 shared connections)
-- [mcp/apply.ts](mcp-apply.ts.md) (4 shared connections)
-- [Command](Command.md) (3 shared connections)
+- [guides/apply.ts](guides-apply.ts.md) (5 shared connections)
+- [pipeline.ts](pipeline.ts.md) (5 shared connections)
+- [getOwnedDiagram](getOwnedDiagram.md) (5 shared connections)
+- [catalog.ts](catalog.ts.md) (3 shared connections)
+- [domain/types.ts](domain-types.ts.md) (3 shared connections)
+- [InfraSketch 설계 문서](InfraSketch_설계_문서.md) (2 shared connections)
 - [flowSuggest.ts](flowSuggest.ts.md) (2 shared connections)
+- [guides/types.ts](guides-types.ts.md) (2 shared connections)
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (2 shared connections)
-- [segments.ts](segments.ts.md) (1 shared connections)
-- [EdgePanels.tsx](EdgePanels.tsx.md) (1 shared connections)
-- [missing.ts](missing.ts.md) (1 shared connections)
 - [applyCommand](applyCommand.md) (1 shared connections)
-- [\[sessionId\]/route.ts]([sessionId]-route.ts.md) (1 shared connections)
+- [domain/flows.ts](domain-flows.ts.md) (1 shared connections)
+- [edgeCoalesce.ts](edgeCoalesce.ts.md) (1 shared connections)
 
 ## Source Files
 

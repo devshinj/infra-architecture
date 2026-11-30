@@ -1,6 +1,6 @@
 ---
 title: "domain/linkGuess.ts"
-sidebar_position: 69
+sidebar_position: 65
 ---
 # domain/linkGuess.ts
 
@@ -12,7 +12,7 @@ sidebar_position: 69
 
 - **domain/linkGuess.ts** (25 connections) — `src/domain/linkGuess.ts`
 - **settle.ts** (15 connections) — `src/server/chat/settle.ts`
-- **settleTurn()** (12 connections) — `src/server/chat/settle.ts`
+- **settleTurn()** (13 connections) — `src/server/chat/settle.ts`
 - **Task 4: 차례 끝 정리 공용화와 코드 경고 점검** (9 connections) — `docs/superpowers/plans/2026-11-09-mcp-server.md`
 - **recordReplaced()** (9 connections) — `src/domain/linkGuess.ts`
 - **revertLinkGuess()** (9 connections) — `src/domain/linkGuess.ts`
@@ -33,18 +33,18 @@ sidebar_position: 69
 
 ## Relationships
 
-- [mcp/apply.ts](mcp-apply.ts.md) (11 shared connections)
-- [applyCommand](applyCommand.md) (10 shared connections)
-- [domain/types.ts](domain-types.ts.md) (6 shared connections)
-- [clarify.ts](clarify.ts.md) (5 shared connections)
-- [getOwnedDiagram](getOwnedDiagram.md) (5 shared connections)
+- [getOwnedDiagram](getOwnedDiagram.md) (14 shared connections)
+- [applyCommand](applyCommand.md) (8 shared connections)
+- [pipeline.ts](pipeline.ts.md) (6 shared connections)
+- [domain/types.ts](domain-types.ts.md) (4 shared connections)
 - [chat/warnings.ts](chat-warnings.ts.md) (2 shared connections)
 - [domain/flows.ts](domain-flows.ts.md) (2 shared connections)
-- [flowSuggest.ts](flowSuggest.ts.md) (2 shared connections)
+- [edgeCoalesce.ts](edgeCoalesce.ts.md) (2 shared connections)
+- [DiagramState](DiagramState.md) (2 shared connections)
+- [ValidationError](ValidationError.md) (1 shared connections)
 - [index.ts](index.ts.md) (1 shared connections)
+- [NotFoundError](NotFoundError.md) (1 shared connections)
 - [domain/explain.ts](domain-explain.ts.md) (1 shared connections)
-- [NodeInfo.tsx](NodeInfo.tsx.md) (1 shared connections)
-- [Command](Command.md) (1 shared connections)
 
 ## Source Files
 
@@ -59,7 +59,7 @@ sidebar_position: 69
 ## Audit Trail
 
 - EXTRACTED: 74 (80%)
-- INFERRED: 18 (20%)
+- INFERRED: 19 (20%)
 - AMBIGUOUS: 0 (0%)
 
 ---

@@ -1,6 +1,6 @@
 ---
 title: "RightPanel.tsx"
-sidebar_position: 50
+sidebar_position: 46
 ---
 # RightPanel.tsx
 
@@ -42,14 +42,14 @@ sidebar_position: 50
 - [ChatPanel.tsx](ChatPanel.tsx.md) (6 shared connections)
 - [NodeInfo.tsx](NodeInfo.tsx.md) (6 shared connections)
 - [FlowPanel.tsx](FlowPanel.tsx.md) (5 shared connections)
+- [Button](Button.md) (3 shared connections)
 - [Explanation.tsx](Explanation.tsx.md) (3 shared connections)
-- [useSessions.ts](useSessions.ts.md) (2 shared connections)
-- [Button](Button.md) (2 shared connections)
-- [ref_react](ref_react.md) (2 shared connections)
+- [Shell.tsx](Shell.tsx.md) (2 shared connections)
 - [PageSkeleton.tsx](PageSkeleton.tsx.md) (2 shared connections)
-- [flowSuggest.ts](flowSuggest.ts.md) (2 shared connections)
-- [Button.tsx](Button.tsx.md) (1 shared connections)
-- [mcp/apply.ts](mcp-apply.ts.md) (1 shared connections)
+- [DiagramState](DiagramState.md) (2 shared connections)
+- [useGuide.ts](useGuide.ts.md) (1 shared connections)
+- [SessionPicker.tsx](SessionPicker.tsx.md) (1 shared connections)
+- [NotFoundError](NotFoundError.md) (1 shared connections)
 
 ## Source Files
 
