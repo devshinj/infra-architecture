@@ -2,7 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-const hookState = vi.hoisted(() => ({ send: vi.fn(), busy: false, onCommand: null as null | ((c: unknown) => void), badgeFns: [] as unknown[], warnFns: [] as unknown[], lines: [] as unknown[], insets: [] as unknown[], focus: [] as unknown[], turn: null as null | { onDone(): void; onInterrupted(): void; onRelayout?(): void; onSessionLines?(key: string, fn: (ls: { id: string; kind: string; text: string }[]) => { id: string; kind: string; text: string }[]): void }, pushLine: vi.fn(), pinned: [] as unknown[], fitRequest: [] as unknown[], fitAll: [] as unknown[], placed: null as null | ((locate: (id: string) => { x: number; y: number } | null) => void), flow: [] as unknown[], selected: [] as unknown[], turnMarks: [] as unknown[], frames: [] as unknown[], refresh: vi.fn(), rfNodes: false, trunk: [] as unknown[], optionsChange: null as null | ((o: unknown) => void), optionsSeen: null as unknown, pinnedChange: null as null | ((p: unknown) => void), trunkChange: null as null | ((t: { segKey: string; edgeIds: string[]; at: { x: number; y: number } } | null) => void) }));
+const hookState = vi.hoisted(() => ({ send: vi.fn(), busy: false, onCommand: null as null | ((c: unknown) => void), badgeFns: [] as unknown[], warnFns: [] as unknown[], lines: [] as unknown[], insets: [] as unknown[], focus: [] as unknown[], turn: null as null | { onDone(): void; onInterrupted(): void; onRelayout?(): void; onRejected?(text: string): void; onSessionLines?(key: string, fn: (ls: { id: string; kind: string; text: string }[]) => { id: string; kind: string; text: string }[]): void }, pushLine: vi.fn(), pinned: [] as unknown[], fitRequest: [] as unknown[], fitAll: [] as unknown[], placed: null as null | ((locate: (id: string) => { x: number; y: number } | null) => void), flow: [] as unknown[], selected: [] as unknown[], turnMarks: [] as unknown[], frames: [] as unknown[], refresh: vi.fn(), rfNodes: false, trunk: [] as unknown[], optionsChange: null as null | ((o: unknown) => void), optionsSeen: null as unknown, pinnedChange: null as null | ((p: unknown) => void), trunkChange: null as null | ((t: { segKey: string; edgeIds: string[]; at: { x: number; y: number } } | null) => void) }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: hookState.refresh }) }));
 vi.mock("@/app/(app)/actions", () => ({
@@ -808,6 +808,31 @@ test("a first question that failed leaves no old lines when it is asked again fr
   expect(screen.getByText("다시 질문")).toBeInTheDocument();
   expect(screen.queryByText("첫 질문", { selector: "p" })).not.toBeInTheDocument();
   expect(screen.queryByText("다른 응답을 처리하고 있어요")).not.toBeInTheDocument();
+});
+
+test("a refused turn hands the text back to the chat input", () => {
+  hookState.busy = false;
+  render(ui(mk(1, ["a"])));
+  expect(screen.getByRole("textbox")).toHaveValue("");
+  act(() => hookState.turn!.onRejected!("되돌린 글"));
+  expect(screen.getByRole("textbox")).toHaveValue("되돌린 글");
+});
+
+test("a first question that was refused comes back to the chat input, not the explanation panel", async () => {
+  hookState.busy = false;
+  hookState.lines = [];
+  hookState.send.mockReset();
+  stubFetch();
+  // 실제로는 fetch 뒤에 불리므로 대화 탭이 그려진 다음에 거절한다.
+  hookState.send.mockImplementation(async () => {
+    await new Promise((r) => setTimeout(r, 0));
+    act(() => hookState.turn!.onRejected!("첫 질문"));
+  });
+  render(ui(two() as never));
+  fireEvent.click(screen.getByRole("button", { name: "선택b" }));
+  fireEvent.change(screen.getByLabelText("이 노드에 대해 물어보기"), { target: { value: "첫 질문" } });
+  fireEvent.click(screen.getByRole("button", { name: "질문 보내기" }));
+  await waitFor(() => expect(screen.getByRole("textbox")).toHaveValue("첫 질문"));
 });
 
 // ---- 제목·랜드마크 (접근성 점검) ----

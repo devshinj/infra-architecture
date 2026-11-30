@@ -90,10 +90,14 @@ export interface UseChatTurnArgs {
   onSessionLines?(key: SessionKey, update: (lines: ChatLine[]) => ChatLine[]): void;
   /** 학습 차례가 끝난 뒤의 진행 상태(`guide` 이벤트, done 앞). 기본 대화·구성도 대화 차례에서만. */
   onGuide?(view: GuideView): void;
+  /** 차례가 시작되기 전에 거절됐다(400·401·404·409). 서버는 글을 저장하지 않았으니 보낸 글을 입력칸에 되돌린다. */
+  onRejected?(text: string): void;
 }
 
 const GENERIC_ERROR = "응답을 받지 못했어요. 다시 시도해 주세요.";
 const LOGIN_REQUIRED = "로그인이 필요해요. 다시 로그인해 주세요.";
+/** 서버가 차례 전에 거절하는 상태 코드: 이 경우 글은 저장되지 않는다. */
+const REJECTED_STATUS = new Set([400, 401, 404, 409]);
 
 let seq = 0;
 const nextId = (p: string) => `${p}-${++seq}`;
@@ -148,7 +152,9 @@ export function useChatTurn(args: UseChatTurnArgs) {
       const at = Date.now();
       const cardId = nextId("c");
       const pushT = (line: Omit<ChatLine, "id" | "turn" | "at">) => add({ ...line, turn, at });
-      add({ kind: "user", text: trimmed, at });
+      const userId = nextId("u");
+      add({ id: userId, kind: "user", text: trimmed, at });
+      let handBack: string | null = null; // 거절되면 입력칸에 돌려줄 글
       if (!ask) add({ id: cardId, kind: "card", text: "", card: { mode: "build", step: "review", changes: 0 }, turn, at });
       const patchCard = (fn: (c: ProgressCard) => ProgressCard) =>
         !ask && update((ls) => ls.map((l) => (l.id === cardId && l.card ? { ...l, card: fn(l.card) } : l)));
@@ -285,6 +291,11 @@ export function useChatTurn(args: UseChatTurnArgs) {
             }
           }
           removeCard();
+          // 서버가 글을 저장하지 않았으니 내 말풍선도 지우고, 글은 입력칸으로 돌려보낸다.
+          if (REJECTED_STATUS.has(res.status)) {
+            update((ls) => ls.filter((l) => l.id !== userId));
+            handBack = trimmed;
+          }
           pushT({ kind: "error", text: msg });
           return;
         }
@@ -333,6 +344,7 @@ export function useChatTurn(args: UseChatTurnArgs) {
         setRunningKey(null);
         setRunningAsk(false);
         if (!ask && !gotDone && (ctrl.signal.aborted || cmds > 0)) argsRef.current.onInterrupted?.();
+        if (handBack !== null) argsRef.current.onRejected?.(handBack); // busy 가 풀린 뒤에 불러야 입력칸이 켜져 있다
       }
     },
     [],

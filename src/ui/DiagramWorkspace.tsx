@@ -412,6 +412,8 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
     initial: initialChat,
     onSession: sessions.upsert,
     onSessionLines: sessions.setLines,
+    // 차례 전에 거절된 글은 대화 탭 입력칸으로 돌려준다(새 세션 초안은 건드리지 않는다: 다시 보내면 초안을 비우고 다시 시작한다).
+    onRejected: (t) => mentionRef.current?.restore(t),
     onCommand: (cmd) => {
       // 흐름 명령은 구성도를 바꾸지 않는다(서버가 흐름 저장소에 저장한다).
       if (isFlowCommand(cmd)) return;
