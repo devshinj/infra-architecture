@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useCallback, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useCallback, useId, useImperativeHandle, useRef, useState } from "react";
 
 import { MESSAGE_MAX } from "@/domain/message";
 
@@ -103,8 +103,8 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
         const back = parseMentions(serialized);
         const { text: t, chips: c } = live.current;
         const chipsNext = [...back.chips, ...c.filter((x) => !back.chips.some((b) => b.id === x.id))];
-        update(t.trim() ? `${back.text}
-${t}` : back.text, chipsNext);
+        update(back.text && t.trim() ? `${back.text}
+${t}` : back.text || t, chipsNext);
         area.current?.focus();
       },
       submit,
@@ -117,6 +117,7 @@ ${t}` : back.text, chipsNext);
     area.current?.focus();
   };
 
+  const countId = useId();
   const length = serialize(text, chips).length;
   const over = length > MESSAGE_MAX;
 
@@ -143,7 +144,7 @@ ${t}` : back.text, chipsNext);
         placeholder={placeholder}
         aria-label="메시지 입력"
         aria-invalid={over ? true : undefined}
-        aria-describedby={over ? "mention-count" : undefined}
+        aria-describedby={over ? countId : undefined}
         onChange={(e) => update(e.target.value, live.current.chips)}
         onKeyDown={(e) => {
           if (e.nativeEvent.isComposing || e.keyCode === 229) return; // Korean IME (229: Safari): Enter confirms the syllable
@@ -156,11 +157,11 @@ ${t}` : back.text, chipsNext);
           }
         }}
       />
-      <div id="mention-count" className={over ? `${styles.count} ${styles.countOver}` : styles.count} aria-live="polite">
+      <div id={countId} className={over ? `${styles.count} ${styles.countOver}` : styles.count} aria-live="polite">
         {over
-          ? `${MESSAGE_MAX.toLocaleString("en-US")}자까지 보낼 수 있어요. 긴 문서는 나눠서 보내 주세요.`
+          ? `${MESSAGE_MAX.toLocaleString("ko-KR")}자까지 보낼 수 있어요. 긴 문서는 나눠서 보내 주세요.`
           : length >= COUNT_SHOW_FROM + 1
-            ? `${length.toLocaleString("en-US")} / ${MESSAGE_MAX.toLocaleString("en-US")}`
+            ? `${length.toLocaleString("ko-KR")} / ${MESSAGE_MAX.toLocaleString("ko-KR")}`
             : ""}
       </div>
     </div>

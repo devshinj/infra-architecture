@@ -129,3 +129,11 @@ test("chip token length counts toward the limit", () => {
   act(() => ref.current!.submit());
   expect(onSend).toHaveBeenCalledTimes(1);
 });
+
+test("restore with chips only keeps the typed text without a leading blank line", async () => {
+  const { ref, box } = setup();
+  await userEvent.type(box, "쓰던 글");
+  act(() => ref.current!.restore("@[API 서버](node:n1)"));
+  expect(box).toHaveValue("쓰던 글");
+  expect(screen.getByText("API 서버")).toBeInTheDocument();
+});

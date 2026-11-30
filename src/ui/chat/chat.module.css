@@ -65,7 +65,7 @@ button.result:focus-visible { outline: 2px solid var(--focus-ring); outline-offs
 .textarea { font: inherit; font-size: 13px; line-height: 1.5; resize: none; color: var(--text-primary); background: var(--bg-panel-raised); border: 1px solid var(--line-input); border-radius: var(--radius-control); padding: 8px 12px; }
 .textarea[aria-invalid="true"] { border-color: var(--state-missing); }
 .count { font-size: 12px; line-height: 1.4; color: var(--text-secondary); text-align: right; }
-.count:empty { display: none; }
+.count:empty { height: 0; margin-top: -8px; }
 .countOver { color: var(--text-primary); text-align: left; }
 .textarea::placeholder { color: var(--text-secondary); }
 .textarea:disabled { opacity: 0.55; cursor: not-allowed; color: var(--text-secondary); }
