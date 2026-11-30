@@ -310,3 +310,39 @@ test("a zone is explained only when selected, and its glossary word shows while 
   await answer(posts[0]!, { ok: true, explanation: groupEx, signature: signatureOf(s, "group", "z") });
   expect(result.current.get("group", "z")).toMatchObject({ status: "ready", data: groupEx });
 });
+
+test("retryFailed re-queues failed targets but leaves refusals alone", async () => {
+  const s = mkState(["a", "b"]);
+  const { posts, result } = setup({}, { state: s });
+  await waitFor(() => expect(posts).toHaveLength(1));
+  await answer(posts[0]!, { ok: false, message: FAIL }); // a: AI 실패
+  await waitFor(() => expect(posts).toHaveLength(2));
+  await answer(posts[1]!, ok(s, "node", "b", nodeEx("b"))); // b: 성공
+  act(() => result.current.rewrite("node", "b", "더 쉽게"));
+  await waitFor(() => expect(posts).toHaveLength(3));
+  const locked = "학습 중에는 바꿀 수 없어요. 학습을 그만두면 바꿀 수 있어요.";
+  await answer(posts[2]!, { error: locked }, 400); // b 다시 쓰기: 이유 있는 거절
+  await flush();
+  expect(posts).toHaveLength(3);
+  act(() => result.current.retryFailed());
+  await waitFor(() => expect(posts).toHaveLength(4));
+  expect(posts[3]!.body).toEqual({ targetKind: "node", targetId: "a" });
+  await answer(posts[3]!, ok(s, "node", "a", nodeEx("a")));
+  await flush();
+  expect(posts).toHaveLength(4); // 거절된 b 는 다시 보내지 않는다
+  expect(result.current.get("node", "b")).toMatchObject({ status: "error", message: locked });
+});
+
+test("retryFailed re-sends a rewrite that failed on the AI side with its instruction", async () => {
+  const s = mkState(["a"]);
+  const { posts, result } = setup({}, { state: s });
+  await waitFor(() => expect(posts).toHaveLength(1));
+  await answer(posts[0]!, ok(s, "node", "a", nodeEx("처음")));
+  act(() => result.current.rewrite("node", "a", "더 쉽게"));
+  await waitFor(() => expect(posts).toHaveLength(2));
+  await answer(posts[1]!, { ok: false, message: FAIL });
+  await flush();
+  act(() => result.current.retryFailed());
+  await waitFor(() => expect(posts).toHaveLength(3));
+  expect(posts[2]!.body).toEqual({ targetKind: "node", targetId: "a", instruction: "더 쉽게" });
+});

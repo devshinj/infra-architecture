@@ -33,6 +33,8 @@ interface Entry {
   requested: string;
   /** 실패한 다시 쓰기의 요청 한 줄. 다시 시도할 때 그대로 보낸다. */
   instruction?: string;
+  /** 서버가 400 으로 이유를 적어 거절한 것. AI 가 살아나도 다시 시도하지 않는다(같은 이유로 또 거절된다). */
+  rejected?: boolean;
 }
 
 /** 사용자가 직접 부른 요청(다시 쓰기·다시 시도). 최신 여부와 상관없이 맨 앞에 선다. */
@@ -205,7 +207,7 @@ export function useExplanations({ diagramId, state, live, busy, selectedId, fetc
         else {
           // 400 은 서버가 이유를 적어 거절한 것이다(학습 중 다시 쓰기 등): 그 글을 그대로 보인다.
           const reason = r.status === 400 && j && "error" in j && typeof j.error === "string" ? j.error : null;
-          entry = { status: "error", message: reason || FAIL, requested: job.sig };
+          entry = { status: "error", message: reason || FAIL, requested: job.sig, ...(reason ? { rejected: true } : {}) };
         }
       } catch {
         if (ctrl.signal.aborted) return finish(); // 언마운트: 다시 붙으면 큐가 다시 고른다
@@ -281,5 +283,21 @@ export function useExplanations({ diagramId, state, live, busy, selectedId, fetc
     setRequests((r) => ({ ...r, [key]: { kind, id, ...(instruction ? { instruction } : {}) } }));
   }, []);
 
-  return { get, rewrite, retry, terms };
+  // AI 서버가 살아났을 때: AI 쪽 실패만 다시 만든다. 이유 있는 거절(rejected)은 그대로 둔다.
+  // 정체성을 고정한다(ref 와 setter 만 쓴다).
+  const retryFailed = useCallback(() => {
+    const failed = Object.entries(entriesRef.current).filter(([, e]) => e.status === "error" && !e.rejected);
+    if (!failed.length) return;
+    const withInstruction: Record<string, Request> = {};
+    for (const [key, e] of failed) {
+      if (!e.instruction) continue;
+      const i = key.indexOf(":");
+      withInstruction[key] = { kind: key.slice(0, i) as TargetKind, id: key.slice(i + 1), instruction: e.instruction };
+    }
+    const keys = new Set(failed.map(([k]) => k));
+    setEntries((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !keys.has(k))));
+    if (Object.keys(withInstruction).length) setRequests((r) => ({ ...r, ...withInstruction }));
+  }, []);
+
+  return { get, rewrite, retry, retryFailed, terms };
 }

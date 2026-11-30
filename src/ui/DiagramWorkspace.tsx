@@ -728,7 +728,7 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
 
   // AI server health: 마운트 때·새 오류 줄이 생길 때 확인하고, 안내 띠가 떠 있는 동안은 다시 확인한다.
   const errorLines = (chat.errors ?? 0) + chat.lines.filter((l) => l.kind === "error").length;
-  const health = useLlmHealth(errorLines);
+  const health = useLlmHealth(errorLines, { onRecovered: explanations.retryFailed });
   /** 지금 구성도의 노드·영역 이름(질문 세션은 영역도 대상으로 받는다). 없으면 null(지워진 대상의 세션). */
   const labelOf = (nodeId: string) => current.state.nodes[nodeId]?.label ?? current.state.groups[nodeId]?.label ?? null;
   /** 차례 밖의 줄(가정 확정 실패 등)을 그 구성도 대화에 쌓는다. */
