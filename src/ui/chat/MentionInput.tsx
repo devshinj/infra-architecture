@@ -103,8 +103,7 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
         const back = parseMentions(serialized);
         const { text: t, chips: c } = live.current;
         const chipsNext = [...back.chips, ...c.filter((x) => !back.chips.some((b) => b.id === x.id))];
-        update(back.text && t.trim() ? `${back.text}
-${t}` : back.text || t, chipsNext);
+        update(back.text && t.trim() ? `${back.text}\n${t}` : back.text || t, chipsNext);
         area.current?.focus();
       },
       submit,
