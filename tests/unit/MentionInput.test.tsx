@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 
-import { MentionInput, type MentionInputHandle } from "@/ui/chat/MentionInput";
+import { MentionInput, parseMentions, type MentionInputHandle } from "@/ui/chat/MentionInput";
 
 afterEach(cleanup);
 
@@ -76,4 +76,56 @@ test("Enter with keyCode 229 (Safari IME composition) does not send", () => {
   expect(onSend).not.toHaveBeenCalled();
   fireEvent.keyDown(box, { key: "Enter", keyCode: 13 });
   expect(onSend).toHaveBeenCalledWith("안녕");
+});
+
+test("parseMentions splits leading chips from the text", () => {
+  expect(parseMentions("@[API 서버](node:n1) @[DB](node:n2) 를 늘려줘")).toEqual({
+    chips: [{ id: "n1", label: "API 서버" }, { id: "n2", label: "DB" }],
+    text: "를 늘려줘",
+  });
+  expect(parseMentions("@[API 서버](node:n1)")).toEqual({ chips: [{ id: "n1", label: "API 서버" }], text: "" });
+  expect(parseMentions("앞 @[A](node:a) 뒤")).toEqual({ chips: [], text: "앞 @[A](node:a) 뒤" });
+});
+
+test("restore puts the sent text back before what was typed, chips merged without duplicates", async () => {
+  const { ref, onSend, box } = setup();
+  act(() => ref.current!.insertMention({ id: "n2", label: "DB" }));
+  await userEvent.type(box, "새로 쓴 글");
+  act(() => ref.current!.restore("@[API 서버](node:n1) @[DB](node:n2) 를 늘려줘"));
+  expect(box).toHaveValue("를 늘려줘\n새로 쓴 글");
+  expect(screen.getAllByRole("listitem").map((li) => li.textContent?.replace("×", ""))).toEqual(["API 서버", "DB"]);
+  expect(box).toHaveFocus();
+  expect(onSend).not.toHaveBeenCalled();
+});
+
+test("over 3,500 characters shows the count; over 4,000 blocks sending with the reason", () => {
+  const onContentChange = vi.fn();
+  const ref = createRef<MentionInputHandle>();
+  const onSend = vi.fn();
+  render(<MentionInput ref={ref} placeholder="입력" canSend onSend={onSend} onContentChange={onContentChange} />);
+  const box = screen.getByRole("textbox");
+  fireEvent.change(box, { target: { value: "가".repeat(3500) } });
+  expect(screen.queryByText(/\/ 4,000/)).not.toBeInTheDocument();
+  fireEvent.change(box, { target: { value: "가".repeat(3812) } });
+  expect(screen.getByText("3,812 / 4,000")).toBeInTheDocument();
+  fireEvent.change(box, { target: { value: "가".repeat(4001) } });
+  expect(screen.getByText("4,000자까지 보낼 수 있어요. 긴 문서는 나눠서 보내 주세요.")).toBeInTheDocument();
+  expect(box).toHaveAttribute("aria-invalid", "true");
+  expect(onContentChange).toHaveBeenLastCalledWith(false);
+  act(() => ref.current!.submit());
+  expect(onSend).not.toHaveBeenCalled();
+  expect(box).toHaveValue("가".repeat(4001)); // 잘라 내지 않는다
+});
+
+test("chip token length counts toward the limit", () => {
+  const { ref, onSend, box } = setup();
+  act(() => ref.current!.insertMention({ id: "n1", label: "API 서버" })); // 토큰 18자 + 공백 1자
+  fireEvent.change(box, { target: { value: "가".repeat(3982) } }); // 합 4001
+  expect(box).toHaveAttribute("aria-invalid", "true");
+  act(() => ref.current!.submit());
+  expect(onSend).not.toHaveBeenCalled();
+  fireEvent.change(box, { target: { value: "가".repeat(3981) } }); // 합 4000
+  expect(box).not.toHaveAttribute("aria-invalid");
+  act(() => ref.current!.submit());
+  expect(onSend).toHaveBeenCalledTimes(1);
 });

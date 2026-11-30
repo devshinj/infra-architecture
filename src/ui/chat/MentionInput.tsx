@@ -2,6 +2,8 @@
 
 import { forwardRef, useCallback, useImperativeHandle, useRef, useState } from "react";
 
+import { MESSAGE_MAX } from "@/domain/message";
+
 import styles from "./chat.module.css";
 
 export interface Mention {
@@ -14,6 +16,8 @@ export interface MentionInputHandle {
   focus(): void;
   /** Replace the typed text (chips stay) and focus the field. Does not send. */
   setText(text: string): void;
+  /** 서버가 거절한 글을 되돌린다: 칩은 앞에, 글은 되돌린 글 뒤에 지금 글을 잇는다. 보내지 않는다. */
+  restore(serialized: string): void;
   /** Send what is typed now (same path as Enter). */
   submit(): void;
 }
@@ -30,6 +34,24 @@ export interface MentionInputProps {
 
 /** `@[라벨](node:<id>)`: brackets in a label would break the token, so they are dropped. */
 export const mentionToken = (m: Mention) => `@[${m.label.replace(/[[\]\r\n]+/g, " ").trim() || m.id}](node:${m.id})`;
+
+const MENTION_RE = /^@\[([^\]]*)\]\(node:([^)\s]+)\)/;
+
+/** 직렬화한 글에서 앞쪽에 이어진 멘션 토큰을 칩으로, 나머지를 글로 나눈다. 글 가운데의 토큰은 글로 둔다. */
+export function parseMentions(serialized: string): { chips: Mention[]; text: string } {
+  const chips: Mention[] = [];
+  let rest = serialized.trimStart();
+  for (let m = MENTION_RE.exec(rest); m; m = MENTION_RE.exec(rest)) {
+    chips.push({ id: m[2], label: m[1] });
+    rest = rest.slice(m[0].length).trimStart();
+  }
+  return { chips, text: rest };
+}
+
+/** 칩 토큰을 앞에, 글을 뒤에 공백으로 이은 보낼 글. 보내기와 글자 수가 함께 쓴다. */
+const serialize = (text: string, chips: Mention[]) => [...chips.map(mentionToken), text.trim()].filter(Boolean).join(" ");
+
+const COUNT_SHOW_FROM = 3500;
 
 /**
  * Textarea plus a chip strip above it. Chips are atomic: Backspace with the caret at the very start
@@ -49,7 +71,8 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
       live.current = { text: nextText, chips: nextChips };
       setText(nextText);
       setChips(nextChips);
-      onContentChange?.(nextText.trim().length > 0 || nextChips.length > 0);
+      const hasContent = nextText.trim().length > 0 || nextChips.length > 0;
+      onContentChange?.(hasContent && serialize(nextText, nextChips).length <= MESSAGE_MAX);
     },
     [onContentChange],
   );
@@ -57,8 +80,8 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
   const submit = useCallback(() => {
     if (!canSend || disabled) return;
     const { text: t, chips: c } = live.current;
-    const out = [...c.map(mentionToken), t.trim()].filter(Boolean).join(" ");
-    if (!out) return;
+    const out = serialize(t, c);
+    if (!out || out.length > MESSAGE_MAX) return;
     onSend(out);
     update("", []);
   }, [canSend, disabled, onSend, update]);
@@ -76,6 +99,14 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
         update(t, live.current.chips);
         area.current?.focus();
       },
+      restore: (serialized) => {
+        const back = parseMentions(serialized);
+        const { text: t, chips: c } = live.current;
+        const chipsNext = [...back.chips, ...c.filter((x) => !back.chips.some((b) => b.id === x.id))];
+        update(t.trim() ? `${back.text}
+${t}` : back.text, chipsNext);
+        area.current?.focus();
+      },
       submit,
     }),
     [submit, update],
@@ -85,6 +116,9 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
     update(live.current.text, live.current.chips.filter((c) => c.id !== id));
     area.current?.focus();
   };
+
+  const length = serialize(text, chips).length;
+  const over = length > MESSAGE_MAX;
 
   return (
     <div className={styles.mention}>
@@ -108,6 +142,8 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
         disabled={disabled}
         placeholder={placeholder}
         aria-label="메시지 입력"
+        aria-invalid={over ? true : undefined}
+        aria-describedby={over ? "mention-count" : undefined}
         onChange={(e) => update(e.target.value, live.current.chips)}
         onKeyDown={(e) => {
           if (e.nativeEvent.isComposing || e.keyCode === 229) return; // Korean IME (229: Safari): Enter confirms the syllable
@@ -120,6 +156,13 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
           }
         }}
       />
+      <div id="mention-count" className={over ? `${styles.count} ${styles.countOver}` : styles.count} aria-live="polite">
+        {over
+          ? `${MESSAGE_MAX.toLocaleString("en-US")}자까지 보낼 수 있어요. 긴 문서는 나눠서 보내 주세요.`
+          : length >= COUNT_SHOW_FROM + 1
+            ? `${length.toLocaleString("en-US")} / ${MESSAGE_MAX.toLocaleString("en-US")}`
+            : ""}
+      </div>
     </div>
   );
 });
