@@ -285,6 +285,12 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
   const [tab, setTab] = useState<Tab>("대화");
   // 좁은 화면의 아래 탭: 구성도(캔버스)냐 패널이냐. 패널이면 보이는 탭은 tab 이다. 넓은 화면에서는 CSS 가 이 값을 쓰지 않는다.
   const [panelShown, setPanelShown] = useState(false);
+  // 대화 인사의 `샘플 구성도 보기`: 캔버스의 샘플 목록을 여는 요청 번호. 좁은 화면이면 캔버스 쪽을 먼저 보인다.
+  const [samplesOpen, setSamplesOpen] = useState(0);
+  const showSamples = () => {
+    if (narrow) setPanelShown(false);
+    setSamplesOpen((n) => n + 1);
+  };
   const mobileView: MobileView = panelShown ? tab : "구성도";
   /** 패널 탭을 연다. 좁은 화면이면 아래 탭도 그 패널로 옮긴다(넓은 화면은 패널이 늘 보여 탭만 바뀐다). */
   const showTab = useCallback((t: Tab) => {
@@ -1217,6 +1223,7 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
               onWarnBadgeClick={onWarnBadge}
               samples={samples}
               onImportSample={importSample}
+              samplesOpenRequest={samplesOpen}
               importing={busy || locked}
               onPlaced={fly.placed}
               diagramName={name}
@@ -1320,6 +1327,7 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
               onSend: sendChat,
               onStop: chat.stop,
               onOpenWarnings: openWarnings,
+              ...(live && samples.length > 0 ? { onShowSamples: showSamples } : {}),
               turnActions: {
                 latest: current.number,
                 disabled: locked || busy || !live,

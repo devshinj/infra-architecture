@@ -2,7 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-const hookState = vi.hoisted(() => ({ send: vi.fn(), busy: false, onCommand: null as null | ((c: unknown) => void), badgeFns: [] as unknown[], warnFns: [] as unknown[], lines: [] as unknown[], insets: [] as unknown[], focus: [] as unknown[], turn: null as null | { onDone(): void; onInterrupted(): void; onRelayout?(): void; onRejected?(text: string): void; onSessionLines?(key: string, fn: (ls: { id: string; kind: string; text: string }[]) => { id: string; kind: string; text: string }[]): void }, pushLine: vi.fn(), pinned: [] as unknown[], fitRequest: [] as unknown[], fitAll: [] as unknown[], placed: null as null | ((locate: (id: string) => { x: number; y: number } | null) => void), flow: [] as unknown[], selected: [] as unknown[], turnMarks: [] as unknown[], frames: [] as unknown[], refresh: vi.fn(), rfNodes: false, trunk: [] as unknown[], optionsChange: null as null | ((o: unknown) => void), optionsSeen: null as unknown, pinnedChange: null as null | ((p: unknown) => void), trunkChange: null as null | ((t: { segKey: string; edgeIds: string[]; at: { x: number; y: number } } | null) => void) }));
+const hookState = vi.hoisted(() => ({ send: vi.fn(), busy: false, onCommand: null as null | ((c: unknown) => void), badgeFns: [] as unknown[], warnFns: [] as unknown[], lines: [] as unknown[], insets: [] as unknown[], focus: [] as unknown[], turn: null as null | { onDone(): void; onInterrupted(): void; onRelayout?(): void; onRejected?(text: string): void; onSessionLines?(key: string, fn: (ls: { id: string; kind: string; text: string }[]) => { id: string; kind: string; text: string }[]): void }, pushLine: vi.fn(), pinned: [] as unknown[], fitRequest: [] as unknown[], fitAll: [] as unknown[], placed: null as null | ((locate: (id: string) => { x: number; y: number } | null) => void), flow: [] as unknown[], selected: [] as unknown[], turnMarks: [] as unknown[], frames: [] as unknown[], samplesReq: [] as (number | undefined)[], refresh: vi.fn(), rfNodes: false, trunk: [] as unknown[], optionsChange: null as null | ((o: unknown) => void), optionsSeen: null as unknown, pinnedChange: null as null | ((p: unknown) => void), trunkChange: null as null | ((t: { segKey: string; edgeIds: string[]; at: { x: number; y: number } } | null) => void) }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: hookState.refresh }) }));
 vi.mock("@/app/(app)/actions", () => ({
@@ -17,7 +17,8 @@ vi.mock("@/app/(app)/actions", () => ({
   renameFlowAction: vi.fn(async () => ({ ok: true })), deleteFlowAction: vi.fn(async () => ({ ok: true })), confirmFlowAction: vi.fn(async () => ({ ok: true })), removeFlowStepAction: vi.fn(async () => ({ ok: true })),
 }));
 vi.mock("@/canvas/Canvas", () => ({
-  Canvas: ({ flow, options, state, pinned, fitRequest, fitAllSignal, onAutoArrange, fitKey, cameraInsets, focusRequest, onMention, onAskNode, onBadgeClick, onWarnBadgeClick, onSelect, onImportSample, onPlaced, turnMarks, frameRequest, trunk, onTrunkChange, onOptionsChange, onPinnedChange }: { onOptionsChange?: (o: never) => void; onPinnedChange?: (p: never) => void; trunk?: unknown; onTrunkChange?: (t: { segKey: string; edgeIds: string[]; at: { x: number; y: number } } | null) => void; frameRequest?: { ids: string[]; token: number }; turnMarks?: { added: Set<string>; changed: Set<string> }; flow?: unknown; options: { selectedId: string | null }; onAskNode?: (id: string) => void;  onPlaced?: (l: (id: string) => { x: number; y: number } | null) => void; onImportSample?: (id: string) => void; state: { nodes: object }; pinned: unknown; fitRequest?: unknown; fitAllSignal?: unknown; onAutoArrange(): void; fitKey?: string; cameraInsets?: unknown; focusRequest?: unknown; onMention?: (id: string) => void; onBadgeClick?: (id: string) => void; onWarnBadgeClick?: (id: string) => void; onSelect: (id: string | null) => void }) => {
+  Canvas: ({ flow, options, state, pinned, fitRequest, fitAllSignal, onAutoArrange, fitKey, cameraInsets, focusRequest, onMention, onAskNode, onBadgeClick, onWarnBadgeClick, onSelect, onImportSample, samplesOpenRequest, onPlaced, turnMarks, frameRequest, trunk, onTrunkChange, onOptionsChange, onPinnedChange }: { onOptionsChange?: (o: never) => void; onPinnedChange?: (p: never) => void; trunk?: unknown; onTrunkChange?: (t: { segKey: string; edgeIds: string[]; at: { x: number; y: number } } | null) => void; frameRequest?: { ids: string[]; token: number }; turnMarks?: { added: Set<string>; changed: Set<string> }; flow?: unknown; options: { selectedId: string | null }; onAskNode?: (id: string) => void;  onPlaced?: (l: (id: string) => { x: number; y: number } | null) => void; onImportSample?: (id: string) => void; samplesOpenRequest?: number; state: { nodes: object }; pinned: unknown; fitRequest?: unknown; fitAllSignal?: unknown; onAutoArrange(): void; fitKey?: string; cameraInsets?: unknown; focusRequest?: unknown; onMention?: (id: string) => void; onBadgeClick?: (id: string) => void; onWarnBadgeClick?: (id: string) => void; onSelect: (id: string | null) => void }) => {
+    hookState.samplesReq.push(samplesOpenRequest);
     hookState.flow.push(flow ?? null);
     hookState.trunk.push(trunk ?? null);
     hookState.trunkChange = onTrunkChange ?? null;
@@ -446,6 +447,14 @@ test("sample import after an interrupted turn refits the canvas at once", async 
   rerender(<DiagramWorkspace {...props} latest={mk(2, ["x"]) as never} />);
   expect(screen.getByTestId("n")).toHaveTextContent("x");
   expect(screen.getByTestId("fit").textContent).not.toBe(before);
+});
+
+test("샘플 구성도 보기 in the chat greeting raises samplesOpenRequest on the canvas", async () => {
+  hookState.busy = false;
+  render(<DiagramWorkspace diagramId="d" name="n" latest={mk(1, []) as never} initialPinned={{}} samples={[{ id: "s", title: "샘플" }]} />);
+  const before = hookState.samplesReq.at(-1) ?? 0;
+  fireEvent.click(screen.getByRole("button", { name: "샘플 구성도 보기" }));
+  expect(hookState.samplesReq.at(-1)).toBeGreaterThan(before);
 });
 
 test("an interrupted guide turn reloads the chat lines", () => {
@@ -888,6 +897,20 @@ test("narrow: one bottom tablist with 5 tabs replaces the panel tabs; 구성도 
   expect(bottomTab("구성도")).toHaveAttribute("aria-selected", "true");
   expect(mview()).toBe("canvas");
   expect(JSON.parse(window.sessionStorage.getItem("infrasketch.mobileView")!)).toEqual({ diagramId: "d", view: "구성도" });
+  window.sessionStorage.clear();
+});
+
+test("narrow: 샘플 구성도 보기 moves to the 구성도 tab and raises samplesOpenRequest", () => {
+  hookState.busy = false;
+  window.sessionStorage.clear();
+  stubNarrow();
+  render(<ShellProvider><DiagramWorkspace diagramId="d" name="n" latest={mk(1, []) as never} initialPinned={{}} samples={[{ id: "s", title: "샘플" }]} /></ShellProvider>);
+  fireEvent.click(bottomTab("대화"));
+  const before = hookState.samplesReq.at(-1) ?? 0;
+  fireEvent.click(screen.getByRole("button", { name: "샘플 구성도 보기" }));
+  expect(bottomTab("구성도")).toHaveAttribute("aria-selected", "true");
+  expect(mview()).toBe("canvas");
+  expect(hookState.samplesReq.at(-1)).toBeGreaterThan(before);
   window.sessionStorage.clear();
 });
 
