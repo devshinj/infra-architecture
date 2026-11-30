@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, test, vi } from "vitest";
 
 import { db } from "@/db/client";
-import { chatSessions, explanations } from "@/db/schema";
+import { chatSessions, explanations, turnLogs } from "@/db/schema";
 import type { NodeExplanation } from "@/domain/explain";
 import { signatureOf } from "@/domain/explain";
 import { computeMissing } from "@/domain/missing";
@@ -20,7 +20,7 @@ import type { ChatMessage, QwenClient } from "@/server/llm/qwen";
 import { NotFoundError, ValidationError } from "@/server/projects";
 import { createVersion } from "@/server/versions";
 
-import { makeOwnedDiagram } from "./helpers";
+import { holdDiagramLock, makeOwnedDiagram } from "./helpers";
 
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/server/explain", async (orig) => {
@@ -504,6 +504,100 @@ describe("runAskTurn", () => {
       ValidationError,
     );
     expect(await listMessages(ids.diagramId, 100, sessionId)).toHaveLength(2);
+  });
+});
+
+describe("ask turn log", () => {
+  const logsOf = (userId: string) => db.select().from(turnLogs).where(eq(turnLogs.userId, userId)).orderBy(turnLogs.createdAt);
+
+  test("answered ask logs complete with kind ask", async () => {
+    const ids = await seeded();
+    await ask(ids, { text: "이 노드는 뭐야?" }, { qwen: fakeQwen("답이에요."), clef: question });
+    const rows = await logsOf(ids.userId);
+    expect(rows).toHaveLength(1);
+    const row = rows[0]!;
+    expect(row).toMatchObject({
+      kind: "ask",
+      diagramId: ids.diagramId,
+      route: "answer",
+      status: "complete",
+      intent: "question",
+      version: null,
+      nodes: 2,
+      edges: 1,
+      error: null,
+      rejectReason: null,
+    });
+    for (const k of ["classifyMs", "modelMs", "totalMs"] as const) expect(row[k]).not.toBeNull();
+    expect(JSON.stringify(row)).not.toContain("이 노드는");
+    expect(JSON.stringify(row)).not.toContain("WAS#1");
+  });
+
+  test("handoff logs answer/complete without modelMs", async () => {
+    const ids = await seeded();
+    await ask(ids, { text: "서버 추가해줘" }, { qwen: neverQwen, clef: fakeClef({ intent: "structure_change", confidence: 0.9 }) });
+    const rows = await logsOf(ids.userId);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ kind: "ask", route: "answer", status: "complete", intent: "structure_change", modelMs: null });
+  });
+
+  test("no qwen logs ai_unavailable", async () => {
+    const ids = await seeded();
+    await ask(ids, { text: "뭐야?" }, { qwen: null, clef: question });
+    const rows = await logsOf(ids.userId);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ kind: "ask", status: "ai_unavailable", route: "none" });
+  });
+
+  test("missing node logs rejected node_gone", async () => {
+    const ids = await seeded();
+    const { result } = await ask(ids, { nodeId: "nope", text: "뭐야?" }, { qwen: neverQwen, clef: question });
+    expect(result).toEqual({ status: "gone" });
+    const rows = await logsOf(ids.userId);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ kind: "ask", status: "rejected", rejectReason: "node_gone", diagramId: ids.diagramId });
+  });
+
+  test("node gone after the lock logs rejected node_gone", async () => {
+    const ids = await seeded();
+    const first = await ask(ids, { text: "첫 질문" }, { qwen: fakeQwen("답"), clef: question });
+    const sessionId = (first.events[0] as Extract<ChatEvent, { t: "session" }>).session.id;
+    const s = sample();
+    delete s.nodes["was-1"];
+    delete s.edges["e-was-1-db-1"];
+    await createVersion(ids.diagramId, s, { source: "import" });
+    await ask(ids, { sessionId, text: "또" }, { qwen: neverQwen, clef: question });
+    const rows = await logsOf(ids.userId);
+    expect(rows).toHaveLength(2);
+    expect(rows[1]).toMatchObject({ status: "rejected", rejectReason: "node_gone" });
+  });
+
+  test("busy ask logs busy", async () => {
+    const ids = await seeded();
+    const held = await holdDiagramLock(ids.diagramId);
+    try {
+      const { result } = await ask(ids, { text: "뭐야?" }, { qwen: neverQwen, clef: question });
+      expect(result).toEqual({ status: "busy" });
+    } finally {
+      await held.release();
+    }
+    const rows = await logsOf(ids.userId);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ kind: "ask", status: "busy", route: "none", diagramId: ids.diagramId });
+  });
+
+  test("another user's diagram logs rejected not_found without diagramId; wrong node session logs not_diagram_session", async () => {
+    const a = await seeded();
+    const b = await seeded();
+    await expect(ask({ userId: b.userId, diagramId: a.diagramId }, { text: "x" }, { qwen: neverQwen, clef: question })).rejects.toBeInstanceOf(NotFoundError);
+    expect((await logsOf(b.userId))[0]).toMatchObject({ kind: "ask", status: "rejected", rejectReason: "not_found", diagramId: null });
+
+    const first = await ask(a, { text: "첫 질문" }, { qwen: fakeQwen("답"), clef: question });
+    const sessionId = (first.events[0] as Extract<ChatEvent, { t: "session" }>).session.id;
+    await expect(ask(a, { sessionId, nodeId: "db-1", text: "x" }, { qwen: neverQwen, clef: question })).rejects.toBeInstanceOf(ValidationError);
+    const rows = await logsOf(a.userId);
+    expect(rows).toHaveLength(2);
+    expect(rows[1]).toMatchObject({ status: "rejected", rejectReason: "not_diagram_session" });
   });
 });
 
