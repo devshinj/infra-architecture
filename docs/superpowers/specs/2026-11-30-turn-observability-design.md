@@ -118,8 +118,8 @@
 
 ### 4. 중복 연결
 
-- `applyCommand`의 `add_edge`에 규칙을 하나 더한다. `id`가 없고, 출발·도착·`edgeKind`·이름(없으면 빈 글)이 모두 같은 연결이 이미 있으면 `fail(state, "same edge exists")`로 거절한다.
-- 대화에서는 지금 건너뜀 경로를 타서 "건너뜀: 적용할 수 없는 명령(add_edge) …"로 보이고, `skipKey`는 `apply add_edge same edge exists`가 된다.
+- `applyCommand`의 `add_edge`에 규칙을 하나 더한다. `id`가 없고, 출발·도착·`edgeKind`·이름(없으면 빈 글)이 모두 같은 연결이 이미 있으면 `fail(state, "duplicate")`로 거절한다.
+- 대화에서는 지금 건너뜀 경로를 타서 "건너뜀: 적용할 수 없는 명령(add_edge) …"로 보이고, `skipKey`는 `apply add_edge duplicate`가 된다.
 - MCP도 같은 `applyCommand`를 쓰므로 Claude Code에 거절 사유로 돌아간다.
 - 같은 두 노드 사이라도 종류나 이름이 다른 연결(HTTPS와 SSH)은 지금처럼 만든다. id를 준 `add_edge`도 지금 그대로다.
 - 이미 쌓인 중복을 정리할 스크립트는 만들지 않는다(2026-11-30: 지금 운영 DB가 없다. 로컬 개발 DB도 완전히 같은 연결은 0개다). 예전 운영 DB나 백업을 다시 쓰게 되면 그때 한 번 센다. 완전 중복이 있으면 미리보기와 `--apply`가 있는 정리 스크립트(`scripts/dedupe-edges.ts`, `backfill-message-commands.ts`와 같은 꼴)를 따로 만든다.

@@ -35,6 +35,7 @@ import { settleTurn } from "./settle";
 import { createSkipTally, skipKey } from "./skips";
 import { buildMessages, parseMentions, REPLAY_COMMANDS_MAX, type HistoryItem } from "./prompt";
 import { createSession, getSession, touchSession } from "./sessions";
+import { failReason } from "@/server/llm/failReason";
 import { endStatus, errorText, startTurnLog, type TurnRecorder } from "./turnLog";
 
 export interface ChatDeps {
@@ -502,7 +503,7 @@ async function lockedTurn(args: TurnArgs, sessionId: string | null, followUp: bo
         }
       } catch (err) {
         status = streamFailure(err, { outer: args.signal, signal, timeout }, emit);
-        if (status === "error") log.set({ error: errorText(err) });
+        if (status === "error") log.set({ error: failReason(err, args.signal) });
       }
     });
     log.set({ continuations, retried, plainLines });

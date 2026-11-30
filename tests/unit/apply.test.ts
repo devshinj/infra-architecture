@@ -258,7 +258,7 @@ describe("add_edge duplicates", () => {
     let s = two();
     s = applyCommand(s, { op: "add_edge", from: "a", to: "b", edge_kind: "request", label: "JDBC" }).state;
     const r = applyCommand(s, { op: "add_edge", from: "a", to: "b", edge_kind: "request", label: "JDBC" });
-    expect(r).toMatchObject({ ok: false, error: "same edge exists" });
+    expect(r).toMatchObject({ ok: false, error: "duplicate" });
     expect(r.state).toBe(s);
     expect(Object.keys(r.state.edges)).toHaveLength(1);
   });
@@ -267,7 +267,7 @@ describe("add_edge duplicates", () => {
     let s = two();
     s = applyCommand(s, { op: "add_edge", from: "a", to: "b", edge_kind: "request" }).state;
     const r = applyCommand(s, { op: "add_edge", from: "a", to: "b", edge_kind: "request", label: "" });
-    expect(r).toMatchObject({ ok: false, error: "same edge exists" });
+    expect(r).toMatchObject({ ok: false, error: "duplicate" });
   });
 
   test("allows a different kind or label between the same nodes", () => {

@@ -14,7 +14,7 @@ import { NODE_GONE_MESSAGE, SESSION_GONE_MESSAGE, sessionPayload, type ChatEvent
 import { resolveIntent } from "./intent";
 import { USER_TURN_LOCK_WAIT_MS, withDiagramLock } from "./lock";
 import { withUserTurnSlot } from "./userTurns";
-import { endStatus, errorText, startTurnLog, type TurnRecorder } from "./turnLog";
+import { endStatus, startTurnLog, type TurnRecorder } from "./turnLog";
 import { createMessage, listMessages } from "./messages";
 import {
   AI_UNAVAILABLE_MESSAGE,
@@ -232,7 +232,7 @@ async function askInSession(
       stripper.end();
     } catch (err) {
       status = streamFailure(err, { outer: args.signal, signal, timeout }, emit, "ask");
-      if (status === "error") log.set({ error: errorText(err) });
+      if (status === "error") log.set({ error: failReason(err, args.signal) });
     }
   });
 

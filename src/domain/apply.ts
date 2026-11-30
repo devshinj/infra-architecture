@@ -72,7 +72,7 @@ export function applyCommand(state: DiagramState, cmd: Command, opts: ApplyOptio
         const dup = Object.values(state.edges).some(
           (e) => e.from === cmd.from && e.to === cmd.to && e.edgeKind === cmd.edge_kind && (e.label ?? "") === name,
         );
-        if (dup) return fail(state, "same edge exists");
+        if (dup) return fail(state, "duplicate");
         id = freeEdgeId(state, cmd.from, cmd.to);
       } else if (idTaken(state, id)) {
         return fail(state, `id ${id} already exists`);

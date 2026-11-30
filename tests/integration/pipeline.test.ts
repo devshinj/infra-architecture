@@ -1427,6 +1427,8 @@ describe("turn save and log", () => {
       await turn(a, "그려줘", { qwen: fakeQwen(first + S2_LINES.slice(3).join("\n"), { chunk: first.length, failAfter: first.length }), clef: fakeClef(null) });
       const [failed] = await logsOf(a.userId);
       expect(failed).toMatchObject({ status: "error", route: "draw", applied: 2, version: 1 });
+      // 외부 호출 오류는 이름·상태 코드만 남긴다(상류가 되비춘 사용자 글이 섞이지 않게).
+      expect(failed!.error).toMatch(/^(error \w+|http \d+|timeout|aborted)$/);
       expect(failed!.modelMs).not.toBeNull();
 
       const b = await makeOwnedDiagram();
