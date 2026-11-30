@@ -42,10 +42,17 @@ export function useLlmHealth(
   /** 마지막으로 반영한 qwen 값. null 이면 아직 받은 적 없다. */
   const lastQwenRef = useRef<string | null>(null);
 
-  const check = useCallback(async () => {
+  /** 가장 늦게 시작한 요청이 아직 돌고 있는지. 느린 서버가 타이머에 계속 덮이지 않게 한다. */
+  const inFlightRef = useRef(false);
+
+  /** force 가 아니면 이미 돌고 있는 요청이 있을 때 새로 시작하지 않는다(signal 변화만 force). */
+  const check = useCallback(async (force = false) => {
+    if (!force && inFlightRef.current) return;
     const seq = ++seqRef.current;
+    inFlightRef.current = true;
     const next = await fetchHealth();
     if (seq !== seqRef.current) return;
+    inFlightRef.current = false;
     const prev = lastQwenRef.current;
     lastQwenRef.current = next.qwen;
     setHealth(next);
@@ -53,7 +60,7 @@ export function useLlmHealth(
   }, []);
 
   useEffect(() => {
-    void check();
+    void check(true);
   }, [check, signal]);
 
   useEffect(() => {
