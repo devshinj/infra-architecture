@@ -1,8 +1,8 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { describe, expect, test, vi } from "vitest";
 
 import { db } from "@/db/client";
-import { diagramVersions } from "@/db/schema";
+import { diagramVersions, turnLogs } from "@/db/schema";
 import { applyCommands } from "@/domain/apply";
 import { assumptionChangeMessage } from "@/domain/assumptions";
 import { computeMissing } from "@/domain/missing";
@@ -10,18 +10,20 @@ import type { DiagramState, Group } from "@/domain/types";
 import { emptyState } from "@/domain/types";
 import { evaluateRules } from "@/domain/warnings";
 import type { ChatEvent } from "@/server/chat/events";
+import * as messagesModule from "@/server/chat/messages";
 import { listMessages } from "@/server/chat/messages";
-import { runChatTurn, type ChatDeps } from "@/server/chat/pipeline";
+import { runChatTurn, STALE_TURN_MESSAGE, type ChatDeps } from "@/server/chat/pipeline";
 import { ANSWER_PROMPT, SYSTEM_PROMPT } from "@/server/chat/prompt";
 import type { ClefClient, Intent } from "@/server/llm/clef";
 import type { ChatMessage, QwenClient } from "@/server/llm/qwen";
+import * as flowsModule from "@/server/flows";
 import { applyFlowOps, confirmFlow, listFlows } from "@/server/flows";
 import * as networkServer from "@/server/network";
 import { NotFoundError } from "@/server/projects";
 import { createVersion, getLatestState } from "@/server/versions";
 
 import { fx } from "../fixtures/spike";
-import { makeOwnedDiagram } from "./helpers";
+import { holdDiagramLock, makeOwnedDiagram } from "./helpers";
 
 const BUSY = "다른 응답을 처리하고 있어요. 끝난 뒤 다시 보내 주세요.";
 const NO_AI = "AI 서버에 연결할 수 없어요. 잠시 뒤 다시 시도하거나 관리자에게 문의해 주세요.";
@@ -147,6 +149,11 @@ async function versions(diagramId: string) {
   return db.select().from(diagramVersions).where(eq(diagramVersions.diagramId, diagramId)).orderBy(diagramVersions.number);
 }
 
+/** 이 사용자의 차례 기록(오래된 것부터). */
+async function logsOf(userId: string) {
+  return db.select().from(turnLogs).where(eq(turnLogs.userId, userId)).orderBy(turnLogs.createdAt);
+}
+
 describe("runChatTurn", () => {
   test("structure turn streams cmds, saves one ai version linked to the user message", async () => {
     const ids = await makeOwnedDiagram();
@@ -250,16 +257,22 @@ describe("runChatTurn", () => {
         "{not json",
       ];
       await turn(ids, "비밀 문장", { qwen: fakeQwen(lines.join("\n")), clef: fakeClef(null) });
-      const calls = info.mock.calls.filter((c) => c[0] === "[chat] skipped");
+      // 건너뜀 원인은 차례 기록 한 줄([turn])에 함께 들어간다. 따로 찍던 [chat] skipped 줄은 없다.
+      expect(info.mock.calls.filter((c) => c[0] === "[chat] skipped")).toEqual([]);
+      const calls = info.mock.calls.filter((c) => c[0] === "[turn]");
       expect(calls).toHaveLength(1);
-      const payload = calls[0]![1] as { diagramId: string; counts: Record<string, number> };
+      const payload = calls[0]![1] as { diagramId: string; skipped: number; skipCounts: Record<string, number> };
       expect(payload.diagramId).toBe(ids.diagramId);
-      expect(Object.values(payload.counts).reduce((a, b) => a + b, 0)).toBe(5);
-      expect(Object.entries(payload.counts).find(([k]) => k.startsWith("invalid add_node"))?.[1]).toBe(2);
-      expect(payload.counts["apply add_edge endpoint … not found"]).toBe(1);
-      expect(payload.counts["unknown_op warn"]).toBe(1);
-      expect(payload.counts["bad_json"]).toBe(1);
+      expect(payload.skipped).toBe(5);
+      const counts = payload.skipCounts;
+      expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(5);
+      expect(Object.entries(counts).find(([k]) => k.startsWith("invalid add_node"))?.[1]).toBe(2);
+      expect(counts["apply add_edge endpoint … not found"]).toBe(1);
+      expect(counts["unknown_op warn"]).toBe(1);
+      expect(counts["bad_json"]).toBe(1);
       expect(JSON.stringify(calls)).not.toContain("비밀 문장");
+      const [row] = await logsOf(ids.userId);
+      expect(row!.skipCounts).toEqual(counts);
     } finally {
       info.mockRestore();
     }
@@ -317,9 +330,13 @@ describe("runChatTurn", () => {
       expect(events.at(-1)).toMatchObject({ t: "done", version: null, status: "complete", applied: 0, skipped: 0 });
       const msgs = await listMessages(ids.diagramId);
       expect(msgs[1]).toMatchObject({ role: "assistant", content: `${long}\n${prose[2]}`, meta: { says: [long, prose[2]], skipped: 0 } });
-      // 일반 글로 답한 차례는 서버 로그에 줄 수만 남긴다(글은 넣지 않는다).
-      const calls = info.mock.calls.filter((c) => c[0] === "[chat] plain text shown as say");
-      expect(calls).toEqual([["[chat] plain text shown as say", { diagramId: ids.diagramId, lines: 2 }]]);
+      // 일반 글로 답한 차례는 차례 기록에 줄 수만 남긴다(글은 넣지 않는다).
+      expect(info.mock.calls.filter((c) => c[0] === "[chat] plain text shown as say")).toEqual([]);
+      const calls = info.mock.calls.filter((c) => c[0] === "[turn]");
+      expect(calls).toHaveLength(1);
+      expect(calls[0]![1]).toMatchObject({ diagramId: ids.diagramId, plainLines: 2 });
+      expect(JSON.stringify(calls)).not.toContain("트래픽의 시작점");
+      expect((await logsOf(ids.userId))[0]).toMatchObject({ plainLines: 2 });
     } finally {
       info.mockRestore();
     }
@@ -1311,5 +1328,250 @@ describe("network knowledge in a chat turn", () => {
     // 문구 요청에도 link 경고는 들어가지 않는다.
     expect(calls.length).toBeGreaterThan(0);
     for (const c of calls.slice(1)) expect(JSON.stringify(c)).not.toContain(id);
+  });
+});
+
+describe("turn save and log", () => {
+  const j = (o: unknown) => JSON.stringify(o);
+  const nodeLine = (id: string, kind = "was") => j({ op: "add_node", id, kind, label: id, parent: null });
+  const flowLine = (id: string, edge: string, from: string) =>
+    j({ op: "add_flow", id, name: "주문", origin: "user", steps: [{ edge, from, short: "주문 요청", text: "주문을 보낸다" }] });
+  const draw = () => fakeClef({ intent: "structure_change", confidence: 0.9 });
+
+  /** 노드 a·b 와 연결 e-a-b 가 있는 구성도(버전 1). */
+  async function base() {
+    const ids = await makeOwnedDiagram();
+    const s = applyCommands(emptyState(), [
+      { op: "add_node", id: "a", kind: "was", label: "a", parent: null },
+      { op: "add_node", id: "b", kind: "was", label: "b", parent: null },
+      { op: "add_edge", id: "e-a-b", from: "a", to: "b", edge_kind: "request" },
+    ]).state;
+    await createVersion(ids.diagramId, s, { source: "import" });
+    return { ids, state: s };
+  }
+
+  /** Qwen 을 gate 로 멈춰 둔 사이 다른 쓰기(화면 입력 버전)를 끼워 넣고 차례를 마친다. */
+  async function interleaved(ids: { userId: string; diagramId: string }, text: string, lines: string, inserted: DiagramState) {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    let thinking!: () => void;
+    const started = new Promise<void>((r) => (thinking = r));
+    const running = turn(ids, text, { qwen: fakeQwen(lines, { gate, once: true }), clef: draw() }, { onEvent: (e) => e.t === "status" && e.phase === "thinking" && thinking() });
+    await started;
+    await createVersion(ids.diagramId, inserted, { source: "form" });
+    release();
+    return running;
+  }
+
+  test("a complete draw turn writes one complete log row", async () => {
+    const ids = await makeOwnedDiagram();
+    await createVersion(ids.diagramId, emptyState(), { source: "import" });
+    const { events } = await turn(ids, "IDC 이중화 그려줘", { qwen: fakeQwen(S2_LINES.join("\n")), clef: draw() });
+    expect(events.at(-1)).toMatchObject({ t: "done", version: 2, status: "complete" });
+    const rows = await logsOf(ids.userId);
+    expect(rows).toHaveLength(1);
+    const row = rows[0]!;
+    expect(row).toMatchObject({
+      kind: "chat",
+      diagramId: ids.diagramId,
+      status: "complete",
+      route: "draw",
+      version: 2,
+      intent: "structure_change",
+      clefIntent: "structure_change",
+      clefWhy: "ok",
+      applied: S2_CMDS,
+      skipped: 0,
+      retried: false,
+      continuations: 0,
+      nodes: Object.keys(s2.nodes).length,
+      edges: Object.keys(s2.edges).length,
+      error: null,
+      rejectReason: null,
+    });
+    expect(row.applied).toBeGreaterThan(0);
+    expect(row.clefConfidence).toBeCloseTo(0.9);
+    for (const k of ["classifyMs", "modelMs", "checkMs", "saveMs", "totalMs"] as const) expect(row[k]).not.toBeNull();
+    // 빈 건너뜀 개수는 넣지 않는다. 사용자 글은 어디에도 없다.
+    expect(row.skipCounts).toBeNull();
+    expect(JSON.stringify(row)).not.toContain("IDC 이중화");
+  });
+
+  test("busy turn logs busy", async () => {
+    const ids = await makeOwnedDiagram();
+    const held = await holdDiagramLock(ids.diagramId);
+    try {
+      const { result } = await turn(ids, "그려줘", { qwen: neverQwen, clef: fakeClef(null) });
+      expect(result).toEqual({ status: "busy" });
+    } finally {
+      await held.release();
+    }
+    const rows = await logsOf(ids.userId);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ status: "busy", route: "none", diagramId: ids.diagramId, version: null });
+  });
+
+  test("no qwen logs ai_unavailable", async () => {
+    const ids = await makeOwnedDiagram();
+    await turn(ids, "그려줘", { qwen: null, clef: draw() });
+    const rows = await logsOf(ids.userId);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ status: "ai_unavailable", route: "none", version: null });
+  });
+
+  test("stream error logs error; timeout logs timeout", async () => {
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const a = await makeOwnedDiagram();
+      const first = S2_LINES.slice(0, 3).join("\n") + "\n";
+      await turn(a, "그려줘", { qwen: fakeQwen(first + S2_LINES.slice(3).join("\n"), { chunk: first.length, failAfter: first.length }), clef: fakeClef(null) });
+      const [failed] = await logsOf(a.userId);
+      expect(failed).toMatchObject({ status: "error", route: "draw", applied: 2, version: 1 });
+      expect(failed!.modelMs).not.toBeNull();
+
+      const b = await makeOwnedDiagram();
+      await turn(b, "그려줘", { qwen: fakeQwen("", { hang: true }), clef: fakeClef(null), turnTimeoutMs: 50 });
+      const [timedOut] = await logsOf(b.userId);
+      expect(timedOut).toMatchObject({ status: "timeout", route: "draw", version: null });
+    } finally {
+      err.mockRestore();
+    }
+  });
+
+  test("someone else's diagram logs rejected without diagram_id", async () => {
+    const a = await makeOwnedDiagram();
+    const b = await makeOwnedDiagram();
+    await expect(turn({ userId: b.userId, diagramId: a.diagramId }, "x", { qwen: neverQwen, clef: fakeClef(null) })).rejects.toBeInstanceOf(NotFoundError);
+    const rows = await logsOf(b.userId);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ status: "rejected", rejectReason: "not_found", diagramId: null, route: "none" });
+  });
+
+  test("assistant message failure rolls back the version", async () => {
+    const ids = await makeOwnedDiagram();
+    await createVersion(ids.diagramId, emptyState(), { source: "import" });
+    const real = messagesModule.createMessage;
+    const spy = vi.spyOn(messagesModule, "createMessage").mockImplementation(async (...a) => {
+      if (a[1] === "assistant") throw new Error("message insert failed");
+      return real(...a);
+    });
+    try {
+      await expect(turn(ids, "WAS 하나", { qwen: fakeQwen(nodeLine("was-1")), clef: draw() })).rejects.toThrow("message insert failed");
+    } finally {
+      spy.mockRestore();
+    }
+    // 버전·응답 메시지 모두 남지 않는다(사용자 메시지는 차례 앞에서 따로 남긴다).
+    expect(await versions(ids.diagramId)).toHaveLength(1);
+    expect((await listMessages(ids.diagramId)).map((m) => m.role)).toEqual(["user"]);
+    const rows = await logsOf(ids.userId);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ status: "error", route: "draw", version: null, error: "Error: message insert failed" });
+  });
+
+  test("flow save SQL failure keeps version and message (savepoint)", async () => {
+    const { ids } = await base();
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    const spy = vi.spyOn(flowsModule, "applyFlowOps").mockImplementation(async (_d, _s, _o, _src, opts) => {
+      await opts!.tx!.execute(sql`select 1/0`);
+      throw new Error("unreachable");
+    });
+    let events: ChatEvent[];
+    try {
+      ({ events } = await turn(ids, "c 붙이고 주문 흐름", { qwen: fakeQwen([nodeLine("c"), flowLine("order", "e-a-b", "a")].join("\n")), clef: draw() }));
+    } finally {
+      spy.mockRestore();
+      err.mockRestore();
+    }
+    expect(of(events, "skip").map((e) => e.reason)).toEqual(["건너뜀: 흐름을 저장하지 못했어요"]);
+    expect(events.at(-1)).toMatchObject({ t: "done", version: 2, status: "complete", skipped: 1 });
+    expect(await versions(ids.diagramId)).toHaveLength(2);
+    const msgs = await listMessages(ids.diagramId);
+    expect(msgs.map((m) => m.role)).toEqual(["user", "assistant"]);
+    expect(msgs[1]!.meta).toMatchObject({ version: 2, skipped: 1 });
+    expect(await listFlows(ids.userId, ids.diagramId)).toEqual([]);
+    const [row] = await logsOf(ids.userId);
+    expect(row).toMatchObject({ status: "complete", version: 2, flowsSaved: 0, skipped: 1, skipCounts: { "flow db": 1 } });
+  });
+
+  test("stale structure turn saves only the notice", async () => {
+    const ids = await makeOwnedDiagram();
+    await createVersion(ids.diagramId, emptyState(), { source: "import" });
+    const inserted = applyCommands(emptyState(), [{ op: "add_node", id: "form-1", kind: "web_server", label: "폼", parent: null }]).state;
+    const { events, result } = await interleaved(ids, "WAS 하나 그려줘", nodeLine("was-1"), inserted);
+    expect(result).toEqual({ status: "ok" });
+
+    // 끼워 넣은 버전이 최신으로 남고, 차례의 구성은 저장되지 않는다.
+    const vs = await versions(ids.diagramId);
+    expect(vs.map((v) => [v.number, v.source])).toEqual([
+      [1, "import"],
+      [2, "form"],
+    ]);
+    expect(Object.keys((await getLatestState(ids.diagramId))!.state.nodes)).toEqual(["form-1"]);
+
+    const msgs = await listMessages(ids.diagramId);
+    expect(msgs.map((m) => m.role)).toEqual(["user", "assistant"]);
+    expect(msgs[1]).toMatchObject({ content: STALE_TURN_MESSAGE, meta: { status: "error", version: null, says: [STALE_TURN_MESSAGE], applied: 1, changed: 1 } });
+
+    expect(of(events, "warnings")).toEqual([]);
+    expect(events.slice(-2)).toEqual([
+      { t: "error", message: STALE_TURN_MESSAGE },
+      expect.objectContaining({ t: "done", version: null, status: "aborted", applied: 1, changed: 1, assistantMessageId: msgs[1]!.id }),
+    ]);
+    const rows = await logsOf(ids.userId);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ status: "stale", route: "draw", version: null, applied: 1 });
+    expect(rows[0]!.error).toMatch(/^StaleVersionError: /);
+  });
+
+  test("stale flow-only turn saves no flow", async () => {
+    const { ids, state } = await base();
+    const inserted = applyCommands(state, [{ op: "update_node", id: "a", label: "a2" }]).state;
+    const { events } = await interleaved(ids, "주문 흐름 그려줘", flowLine("order", "e-a-b", "a"), inserted);
+
+    expect(await listFlows(ids.userId, ids.diagramId)).toEqual([]);
+    expect((await versions(ids.diagramId)).map((v) => v.source)).toEqual(["import", "form"]);
+    const msgs = await listMessages(ids.diagramId);
+    expect(msgs.map((m) => m.role)).toEqual(["user", "assistant"]);
+    expect(msgs[1]).toMatchObject({ content: STALE_TURN_MESSAGE, meta: { status: "error", version: null } });
+    expect(msgs[1]!.meta).not.toHaveProperty("flows");
+    expect(events.slice(-2)).toEqual([
+      { t: "error", message: STALE_TURN_MESSAGE },
+      expect.objectContaining({ t: "done", version: null, status: "aborted" }),
+    ]);
+    expect(events.at(-1)).not.toHaveProperty("flows");
+    const [row] = await logsOf(ids.userId);
+    expect(row).toMatchObject({ status: "stale", version: null, flowsSaved: 0 });
+  });
+
+  test("exposed fingerprints fill over turns", async () => {
+    const ids = await makeOwnedDiagram();
+    const s = emptyState();
+    for (let i = 1; i <= 7; i++) s.nodes[`db-${i}`] = { id: `db-${i}`, kind: "db_rdb", label: `DB ${i}`, parent: null, attrs: {} };
+    await createVersion(ids.diagramId, s, { source: "import" });
+    const judge = () => Object.assign(fakeClef(null), { decide: vi.fn(async () => ({ q: { noul: 0.1 } }) as never) });
+    const checks = async () => Object.keys((await getLatestState(ids.diagramId))!.state.exposedChecks ?? {});
+
+    const c1 = judge();
+    await turn(ids, "웹 하나", { qwen: fakeQwen(nodeLine("web-1", "web_server"), { once: true }), clef: c1 });
+    expect(c1.decide).toHaveBeenCalledTimes(5);
+    expect(await checks()).toHaveLength(5);
+
+    // 데이터 노드와 이어지지 않은 노드: 앞의 지문은 그대로라 남은 두 개만 판정한다.
+    const c2 = judge();
+    await turn(ids, "웹 하나 더", { qwen: fakeQwen(nodeLine("web-2", "web_server"), { once: true }), clef: c2 });
+    expect(c2.decide).toHaveBeenCalledTimes(2);
+    expect((await checks()).sort()).toEqual(["db-1", "db-2", "db-3", "db-4", "db-5", "db-6", "db-7"]);
+
+    // 이름을 바꾼 노드만 다시 판정한다.
+    const c3 = judge();
+    await turn(ids, "이름 바꿔", { qwen: fakeQwen(j({ op: "update_node", id: "db-3", label: "원장 DB" }), { once: true }), clef: c3 });
+    expect(c3.decide).toHaveBeenCalledTimes(1);
+
+    const rows = await logsOf(ids.userId);
+    expect(rows.map((r) => [r.exposedJudged, r.exposedFailed, r.exposedPending])).toEqual([
+      [5, 0, 2],
+      [2, 0, 0],
+      [1, 0, 0],
+    ]);
   });
 });

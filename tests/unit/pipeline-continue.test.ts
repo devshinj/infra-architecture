@@ -10,13 +10,21 @@ vi.mock("@/server/projects", async (orig) => ({
   ...(await orig<typeof import("@/server/projects")>()),
   getOwnedDiagram: vi.fn(async () => ({})),
 }));
-vi.mock("@/server/versions", () => ({
+vi.mock("@/server/versions", async (orig) => ({
+  StaleVersionError: (await orig<typeof import("@/server/versions")>()).StaleVersionError,
   getLatestState: vi.fn(async () => null),
+  lockLatestNumber: vi.fn(async () => 0),
   createVersion: vi.fn(async (_d: string, state: { nodes: object; edges: object }, opts: { status: string }) => {
     store.versions.push({ status: opts.status, nodes: Object.keys(state.nodes).length, edges: Object.keys(state.edges).length });
     return { number: store.versions.length };
   }),
 }));
+// 차례 끝 저장 트랜잭션: DB 없이 콜백을 그대로 부른다(savepoint 도 같은 가짜 tx).
+vi.mock("@/db/client", () => {
+  const fakeTx = { transaction: async (fn: (tx: unknown) => unknown) => fn(fakeTx) };
+  return { db: { transaction: async (fn: (tx: unknown) => unknown) => fn(fakeTx) } };
+});
+vi.mock("@/server/turnLogs", () => ({ writeTurnLog: vi.fn(async () => {}) }));
 // 학습 중이 아닌 구성도(진행 상태 표를 읽지 않는다).
 vi.mock("@/server/guide/runs", async (orig) => ({
   ...(await orig<typeof import("@/server/guide/runs")>()),

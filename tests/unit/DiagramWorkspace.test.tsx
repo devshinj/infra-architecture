@@ -1489,6 +1489,18 @@ test("a turn that changed nothing keeps the selection and the camera", () => {
   expect(hookState.fitAll.at(-1)).toBe(before);
 });
 
+test("a stale turn's done (version null, aborted) still reloads from the server", () => {
+  // 다른 곳에서 구성도가 바뀌어 저장하지 못한 차례: 화면에 그렸던 명령을 서버의 최신 상태로 바꿔야 한다.
+  hookState.busy = false;
+  hookState.lines = [];
+  hookState.refresh.mockClear();
+  stubFetch();
+  render(ui(mkw(1, ["a"])));
+  const before = hookState.refresh.mock.calls.length;
+  act(() => (hookState.turn!.onDone as (e: unknown) => void)({ t: "done", version: null, status: "aborted", applied: 3, changed: 3, skipped: 0 }));
+  expect(hookState.refresh).toHaveBeenCalledTimes(before + 1);
+});
+
 test("the latest turn's summary offers 바뀐 곳 보기 (compare with the version before) and 되돌리기 (restore it)", async () => {
   hookState.busy = false;
   hookState.pushLine.mockClear();
