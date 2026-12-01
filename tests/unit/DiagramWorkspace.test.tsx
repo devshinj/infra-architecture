@@ -2,7 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-const hookState = vi.hoisted(() => ({ send: vi.fn(), busy: false, onCommand: null as null | ((c: unknown) => void), badgeFns: [] as unknown[], warnFns: [] as unknown[], lines: [] as unknown[], insets: [] as unknown[], focus: [] as unknown[], turn: null as null | { onDone(): void; onInterrupted(): void; onRelayout?(): void; onRejected?(text: string): void; onSessionLines?(key: string, fn: (ls: { id: string; kind: string; text: string }[]) => { id: string; kind: string; text: string }[]): void }, pushLine: vi.fn(), pinned: [] as unknown[], fitRequest: [] as unknown[], fitAll: [] as unknown[], placed: null as null | ((locate: (id: string) => { x: number; y: number } | null) => void), flow: [] as unknown[], selected: [] as unknown[], turnMarks: [] as unknown[], frames: [] as unknown[], samplesReq: [] as (number | undefined)[], refresh: vi.fn(), rfNodes: false, trunk: [] as unknown[], optionsChange: null as null | ((o: unknown) => void), optionsSeen: null as unknown, pinnedChange: null as null | ((p: unknown) => void), trunkChange: null as null | ((t: { segKey: string; edgeIds: string[]; at: { x: number; y: number } } | null) => void) }));
+const hookState = vi.hoisted(() => ({ send: vi.fn(), busy: false, onCommand: null as null | ((c: unknown) => void), badgeFns: [] as unknown[], warnFns: [] as unknown[], lines: [] as unknown[], insets: [] as unknown[], focus: [] as unknown[], turn: null as null | { onDone(): void; onInterrupted(): void; onRelayout?(): void; onRejected?(text: string): boolean; onSessionLines?(key: string, fn: (ls: { id: string; kind: string; text: string }[]) => { id: string; kind: string; text: string }[]): void }, pushLine: vi.fn(), pinned: [] as unknown[], fitRequest: [] as unknown[], fitAll: [] as unknown[], placed: null as null | ((locate: (id: string) => { x: number; y: number } | null) => void), flow: [] as unknown[], selected: [] as unknown[], turnMarks: [] as unknown[], frames: [] as unknown[], samplesReq: [] as (number | undefined)[], refresh: vi.fn(), rfNodes: false, trunk: [] as unknown[], optionsChange: null as null | ((o: unknown) => void), optionsSeen: null as unknown, pinnedChange: null as null | ((p: unknown) => void), trunkChange: null as null | ((t: { segKey: string; edgeIds: string[]; at: { x: number; y: number } } | null) => void) }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: hookState.refresh }) }));
 vi.mock("@/app/(app)/actions", () => ({
@@ -844,6 +844,70 @@ test("a first question that was refused comes back to the chat input, not the ex
   await waitFor(() => expect(screen.getByRole("textbox")).toHaveValue("첫 질문"));
 });
 
+test("refused main-chat text comes back and 보내기 sends it to the main chat again", async () => {
+  hookState.busy = false;
+  hookState.lines = [];
+  hookState.send.mockReset();
+  stubFetch();
+  render(ui(mk(1, ["a"])));
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "메인 글" } });
+  fireEvent.click(screen.getByRole("button", { name: "보내기" }));
+  expect(hookState.send).toHaveBeenLastCalledWith("메인 글", undefined, { restore: true });
+  act(() => void hookState.turn!.onRejected!("메인 글"));
+  expect(screen.getByRole("textbox")).toHaveValue("메인 글");
+  fireEvent.click(screen.getByRole("button", { name: "보내기" }));
+  expect(hookState.send).toHaveBeenCalledTimes(2);
+  expect(hookState.send).toHaveBeenLastCalledWith("메인 글", undefined, { restore: true });
+});
+
+test("a refused first message of a new diagram chat restarts the draft and goes to a new session again", async () => {
+  stubFetch();
+  hookState.busy = false;
+  hookState.lines = [];
+  hookState.send.mockReset();
+  render(ui(two() as never));
+  fireEvent.click(newChatButton());
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "결제 붙여 줘" } });
+  fireEvent.click(screen.getByRole("button", { name: "보내기" }));
+  expect(hookState.send).toHaveBeenLastCalledWith("결제 붙여 줘", { kind: "diagram", sessionId: null }, { restore: true });
+  act(() => void hookState.turn!.onRejected!("결제 붙여 줘"));
+  expect(screen.getByRole("textbox")).toHaveValue("결제 붙여 줘");
+  fireEvent.click(screen.getByRole("button", { name: "보내기" }));
+  expect(hookState.send).toHaveBeenCalledTimes(2);
+  expect(hookState.send).toHaveBeenLastCalledWith("결제 붙여 줘", { kind: "diagram", sessionId: null }, { restore: true });
+  // 초안은 하나뿐이다(다시 시작했다).
+  expect(screen.getAllByRole("button", { name: "결제 붙여 줘", expanded: false })).toHaveLength(1);
+});
+
+test("a refused first question comes back and 보내기 asks about the same node in a new question session", async () => {
+  hookState.busy = false;
+  hookState.lines = [];
+  hookState.send.mockReset();
+  stubFetch();
+  render(ui(two() as never));
+  fireEvent.click(screen.getByRole("button", { name: "선택b" }));
+  fireEvent.change(screen.getByLabelText("이 노드에 대해 물어보기"), { target: { value: "첫 질문" } });
+  fireEvent.click(screen.getByRole("button", { name: "질문 보내기" }));
+  expect(hookState.send).toHaveBeenLastCalledWith("첫 질문", { kind: "ask", nodeId: "b", sessionId: null }, { restore: true });
+  act(() => void hookState.turn!.onRejected!("첫 질문"));
+  await waitFor(() => expect(screen.getByRole("textbox")).toHaveValue("첫 질문"));
+  fireEvent.click(screen.getByRole("button", { name: "보내기" }));
+  expect(hookState.send).toHaveBeenCalledTimes(2);
+  expect(hookState.send).toHaveBeenLastCalledWith("첫 질문", { kind: "ask", nodeId: "b", sessionId: null }, { restore: true });
+});
+
+test("onRejected returns false when the chat input is not shown (other tab), true when it is", () => {
+  hookState.busy = false;
+  render(ui(mk(1, ["a"])));
+  let ok = false;
+  act(() => void (ok = hookState.turn!.onRejected!("글")));
+  expect(ok).toBe(true);
+  fireEvent.click(screen.getByRole("tab", { name: /설명/ }));
+  expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  act(() => void (ok = hookState.turn!.onRejected!("글")));
+  expect(ok).toBe(false);
+});
+
 // ---- 제목·랜드마크 (접근성 점검) ----
 test("the workspace has a single h1 with the diagram name", () => {
   hookState.busy = false;
@@ -1101,7 +1165,7 @@ test("새 대화 opens an empty diagram chat; its first message creates the sess
 
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "결제 붙여 줘" } });
     fireEvent.click(screen.getByRole("button", { name: "보내기" }));
-    expect(hookState.send).toHaveBeenLastCalledWith("결제 붙여 줘", { kind: "diagram", sessionId: null });
+    expect(hookState.send).toHaveBeenLastCalledWith("결제 붙여 줘", { kind: "diagram", sessionId: null }, { restore: true });
     expect(screen.getByRole("button", { name: "결제 붙여 줘", expanded: false })).toBeInTheDocument();
 
     act(() =>
@@ -1112,7 +1176,7 @@ test("새 대화 opens an empty diagram chat; its first message creates the sess
     expect(screen.getByRole("button", { name: "결제 붙여 줘", expanded: false })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "a 참조 제거" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "보내기" }));
-    expect(hookState.send).toHaveBeenLastCalledWith(expect.stringContaining("@[a](node:a)"), { kind: "diagram", sessionId: "c1" });
+    expect(hookState.send).toHaveBeenLastCalledWith(expect.stringContaining("@[a](node:a)"), { kind: "diagram", sessionId: "c1" }, { restore: true });
 
     // 기본 대화로 돌아가면 그 기록이 보인다.
     pickSession("기본 대화");

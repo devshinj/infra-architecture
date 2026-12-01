@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useCallback, useId, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useRef, useState } from "react";
 
 import { MESSAGE_MAX } from "@/domain/message";
 
@@ -65,6 +65,8 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
   const [chips, setChips] = useState<Mention[]>([]);
   const area = useRef<HTMLTextAreaElement>(null);
   const live = useRef({ text: "", chips: [] as Mention[] });
+  /** 되돌린 직후 입력칸이 아직 꺼져 있으면 켜지는 때 포커스를 준다. */
+  const pendingFocus = useRef(false);
 
   const update = useCallback(
     (nextText: string, nextChips: Mention[]) => {
@@ -104,7 +106,8 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
         const { text: t, chips: c } = live.current;
         const chipsNext = [...back.chips, ...c.filter((x) => !back.chips.some((b) => b.id === x.id))];
         update(back.text && t.trim() ? `${back.text}\n${t}` : back.text || t, chipsNext);
-        area.current?.focus();
+        pendingFocus.current = true; // 꺼진 칸에는 포커스가 안 간다: 켜진 뒤 효과가 준다
+        if (!area.current?.disabled) area.current?.focus();
       },
       submit,
     }),
@@ -115,6 +118,12 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
     update(live.current.text, live.current.chips.filter((c) => c.id !== id));
     area.current?.focus();
   };
+
+  useEffect(() => {
+    if (!pendingFocus.current || disabled) return;
+    pendingFocus.current = false;
+    area.current?.focus();
+  }, [disabled, text, chips]);
 
   const countId = useId();
   const length = serialize(text, chips).length;
@@ -156,12 +165,12 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
           }
         }}
       />
-      <div id={countId} className={over ? `${styles.count} ${styles.countOver}` : styles.count} aria-live="polite">
-        {over
-          ? `${MESSAGE_MAX.toLocaleString("ko-KR")}자까지 보낼 수 있어요. 긴 문서는 나눠서 보내 주세요.`
-          : length >= COUNT_SHOW_FROM + 1
-            ? `${length.toLocaleString("ko-KR")} / ${MESSAGE_MAX.toLocaleString("ko-KR")}`
-            : ""}
+      <div className={over ? `${styles.count} ${styles.countOver}` : styles.count}>
+        {/* 숫자는 글자마다 바뀌어 읽지 않게 알림 영역 밖에 둔다. 알림 영역은 처음부터 있어야 넘친 안내가 읽힌다. */}
+        {!over && length >= COUNT_SHOW_FROM + 1 && <span>{`${length.toLocaleString("ko-KR")} / ${MESSAGE_MAX.toLocaleString("ko-KR")}`}</span>}
+        <span id={countId} aria-live="polite">
+          {over ? `${MESSAGE_MAX.toLocaleString("ko-KR")}자까지 보낼 수 있어요. 긴 문서는 나눠서 보내 주세요.` : ""}
+        </span>
       </div>
     </div>
   );

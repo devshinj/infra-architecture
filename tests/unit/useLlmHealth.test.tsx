@@ -148,6 +148,25 @@ describe("useLlmHealth", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  test("the interval tick does nothing while the tab is hidden", async () => {
+    const fetchMock = stubFetch(["down"]);
+    renderHook(() => useLlmHealth(0));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    const spy = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(90_000);
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    spy.mockReturnValue("visible");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(30_000);
+    });
+    spy.mockRestore();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   test("a slow fetch is not superseded by the interval tick", async () => {
     let resolveSlow!: (r: Response) => void;
     const fetchMock = vi

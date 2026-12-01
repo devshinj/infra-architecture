@@ -137,3 +137,27 @@ test("restore with chips only keeps the typed text without a leading blank line"
   expect(box).toHaveValue("쓰던 글");
   expect(screen.getByText("API 서버")).toBeInTheDocument();
 });
+
+test("restore while disabled focuses the field once it is enabled again", () => {
+  const ref = createRef<MentionInputHandle>();
+  const { rerender } = render(<MentionInput ref={ref} placeholder="입력" canSend disabled onSend={vi.fn()} />);
+  const box = screen.getByRole("textbox");
+  act(() => ref.current!.restore("되돌린 글"));
+  expect(box).toHaveValue("되돌린 글");
+  expect(box).not.toHaveFocus();
+  rerender(<MentionInput ref={ref} placeholder="입력" canSend disabled={false} onSend={vi.fn()} />);
+  expect(box).toHaveFocus();
+});
+
+test("only the over-limit message is a live region; the count number is outside it", () => {
+  const { box } = setup();
+  fireEvent.change(box, { target: { value: "가".repeat(3812) } });
+  const count = screen.getByText("3,812 / 4,000");
+  expect(count.closest("[aria-live]")).toBeNull();
+  const live = document.querySelector("[aria-live]")!;
+  expect(live).toBeEmptyDOMElement(); // 처음부터 있다
+  fireEvent.change(box, { target: { value: "가".repeat(4001) } });
+  expect(document.querySelector("[aria-live]")).toBe(live); // 같은 요소가 안내를 받는다
+  expect(live).toHaveTextContent("4,000자까지 보낼 수 있어요");
+  expect(box).toHaveAttribute("aria-describedby", live.id);
+});

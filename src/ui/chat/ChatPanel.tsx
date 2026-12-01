@@ -608,7 +608,7 @@ export function ChatPanel({
             placeholder={ask ? ASK_PLACEHOLDER : narrow ? PLACEHOLDER_NARROW : PLACEHOLDER}
             canSend={!blocked}
             disabled={blocked}
-            onSend={send}
+            onSend={(t) => send(t, { restore: true })}
             onContentChange={setHasContent}
           />
           <div className={styles.actions}>

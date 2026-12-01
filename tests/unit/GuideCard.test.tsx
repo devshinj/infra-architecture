@@ -104,7 +104,7 @@ test("insert example fills the input", async () => {
   expect(p.onSend).not.toHaveBeenCalled();
   // 넣은 글은 Enter 로 보낸다.
   await user.keyboard("{Enter}");
-  expect(p.onSend).toHaveBeenCalledWith("WAS 두 대를 이중화해서 넣어 줘");
+  expect(p.onSend).toHaveBeenCalledWith("WAS 두 대를 이중화해서 넣어 줘", { restore: true });
 });
 
 test("env chips send the env label", async () => {

@@ -74,7 +74,10 @@ export function useLlmHealth(
   const down = health !== null && health.qwen !== "ok";
   useEffect(() => {
     if (!down) return;
-    const timer = setInterval(() => void check(), intervalMs);
+    // 숨겨진 탭에서는 건너뛴다. 다시 보일 때 onVisible 이 확인한다.
+    const timer = setInterval(() => {
+      if (document.visibilityState !== "hidden") void check();
+    }, intervalMs);
     const onVisible = () => {
       if (document.visibilityState === "visible") void check();
     };

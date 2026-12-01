@@ -420,7 +420,13 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
     onSession: sessions.upsert,
     onSessionLines: sessions.setLines,
     // 차례 전에 거절된 글은 대화 탭 입력칸으로 돌려준다(새 세션 초안은 건드리지 않는다: 다시 보내면 초안을 비우고 다시 시작한다).
-    onRejected: (t) => mentionRef.current?.restore(t),
+    // 입력칸(대화 탭에만 있다)에 되돌릴 수 있을 때만 true: 탭을 옮겼으면 말풍선을 남긴다.
+    onRejected: (t) => {
+      const m = mentionRef.current;
+      if (!m) return false;
+      m.restore(t);
+      return true;
+    },
     onCommand: (cmd) => {
       // 흐름 명령은 구성도를 바꾸지 않는다(서버가 흐름 저장소에 저장한다).
       if (isFlowCommand(cmd)) return;
@@ -778,7 +784,7 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
     // 첫 질문이 세션 id 를 받기 전에 실패했으면 초안에 실패한 말풍선이 남아 있다: 비우고 다시 시작한다.
     if (isNew) sessions.startNew({ nodeId: activeSession.nodeId, nodeLabel: activeSession.nodeLabel, text });
     else sessions.upsert({ ...activeSession, updatedAt: new Date().toISOString() });
-    void chat.send(text, { kind: "ask", nodeId: activeSession.nodeId, sessionId: isNew ? null : activeSession.id });
+    void chat.send(text, { kind: "ask", nodeId: activeSession.nodeId, sessionId: isNew ? null : activeSession.id }, ...(opts ? [opts] : []));
   }; // no history view/compare/restore, edit mode or sample import while the AI answers
 
   /** 노드·영역에 대해 묻기(설명 패널·우클릭 메뉴가 부른다): 대화 탭으로 가서 새 질문 세션의 첫 차례를 시작한다. */
@@ -788,7 +794,7 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
     if (!live || chat.busy || label === null || !t) return false;
     showTab("대화");
     sessions.startNew({ nodeId, nodeLabel: label, text: t });
-    void chat.send(t, { kind: "ask", nodeId, sessionId: null });
+    void chat.send(t, { kind: "ask", nodeId, sessionId: null }, { restore: true });
     return true;
   };
 

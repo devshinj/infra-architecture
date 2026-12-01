@@ -46,7 +46,7 @@ test("stop is hidden when idle, send enables once there is text", async () => {
   expect(screen.getByRole("button", { name: "보내기" })).toBeDisabled();
   await userEvent.type(screen.getByRole("textbox"), "안녕");
   await userEvent.click(screen.getByRole("button", { name: "보내기" }));
-  expect(p.onSend).toHaveBeenCalledWith("안녕");
+  expect(p.onSend).toHaveBeenCalledWith("안녕", { restore: true });
 });
 
 test("disabledReason blocks typing and sending and is shown", () => {
@@ -156,7 +156,7 @@ test("focus moves to 중단 when a turn starts and back to the input when it end
   const p = base({ mentionRef });
   const { rerender } = render(<ChatPanel {...p} />);
   await userEvent.type(screen.getByRole("textbox"), "안녕{Enter}");
-  expect(p.onSend).toHaveBeenCalledWith("안녕");
+  expect(p.onSend).toHaveBeenCalledWith("안녕", { restore: true });
   rerender(<ChatPanel {...p} busy />);
   expect(screen.getByRole("button", { name: "중단" })).toHaveFocus();
   rerender(<ChatPanel {...p} busy={false} />);
