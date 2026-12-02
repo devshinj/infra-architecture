@@ -1,6 +1,6 @@
 ---
 title: "docs_superpowers_spike_spike_results"
-sidebar_position: 134
+sidebar_position: 130
 ---
 # docs_superpowers_spike_spike_results
 

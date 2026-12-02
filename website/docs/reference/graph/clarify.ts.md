@@ -1,6 +1,6 @@
 ---
 title: "clarify.ts"
-sidebar_position: 59
+sidebar_position: 69
 ---
 # clarify.ts
 
@@ -13,18 +13,18 @@ sidebar_position: 59
 - **clarify.ts** (31 connections) — `src/domain/clarify.ts`
 - **ClarifyCard.tsx** (11 connections) — `src/ui/chat/ClarifyCard.tsx`
 - **detectForks()** (6 connections) — `src/domain/clarify.ts`
+- **src_ui_chat_chat_module** (6 connections)
 - **ClarifyCard()** (6 connections) — `src/ui/chat/ClarifyCard.tsx`
-- **Task 5: 그리기 전에 물을 것·첫 그리기 흐름·가정 key 안내** (4 connections) — `docs/superpowers/plans/2026-11-12-mcp-parity.md`
 - **choicesOf()** (4 connections) — `src/domain/clarify.ts`
 - **choicesSummary()** (4 connections) — `src/domain/clarify.ts`
 - **CLARIFY_AUTO** (4 connections) — `src/domain/clarify.ts`
-- **clarifyGuideLines()** (4 connections) — `src/domain/clarify.ts`
-- **Fork** (4 connections) — `src/domain/clarify.ts`
 - **validChoices()** (4 connections) — `src/domain/clarify.ts`
 - **choicesNote()** (3 connections) — `src/domain/clarify.ts`
 - **choiceValue()** (3 connections) — `src/domain/clarify.ts`
 - **labelOf()** (3 connections) — `src/domain/clarify.ts`
 - **ClarifyCardProps** (3 connections) — `src/ui/chat/ClarifyCard.tsx`
+- **CLARIFY_KEYS** (2 connections) — `src/domain/clarify.ts`
+- **CLARIFY_MAX** (2 connections) — `src/domain/clarify.ts`
 - **CLARIFY_REPLY** (2 connections) — `src/domain/clarify.ts`
 - **.onSubmit()** (2 connections) — `src/ui/chat/ClarifyCard.tsx`
 - **CLARIFY_AUTO_VALUE** (1 connections) — `src/domain/clarify.ts`
@@ -36,28 +36,27 @@ sidebar_position: 59
 ## Relationships
 
 - [pipeline.ts](pipeline.ts.md) (11 shared connections)
-- [read.ts](read.ts.md) (6 shared connections)
+- [domain/assumptions.ts](domain-assumptions.ts.md) (4 shared connections)
 - [ask/route.ts](ask-route.ts.md) (4 shared connections)
+- [mcp/apply.ts](mcp-apply.ts.md) (4 shared connections)
 - [ChatPanel.tsx](ChatPanel.tsx.md) (4 shared connections)
-- [domain/assumptions.ts](domain-assumptions.ts.md) (3 shared connections)
-- [domain/types.ts](domain-types.ts.md) (3 shared connections)
+- [Global Constraints](Global_Constraints.md) (3 shared connections)
 - [Button](Button.md) (3 shared connections)
-- [DiagramState](DiagramState.md) (2 shared connections)
-- [matchUserTerms](matchUserTerms.md) (1 shared connections)
+- [domain/types.ts](domain-types.ts.md) (2 shared connections)
+- [DiagramState](DiagramState.md) (1 shared connections)
 - [catalog.ts](catalog.ts.md) (1 shared connections)
 - [useChatTurn.ts](useChatTurn.ts.md) (1 shared connections)
-- [Task 6: 가이드 차례와 대화 경로 연결](Task_6-_가이드_차례와_대화_경로_연결.md) (1 shared connections)
+- [turn.ts](turn.ts.md) (1 shared connections)
 
 ## Source Files
 
-- `docs/superpowers/plans/2026-11-12-mcp-parity.md`
 - `src/domain/clarify.ts`
 - `src/ui/chat/ClarifyCard.tsx`
 
 ## Audit Trail
 
-- EXTRACTED: 68 (94%)
-- INFERRED: 4 (6%)
+- EXTRACTED: 71 (99%)
+- INFERRED: 1 (1%)
 - AMBIGUOUS: 0 (0%)
 
 ---

@@ -1,6 +1,6 @@
 ---
 title: "getOwnedDiagram()"
-sidebar_position: 139
+sidebar_position: 135
 sidebar_label: "핵심 노드: getOwnedDiagram()"
 ---
 # getOwnedDiagram()
@@ -43,17 +43,17 @@ sidebar_label: "핵심 노드: getOwnedDiagram()"
 - [(app)/actions.ts](app-actions.ts.md) `EXTRACTED`
 - [pipeline.ts](pipeline.ts.md) `EXTRACTED`
 - server/explain.ts `EXTRACTED`
-- mcp/apply.ts `EXTRACTED`
+- [mcp/apply.ts](mcp-apply.ts.md) `EXTRACTED`
 - ask.ts `EXTRACTED`
 - [start.ts](start.ts.md) `EXTRACTED`
-- [read.ts](read.ts.md) `EXTRACTED`
+- read.ts `EXTRACTED`
 - [flowSuggest.ts](flowSuggest.ts.md) `EXTRACTED`
 - [server/flows.ts](server-flows.ts.md) `EXTRACTED`
 - [samples.ts](samples.ts.md) `EXTRACTED`
 - \[sessionId\]/route.ts `EXTRACTED`
 - [ask/route.ts](ask-route.ts.md) `EXTRACTED`
-- server/linkGuess.ts `EXTRACTED`
 - chat/route.ts `EXTRACTED`
+- server/linkGuess.ts `EXTRACTED`
 - fields.ts `EXTRACTED`
 - server/assumptions.ts `EXTRACTED`
 - zoneType.ts `EXTRACTED`

@@ -1,18 +1,17 @@
 ---
 title: "Button"
-sidebar_position: 11
+sidebar_position: 9
 ---
 # Button
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 52 nodes · cohesion 0.07
+> 47 nodes · cohesion 0.08
 
 ## Key Concepts
 
 - **Button()** (53 connections) — `src/ui/Button.tsx`
 - **Button.tsx** (31 connections) — `src/ui/Button.tsx`
-- **GuidePicker.tsx** (23 connections) — `src/ui/guide/GuidePicker.tsx`
 - **dialogs.tsx** (22 connections) — `src/ui/dialogs.tsx`
 - **GuideCard.tsx** (20 connections) — `src/ui/guide/GuideCard.tsx`
 - **McpKeysPage.tsx** (19 connections) — `src/ui/mcp/McpKeysPage.tsx`
@@ -23,52 +22,54 @@ sidebar_position: 11
 - **mcp/page.tsx** (8 connections) — `src/app/(app)/mcp/page.tsx`
 - **GENERIC_ERROR** (8 connections) — `src/ui/dialogs.tsx`
 - **GuideDone()** (8 connections) — `src/ui/guide/GuideDone.tsx`
-- **GuidePicker()** (8 connections) — `src/ui/guide/GuidePicker.tsx`
 - **Dialog** (7 connections) — `src/ui/dialogs.tsx`
 - **ENV_LABEL** (6 connections) — `src/domain/guides/types.ts`
 - **GuideCardProps** (6 connections) — `src/ui/guide/GuideCard.tsx`
-- **listMcpKeys()** (5 connections) — `src/server/mcpKeys.ts`
+- **closeOnEscape()** (6 connections) — `src/ui/useNotesPanel.ts`
+- **iGa()** (5 connections) — `src/domain/josa.ts`
 - **ref_react_dom** (4 connections)
 - **McpConnection()** (4 connections) — `src/app/(app)/mcp/page.tsx`
 - **RowMenuItem** (4 connections) — `src/ui/dialogs.tsx`
-- **src_ui_guide_guide_module** (4 connections)
 - **endpointOf()** (4 connections) — `src/ui/mcp/McpKeysPage.tsx`
+- **RuleForm()** (4 connections) — `src/ui/network/NetworkKnowledgePage.tsx`
+- **TypeForm()** (4 connections) — `src/ui/network/NetworkKnowledgePage.tsx`
 - **ramyeon()** (3 connections) — `src/ui/guide/GuideDone.tsx`
 - **rebuildLabel()** (3 connections) — `src/ui/guide/GuideDone.tsx`
-- *... and 27 more nodes in this community*
+- *... and 22 more nodes in this community*
 
 ## Relationships
 
-- [runs.ts](runs.ts.md) (14 shared connections)
-- [(app)/actions.ts](app-actions.ts.md) (13 shared connections)
-- [Sidebar.tsx](Sidebar.tsx.md) (13 shared connections)
-- [Shell.tsx](Shell.tsx.md) (12 shared connections)
-- [FlowPanel.tsx](FlowPanel.tsx.md) (11 shared connections)
+- [guideView](guideView.md) (19 shared connections)
+- [NetworkKnowledgePage.tsx](NetworkKnowledgePage.tsx.md) (14 shared connections)
+- [(app)/actions.ts](app-actions.ts.md) (12 shared connections)
+- [Sidebar.tsx](Sidebar.tsx.md) (11 shared connections)
 - [SessionPicker.tsx](SessionPicker.tsx.md) (10 shared connections)
-- [Button](Button.md) (10 shared connections)
-- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (9 shared connections)
+- [FlowPanel.tsx](FlowPanel.tsx.md) (9 shared connections)
 - [ChatPanel.tsx](ChatPanel.tsx.md) (9 shared connections)
-- [guides/types.ts](guides-types.ts.md) (5 shared connections)
-- [StatusScreen.tsx](StatusScreen.tsx.md) (5 shared connections)
+- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (8 shared connections)
+- [MissingChecklist.tsx](MissingChecklist.tsx.md) (6 shared connections)
+- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (5 shared connections)
 - [networkRules.ts](networkRules.ts.md) (5 shared connections)
+- [display.ts](display.ts.md) (5 shared connections)
 
 ## Source Files
 
 - `src/app/(app)/actions.ts`
 - `src/app/(app)/mcp/page.tsx`
 - `src/domain/guides/types.ts`
-- `src/server/mcpKeys.ts`
+- `src/domain/josa.ts`
 - `src/ui/Button.tsx`
 - `src/ui/dialogs.tsx`
 - `src/ui/guide/GuideCard.tsx`
 - `src/ui/guide/GuideDone.tsx`
-- `src/ui/guide/GuidePicker.tsx`
 - `src/ui/mcp/McpKeysPage.tsx`
+- `src/ui/network/NetworkKnowledgePage.tsx`
+- `src/ui/useNotesPanel.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 248 (98%)
-- INFERRED: 5 (2%)
+- EXTRACTED: 230 (97%)
+- INFERRED: 7 (3%)
 - AMBIGUOUS: 0 (0%)
 
 ---

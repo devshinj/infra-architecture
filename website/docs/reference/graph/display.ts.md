@@ -1,72 +1,70 @@
 ---
 title: "display.ts"
-sidebar_position: 44
+sidebar_position: 51
 ---
 # display.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 27 nodes · cohesion 0.11
+> 28 nodes · cohesion 0.13
 
 ## Key Concepts
 
-- **display.ts** (34 connections) — `src/canvas/display.ts`
+- **ref_react** (61 connections)
 - **EdgePanels.tsx** (22 connections) — `src/app/dev/edges/EdgePanels.tsx`
-- **DisplayEdge** (13 connections) — `src/canvas/display.ts`
-- **buildDisplayGraph()** (11 connections) — `src/canvas/display.ts`
-- **Group** (11 connections) — `src/domain/types.ts`
+- **NodeCard.tsx** (18 connections) — `src/canvas/NodeCard.tsx`
+- **CategoryIcon()** (9 connections) — `src/canvas/icons.tsx`
+- **icons.tsx** (8 connections) — `src/canvas/icons.tsx`
+- **NodeCard()** (8 connections) — `src/canvas/NodeCard.tsx`
+- **ref_xyflow_react** (7 connections)
+- **NameTooltip.tsx** (7 connections) — `src/canvas/NameTooltip.tsx`
+- **Category** (6 connections) — `src/domain/catalog.ts`
 - **NodeCardData** (5 connections) — `src/canvas/NodeCard.tsx`
 - **EdgePanels()** (4 connections) — `src/app/dev/edges/EdgePanels.tsx`
 - **PanelView()** (4 connections) — `src/app/dev/edges/EdgePanels.tsx`
 - **edges/page.tsx** (4 connections) — `src/app/dev/edges/page.tsx`
-- **outermostCollapsedAncestor()** (4 connections) — `src/canvas/display.ts`
-- **MarkedMedium** (4 connections) — `src/canvas/mediumMark.tsx`
 - **n()** (3 connections) — `src/app/dev/edges/EdgePanels.tsx`
-- **drawnId()** (3 connections) — `src/canvas/Canvas.tsx`
-- **redundancyGroupIds()** (3 connections) — `src/canvas/display.ts`
-- **ExportRequest** (3 connections) — `src/canvas/exportImage.ts`
+- **isKeyboardFocus()** (3 connections) — `src/canvas/NameTooltip.tsx`
+- **NameTooltip()** (3 connections) — `src/canvas/NameTooltip.tsx`
+- **useNameTooltip()** (3 connections) — `src/canvas/NameTooltip.tsx`
 - **PanelEdge** (2 connections) — `src/app/dev/edges/EdgePanels.tsx`
 - **PanelNode** (2 connections) — `src/app/dev/edges/EdgePanels.tsx`
 - **WAS1()** (2 connections) — `src/app/dev/edges/EdgePanels.tsx`
 - **WAS2()** (2 connections) — `src/app/dev/edges/EdgePanels.tsx`
 - **DevEdgesPage()** (2 connections) — `src/app/dev/edges/page.tsx`
-- **DisplayGroup** (2 connections) — `src/canvas/display.ts`
-- **isBus()** (2 connections) — `src/canvas/display.ts`
-- **isEgressNode()** (2 connections) — `src/canvas/display.ts`
 - **ALB** (1 connections) — `src/app/dev/edges/EdgePanels.tsx`
 - **Panel** (1 connections) — `src/app/dev/edges/EdgePanels.tsx`
-- *... and 2 more nodes in this community*
+- **PANELS** (1 connections) — `src/app/dev/edges/EdgePanels.tsx`
+- *... and 3 more nodes in this community*
 
 ## Relationships
 
-- [Canvas.tsx](Canvas.tsx.md) (12 shared connections)
-- [layout.ts](layout.ts.md) (9 shared connections)
+- [MissingChecklist.tsx](MissingChecklist.tsx.md) (7 shared connections)
 - [catalog.ts](catalog.ts.md) (7 shared connections)
-- [domain/types.ts](domain-types.ts.md) (7 shared connections)
-- [EdgeLayer.tsx](EdgeLayer.tsx.md) (5 shared connections)
-- [segments.ts](segments.ts.md) (3 shared connections)
-- [Legend.tsx](Legend.tsx.md) (3 shared connections)
-- [exportImage.ts](exportImage.ts.md) (3 shared connections)
-- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (3 shared connections)
-- [배치 가독성 3·4단계 — 처음 접기, 묶음 접기 단추, 엇갈림 줄이기](배치_가독성_3·4단계_—_처음_접기,_묶음_접기_단추,_엇갈림_줄이기.md) (3 shared connections)
-- [layoutMetrics.ts](layoutMetrics.ts.md) (2 shared connections)
-- [InfraSketch 설계 문서](InfraSketch_설계_문서.md) (2 shared connections)
+- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (6 shared connections)
+- [Canvas.tsx](Canvas.tsx.md) (6 shared connections)
+- [EdgeLayer.tsx](EdgeLayer.tsx.md) (6 shared connections)
+- [Button](Button.md) (5 shared connections)
+- [NodeInfo.tsx](NodeInfo.tsx.md) (5 shared connections)
+- [AuthStage.tsx](AuthStage.tsx.md) (4 shared connections)
+- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (4 shared connections)
+- [GlossaryPage.tsx](GlossaryPage.tsx.md) (3 shared connections)
+- [domain/types.ts](domain-types.ts.md) (3 shared connections)
+- [ExportMenu.tsx](ExportMenu.tsx.md) (2 shared connections)
 
 ## Source Files
 
 - `src/app/dev/edges/EdgePanels.tsx`
 - `src/app/dev/edges/page.tsx`
-- `src/canvas/Canvas.tsx`
+- `src/canvas/NameTooltip.tsx`
 - `src/canvas/NodeCard.tsx`
-- `src/canvas/display.ts`
-- `src/canvas/exportImage.ts`
-- `src/canvas/mediumMark.tsx`
-- `src/domain/types.ts`
+- `src/canvas/icons.tsx`
+- `src/domain/catalog.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 106 (97%)
-- INFERRED: 3 (3%)
+- EXTRACTED: 141 (99%)
+- INFERRED: 1 (1%)
 - AMBIGUOUS: 0 (0%)
 
 ---

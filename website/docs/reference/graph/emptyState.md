@@ -1,6 +1,6 @@
 ---
 title: "emptyState()"
-sidebar_position: 143
+sidebar_position: 139
 sidebar_label: "핵심 노드: emptyState()"
 ---
 # emptyState()
@@ -41,17 +41,17 @@ sidebar_label: "핵심 노드: emptyState()"
 
 ### imports
 - [pipeline.ts](pipeline.ts.md) `EXTRACTED`
-- mcp/apply.ts `EXTRACTED`
+- [mcp/apply.ts](mcp-apply.ts.md) `EXTRACTED`
 - [projects.ts](projects.ts.md) `EXTRACTED`
 - [start.ts](start.ts.md) `EXTRACTED`
-- [read.ts](read.ts.md) `EXTRACTED`
+- read.ts `EXTRACTED`
 - [server/flows.ts](server-flows.ts.md) `EXTRACTED`
 - versions.ts `EXTRACTED`
 - [samples.ts](samples.ts.md) `EXTRACTED`
 - samples/index.ts `EXTRACTED`
 - server/linkGuess.ts `EXTRACTED`
 - fields.ts `EXTRACTED`
-- [guides/apply.ts](guides-apply.ts.md) `EXTRACTED`
+- guides/apply.ts `EXTRACTED`
 - server/assumptions.ts `EXTRACTED`
 - zoneType.ts `EXTRACTED`
 - ignore.ts `EXTRACTED`

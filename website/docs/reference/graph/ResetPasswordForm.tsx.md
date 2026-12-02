@@ -1,6 +1,6 @@
 ---
 title: "ResetPasswordForm.tsx"
-sidebar_position: 36
+sidebar_position: 41
 ---
 # ResetPasswordForm.tsx
 
@@ -10,7 +10,7 @@ sidebar_position: 36
 
 ## Key Concepts
 
-- **ref_next** (34 connections)
+- **ref_next** (35 connections)
 - **ResetPasswordForm.tsx** (24 connections) — `src/app/(auth)/reset/[token]/ResetPasswordForm.tsx`
 - **reset/page.tsx** (23 connections) — `src/app/(auth)/reset/page.tsx`
 - **signup/page.tsx** (22 connections) — `src/app/(auth)/signup/page.tsx`
@@ -39,18 +39,18 @@ sidebar_position: 36
 
 ## Relationships
 
-- [auth/actions.ts](auth-actions.ts.md) (19 shared connections)
-- [auth.ts](auth.ts.md) (14 shared connections)
-- [Button](Button.md) (10 shared connections)
+- [reset.ts](reset.ts.md) (19 shared connections)
+- [auth/actions.ts](auth-actions.ts.md) (18 shared connections)
 - [AuthStage.tsx](AuthStage.tsx.md) (9 shared connections)
-- [Shell.tsx](Shell.tsx.md) (6 shared connections)
-- [Sidebar.tsx](Sidebar.tsx.md) (5 shared connections)
-- [reset.ts](reset.ts.md) (5 shared connections)
-- [StatusScreen.tsx](StatusScreen.tsx.md) (4 shared connections)
+- [Button](Button.md) (8 shared connections)
+- [display.ts](display.ts.md) (6 shared connections)
+- [StatusScreen.tsx](StatusScreen.tsx.md) (6 shared connections)
+- [guideView](guideView.md) (3 shared connections)
+- [Sidebar.tsx](Sidebar.tsx.md) (3 shared connections)
 - [ask/route.ts](ask-route.ts.md) (2 shared connections)
+- [auth](auth.md) (2 shared connections)
+- [server/flows.ts](server-flows.ts.md) (2 shared connections)
 - [sessions.ts](sessions.ts.md) (2 shared connections)
-- [explain/route.ts](explain-route.ts.md) (1 shared connections)
-- [NotFoundError](NotFoundError.md) (1 shared connections)
 
 ## Source Files
 
@@ -68,7 +68,7 @@ sidebar_position: 36
 
 ## Audit Trail
 
-- EXTRACTED: 184 (96%)
+- EXTRACTED: 185 (96%)
 - INFERRED: 8 (4%)
 - AMBIGUOUS: 0 (0%)
 

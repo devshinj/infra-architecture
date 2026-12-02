@@ -1,15 +1,16 @@
 ---
 title: "index.ts"
-sidebar_position: 23
+sidebar_position: 18
 ---
 # index.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 40 nodes · cohesion 0.12
+> 43 nodes · cohesion 0.13
 
 ## Key Concepts
 
+- **dsl.ts** (41 connections) — `src/domain/samples/dsl.ts`
 - **samples/index.ts** (33 connections) — `src/domain/samples/index.ts`
 - **edge()** (22 connections) — `src/domain/samples/dsl.ts`
 - **assume()** (20 connections) — `src/domain/samples/dsl.ts`
@@ -21,6 +22,7 @@ sidebar_position: 23
 - **iot-control.ts** (12 connections) — `src/domain/samples/iot-control.ts`
 - **serverless.ts** (12 connections) — `src/domain/samples/serverless.ts`
 - **aws-shop.ts** (11 connections) — `src/domain/samples/aws-shop.ts`
+- **managed()** (11 connections) — `src/domain/samples/dsl.ts`
 - **Sample** (11 connections) — `src/domain/samples/dsl.ts`
 - **idc-3tier.ts** (11 connections) — `src/domain/samples/idc-3tier.ts`
 - **access-control.ts** (10 connections) — `src/domain/samples/access-control.ts`
@@ -33,24 +35,22 @@ sidebar_position: 23
 - **EKS_MSA** (2 connections) — `src/domain/samples/eks-msa.ts`
 - **GOV_NETSEP** (2 connections) — `src/domain/samples/gov-netsep.ts`
 - **IDC_3TIER** (2 connections) — `src/domain/samples/idc-3tier.ts`
-- **IOT_CONTROL** (2 connections) — `src/domain/samples/iot-control.ts`
-- **LLM_RAG** (2 connections) — `src/domain/samples/llm-rag.ts`
-- *... and 15 more nodes in this community*
+- *... and 18 more nodes in this community*
 
 ## Relationships
 
-- [authoring.ts](authoring.ts.md) (26 shared connections)
-- [domain/types.ts](domain-types.ts.md) (17 shared connections)
-- [delivery-cloud.ts](delivery-cloud.ts.md) (16 shared connections)
-- [relay-onprem.ts](relay-onprem.ts.md) (5 shared connections)
-- [messenger-cloud.ts](messenger-cloud.ts.md) (4 shared connections)
+- [authoring.ts](authoring.ts.md) (29 shared connections)
+- [delivery-cloud.ts](delivery-cloud.ts.md) (24 shared connections)
+- [domain/types.ts](domain-types.ts.md) (7 shared connections)
+- [messenger-cloud.ts](messenger-cloud.ts.md) (6 shared connections)
+- [relay-onprem.ts](relay-onprem.ts.md) (6 shared connections)
+- [commands.ts](commands.ts.md) (5 shared connections)
+- [applyCommand](applyCommand.md) (3 shared connections)
 - [samples.ts](samples.ts.md) (3 shared connections)
-- [guides/types.ts](guides-types.ts.md) (2 shared connections)
-- [applyCommand](applyCommand.md) (2 shared connections)
-- [getOwnedDiagram](getOwnedDiagram.md) (2 shared connections)
+- [catalog.ts](catalog.ts.md) (2 shared connections)
 - [domain/flows.ts](domain-flows.ts.md) (2 shared connections)
 - [Review Focus](Review_Focus.md) (1 shared connections)
-- [구조](구조.md) (1 shared connections)
+- [학습 모드](학습_모드.md) (1 shared connections)
 
 ## Source Files
 
@@ -69,8 +69,8 @@ sidebar_position: 23
 
 ## Audit Trail
 
-- EXTRACTED: 172 (93%)
-- INFERRED: 12 (7%)
+- EXTRACTED: 203 (94%)
+- INFERRED: 12 (6%)
 - AMBIGUOUS: 0 (0%)
 
 ---

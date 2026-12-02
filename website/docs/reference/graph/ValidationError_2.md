@@ -1,6 +1,6 @@
 ---
 title: "ValidationError"
-sidebar_position: 153
+sidebar_position: 146
 ---
 # ValidationError
 
@@ -8,7 +8,7 @@ sidebar_position: 153
 
 > God node · 69 connections · `src/server/projects.ts`
 
-**Community:** [ValidationError](ValidationError.md)
+**Community:** [getOwnedDiagram](getOwnedDiagram.md)
 
 ## Connections by Relation
 
@@ -46,18 +46,18 @@ sidebar_position: 153
 - [start.ts](start.ts.md) `EXTRACTED`
 - server/network.ts `EXTRACTED`
 - [server/flows.ts](server-flows.ts.md) `EXTRACTED`
-- [runs.ts](runs.ts.md) `EXTRACTED`
+- runs.ts `EXTRACTED`
 - [samples.ts](samples.ts.md) `EXTRACTED`
 - [glossary.ts](glossary.ts.md) `EXTRACTED`
 - [ask/route.ts](ask-route.ts.md) `EXTRACTED`
+- chat/route.ts `EXTRACTED`
 - server/linkGuess.ts `EXTRACTED`
 - server.ts `EXTRACTED`
-- chat/route.ts `EXTRACTED`
 - fields.ts `EXTRACTED`
 - turnLog.ts `EXTRACTED`
 - server/assumptions.ts `EXTRACTED`
 - zoneType.ts `EXTRACTED`
-- [explain/route.ts](explain-route.ts.md) `EXTRACTED`
+- explain/route.ts `EXTRACTED`
 - mcpKeys.ts `EXTRACTED`
 - *…and 4 more `imports` connection(s) not listed (lowest-degree first to go)*
 

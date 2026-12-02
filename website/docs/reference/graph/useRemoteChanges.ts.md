@@ -1,6 +1,6 @@
 ---
 title: "useRemoteChanges.ts"
-sidebar_position: 92
+sidebar_position: 97
 ---
 # useRemoteChanges.ts
 
@@ -27,11 +27,11 @@ sidebar_position: 92
 ## Relationships
 
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (5 shared connections)
-- [NotFoundError](NotFoundError.md) (1 shared connections)
-- [GhostLayer.tsx](GhostLayer.tsx.md) (1 shared connections)
+- [mcp/apply.ts](mcp-apply.ts.md) (1 shared connections)
+- [FlyLayer.tsx](FlyLayer.tsx.md) (1 shared connections)
 - [DiagramState](DiagramState.md) (1 shared connections)
 - [chat/warnings.ts](chat-warnings.ts.md) (1 shared connections)
-- [Shell.tsx](Shell.tsx.md) (1 shared connections)
+- [display.ts](display.ts.md) (1 shared connections)
 
 ## Source Files
 

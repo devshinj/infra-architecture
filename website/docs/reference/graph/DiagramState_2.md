@@ -1,6 +1,6 @@
 ---
 title: "DiagramState"
-sidebar_position: 146
+sidebar_position: 141
 ---
 # DiagramState
 
@@ -21,14 +21,14 @@ sidebar_position: 146
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) `EXTRACTED`
 - [Canvas.tsx](Canvas.tsx.md) `EXTRACTED`
 - server/explain.ts `EXTRACTED`
-- mcp/apply.ts `EXTRACTED`
+- [mcp/apply.ts](mcp-apply.ts.md) `EXTRACTED`
 - [prompt.ts](prompt.ts.md) `EXTRACTED`
 - [projects.ts](projects.ts.md) `EXTRACTED`
 - [NodeInfo.tsx](NodeInfo.tsx.md) `EXTRACTED`
 - [turn.ts](turn.ts.md) `EXTRACTED`
 - ask.ts `EXTRACTED`
 - [schema.ts](schema.ts.md) `EXTRACTED`
-- [read.ts](read.ts.md) `EXTRACTED`
+- read.ts `EXTRACTED`
 - [flowSuggest.ts](flowSuggest.ts.md) `EXTRACTED`
 - [domain/warnings.ts](domain-warnings.ts.md) `EXTRACTED`
 - server/network.ts `EXTRACTED`

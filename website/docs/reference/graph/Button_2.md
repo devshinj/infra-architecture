@@ -1,67 +1,69 @@
 ---
-title: "Button"
-sidebar_position: 145
+title: "Button()"
+sidebar_position: 136
+sidebar_label: "핵심 노드: Button()"
 ---
-# Button
+# Button()
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 24 nodes · cohesion 0.13
+> God node · 53 connections · `src/ui/Button.tsx`
 
-## Key Concepts
+**Community:** [Button](Button.md)
 
-- **NetworkKnowledgePage.tsx** (51 connections) — `src/ui/network/NetworkKnowledgePage.tsx`
-- **NetworkKnowledgePage()** (22 connections) — `src/ui/network/NetworkKnowledgePage.tsx`
-- **network/page.tsx** (9 connections) — `src/app/(app)/network/page.tsx`
-- **listNetworkTypes()** (7 connections) — `src/server/network.ts`
-- **closeOnEscape()** (6 connections) — `src/ui/useNotesPanel.ts`
-- **NetworkKnowledge()** (5 connections) — `src/app/(app)/network/page.tsx`
-- **RuleForm()** (4 connections) — `src/ui/network/NetworkKnowledgePage.tsx`
-- **TypeForm()** (4 connections) — `src/ui/network/NetworkKnowledgePage.tsx`
-- **GRADE_RULES** (3 connections) — `src/domain/network.ts`
-- **toInput()** (3 connections) — `src/ui/network/NetworkKnowledgePage.tsx`
-- **NetworkRuleRow** (2 connections) — `src/app/(app)/actions.ts`
-- **gradeLabel()** (2 connections) — `src/ui/network/NetworkKnowledgePage.tsx`
-- **sameDraft()** (2 connections) — `src/ui/network/NetworkKnowledgePage.tsx`
-- **sourceLabel()** (2 connections) — `src/ui/network/NetworkKnowledgePage.tsx`
-- **splitAliases()** (2 connections) — `src/ui/network/NetworkKnowledgePage.tsx`
-- **toTypeDraft()** (2 connections) — `src/ui/network/NetworkKnowledgePage.tsx`
-- **src_ui_network_knowledge_module** (1 connections)
-- **EMPTY_TYPE** (1 connections) — `src/ui/network/NetworkKnowledgePage.tsx`
-- **GRADES** (1 connections) — `src/ui/network/NetworkKnowledgePage.tsx`
-- **Message** (1 connections) — `src/ui/network/NetworkKnowledgePage.tsx`
-- **METHODS** (1 connections) — `src/ui/network/NetworkKnowledgePage.tsx`
-- **RuleDraft** (1 connections) — `src/ui/network/NetworkKnowledgePage.tsx`
-- **TypeDraft** (1 connections) — `src/ui/network/NetworkKnowledgePage.tsx`
-- **Where** (1 connections) — `src/ui/network/NetworkKnowledgePage.tsx`
+## Connections by Relation
 
-## Relationships
+### calls
+- [DiagramWorkspace()](DiagramWorkspace.md) `EXTRACTED`
+- Sidebar() `EXTRACTED`
+- ChatPanel() `EXTRACTED`
+- NetworkKnowledgePage() `EXTRACTED`
+- MissingChecklist() `EXTRACTED`
+- FlowPanel() `EXTRACTED`
+- SessionPicker() `EXTRACTED`
+- DialogView() `EXTRACTED`
+- GlossaryPage() `EXTRACTED`
+- GuideCard() `EXTRACTED`
+- McpKeysPage() `EXTRACTED`
+- AuthSubmit() `EXTRACTED`
+- ResetRequestPage() `EXTRACTED`
+- ZoneTypePicker() `EXTRACTED`
+- ErrorScreen() `EXTRACTED`
+- HistoryPanel() `EXTRACTED`
+- GuideDone() `EXTRACTED`
+- LinkGuessPart() `EXTRACTED`
+- expandedNav() `EXTRACTED`
+- buttonClassName() `EXTRACTED`
+- *…and 9 more `calls` connection(s) not listed (lowest-degree first to go)*
 
-- [(app)/actions.ts](app-actions.ts.md) (23 shared connections)
-- [ValidationError](ValidationError.md) (13 shared connections)
-- [Button](Button.md) (10 shared connections)
-- [Shell.tsx](Shell.tsx.md) (5 shared connections)
-- [NodeInfo.tsx](NodeInfo.tsx.md) (3 shared connections)
-- [explain/route.ts](explain-route.ts.md) (2 shared connections)
-- [drawing/rules.ts](drawing-rules.ts.md) (2 shared connections)
-- [glossary.ts](glossary.ts.md) (2 shared connections)
-- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (1 shared connections)
-- [auth.ts](auth.ts.md) (1 shared connections)
+### contains
+- Button.tsx `EXTRACTED`
 
-## Source Files
+### imports
+- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) `EXTRACTED`
+- [NodeInfo.tsx](NodeInfo.tsx.md) `EXTRACTED`
+- [ChatPanel.tsx](ChatPanel.tsx.md) `EXTRACTED`
+- [NetworkKnowledgePage.tsx](NetworkKnowledgePage.tsx.md) `EXTRACTED`
+- [Sidebar.tsx](Sidebar.tsx.md) `EXTRACTED`
+- [Explanation.tsx](Explanation.tsx.md) `EXTRACTED`
+- [MissingChecklist.tsx](MissingChecklist.tsx.md) `EXTRACTED`
+- [SessionPicker.tsx](SessionPicker.tsx.md) `EXTRACTED`
+- [FlowPanel.tsx](FlowPanel.tsx.md) `EXTRACTED`
+- [Shell.tsx](Shell.tsx.md) `EXTRACTED`
+- reset/page.tsx `EXTRACTED`
+- [GlossaryPage.tsx](GlossaryPage.tsx.md) `EXTRACTED`
+- GuidePicker.tsx `EXTRACTED`
+- dialogs.tsx `EXTRACTED`
+- ZoneTypePicker.tsx `EXTRACTED`
+- GuideCard.tsx `EXTRACTED`
+- McpKeysPage.tsx `EXTRACTED`
+- GuideDone.tsx `EXTRACTED`
+- [StatusScreen.tsx](StatusScreen.tsx.md) `EXTRACTED`
+- AuthField.tsx `EXTRACTED`
+- *…and 2 more `imports` connection(s) not listed (lowest-degree first to go)*
 
-- `src/app/(app)/actions.ts`
-- `src/app/(app)/network/page.tsx`
-- `src/domain/network.ts`
-- `src/server/network.ts`
-- `src/ui/network/NetworkKnowledgePage.tsx`
-- `src/ui/useNotesPanel.ts`
-
-## Audit Trail
-
-- EXTRACTED: 97 (99%)
-- INFERRED: 1 (1%)
-- AMBIGUOUS: 0 (0%)
+### references
+- [Global Constraints](Global_Constraints.md) `INFERRED`
 
 ---
 

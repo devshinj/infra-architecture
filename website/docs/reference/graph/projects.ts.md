@@ -1,19 +1,17 @@
 ---
 title: "projects.ts"
-sidebar_position: 42
+sidebar_position: 58
 ---
 # projects.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 28 nodes · cohesion 0.16
+> 25 nodes · cohesion 0.18
 
 ## Key Concepts
 
 - **projects.ts** (83 connections) — `src/server/projects.ts`
-- **startGuide()** (13 connections) — `src/server/guide/start.ts`
 - **createDiagram()** (12 connections) — `src/server/projects.ts`
-- **Task 7: 시작·그만두기·되돌리기 맞추기** (10 connections) — `docs/superpowers/plans/2026-11-19-learning-mode.md`
 - **assertOwnedProject()** (9 connections) — `src/server/projects.ts`
 - **cleanName()** (8 connections) — `src/server/projects.ts`
 - **createDiagramWithFreeName()** (8 connections) — `src/server/projects.ts`
@@ -26,42 +24,41 @@ sidebar_position: 42
 - **assertUniqueDiagramName()** (5 connections) — `src/server/projects.ts`
 - **assertUniqueProjectName()** (5 connections) — `src/server/projects.ts`
 - **copyName()** (5 connections) — `src/server/projects.ts`
-- **learningProjectId()** (4 connections) — `src/server/guide/start.ts`
 - **assertUuid()** (4 connections) — `src/server/projects.ts`
 - **deleteProject()** (4 connections) — `src/server/projects.ts`
-- **findProjectByName()** (4 connections) — `src/server/projects.ts`
 - **firstDiagramId()** (4 connections) — `src/server/projects.ts`
 - **listDiagramsWithVersions()** (4 connections) — `src/server/projects.ts`
 - **sameName()** (4 connections) — `src/server/projects.ts`
 - **isUniqueViolation()** (3 connections) — `src/server/projects.ts`
+- **parsePinned()** (3 connections) — `src/server/projects.ts`
 - **clip()** (2 connections) — `src/server/projects.ts`
-- *... and 3 more nodes in this community*
+- **PinnedPositions** (2 connections) — `src/server/projects.ts`
+- **coord** (1 connections) — `src/server/projects.ts`
+- **pinnedSchema** (1 connections) — `src/server/projects.ts`
 
 ## Relationships
 
-- [getOwnedDiagram](getOwnedDiagram.md) (20 shared connections)
-- [(app)/actions.ts](app-actions.ts.md) (14 shared connections)
-- [ValidationError](ValidationError.md) (12 shared connections)
-- [start.ts](start.ts.md) (12 shared connections)
-- [read.ts](read.ts.md) (9 shared connections)
-- [turn.ts](turn.ts.md) (5 shared connections)
-- [runs.ts](runs.ts.md) (5 shared connections)
-- [NotFoundError](NotFoundError.md) (5 shared connections)
+- [getOwnedDiagram](getOwnedDiagram.md) (24 shared connections)
+- [(app)/actions.ts](app-actions.ts.md) (13 shared connections)
+- [start.ts](start.ts.md) (10 shared connections)
+- [mcp/apply.ts](mcp-apply.ts.md) (10 shared connections)
+- [schema.ts](schema.ts.md) (9 shared connections)
+- [server/flows.ts](server-flows.ts.md) (7 shared connections)
 - [Sidebar.tsx](Sidebar.tsx.md) (5 shared connections)
 - [Shell.tsx](Shell.tsx.md) (4 shared connections)
-- [server/flows.ts](server-flows.ts.md) (3 shared connections)
-- [flowSuggest.ts](flowSuggest.ts.md) (3 shared connections)
+- [ask/route.ts](ask-route.ts.md) (3 shared connections)
+- [samples.ts](samples.ts.md) (3 shared connections)
+- [auth](auth.md) (2 shared connections)
+- [flowSuggest.ts](flowSuggest.ts.md) (2 shared connections)
 
 ## Source Files
 
-- `docs/superpowers/plans/2026-11-19-learning-mode.md`
-- `src/server/guide/start.ts`
 - `src/server/projects.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 166 (94%)
-- INFERRED: 11 (6%)
+- EXTRACTED: 152 (98%)
+- INFERRED: 3 (2%)
 - AMBIGUOUS: 0 (0%)
 
 ---

@@ -1,6 +1,6 @@
 ---
 title: "app/layout.tsx"
-sidebar_position: 130
+sidebar_position: 126
 ---
 # app/layout.tsx
 

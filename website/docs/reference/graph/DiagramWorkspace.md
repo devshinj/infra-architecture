@@ -1,20 +1,20 @@
 ---
 title: "DiagramWorkspace()"
-sidebar_position: 137
+sidebar_position: 133
 sidebar_label: "핵심 노드: DiagramWorkspace()"
 ---
 # DiagramWorkspace()
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> God node · 62 connections · `src/ui/DiagramWorkspace.tsx`
+> God node · 64 connections · `src/ui/DiagramWorkspace.tsx`
 
 **Community:** [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md)
 
 ## Connections by Relation
 
 ### calls
-- [Button()](Button_3.md) `EXTRACTED`
+- [Button()](Button_2.md) `EXTRACTED`
 - applyCommand() `EXTRACTED`
 - Canvas() `EXTRACTED`
 - useChatTurn() `EXTRACTED`
@@ -34,7 +34,7 @@ sidebar_label: "핵심 노드: DiagramWorkspace()"
 - getVersionAction() `EXTRACTED`
 - importSampleAction() `EXTRACTED`
 - Legend() `EXTRACTED`
-- *…and 34 more `calls` connection(s) not listed (lowest-degree first to go)*
+- *…and 35 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) `EXTRACTED`
@@ -47,6 +47,7 @@ sidebar_label: "핵심 노드: DiagramWorkspace()"
 - Task 7: 시작·그만두기·되돌리기 맞추기 `INFERRED`
 - InfraSketch 3D단계: 화면·사용성 개선 구현 계획 `INFERRED`
 - 연결선 경로와 가독성 Implementation Plan `INFERRED`
+- Task 3: 거절되면 말풍선을 지우고 입력칸에 되돌린다 `INFERRED`
 - Task 4: 질문 시작하기(설명 패널·우클릭 메뉴) `INFERRED`
 - 1. 처음 접기: 깊은 영역부터, 보이는 상자 40개 이하 `INFERRED`
 

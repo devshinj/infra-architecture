@@ -1,6 +1,6 @@
 ---
 title: "Legend.tsx"
-sidebar_position: 61
+sidebar_position: 70
 ---
 # Legend.tsx
 
@@ -37,11 +37,10 @@ sidebar_position: 61
 
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (7 shared connections)
 - [EdgeLayer.tsx](EdgeLayer.tsx.md) (6 shared connections)
-- [display.ts](display.ts.md) (3 shared connections)
-- [domain/types.ts](domain-types.ts.md) (2 shared connections)
+- [domain/types.ts](domain-types.ts.md) (5 shared connections)
 - [NodeInfo.tsx](NodeInfo.tsx.md) (2 shared connections)
 - [catalog.ts](catalog.ts.md) (2 shared connections)
-- [Shell.tsx](Shell.tsx.md) (1 shared connections)
+- [display.ts](display.ts.md) (1 shared connections)
 
 ## Source Files
 

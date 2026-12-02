@@ -1,6 +1,6 @@
 ---
 title: "Review Focus"
-sidebar_position: 150
+sidebar_position: 142
 ---
 # Review Focus
 
@@ -23,7 +23,7 @@ sidebar_position: 150
 ## Relationships
 
 - [MissingChecklist.tsx](MissingChecklist.tsx.md) (1 shared connections)
-- [Canvas.tsx](Canvas.tsx.md) (1 shared connections)
+- [EdgeLayer.tsx](EdgeLayer.tsx.md) (1 shared connections)
 
 ## Source Files
 

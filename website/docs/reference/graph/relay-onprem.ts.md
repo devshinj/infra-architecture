@@ -1,6 +1,6 @@
 ---
 title: "relay-onprem.ts"
-sidebar_position: 77
+sidebar_position: 83
 ---
 # relay-onprem.ts
 
@@ -30,12 +30,12 @@ sidebar_position: 77
 
 ## Relationships
 
-- [authoring.ts](authoring.ts.md) (9 shared connections)
-- [index.ts](index.ts.md) (5 shared connections)
+- [authoring.ts](authoring.ts.md) (7 shared connections)
+- [index.ts](index.ts.md) (6 shared connections)
 - [delivery-cloud.ts](delivery-cloud.ts.md) (5 shared connections)
-- [guides/types.ts](guides-types.ts.md) (4 shared connections)
-- [commands.ts](commands.ts.md) (1 shared connections)
-- [domain/types.ts](domain-types.ts.md) (1 shared connections)
+- [commands.ts](commands.ts.md) (3 shared connections)
+- [guides/types.ts](guides-types.ts.md) (3 shared connections)
+- [messenger-cloud.ts](messenger-cloud.ts.md) (1 shared connections)
 
 ## Source Files
 
