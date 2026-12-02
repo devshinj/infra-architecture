@@ -161,3 +161,13 @@ test("only the over-limit message is a live region; the count number is outside 
   expect(live).toHaveTextContent("4,000자까지 보낼 수 있어요");
   expect(box).toHaveAttribute("aria-describedby", live.id);
 });
+
+test("the count line collapses only while it has nothing to show", () => {
+  const { box } = setup();
+  const line = () => document.querySelector("[aria-live]")!.parentElement!;
+  expect(line().className).toMatch(/countEmpty/); // 짧은 글: 줄을 접는다
+  fireEvent.change(box, { target: { value: "가".repeat(3812) } });
+  expect(line().className).not.toMatch(/countEmpty/);
+  fireEvent.change(box, { target: { value: "가".repeat(4001) } });
+  expect(line().className).not.toMatch(/countEmpty/);
+});

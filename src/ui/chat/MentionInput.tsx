@@ -128,6 +128,9 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
   const countId = useId();
   const length = serialize(text, chips).length;
   const over = length > MESSAGE_MAX;
+  const showCount = !over && length > COUNT_SHOW_FROM;
+  // 알림 영역이 늘 들어 있어 :empty 가 맞지 않으므로, 보일 글이 없으면 클래스로 줄 높이와 간격을 접는다.
+  const countClass = over ? `${styles.count} ${styles.countOver}` : showCount ? styles.count : `${styles.count} ${styles.countEmpty}`;
 
   return (
     <div className={styles.mention}>
@@ -165,9 +168,9 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
           }
         }}
       />
-      <div className={over ? `${styles.count} ${styles.countOver}` : styles.count}>
+      <div className={countClass}>
         {/* 숫자는 글자마다 바뀌어 읽지 않게 알림 영역 밖에 둔다. 알림 영역은 처음부터 있어야 넘친 안내가 읽힌다. */}
-        {!over && length >= COUNT_SHOW_FROM + 1 && <span>{`${length.toLocaleString("ko-KR")} / ${MESSAGE_MAX.toLocaleString("ko-KR")}`}</span>}
+        {showCount && <span>{`${length.toLocaleString("ko-KR")} / ${MESSAGE_MAX.toLocaleString("ko-KR")}`}</span>}
         <span id={countId} aria-live="polite">
           {over ? `${MESSAGE_MAX.toLocaleString("ko-KR")}자까지 보낼 수 있어요. 긴 문서는 나눠서 보내 주세요.` : ""}
         </span>
