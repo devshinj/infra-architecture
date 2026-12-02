@@ -7,7 +7,7 @@ import type { MessageMeta } from "@/server/chat/events";
 import type { ChatLine } from "./useChatTurn";
 
 /**
- * 한 차례의 경고 변화를 칩 하나로 알린다(`새 주의 2 · 주의 4 해결 · 지금 모두 6`, 0 인 항목은 뺀다).
+ * 한 차례의 경고 변화를 칩 하나로 알린다(`새 주의 2 · 주의 4 해결 · 남은 주의 6`, 0 인 항목은 뺀다).
  * 새로 생기거나 해결된 경고가 없으면 null. 수가 없는 옛 메시지는 예전처럼 새 경고 수(`주의 N`)만.
  * 자세한 목록은 캔버스 구성 정보 카드에 있다.
  */
@@ -17,7 +17,7 @@ export function warningsChip(ws: readonly Warning[], counts?: WarningCounts): Om
   const parts = [
     ...(counts.fresh > 0 ? [`새 주의 ${counts.fresh}`] : []),
     ...(counts.resolved > 0 ? [`주의 ${counts.resolved} 해결`] : []),
-    `지금 모두 ${counts.now}`,
+    `남은 주의 ${counts.now}`,
   ];
   return { kind: "warning", text: parts.join(" · ") };
 }

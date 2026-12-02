@@ -300,7 +300,7 @@ export function mergeWarnings(state: DiagramState, knowledge?: NetworkKnowledge)
   return { active: merged.filter((w) => !ignoredIds.has(w.id)), ignored: merged.filter((w) => ignoredIds.has(w.id)) };
 }
 
-/** 차례 전후의 화면 경고(무시 제외) 변화. 대화의 주의 칩이 새로·해결·지금 모두를 보여 준다. */
+/** 차례 전후의 화면 경고(무시 제외) 변화. 대화의 주의 칩이 새로·해결·남은 수를 보여 준다. */
 export interface WarningCounts {
   fresh: number;
   resolved: number;

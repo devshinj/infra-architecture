@@ -230,10 +230,10 @@ test("reloaded summary lines carry the turn's version and changed count (for 바
 
 test("warning chip shows new, resolved and all-now counts; nothing when warnings did not change", () => {
   const text = (fresh: number, resolved: number, now: number) => warningsChip([], { fresh, resolved, now })?.text ?? null;
-  expect(text(2, 0, 6)).toBe("새 주의 2 · 지금 모두 6");
-  expect(text(0, 4, 2)).toBe("주의 4 해결 · 지금 모두 2");
-  expect(text(0, 2, 0)).toBe("주의 2 해결 · 지금 모두 0");
-  expect(text(1, 2, 5)).toBe("새 주의 1 · 주의 2 해결 · 지금 모두 5");
+  expect(text(2, 0, 6)).toBe("새 주의 2 · 남은 주의 6");
+  expect(text(0, 4, 2)).toBe("주의 4 해결 · 남은 주의 2");
+  expect(text(0, 2, 0)).toBe("주의 2 해결 · 남은 주의 0");
+  expect(text(1, 2, 5)).toBe("새 주의 1 · 주의 2 해결 · 남은 주의 5");
   expect(text(0, 0, 3)).toBeNull();
   expect(warningsChip([], { fresh: 2, resolved: 0, now: 6 })?.kind).toBe("warning");
   // 옛 메시지(수 없음)는 예전처럼 새 경고 수만.
@@ -246,7 +246,7 @@ test("reloaded messages use saved warning counts for the chip", () => {
     { id: "u1", role: "user", content: "방화벽 거치게 해 줘", meta: {} },
     { id: "a1", role: "assistant", content: "", meta: { intent: "structure_change", applied: 8, changed: 8, skipped: 0, version: 4, status: "complete", warnings: [], warningCounts: { fresh: 0, resolved: 4, now: 2 } } },
   ]);
-  expect(lines.find((l) => l.kind === "warning")?.text).toBe("주의 4 해결 · 지금 모두 2");
+  expect(lines.find((l) => l.kind === "warning")?.text).toBe("주의 4 해결 · 남은 주의 2");
 });
 
 test("예전에 저장된 되돌리기 안내 줄은 조사를 고쳐 보인다", () => {
