@@ -32,7 +32,8 @@ import type { DiagramState } from "@/domain/types";
 import styles from "./app.module.css";
 import { Button } from "./Button";
 import { undoneVersions, type VersionRow } from "./HistoryPanel";
-import { ELSEWHERE_BUSY, type LlmHealth } from "./chat/ChatPanel";
+import { ELSEWHERE_BUSY } from "./chat/ChatPanel";
+import { useLlmHealth } from "./chat/useLlmHealth";
 import type { MentionInputHandle } from "./chat/MentionInput";
 import type { ChecklistDrafts, ChecklistExpanded, MissingChecklistProps } from "./chat/MissingChecklist";
 import { type ChatLine, type SendOptions, useChatTurn } from "./chat/useChatTurn";
@@ -284,6 +285,12 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
   const [tab, setTab] = useState<Tab>("대화");
   // 좁은 화면의 아래 탭: 구성도(캔버스)냐 패널이냐. 패널이면 보이는 탭은 tab 이다. 넓은 화면에서는 CSS 가 이 값을 쓰지 않는다.
   const [panelShown, setPanelShown] = useState(false);
+  // 대화 인사의 `샘플 구성도 보기`: 캔버스의 샘플 목록을 여는 요청 번호. 좁은 화면이면 캔버스 쪽을 먼저 보인다.
+  const [samplesOpen, setSamplesOpen] = useState(0);
+  const showSamples = () => {
+    if (narrow) setPanelShown(false);
+    setSamplesOpen((n) => n + 1);
+  };
   const mobileView: MobileView = panelShown ? tab : "구성도";
   /** 패널 탭을 연다. 좁은 화면이면 아래 탭도 그 패널로 옮긴다(넓은 화면은 패널이 늘 보여 탭만 바뀐다). */
   const showTab = useCallback((t: Tab) => {
@@ -412,6 +419,14 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
     initial: initialChat,
     onSession: sessions.upsert,
     onSessionLines: sessions.setLines,
+    // 차례 전에 거절된 글은 대화 탭 입력칸으로 돌려준다(새 세션 초안은 건드리지 않는다: 다시 보내면 초안을 비우고 다시 시작한다).
+    // 입력칸(대화 탭에만 있다)에 되돌릴 수 있을 때만 true: 탭을 옮겼으면 말풍선을 남긴다.
+    onRejected: (t) => {
+      const m = mentionRef.current;
+      if (!m) return false;
+      m.restore(t);
+      return true;
+    },
     onCommand: (cmd) => {
       // 흐름 명령은 구성도를 바꾸지 않는다(서버가 흐름 저장소에 저장한다).
       if (isFlowCommand(cmd)) return;
@@ -723,25 +738,9 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
     body.focus();
   }, [skipPending, tab]);
 
-  // AI server health: once on mount, again whenever a new error line shows up. A failed fetch counts as down.
-  const [health, setHealth] = useState<LlmHealth | null>(null);
+  // AI server health: 마운트 때·새 오류 줄이 생길 때 확인하고, 안내 띠가 떠 있는 동안은 다시 확인한다.
   const errorLines = (chat.errors ?? 0) + chat.lines.filter((l) => l.kind === "error").length;
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      try {
-        const r = await fetch("/api/llm/health");
-        const j = (await r.json()) as Partial<LlmHealth>;
-        if (!r.ok || typeof j.qwen !== "string") throw new Error("bad health");
-        if (alive) setHealth({ qwen: j.qwen, clef: typeof j.clef === "string" ? j.clef : "down" });
-      } catch {
-        if (alive) setHealth({ qwen: "down", clef: "down" });
-      }
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [errorLines]);
+  const health = useLlmHealth(errorLines, { onRecovered: explanations.retryFailed });
   /** 지금 구성도의 노드·영역 이름(질문 세션은 영역도 대상으로 받는다). 없으면 null(지워진 대상의 세션). */
   const labelOf = (nodeId: string) => current.state.nodes[nodeId]?.label ?? current.state.groups[nodeId]?.label ?? null;
   /** 차례 밖의 줄(가정 확정 실패 등)을 그 구성도 대화에 쌓는다. */
@@ -785,7 +784,7 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
     // 첫 질문이 세션 id 를 받기 전에 실패했으면 초안에 실패한 말풍선이 남아 있다: 비우고 다시 시작한다.
     if (isNew) sessions.startNew({ nodeId: activeSession.nodeId, nodeLabel: activeSession.nodeLabel, text });
     else sessions.upsert({ ...activeSession, updatedAt: new Date().toISOString() });
-    void chat.send(text, { kind: "ask", nodeId: activeSession.nodeId, sessionId: isNew ? null : activeSession.id });
+    void chat.send(text, { kind: "ask", nodeId: activeSession.nodeId, sessionId: isNew ? null : activeSession.id }, ...(opts ? [opts] : []));
   }; // no history view/compare/restore, edit mode or sample import while the AI answers
 
   /** 노드·영역에 대해 묻기(설명 패널·우클릭 메뉴가 부른다): 대화 탭으로 가서 새 질문 세션의 첫 차례를 시작한다. */
@@ -795,7 +794,7 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
     if (!live || chat.busy || label === null || !t) return false;
     showTab("대화");
     sessions.startNew({ nodeId, nodeLabel: label, text: t });
-    void chat.send(t, { kind: "ask", nodeId, sessionId: null });
+    void chat.send(t, { kind: "ask", nodeId, sessionId: null }, { restore: true });
     return true;
   };
 
@@ -1230,6 +1229,7 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
               onWarnBadgeClick={onWarnBadge}
               samples={samples}
               onImportSample={importSample}
+              samplesOpenRequest={samplesOpen}
               importing={busy || locked}
               onPlaced={fly.placed}
               diagramName={name}
@@ -1333,6 +1333,7 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
               onSend: sendChat,
               onStop: chat.stop,
               onOpenWarnings: openWarnings,
+              ...(live && samples.length > 0 ? { onShowSamples: showSamples } : {}),
               turnActions: {
                 latest: current.number,
                 disabled: locked || busy || !live,

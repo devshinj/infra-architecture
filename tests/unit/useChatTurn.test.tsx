@@ -32,8 +32,9 @@ function setup() {
   const onOpenHistory = vi.fn();
   const onInterrupted = vi.fn();
   const onRelayout = vi.fn();
-  const hook = renderHook(() => useChatTurn({ diagramId: "d1", initial: [], onCommand, onDone, onOpenHistory, onInterrupted, onRelayout }));
-  return { ...hook, onCommand, onDone, onOpenHistory, onInterrupted, onRelayout };
+  const onRejected = vi.fn(() => true);
+  const hook = renderHook(() => useChatTurn({ diagramId: "d1", initial: [], onCommand, onDone, onOpenHistory, onInterrupted, onRelayout, onRejected }));
+  return { ...hook, onCommand, onDone, onOpenHistory, onInterrupted, onRelayout, onRejected };
 }
 
 afterEach(() => vi.unstubAllGlobals());
@@ -326,12 +327,61 @@ test("stream ending without done after commands leaves a 중단됨 card", async 
   expect(h.result.current.lines.at(-1)).toMatchObject({ kind: "error", text: "응답을 받지 못했어요. 다시 시도해 주세요." });
 });
 
-test("non-OK response removes the card", async () => {
+test("a refusal of typed text (restore) drops my bubble, keeps the error and hands the text back", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "다른 응답을 처리하고 있어요." }), { status: 409 })));
   const h = setup();
+  await act(() => h.result.current.send("  x  ", undefined, { restore: true }));
+  expect(h.result.current.lines.map((l) => [l.kind, l.text])).toEqual([["error", "다른 응답을 처리하고 있어요."]]);
+  expect(h.onRejected).toHaveBeenCalledWith("x");
+  expect(h.result.current.busy).toBe(false);
+});
+
+test.each([400, 401, 404])("%i also hands the text back", async (status) => {
+  vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status })));
+  const h = setup();
+  await act(() => h.result.current.send("x", undefined, { restore: true }));
+  expect(h.onRejected).toHaveBeenCalledWith("x");
+  expect(h.result.current.lines.some((l) => l.kind === "user")).toBe(false);
+});
+
+test("a refusal keeps my bubble when the text could not be put back (onRejected returns false)", async () => {
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "다른 응답을 처리하고 있어요." }), { status: 409 })));
+  const h = setup();
+  h.onRejected.mockReturnValue(false);
+  await act(() => h.result.current.send("x", undefined, { restore: true }));
+  expect(h.onRejected).toHaveBeenCalledWith("x");
+  expect(h.result.current.lines.map((l) => [l.kind, l.text])).toEqual([["user", "x"], ["error", "다른 응답을 처리하고 있어요."]]);
+});
+
+test("a refusal of a button-made send (no restore, e.g. clarify choices) keeps the bubble and never calls onRejected", async () => {
+  const fetchMock = vi.fn<(u: string, i: RequestInit) => Promise<Response>>(async () => new Response(JSON.stringify({ error: "다른 응답을 처리하고 있어요." }), { status: 409 }));
+  vi.stubGlobal("fetch", fetchMock);
+  const h = setup();
+  await act(() => h.result.current.send("답", undefined, { choices: { a: "b" } }));
+  expect(h.onRejected).not.toHaveBeenCalled();
+  expect(h.result.current.lines.map((l) => [l.kind, l.text])).toEqual([["user", "답"], ["error", "다른 응답을 처리하고 있어요."]]);
+  // restore 표시는 서버로 보내지 않는다.
+  await act(() => h.result.current.send("글", undefined, { restore: true }));
+  expect(JSON.parse(fetchMock.mock.calls[1]![1].body as string)).toEqual({ text: "글" });
+});
+
+test("500, a network error and a mid-stream error keep the bubble and do not hand back", async () => {
+  // 500
+  vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 500 })));
+  let h = setup();
   await act(() => h.result.current.send("x"));
-  expect(h.result.current.lines.some((l) => l.kind === "card")).toBe(false);
-  expect(h.result.current.lines.map((l) => l.kind)).toEqual(["user", "error"]);
+  expect(h.onRejected).not.toHaveBeenCalled();
+  expect(h.result.current.lines[0]).toMatchObject({ kind: "user", text: "x" });
+  // 네트워크
+  vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("failed"); }));
+  h = setup();
+  await act(() => h.result.current.send("x"));
+  expect(h.onRejected).not.toHaveBeenCalled();
+  // 스트림 안의 error 이벤트
+  vi.stubGlobal("fetch", vi.fn(async () => streamOf([nd([{ t: "error", message: "실패" }])])));
+  h = setup();
+  await act(() => h.result.current.send("x"));
+  expect(h.onRejected).not.toHaveBeenCalled();
 });
 
 test("abort after done keeps the done card", async () => {

@@ -46,7 +46,7 @@ test("stop is hidden when idle, send enables once there is text", async () => {
   expect(screen.getByRole("button", { name: "보내기" })).toBeDisabled();
   await userEvent.type(screen.getByRole("textbox"), "안녕");
   await userEvent.click(screen.getByRole("button", { name: "보내기" }));
-  expect(p.onSend).toHaveBeenCalledWith("안녕");
+  expect(p.onSend).toHaveBeenCalledWith("안녕", { restore: true });
 });
 
 test("disabledReason blocks typing and sending and is shown", () => {
@@ -156,7 +156,7 @@ test("focus moves to 중단 when a turn starts and back to the input when it end
   const p = base({ mentionRef });
   const { rerender } = render(<ChatPanel {...p} />);
   await userEvent.type(screen.getByRole("textbox"), "안녕{Enter}");
-  expect(p.onSend).toHaveBeenCalledWith("안녕");
+  expect(p.onSend).toHaveBeenCalledWith("안녕", { restore: true });
   rerender(<ChatPanel {...p} busy />);
   expect(screen.getByRole("button", { name: "중단" })).toHaveFocus();
   rerender(<ChatPanel {...p} busy={false} />);
@@ -203,25 +203,54 @@ test("card is not live; only step changes are announced", () => {
   expect(status).toHaveTextContent(/^완료$/);
 });
 
-const GREETING = "안녕하세요, InfraSketch예요. 만들고 싶은 서비스를 말씀해 주시면 인프라 구성도를 바로 그려 드릴게요.";
+const GREETING = "안녕하세요, InfraSketch예요. 운영 중인 시스템이든 새로 만들 서비스든 말씀해 주시면 인프라 구성도를 바로 그려 드릴게요.";
 const EXAMPLES = ["결제와 카카오 로그인이 붙는 쇼핑몰", "사내 IDC에 WEB-WAS-DB 이중화", "AWS EKS 위 MSA와 Kafka", "하루 10만 명이 쓰는 예약 서비스"];
 
-test("empty diagram shows greeting, guide and example chips", () => {
+const PATHS = ["운영 중인 시스템 정리하기", "새로 설계하기", "샘플 구성도 보기"];
+const RUN_ITEMS = ["지금 있는 서버와 역할 (예: WEB 2대, WAS 3대, DB 이중화)", "망 구분 (인터넷망·업무망·DMZ)", "붙어 있는 외부·연계 시스템 (결제, 문자, 다른 기관)", "알고 있는 불편이나 장애 (예: 야간 배치 때 느려짐)"];
+const RUN_EXAMPLES = ["사내 IDC에서 WEB 2대, WAS 3대, Oracle DB 이중화로 운영 중이에요", "인터넷망과 업무망이 나뉘어 있고 망연계로 파일을 넘겨요", "AWS에 EC2 4대와 RDS 하나로 돌고 있어요. 한 대만 멈춰도 서는 곳을 짚어 주세요"];
+
+test("empty diagram greets with four starting paths, nothing expanded", () => {
+  render(<ChatPanel {...base({ emptyDiagram: true, onShowSamples: vi.fn() })} />);
+  const g = screen.getByRole("group", { name: "InfraSketch 메시지" });
+  expect(within(g).getByText(GREETING)).toBeInTheDocument();
+  for (const p of PATHS) expect(within(g).getByRole("button", { name: p })).toBeInTheDocument();
+  expect(within(g).getByRole("link", { name: "학습 모드로 배우기" })).toHaveAttribute("href", "/learn");
+  expect(within(g).getByRole("button", { name: "운영 중인 시스템 정리하기" })).toHaveAttribute("aria-expanded", "false");
+  expect(within(g).queryByText("이렇게 말하면 더 정확해요")).not.toBeInTheDocument();
+});
+
+test("each path expands its own guide and examples; the other closes", async () => {
   render(<ChatPanel {...base({ emptyDiagram: true })} />);
   const g = screen.getByRole("group", { name: "InfraSketch 메시지" });
-  expect(within(g).getByText("InfraSketch")).toBeInTheDocument();
-  expect(within(g).getByText("IS")).toBeInTheDocument();
-  expect(within(g).getByText(GREETING)).toBeInTheDocument();
-  expect(within(g).getByText("이렇게 말하면 더 정확해요")).toBeInTheDocument();
-  for (const t of ["무엇을 만드는지 (예: 쇼핑몰, 예약 서비스)", "어디에 올리는지 (클라우드, 사내 IDC)", "대략 사용자 수 (예: 하루 1만 명)", "붙일 외부 서비스 (결제, 소셜 로그인, 문자)"]) {
-    expect(within(g).getByText(t)).toBeInTheDocument();
-  }
+  await userEvent.click(within(g).getByRole("button", { name: "운영 중인 시스템 정리하기" }));
+  for (const t of RUN_ITEMS) expect(within(g).getByText(t)).toBeInTheDocument();
+  for (const e of RUN_EXAMPLES) expect(within(g).getByRole("button", { name: e })).toBeInTheDocument();
+  await userEvent.click(within(g).getByRole("button", { name: "새로 설계하기" }));
+  expect(within(g).getByRole("button", { name: "새로 설계하기" })).toHaveAttribute("aria-expanded", "true");
+  expect(within(g).getByRole("button", { name: "운영 중인 시스템 정리하기" })).toHaveAttribute("aria-expanded", "false");
   for (const e of EXAMPLES) expect(within(g).getByRole("button", { name: e })).toBeInTheDocument();
+  expect(within(g).queryByText(RUN_ITEMS[0]!)).not.toBeInTheDocument();
+});
+
+test("샘플 구성도 보기 calls onShowSamples; no handler, no button; blocked disables the buttons but not the learn link", async () => {
+  const onShowSamples = vi.fn();
+  const { rerender } = render(<ChatPanel {...base({ emptyDiagram: true, onShowSamples })} />);
+  await userEvent.click(screen.getByRole("button", { name: "샘플 구성도 보기" }));
+  expect(onShowSamples).toHaveBeenCalledTimes(1);
+  rerender(<ChatPanel {...base({ emptyDiagram: true })} />);
+  expect(screen.queryByRole("button", { name: "샘플 구성도 보기" })).not.toBeInTheDocument();
+  rerender(<ChatPanel {...base({ emptyDiagram: true, onShowSamples, busy: true })} />);
+  expect(screen.getByRole("button", { name: "운영 중인 시스템 정리하기" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "새로 설계하기" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "샘플 구성도 보기" })).toBeDisabled();
+  expect(screen.getByRole("link", { name: "학습 모드로 배우기" })).toBeInTheDocument();
 });
 
 test("chip fills the input without sending", async () => {
   const p = base({ emptyDiagram: true, mentionRef: createRef<MentionInputHandle>() });
   render(<ChatPanel {...p} />);
+  await userEvent.click(screen.getByRole("button", { name: "새로 설계하기" }));
   await userEvent.click(screen.getByRole("button", { name: EXAMPLES[2]! }));
   const box = screen.getByRole("textbox");
   expect(box).toHaveValue(EXAMPLES[2]);

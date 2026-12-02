@@ -63,6 +63,10 @@ button.result:focus-visible { outline: 2px solid var(--focus-ring); outline-offs
 .chipX { font: inherit; font-size: 13px; line-height: 1; color: var(--text-secondary); background: transparent; border: 0; border-radius: 50%; width: 18px; height: 18px; cursor: pointer; }
 .chipX:hover { color: var(--text-primary); }
 .textarea { font: inherit; font-size: 13px; line-height: 1.5; resize: none; color: var(--text-primary); background: var(--bg-panel-raised); border: 1px solid var(--line-input); border-radius: var(--radius-control); padding: 8px 12px; }
+.textarea[aria-invalid="true"] { border-color: var(--state-missing); }
+.count { font-size: 12px; line-height: 1.4; color: var(--text-secondary); text-align: right; }
+.countEmpty { height: 0; margin-top: -8px; }
+.countOver { color: var(--text-primary); text-align: left; }
 .textarea::placeholder { color: var(--text-secondary); }
 .textarea:disabled { opacity: 0.55; cursor: not-allowed; color: var(--text-secondary); }
 .actions { display: flex; justify-content: flex-end; gap: 8px; }
@@ -116,6 +120,12 @@ button.blockTitle:hover { text-decoration: underline; text-underline-offset: 3px
 /* 시작 인사(빈 구성도) */
 .guideTitle { margin: 4px 0 0; font-size: 12px; font-weight: 600; color: var(--text-primary); }
 .guide { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 1.5; color: var(--text-secondary); }
+.paths { margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pathBody { display: flex; flex-direction: column; gap: 4px; }
+.pathLink { display: inline-block; cursor: pointer; text-decoration: none; }
+.pathLink:hover { border-color: var(--text-secondary); }
+.pathLink:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.example[aria-expanded="true"] { border-color: var(--text-secondary); }
 .examples { margin: 2px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .example { cursor: pointer; }
 .example:hover:not(:disabled) { border-color: var(--text-secondary); }

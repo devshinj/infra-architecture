@@ -1,6 +1,7 @@
 "use client";
 
-import { type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { type ReactNode, type RefObject, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 import type { GuideEnv } from "@/domain/guides/types";
 import type { GuideView } from "@/domain/guides/view";
@@ -34,6 +35,8 @@ export interface ChatPanelProps {
   mentionRef: RefObject<MentionInputHandle | null>;
   /** 구성도에 노드가 없다. 대화 기록도 없으면 고정 인사말과 가이드를 보인다(저장·전송 없음). */
   emptyDiagram?: boolean;
+  /** 인사의 `샘플 구성도 보기`: 캔버스의 샘플 고르기를 연다. 없으면 그 단추를 그리지 않는다. */
+  onShowSamples?(): void;
   /** Rendered under the conversation. */
   footer?: ReactNode;
   /** `주의 N` 칩 클릭: 캔버스 구성 정보 카드를 펼쳐 주의 절로 간다. 없으면 칩은 글로만 보인다. */
@@ -97,9 +100,11 @@ const HANDOFF_LABEL = "구성도 대화로 보내기";
 const DOWN = "AI 서버에 연결할 수 없어요. 잠시 뒤 다시 시도하거나 관리자에게 문의해 주세요.";
 const NEAR_BOTTOM = 40;
 
-const GREETING = "안녕하세요, InfraSketch예요. 만들고 싶은 서비스를 말씀해 주시면 인프라 구성도를 바로 그려 드릴게요.";
+const GREETING = "안녕하세요, InfraSketch예요. 운영 중인 시스템이든 새로 만들 서비스든 말씀해 주시면 인프라 구성도를 바로 그려 드릴게요.";
 const GUIDE_TITLE = "이렇게 말하면 더 정확해요";
 const GUIDE_ITEMS = ["무엇을 만드는지 (예: 쇼핑몰, 예약 서비스)", "어디에 올리는지 (클라우드, 사내 IDC)", "대략 사용자 수 (예: 하루 1만 명)", "붙일 외부 서비스 (결제, 소셜 로그인, 문자)"];
+const RUN_ITEMS = ["지금 있는 서버와 역할 (예: WEB 2대, WAS 3대, DB 이중화)", "망 구분 (인터넷망·업무망·DMZ)", "붙어 있는 외부·연계 시스템 (결제, 문자, 다른 기관)", "알고 있는 불편이나 장애 (예: 야간 배치 때 느려짐)"];
+const RUN_EXAMPLES = ["사내 IDC에서 WEB 2대, WAS 3대, Oracle DB 이중화로 운영 중이에요", "인터넷망과 업무망이 나뉘어 있고 망연계로 파일을 넘겨요", "AWS에 EC2 4대와 RDS 하나로 돌고 있어요. 한 대만 멈춰도 서는 곳을 짚어 주세요"];
 const EXAMPLES = ["결제와 카카오 로그인이 붙는 쇼핑몰", "사내 IDC에 WEB-WAS-DB 이중화", "AWS EKS 위 MSA와 Kafka", "하루 10만 명이 쓰는 예약 서비스"];
 /** 구성도는 있는데(샘플·가져오기·다른 대화) 이 대화가 비었을 때: 고치기 쪽 예시. */
 const EDIT_HINT = "구성도가 준비돼 있어요. 바꾸고 싶은 점을 말해 주세요.";
@@ -233,6 +238,7 @@ export function ChatPanel({
   disabledAction,
   mentionRef,
   emptyDiagram = false,
+  onShowSamples,
   footer,
   onOpenWarnings,
   picker,
@@ -297,6 +303,9 @@ export function ChatPanel({
 
   const reason = disabledReason ?? (elsewhereBusy ? ELSEWHERE_BUSY : undefined);
   const blocked = busy || elsewhereBusy || loading || !!disabledReason;
+  // 인사의 시작 길: 처음엔 아무것도 펼치지 않는다. 인사가 사라지면 이 상태도 같이 사라진다.
+  const [startPath, setStartPath] = useState<"run" | "new" | null>(null);
+  const pathRegion = useId();
   // 보낼 수 있을 때만 금색. 비었거나 차례가 도는 동안은 무채색 비활성(중단이 그때의 동작이다).
   const canSubmit = !blocked && hasContent;
   // 되묻기 카드는 대화의 마지막 줄일 때만 고를 수 있다(뒤에 다른 말이 이어졌으면 지난 질문이다).
@@ -452,13 +461,50 @@ export function ChatPanel({
       </div>
       <div className={styles.aiBody}>
         <p className={styles.line}>{GREETING}</p>
-        <p className={styles.guideTitle}>{GUIDE_TITLE}</p>
-        <ul className={styles.guide}>
-          {GUIDE_ITEMS.map((t) => (
-            <li key={t}>{t}</li>
+        <ul className={styles.paths} aria-label="시작하는 길">
+          {(
+            [
+              ["run", "운영 중인 시스템 정리하기"],
+              ["new", "새로 설계하기"],
+            ] as const
+          ).map(([key, label]) => (
+            <li key={key}>
+              <button
+                type="button"
+                className={`${styles.result} ${styles.example}`}
+                aria-expanded={startPath === key}
+                {...(startPath === key ? { "aria-controls": pathRegion } : {})}
+                disabled={blocked}
+                onClick={() => setStartPath((p) => (p === key ? null : key))}
+              >
+                {label}
+              </button>
+            </li>
           ))}
+          {onShowSamples && (
+            <li>
+              <button type="button" className={`${styles.result} ${styles.example}`} disabled={blocked} onClick={onShowSamples}>
+                샘플 구성도 보기
+              </button>
+            </li>
+          )}
+          <li>
+            <Link href="/learn" className={`${styles.result} ${styles.pathLink}`}>
+              학습 모드로 배우기
+            </Link>
+          </li>
         </ul>
-        {renderExamples(EXAMPLES, "예시 질문")}
+        {startPath && (
+          <div id={pathRegion} className={styles.pathBody}>
+            <p className={styles.guideTitle}>{GUIDE_TITLE}</p>
+            <ul className={styles.guide}>
+              {(startPath === "run" ? RUN_ITEMS : GUIDE_ITEMS).map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+            {renderExamples(startPath === "run" ? RUN_EXAMPLES : EXAMPLES, "예시 질문")}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -562,7 +608,7 @@ export function ChatPanel({
             placeholder={ask ? ASK_PLACEHOLDER : narrow ? PLACEHOLDER_NARROW : PLACEHOLDER}
             canSend={!blocked}
             disabled={blocked}
-            onSend={send}
+            onSend={(t) => send(t, { restore: true })}
             onContentChange={setHasContent}
           />
           <div className={styles.actions}>

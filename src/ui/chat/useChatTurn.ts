@@ -72,6 +72,8 @@ const MAIN: TurnTarget = { kind: "main" };
 /** 보낼 때 덧붙이는 것. choices: 되묻기 카드에서 고른 답(가정 key → 값). */
 export interface SendOptions {
   choices?: Record<string, string>;
+  /** 입력칸에서 직접 쓴 글이면 true. 거절돼도 되돌릴 수 있는 글이라는 뜻이다(버튼이 만든 글은 되돌리지 않는다). 서버에는 보내지 않는다. */
+  restore?: true;
 }
 
 export interface UseChatTurnArgs {
@@ -90,10 +92,17 @@ export interface UseChatTurnArgs {
   onSessionLines?(key: SessionKey, update: (lines: ChatLine[]) => ChatLine[]): void;
   /** 학습 차례가 끝난 뒤의 진행 상태(`guide` 이벤트, done 앞). 기본 대화·구성도 대화 차례에서만. */
   onGuide?(view: GuideView): void;
+  /**
+   * 차례가 시작되기 전에 거절됐다(400·401·404·409). `restore` 로 보낸 글만 불린다. 서버는 글을 저장하지 않았으니 입력칸에 되돌린다.
+   * 되돌렸으면 true(내 말풍선을 지운다), 입력칸이 없어 못 되돌렸으면 false(말풍선을 남긴다).
+   */
+  onRejected?(text: string): boolean;
 }
 
 const GENERIC_ERROR = "응답을 받지 못했어요. 다시 시도해 주세요.";
 const LOGIN_REQUIRED = "로그인이 필요해요. 다시 로그인해 주세요.";
+/** 서버가 차례 전에 거절하는 상태 코드: 이 경우 글은 저장되지 않는다. */
+const REJECTED_STATUS = new Set([400, 401, 404, 409]);
 
 let seq = 0;
 const nextId = (p: string) => `${p}-${++seq}`;
@@ -148,7 +157,8 @@ export function useChatTurn(args: UseChatTurnArgs) {
       const at = Date.now();
       const cardId = nextId("c");
       const pushT = (line: Omit<ChatLine, "id" | "turn" | "at">) => add({ ...line, turn, at });
-      add({ kind: "user", text: trimmed, at });
+      const userId = nextId("u");
+      add({ id: userId, kind: "user", text: trimmed, at });
       if (!ask) add({ id: cardId, kind: "card", text: "", card: { mode: "build", step: "review", changes: 0 }, turn, at });
       const patchCard = (fn: (c: ProgressCard) => ProgressCard) =>
         !ask && update((ls) => ls.map((l) => (l.id === cardId && l.card ? { ...l, card: fn(l.card) } : l)));
@@ -285,6 +295,10 @@ export function useChatTurn(args: UseChatTurnArgs) {
             }
           }
           removeCard();
+          // 서버가 글을 저장하지 않았다. 입력칸에 쓴 글이고 실제로 되돌렸을 때만 내 말풍선을 지운다(입력칸이 없으면 말풍선을 남긴다).
+          if (REJECTED_STATUS.has(res.status) && opts.restore && argsRef.current.onRejected?.(trimmed)) {
+            update((ls) => ls.filter((l) => l.id !== userId));
+          }
           pushT({ kind: "error", text: msg });
           return;
         }

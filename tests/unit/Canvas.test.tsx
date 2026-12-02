@@ -84,6 +84,16 @@ test("canvas empty state offers 샘플 불러오기", async () => {
   expect(screen.queryByRole("button", { name: "샘플 불러오기" })).not.toBeInTheDocument();
 });
 
+test("samplesOpenRequest opens the sample list and focuses the first item", () => {
+  const samples = [{ id: "s1", title: "샘플 하나" }, { id: "s2", title: "샘플 둘" }];
+  const props = { ...baseProps(emptyState()), samples, onImportSample: vi.fn() };
+  const { rerender } = render(<Canvas {...props} samplesOpenRequest={1} />);
+  expect(screen.queryByRole("menuitem", { name: "샘플 하나" })).not.toBeInTheDocument();
+  rerender(<Canvas {...props} samplesOpenRequest={2} />);
+  expect(screen.getByRole("menuitem", { name: "샘플 하나" })).toHaveFocus();
+  expect(screen.getByRole("button", { name: "샘플 불러오기" })).toHaveAttribute("aria-expanded", "true");
+});
+
 test("auto arrange button enabled outside edit mode", () => {
   const props = baseProps(emptyState());
   const { rerender } = render(<Canvas {...props} />);

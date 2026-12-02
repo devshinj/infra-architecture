@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { db } from "@/db/client";
-import { diagramVersions } from "@/db/schema";
+import { diagrams, diagramVersions, messages } from "@/db/schema";
 import { POST } from "@/app/api/diagrams/[id]/chat/route";
 import { setChatDepsForTest } from "@/server/chat/deps";
 import type { ChatEvent } from "@/server/chat/events";
@@ -12,6 +12,12 @@ import type { ClefClient } from "@/server/llm/clef";
 import type { QwenClient } from "@/server/llm/qwen";
 
 import { makeOwnedDiagram } from "./helpers";
+
+// 이 구성도에 저장된 메시지 글. 거절한 요청이 글을 남기지 않았는지 볼 때 쓴다.
+async function savedTexts(diagramId: string): Promise<string[]> {
+  const rows = await db.select().from(messages).where(eq(messages.diagramId, diagramId));
+  return rows.map((m) => m.content);
+}
 
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
 import { auth } from "@/auth";
@@ -104,6 +110,8 @@ describe("POST /api/diagrams/:id/chat", () => {
       expect(r.status).toBe(400);
       expect(await r.json()).toEqual({ error: "메시지를 1~4000자로 입력해 주세요." });
     }
+    // 한도를 넘겨 400 을 받은 글은 저장하지 않는다(화면이 글을 입력창에 되돌려도 중복이 생기지 않는다).
+    expect(await savedTexts(ids.diagramId)).not.toContain("a".repeat(4001));
     const bad = await POST(
       new Request("http://localhost/x", { method: "POST", headers: { "content-type": "application/json" }, body: "{nope" }),
       { params: Promise.resolve({ id: ids.diagramId }) },
@@ -136,9 +144,36 @@ describe("POST /api/diagrams/:id/chat", () => {
     const second = await call(ids.diagramId, { text: "둘" });
     expect(second.status).toBe(409);
     expect(await second.json()).toEqual({ error: "다른 응답을 처리하고 있어요. 끝난 뒤 다시 보내 주세요." });
+    // 409 로 거절한 글은 저장하지 않는다.
+    expect(await savedTexts(ids.diagramId)).not.toContain("둘");
     release();
     const events = await readEvents(first);
     expect(events.at(-1)!.t).toBe("done");
+  });
+
+  test("409 and nothing saved when the account already runs two turns", async () => {
+    const ids = await makeOwnedDiagram();
+    const [project] = await db.select({ id: diagrams.projectId }).from(diagrams).where(eq(diagrams.id, ids.diagramId));
+    const extra: string[] = [];
+    for (let i = 0; i < 2; i++) {
+      const [d] = await db.insert(diagrams).values({ projectId: project!.id, name: `d${i}` }).returning({ id: diagrams.id });
+      extra.push(d!.id);
+    }
+    authMock.mockResolvedValue({ user: { id: ids.userId } });
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    setChatDepsForTest({ qwen: qwenOf(LINES, gate), clef });
+    const a = await call(ids.diagramId, { text: "하나" });
+    const b = await call(extra[0]!, { text: "둘" });
+    expect(a.status).toBe(200);
+    expect(b.status).toBe(200);
+    const c = await call(extra[1]!, { text: "셋" });
+    expect(c.status).toBe(409);
+    expect(await c.json()).toEqual({ error: "다른 응답을 처리하고 있어요. 끝난 뒤 다시 보내 주세요." });
+    expect(await savedTexts(extra[1]!)).not.toContain("셋");
+    release();
+    await readEvents(a);
+    await readEvents(b);
   });
 
   async function disconnectCase(how: "signal" | "cancel") {

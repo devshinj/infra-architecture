@@ -94,6 +94,8 @@ export interface CanvasProps {
   /** 빈 화면의 `샘플 불러오기` 목록. 비었거나 onImportSample 이 없으면 버튼을 그리지 않는다. */
   samples?: { id: string; title: string }[];
   onImportSample?(sampleId: string): void;
+  /** 값이 바뀌면(0·undefined 제외) 빈 화면의 샘플 목록을 연다. 대화 인사의 `샘플 구성도 보기`가 올린다. */
+  samplesOpenRequest?: number;
   importing?: boolean;
   /**
    * 배치가 끝날 때마다(settled) 노드의 화면 중심을 묻는 함수를 넘긴다(대화의 빛점 도착점).
@@ -193,8 +195,15 @@ function ViewMenu({ options, onFlip, extra, compact }: { options: CanvasOptions;
 }
 
 /** 빈 화면의 작은 텍스트 버튼 + 팝오버 목록. Esc·바깥 클릭으로 닫고, 고르면 닫으며 가져온다. */
-function SamplePicker({ samples, onImport, disabled }: { samples: { id: string; title: string }[]; onImport(id: string): void; disabled: boolean }) {
+function SamplePicker({ samples, onImport, disabled, openRequest }: { samples: { id: string; title: string }[]; onImport(id: string): void; disabled: boolean; openRequest?: number }) {
   const { open, setOpen, root, trigger } = usePopover('[role="menuitem"]');
+  // 밖에서 온 열기 요청: 처음 그릴 때 이미 있던 값은 무시하고, 값이 바뀔 때만 연다.
+  const seen = useRef(openRequest);
+  useEffect(() => {
+    if (openRequest === seen.current) return;
+    seen.current = openRequest;
+    if (openRequest && !disabled) setOpen(true);
+  }, [openRequest, disabled, setOpen]);
   return (
     <div ref={root} className="canvas__samples">
       <button ref={trigger} type="button" className="canvas__sample-btn" aria-haspopup="menu" aria-expanded={open} disabled={disabled} onClick={() => setOpen((v) => !v)}>
@@ -337,7 +346,7 @@ export function Canvas(props: CanvasProps) {
         <div className="canvas__empty">
           <p>{EMPTY_MESSAGE}</p>
           {props.samples && props.samples.length > 0 && props.onImportSample && (
-            <SamplePicker samples={props.samples} onImport={props.onImportSample} disabled={props.importing ?? false} />
+            <SamplePicker samples={props.samples} onImport={props.onImportSample} disabled={props.importing ?? false} {...(props.samplesOpenRequest !== undefined ? { openRequest: props.samplesOpenRequest } : {})} />
           )}
         </div>
       ) : !view.layout && view.layoutFailed ? (
