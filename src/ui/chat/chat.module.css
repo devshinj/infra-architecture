@@ -173,7 +173,8 @@ button.blockTitle:hover { text-decoration: underline; text-underline-offset: 3px
 /* 그리기 전에 되묻는 카드: 질문마다 선택지 한 줄(라디오 묶음), 아래에 `이대로 그리기`. */
 .clarify { display: flex; flex-direction: column; gap: 12px; }
 .clarifyQuestion { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.clarifyLegend { padding: 0; font-size: 13px; font-weight: 600; color: var(--text-primary); }
+/* legend 는 fieldset 의 flex 항목이 아니라 gap 이 닿지 않는다. 선택지와의 간격을 여백으로 직접 준다. */
+.clarifyLegend { padding: 0; margin-bottom: 6px; line-height: 1.4; font-size: 13px; font-weight: 600; color: var(--text-primary); }
 .clarifyChoices { display: flex; flex-wrap: wrap; gap: 6px; }
 .clarifyChoice { position: relative; display: inline-flex; align-items: center; min-height: 28px; box-sizing: border-box; font-size: 12px; color: var(--text-primary); background: transparent; border: 1px solid var(--line-node); border-radius: var(--radius-control); padding: 4px 12px; cursor: pointer; }
 .clarifyChoice:hover { border-color: var(--text-secondary); }
