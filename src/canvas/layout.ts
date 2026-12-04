@@ -1,6 +1,7 @@
 import ELK from "elkjs/lib/elk.bundled.js";
 import type { ElkExtendedEdge, ElkNode } from "elkjs/lib/elk-api";
 
+import type { LayoutDirection } from "@/domain/layoutRequest";
 import type { DNode } from "@/domain/types";
 
 import type { DisplayGraph } from "./display";
@@ -248,8 +249,24 @@ function translate(run: ElkRun, dx: number, dy: number): void {
 const segmentRect = (a: Pt, b: Pt): Rect => ({ x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(a.x - b.x), height: Math.abs(a.y - b.y) });
 const touches = (a: Rect, b: Rect): boolean => a.x <= b.x + b.width && b.x <= a.x + a.width && a.y <= b.y + b.height && b.y <= a.y + a.height;
 
-/** opts.reorder=false 는 이름 순서로 자리 바꾸기를 끈다(비교·시험용). */
-export async function layoutDiagram(g: DisplayGraph, pinned: Record<string, { x: number; y: number }>, opts: { reorder?: boolean } = {}): Promise<Layout> {
+/** 가로·세로를 바꾼 사각형·점(x↔y, width↔height). 두 번 하면 제자리다. */
+const transposeRect = (r: Rect): Rect => ({ x: r.y, y: r.x, width: r.height, height: r.width });
+const transposePt = (p: Pt): Pt => ({ x: p.y, y: p.x });
+const transposeRects = (m: Map<string, Rect>): Map<string, Rect> => new Map([...m].map(([k, r]) => [k, transposeRect(r)]));
+const transposePaths = (m: Map<string, Pt[]>): Map<string, Pt[]> => new Map([...m].map(([k, pts]) => [k, pts.map(transposePt)]));
+
+/**
+ * opts.reorder=false 는 이름 순서로 자리 바꾸기를 끈다(비교·시험용). opts.direction 은 배치 방향(기본 위→아래).
+ * 왼쪽→오른쪽은 ELK 에 RIGHT 를 넘기고, 그 결과를 가로·세로를 바꿔 "위→아래 기준 틀"로 옮긴다. 이름 순서 자리 바꾸기·외부 열
+ * 길찾기·틈 벌리기(route·openGap)는 그 틀에서 위→아래와 똑같이 돌고, assemble 에 넘기기 전에 화면 틀로 되돌린다.
+ * 위→아래면 두 이음매가 받은 것을 그대로 돌려준다(복사하지 않는다).
+ */
+export async function layoutDiagram(
+  g: DisplayGraph,
+  pinned: Record<string, { x: number; y: number }>,
+  opts: { reorder?: boolean; direction?: LayoutDirection } = {},
+): Promise<Layout> {
+  const right = (opts.direction ?? "down") === "right";
   const groups = Object.values(g.groups);
   const nodes = Object.values(g.nodes);
   const effort = nodes.length + groups.filter((x) => x.collapsed).length <= THOROUGH_MAX_BOXES ? THOROUGH : {};
@@ -303,6 +320,9 @@ export async function layoutDiagram(g: DisplayGraph, pinned: Record<string, { x:
     rowSpacing.set(p, Math.max(rowSpacing.get(p) ?? NODE.gap, need));
   }
 
+  // 기준 틀 이음매(왼쪽→오른쪽): 화면 틀 → 위→아래 기준 틀. 위→아래면 받은 것을 그대로 돌려준다(지문이 같아야 한다).
+  const toFrame = (run: ElkRun): ElkRun => (right ? { rects: transposeRects(run.rects), edges: transposePaths(run.edges) } : run);
+
   // One ELK run over the hierarchy under `tops`. Each edge sits in the lowest common ancestor container
   // of its endpoints; ELK returns its sections relative to that container, so the container's absolute
   // offset is added back.
@@ -310,7 +330,7 @@ export async function layoutDiagram(g: DisplayGraph, pinned: Record<string, { x:
     const inRun = (id: string) => tops.has(topOf(id));
     const containerOf = (id: string): string => parentOf(id) ?? ROOT;
     const elkById = new Map<string, ElkNode>();
-    const root: ElkNode = { id: ROOT, layoutOptions: { ...BASE_OPTIONS, ...effort, "elk.direction": "DOWN" }, children: [], edges: [] };
+    const root: ElkNode = { id: ROOT, layoutOptions: { ...BASE_OPTIONS, ...effort, "elk.direction": right ? "RIGHT" : "DOWN" }, children: [], edges: [] };
     elkById.set(ROOT, root);
     // Parents before children; input order otherwise (stable model order for ELK).
     for (const grp of groups.filter((x) => inRun(x.id)).sort((a, b) => depth(a.id) - depth(b.id))) {
@@ -359,10 +379,10 @@ export async function layoutDiagram(g: DisplayGraph, pinned: Record<string, { x:
     }
 
     const result = await elk.layout(root);
-    const rects = new Map<string, Rect>();
+    const elkRects = new Map<string, Rect>();
     const laid = new Map<string, ElkExtendedEdge>();
     const walk = (n: ElkNode, x: number, y: number) => {
-      rects.set(n.id, { x, y, width: n.width ?? 0, height: n.height ?? 0 });
+      elkRects.set(n.id, { x, y, width: n.width ?? 0, height: n.height ?? 0 });
       for (const e of n.edges ?? []) laid.set(e.id, e);
       for (const c of n.children ?? []) walk(c, x + (c.x ?? 0), y + (c.y ?? 0));
     };
@@ -372,9 +392,9 @@ export async function layoutDiagram(g: DisplayGraph, pinned: Record<string, { x:
     // 놓은 뒤 같은 줄 안에서 숫자 순서로 자리를 바꾼다. 바꾼 뒤 어느 연결이든 끝점이 아닌 노드를 새로
     // 가로지르게 되면 그 줄은 ELK 순서와 원래 경로를 그대로 둔다.
     const ends = new Map<string, [string, string]>();
-    const elkPoints = new Map<string, Pt[]>();
+    const elkPaths = new Map<string, Pt[]>();
     for (const [id, container] of edgeContainer) {
-      const off = rects.get(container)!;
+      const off = elkRects.get(container)!;
       const pts: Pt[] = [];
       for (const s of laid.get(id)?.sections ?? []) {
         for (const p of [s.startPoint, ...(s.bendPoints ?? []), s.endPoint]) {
@@ -385,8 +405,10 @@ export async function layoutDiagram(g: DisplayGraph, pinned: Record<string, { x:
       }
       const de = edgeById.get(id)!;
       ends.set(id, [de.from, de.to]);
-      elkPoints.set(id, pts);
+      elkPaths.set(id, pts);
     }
+    // ELK 결과를 받자마자 기준 틀로 옮긴다(위→아래면 그대로). 아래 자리 바꾸기는 "같은 줄(y)·세로 끝 구간"을 보므로 기준 틀에서 돈다.
+    const { rects, edges: elkPoints } = toFrame({ rects: elkRects, edges: elkPaths });
 
     interface Move { ids: string[]; xs: number[] } // ids[k] 를 xs[k] 로 옮긴다
     const candidates: Move[] = [];
@@ -493,6 +515,7 @@ export async function layoutDiagram(g: DisplayGraph, pinned: Record<string, { x:
   // whole INCLUDE_CHILDREN hierarchy (a RIGHT root would turn the main flow sideways), so main and each
   // lane group are laid out DOWN on their own, the lane is stacked beside main, and the edges between
   // them are routed here through vertical channels in the gap.
+  // 왼쪽→오른쪽은 ELK 에 RIGHT 를 넘기고 결과를 기준 틀로 옮기므로(toFrame), 기준 틀의 "오른쪽 한 열"은 화면에서 본 구성 아래 한 줄이 된다.
   const laneIds = groups.filter((x) => x.parent === null && x.groupKind === "external_service").map((x) => x.id);
   const laneSet = new Set(laneIds);
   const mainTops = new Set([...groups, ...nodes].filter((x) => parentOf(x.id) === null && !laneSet.has(x.id)).map((x) => x.id));
@@ -511,6 +534,9 @@ export async function layoutDiagram(g: DisplayGraph, pinned: Record<string, { x:
   // 본 흐름(main) 배치 한 벌에서 외부 열을 쌓고 모든 선을 그린다. 외부 연결 줄이 붐비면 아래에서 그 틈을 벌린
   // 본 흐름으로 다시 부른다(openGap). crowd 는 벌릴 자리(y), crowdPx 는 다른 선과 16px 미만으로 나란한 외부 연결 길이.
   type Routed = { rects: Map<string, Rect>; points: Map<string, Pt[]>; degraded: Set<string>; crowd: Span[]; crowdPx: number; score: number[] };
+  // 기준 틀 이음매(왼쪽→오른쪽): 기준 틀 → 화면 틀. assemble 이 쓰는 rects·points 만 돌린다(crowd 는 기준 틀에서만 쓴다).
+  // 위→아래면 받은 것을 그대로 돌려준다.
+  const toScreen = (r: Routed): Routed => (right ? { ...r, rects: transposeRects(r.rects), points: transposePaths(r.points) } : r);
   // roomFor: 평소 화면 이름이 막혀 상자에서 LABEL_ROOM 떨어진 줄로 다시 그릴 외부 연결.
   const route = (base: ElkRun, roomFor: ReadonlySet<string> = new Set()): Routed => {
   const rects = new Map(base.rects);
@@ -955,7 +981,7 @@ export async function layoutDiagram(g: DisplayGraph, pinned: Record<string, { x:
     return out;
   };
 
-  let out = assemble(best);
+  let out = assemble(toScreen(best));
   const degradedOf = (l: Layout) => l.edges.filter((e) => e.degraded).length;
   // 외부 연결의 이름이 막혔으면(외부 열 줄이 상자 바로 곁을 지남) 그 연결만 상자에서 LABEL_ROOM 떨어진 줄로 다시 그려 본다. 막힌 이름이
   // 줄고, 노드 통과 0 이고, 교차·꺾은선·붐빔이 늘지 않을 때만 쓴다. 이름이 막히지 않은 연결은 예전 줄 그대로다.
@@ -964,7 +990,7 @@ export async function layoutDiagram(g: DisplayGraph, pinned: Record<string, { x:
   const laneBlocked = new Set(out.labelBlocked.filter((id) => crossIds.has(id)));
   if (laneBlocked.size > 0) {
     const r = route(cloneRun(bestBase), laneBlocked);
-    const cand = assemble(r);
+    const cand = assemble(toScreen(r));
     const ok = throughNodes(cand) === 0 && edgeCrossings(cand.edges) <= edgeCrossings(out.edges) && degradedOf(cand) <= degradedOf(out) && r.crowdPx <= best.crowdPx;
     if (ok && cand.labelBlocked.length < out.labelBlocked.length) {
       out = cand;
@@ -980,10 +1006,16 @@ export async function layoutDiagram(g: DisplayGraph, pinned: Record<string, { x:
     let cur = out;
     for (let round = 0; round < GAP_ROUNDS && cur.labelBlocked.length > 0; round++) {
       const next = cloneRun(base);
-      const spans = mergeSpans(cur.labels.filter((p) => cur.labelBlocked.includes(p.edgeIds[0])).map((p) => ({ lo: p.y, hi: p.y + NODE.layerGap })));
+      // 이름 자리는 화면 좌표다. 틈은 기준 틀에서 벌리므로 기준 틀의 세로 축으로 잰다(위→아래 p.y, 왼쪽→오른쪽 p.x).
+      const spans = mergeSpans(
+        cur.labels
+          .filter((p) => cur.labelBlocked.includes(p.edgeIds[0]))
+          .map((p) => (right ? p.x : p.y))
+          .map((y) => ({ lo: y, hi: y + NODE.layerGap })),
+      );
       const opened = spans.sort((a, b) => b.lo - a.lo).filter((sp) => openGap(next, sp, LINE_GAP, (id) => !!g.nodes[id])).length;
       if (opened === 0) break;
-      const cand = assemble(route(next, roomFor));
+      const cand = assemble(toScreen(route(next, roomFor)));
       const ok = throughNodes(cand) === 0 && edgeCrossings(cand.edges) <= firstCross && degradedOf(cand) <= firstDegraded;
       if (!ok) break;
       if (cand.labelBlocked.length < out.labelBlocked.length) out = cand;

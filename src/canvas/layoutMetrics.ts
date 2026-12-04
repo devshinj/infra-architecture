@@ -1,3 +1,4 @@
+import type { LayoutDirection } from "@/domain/layoutRequest";
 import type { DiagramState } from "@/domain/types";
 import { buildDisplayGraph, defaultDisplayOptions, type DisplayGraph } from "./display";
 import { labelViolates, type PlacedRestingLabel, type RestingLabelInput } from "./restingLabels";
@@ -123,9 +124,9 @@ export interface MeasuredView {
   labels: { placed: PlacedRestingLabel[]; items: RestingLabelInput[] }; // 평소 화면 이름(measureLayout 의 labels 로 넘긴다)
 }
 
-/** 표시 그래프를 배치하고, 잴 때 필요한 연결 끝·영역 이름·평소 화면 이름을 함께 돌려준다. */
-export async function viewLayout(g: DisplayGraph): Promise<MeasuredView> {
-  const layout = await layoutDiagram(g, {});
+/** 표시 그래프를 direction 방향으로 배치하고, 잴 때 필요한 연결 끝·영역 이름·평소 화면 이름을 함께 돌려준다. */
+export async function viewLayout(g: DisplayGraph, direction: LayoutDirection = "down"): Promise<MeasuredView> {
+  const layout = await layoutDiagram(g, {}, { direction });
   const pointsOf = new Map(layout.edges.map((e) => [e.id, e.points]));
   const items: RestingLabelInput[] = g.edges
     .filter((e) => e.label)
@@ -139,6 +140,6 @@ export async function viewLayout(g: DisplayGraph): Promise<MeasuredView> {
 }
 
 /** 기본 화면(노드 40개를 넘으면 접힌 화면)의 배치. */
-export function defaultViewLayout(state: DiagramState): Promise<MeasuredView> {
-  return viewLayout(buildDisplayGraph(state, defaultDisplayOptions(state)));
+export function defaultViewLayout(state: DiagramState, direction: LayoutDirection = "down"): Promise<MeasuredView> {
+  return viewLayout(buildDisplayGraph(state, defaultDisplayOptions(state)), direction);
 }

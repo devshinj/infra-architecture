@@ -560,3 +560,51 @@ test("with pinned nodes, distinct parallel lines are still pushed 16px apart on 
   // 처음과 끝 토막은 노드 가장자리에 그대로 붙는다.
   for (const e of l.edges) expect(e.points.length).toBeGreaterThanOrEqual(4);
 });
+
+// 왼쪽→오른쪽 배치(direction: "right"). 위→아래를 전제한 위 시험들은 그대로 두고, 같은 뜻을 왼쪽→오른쪽으로 잰다.
+const layRight = (st: DiagramState): Promise<Layout> => layoutDiagram(buildDisplayGraph(st, defaultDisplayOptions(st)), {}, { direction: "right" });
+
+test("왼쪽→오른쪽: 영역 없는 사슬 a→b→c 는 왼쪽에서 오른쪽으로 흐른다", async () => {
+  const { state, errors } = applyCommands(emptyState(), [
+    { op: "add_node", id: "a", kind: "web_server", label: "A", parent: null },
+    { op: "add_node", id: "b", kind: "app_server", label: "B", parent: null },
+    { op: "add_node", id: "c", kind: "db_rdb", label: "C", parent: null },
+    { op: "add_edge", from: "a", to: "b", edge_kind: "request" },
+    { op: "add_edge", from: "b", to: "c", edge_kind: "request" },
+  ]);
+  expect(errors).toEqual([]);
+  const l = await layRight(state);
+  const { a, b, c } = l.nodes;
+  expect(a.x + a.width).toBeLessThanOrEqual(b.x);
+  expect(b.x + b.width).toBeLessThanOrEqual(c.x);
+});
+
+test.each(["s1", "s2", "s3", "s4", "s5"])("왼쪽→오른쪽: 영역 안 노드는 영역 이름 머리(위쪽) 아래에 있다 (%s)", async (id) => {
+  const l = await layRight(fx(id));
+  const bad = Object.values(l.nodes)
+    .filter((n) => n.parent !== null && l.groups[n.parent])
+    .filter((n) => n.y < l.groups[n.parent!].y + GROUP_PAD.top)
+    .map((n) => `${n.id}@${n.y}<${l.groups[n.parent!].y}+${GROUP_PAD.top}`);
+  expect(bad).toEqual([]);
+});
+
+test("왼쪽→오른쪽: 외부 서비스 영역은 본 구성 아래 한 줄에 있다 (s1)", async () => {
+  const st = fx("s1");
+  const l = await layRight(st);
+  const ext = Object.values(st.groups)
+    .filter((g) => g.groupKind === "external_service" && g.parent === null)
+    .map((g) => l.groups[g.id]);
+  expect(ext.length).toBeGreaterThan(0);
+  const mainBottom = Math.max(
+    ...Object.values(st.nodes)
+      .filter((n) => !isInExternal(st, n.id))
+      .map((n) => l.nodes[n.id].y + l.nodes[n.id].height),
+  );
+  expect(ext.every((g) => g.y >= mainBottom)).toBe(true);
+});
+
+test("방향을 주지 않으면 위→아래와 같다", async () => {
+  const st = fx("s1");
+  const g = buildDisplayGraph(st, defaultDisplayOptions(st));
+  expect(await layoutDiagram(g, {})).toEqual(await layoutDiagram(g, {}, { direction: "down" }));
+});
