@@ -1,6 +1,7 @@
 import { computeMissing } from "@/domain/missing";
 import { applyCommand } from "@/domain/apply";
 import { COMMAND_OPS, createFlowRetarget, isFlowCommand, isStructural, parseCommand, SERVER_ONLY_OPS, toFlowOp, type Command, type FlowCommand } from "@/domain/commands";
+import { parseLayoutRequest, type ArrangeChoice } from "@/domain/layoutRequest";
 import { createEdgeCoalescer } from "@/domain/edgeCoalesce";
 import { asksStepText, FLOW_LIMITS, keepStepText, type FlowOp } from "@/domain/flows";
 import { splitFlowSteps, type StepSplit } from "@/domain/linkGuess";
@@ -54,7 +55,19 @@ export type ChatTurnResult = { status: "ok" } | { status: "busy" } | { status: "
 export { BUSY_MESSAGE };
 export const AI_UNAVAILABLE_MESSAGE = "AI 서버에 연결할 수 없어요. 잠시 뒤 다시 시도하거나 관리자에게 문의해 주세요.";
 export const HISTORY_REPLY = "변경 이력은 오른쪽 '이력' 탭에서 보고 되돌릴 수 있어요.";
-export const LAYOUT_REPLY = "구성도를 다시 정렬했어요.";
+/** 정렬 요청에 한 일을 그대로 알리는 답. 한 일과 다른 말을 하지 않는다. */
+export function layoutReply(r: ArrangeChoice | "unsupported"): string {
+  switch (r) {
+    case "down":
+      return "위에서 아래로 다시 정렬했어요.";
+    case "right":
+      return "왼쪽에서 오른쪽으로 다시 정렬했어요.";
+    case "fit":
+      return "화면에 맞는 방향으로 다시 정렬했어요.";
+    case "unsupported":
+      return "종류끼리 모으는 정렬은 아직 못 해요. '가로로 정렬'이나 '세로로 정렬'처럼 방향은 바꿀 수 있어요.";
+  }
+}
 export const TIMEOUT_MESSAGE = "응답 시간이 너무 길어 중단했어요.";
 export const GENERIC_ERROR_MESSAGE = "응답을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.";
 /** 차례 도중 다른 쓰기가 버전을 만들어 이번 차례의 저장을 통째로 버렸을 때 남기는 안내. */
@@ -319,10 +332,20 @@ async function lockedTurn(args: TurnArgs, sessionId: string | null, followUp: bo
     emit({ t: "open_history" });
   } else if (intent === "layout") {
     // 배치는 클라이언트가 한다. 구성은 그대로라 AI 를 부르지 않고 버전도 만들지 않는다.
-    log.set({ route: "layout" });
-    says.push(LAYOUT_REPLY);
-    emit({ t: "say", text: LAYOUT_REPLY });
-    emit({ t: "relayout" });
+    const req = parseLayoutRequest(clean);
+    // "반대로" 는 저장된 방향의 반대로 풀어 보낸다. 클라이언트는 flip 을 모른다.
+    let choice: ArrangeChoice | "unsupported";
+    if (req === "flip") {
+      const owned = await getOwnedDiagram(args.userId, diagramId);
+      choice = owned.layoutDirection === "right" ? "down" : "right";
+    } else {
+      choice = req;
+    }
+    log.set({ route: "layout", layoutRequest: req });
+    const reply = layoutReply(choice);
+    says.push(reply);
+    emit({ t: "say", text: reply });
+    if (choice !== "unsupported") emit({ t: "relayout", direction: choice });
   } else if (forks.length > 0) {
     // AI 를 부르지 않고 선택지만 보낸다. 구성은 그대로라 버전도 만들지 않는다.
     log.set({ route: "clarify" });
