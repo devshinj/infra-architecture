@@ -17,6 +17,7 @@ import {
 import type { LinkMethod, NetGrade } from "@/domain/network";
 import type { AnyExplanation, ExplainTargetKind } from "@/domain/explain";
 import type { Flow } from "@/domain/flows";
+import type { LayoutDirection, LayoutRequest } from "@/domain/layoutRequest";
 import type { GuideEnv } from "@/domain/guides/types";
 import type { DiagramState } from "@/domain/types";
 import type { MessageMeta } from "@/server/chat/events";
@@ -93,6 +94,8 @@ export const diagrams = pgTable(
       .default(sql`'{}'::jsonb`),
     // 흐름 자동 제안을 한 번만 하기 위한 표식. 제안한 시각이 들어간다.
     flowsSuggestedAt: timestamp("flows_suggested_at", { withTimezone: true }),
+    // 자동 정렬이 쓰는 배치 방향. 위→아래(down)가 기본이다.
+    layoutDirection: text("layout_direction").$type<LayoutDirection>().notNull().default("down"),
     createdAt: createdAt(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -344,6 +347,8 @@ export const turnLogs = pgTable(
     nodes: integer("nodes"),
     edges: integer("edges"),
     error: text("error"),
+    // 정렬 요청(layout 경로)에서만 채우는, 글에서 읽은 배치 요청.
+    layoutRequest: text("layout_request").$type<LayoutRequest>(),
   },
   (t) => [
     index("turn_logs_created_at_idx").on(t.createdAt),

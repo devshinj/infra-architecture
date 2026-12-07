@@ -7,6 +7,7 @@ import { auth, signOut } from "@/auth";
 import type { TermEntry } from "@/domain/explain";
 import type { GuideEnv } from "@/domain/guides/types";
 import type { GuideView } from "@/domain/guides/view";
+import type { LayoutDirection } from "@/domain/layoutRequest";
 import type { DiagramState } from "@/domain/types";
 import {
   clearPinnedPositions,
@@ -23,6 +24,7 @@ import {
   renameProject,
   savePinnedPositions,
   type PinnedPositions,
+  setLayoutDirection,
 } from "@/server/projects";
 import { confirmAssumptionFor } from "@/server/assumptions";
 import { getGuideRun } from "@/server/guide/runs";
@@ -376,6 +378,15 @@ export async function clearPinnedAction(diagramId: string): Promise<void> {
   return run(async (uid) => {
     await clearPinnedPositions(uid, diagramId);
     refreshDiagram();
+  });
+}
+
+/** 자동 정렬이 쓸 배치 방향을 저장한다. */
+export async function setLayoutDirectionAction(diagramId: string, direction: LayoutDirection): Promise<ActionResult> {
+  return runResult(async (uid) => {
+    await setLayoutDirection(uid, diagramId, direction);
+    refreshDiagram();
+    return {};
   });
 }
 

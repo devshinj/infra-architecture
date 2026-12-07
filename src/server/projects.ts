@@ -3,6 +3,8 @@ import { z } from "zod";
 
 import { db } from "@/db/client";
 import { diagramVersions, diagrams, projects } from "@/db/schema";
+import { isLayoutDirection } from "@/domain/layoutRequest";
+import type { LayoutDirection } from "@/domain/layoutRequest";
 import { emptyState } from "@/domain/types";
 import type { DiagramState } from "@/domain/types";
 import { copyFlows } from "@/server/flows";
@@ -130,6 +132,7 @@ export async function getOwnedDiagram(userId: string, diagramId: string) {
       projectId: diagrams.projectId,
       projectName: projects.name,
       pinnedPositions: diagrams.pinnedPositions,
+      layoutDirection: diagrams.layoutDirection,
     })
     .from(diagrams)
     .innerJoin(projects, eq(projects.id, diagrams.projectId))
@@ -309,7 +312,12 @@ const COPY_ATTEMPTS = 5;
  * 비어 있는 사본 이름으로 구성도 행을 넣는다. 동시에 같은 사본 이름을 먼저 넣은 요청이 있으면
  * 형제 이름을 다시 읽어 다음 번호로 몇 번 더 시도한다. keepBase 면 base 가 비어 있을 때 base 를 그대로 쓴다.
  */
-async function insertCopy(projectId: string, base: string, keepBase = false): Promise<{ id: string; name: string }> {
+async function insertCopy(
+  projectId: string,
+  base: string,
+  keepBase = false,
+  layoutDirection: LayoutDirection = "down",
+): Promise<{ id: string; name: string }> {
   const lost: string[] = [];
   for (let attempt = 1; ; attempt++) {
     const siblings = await db.select({ name: diagrams.name }).from(diagrams).where(eq(diagrams.projectId, projectId));
@@ -317,7 +325,7 @@ async function insertCopy(projectId: string, base: string, keepBase = false): Pr
     const free = keepBase && !taken.some((t) => t.toLowerCase() === base.toLowerCase());
     const name = free ? base : copyName(base, taken);
     try {
-      const [row] = await db.insert(diagrams).values({ projectId, name }).returning({ id: diagrams.id, name: diagrams.name });
+      const [row] = await db.insert(diagrams).values({ projectId, name, layoutDirection }).returning({ id: diagrams.id, name: diagrams.name });
       return row;
     } catch (e) {
       if (!isUniqueViolation(e, DIAGRAM_NAME_INDEX)) throw e;
@@ -341,7 +349,7 @@ export async function duplicateDiagram(userId: string, diagramId: string): Promi
   const src = await getOwnedDiagram(userId, diagramId);
   const latest = await getLatestState(diagramId);
   const state: DiagramState = latest?.state ?? emptyState();
-  const row = await insertCopy(src.projectId, src.name);
+  const row = await insertCopy(src.projectId, src.name, false, src.layoutDirection);
   await createVersion(row.id, state, { source: "import" });
   await copyFlows(diagramId, row.id);
   return row;
@@ -380,6 +388,14 @@ export async function savePinnedPositions(
   const clean = parsePinned(positions);
   // 노드를 옮긴 것도 최근 작업으로 친다(lastActiveDiagram).
   await db.update(diagrams).set({ pinnedPositions: clean, updatedAt: sql`now()` }).where(eq(diagrams.id, diagramId));
+}
+
+/** 구성도의 배치 방향을 바꾼다. 방향 값이 아니면 ValidationError, 남의 구성도면 NotFoundError. */
+export async function setLayoutDirection(userId: string, diagramId: string, direction: unknown): Promise<void> {
+  await getOwnedDiagram(userId, diagramId);
+  if (!isLayoutDirection(direction)) throw new ValidationError("배치 방향이 올바르지 않습니다");
+  // 고정 위치 저장과 같이 최근 작업으로 친다(lastActiveDiagram).
+  await db.update(diagrams).set({ layoutDirection: direction, updatedAt: sql`now()` }).where(eq(diagrams.id, diagramId));
 }
 
 export async function clearPinnedPositions(userId: string, diagramId: string): Promise<void> {
