@@ -10,15 +10,23 @@ export interface OffscreenTarget {
   rect: Rect;
 }
 
-export interface OffscreenHint {
-  side: "left" | "right";
+interface HintBase {
   text: string;
-  /** 표시 가운데의 화면 y(px). 보이는 띠 안으로 맞춘다. */
-  y: number;
   /** 누르면 맞출 곳(흐름 좌표). */
   rect: Rect;
   ids: string[];
 }
+export type OffscreenHint =
+  | (HintBase & {
+      side: "left" | "right";
+      /** 표시 가운데의 화면 y(px). 보이는 띠 안으로 맞춘다. */
+      y: number;
+    })
+  | (HintBase & {
+      side: "bottom";
+      /** 표시 가운데의 화면 x(px). 보이는 띠 안으로 맞춘다. */
+      x: number;
+    });
 
 /** 띠 가장자리에서 이만큼(px) 안쪽까지 들어와야 "보인다"고 친다. 조금만 비치는 묶음도 표시를 남긴다. */
 export const PEEK_PX = 24;
@@ -59,20 +67,29 @@ export function offscreenHints(
   const top = insets.top ?? 0;
   const bottom = size.height - (insets.bottom ?? 0);
   if (right - left < 2 * PEEK_PX) return [];
-  const sides: Record<"left" | "right", OffscreenTarget[]> = { left: [], right: [] };
+  const sides: Record<"left" | "right" | "bottom", OffscreenTarget[]> = { left: [], right: [], bottom: [] };
   for (const t of targets) {
     const sx1 = t.rect.x * transform.zoom + transform.x;
     const sx2 = (t.rect.x + t.rect.width) * transform.zoom + transform.x;
     if (sx1 > right - PEEK_PX) sides.right.push(t);
     else if (sx2 < left + PEEK_PX) sides.left.push(t);
+    else if (t.rect.y * transform.zoom + transform.y > bottom - PEEK_PX) sides.bottom.push(t);
   }
   const out: OffscreenHint[] = [];
-  for (const side of ["left", "right"] as const) {
+  for (const side of ["left", "right", "bottom"] as const) {
     const ts = sides[side];
     if (ts.length === 0) continue;
     const rect = unite(ts.map((t) => t.rect));
     const count = ts.reduce((n, t) => n + t.count, 0);
     const name = ts.length === 1 ? ts[0]!.label : "외부 서비스";
+    if (side === "bottom") {
+      // 아래쪽 표시: 묶음 가운데 x 를 띠 안으로 맞춘다.
+      const cx = (rect.x + rect.width / 2) * transform.zoom + transform.x;
+      const lo = left + EDGE_PAD;
+      const hi = Math.max(lo, right - EDGE_PAD);
+      out.push({ side, text: `${name} ${count}`, x: Math.min(Math.max(cx, lo), hi), rect, ids: ts.map((t) => t.id) });
+      continue;
+    }
     const cy = (rect.y + rect.height / 2) * transform.zoom + transform.y;
     const lo = top + EDGE_PAD;
     const hi = Math.max(lo, bottom - EDGE_PAD);

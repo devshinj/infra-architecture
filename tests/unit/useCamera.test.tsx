@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-import { EDGE_GAP_PX, fitViewport, focusViewport, READABLE_ZOOM, topRow, useCamera, type CameraInput, type Viewport } from "@/canvas/useCamera";
+import { EDGE_GAP_PX, fitViewport, focusViewport, READABLE_ZOOM, entryLine, leftColumn, topRow, useCamera, type CameraInput, type Viewport } from "@/canvas/useCamera";
 import type { Rect } from "@/canvas/layout";
 
 beforeEach(() => vi.useFakeTimers());
@@ -309,6 +309,18 @@ test("a diagram too big for the readable zoom starts at the left of the strip (c
 test("topRow boxes the nodes level with the topmost one", () => {
   expect(topRow([box(0, 0), box(300, 10), box(100, 200)])).toEqual({ x: 0, y: 0, width: 400, height: 60 });
   expect(topRow([])).toBeNull();
+});
+
+test("leftColumn 은 맨 왼쪽 노드와 왼쪽 끝이 반 폭 안인 것만 감싼다", () => {
+  expect(leftColumn([box(0, 0), box(10, 200), box(400, 100)])).toEqual({ x: 0, y: 0, width: 110, height: 250 });
+  expect(leftColumn([])).toBeNull();
+});
+
+test("entryLine 은 down 이면 topRow, right 면 leftColumn 과 같다", () => {
+  const rs = [box(0, 0), box(10, 200), box(400, 10)];
+  expect(entryLine(rs, "down")).toEqual(topRow(rs));
+  expect(entryLine(rs, "right")).toEqual(leftColumn(rs));
+  expect(entryLine([], "right")).toBeNull();
 });
 
 test("board fit and 자동 정렬 (fitRequest) stop at the readable zoom; the stream follow may zoom further out", () => {

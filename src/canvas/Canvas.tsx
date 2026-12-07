@@ -165,7 +165,9 @@ const Icon = ({ children }: { children: React.ReactNode }) => (
 );
 const IconEye = () => <Icon><path d="M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8 12.1 12.5 8 12.5 1.5 8 1.5 8Z" /><circle cx="8" cy="8" r="1.8" /></Icon>;
 const IconMove = () => <Icon><path d="M8 1.5v13M1.5 8h13M8 1.5 6.2 3.3M8 1.5l1.8 1.8M8 14.5l-1.8-1.8M8 14.5l1.8-1.8M1.5 8l1.8-1.8M1.5 8l1.8 1.8M14.5 8l-1.8-1.8M14.5 8l-1.8 1.8" /></Icon>;
-const IconArrow = ({ left = false }: { left?: boolean }) => <Icon>{left ? <path d="M13.5 8h-11M6.5 4 2.5 8l4 4" /> : <path d="M2.5 8h11M9.5 4l4 4-4 4" />}</Icon>;
+const IconArrow = ({ left = false, down = false }: { left?: boolean; down?: boolean }) => (
+  <Icon>{down ? <path d="M8 2.5v11M4 9.5l4 4 4-4" /> : left ? <path d="M13.5 8h-11M6.5 4 2.5 8l4 4" /> : <path d="M2.5 8h11M9.5 4l4 4-4 4" />}</Icon>
+);
 /** 겹친 상자 둘: 이중화 묶음을 한 상자로 접는다. */
 const IconStack = () => <Icon><rect x="2" y="5.5" width="9" height="8" rx="1.5" /><path d="M5 5.5V4a1.5 1.5 0 0 1 1.5-1.5h6A1.5 1.5 0 0 1 14 4v5a1.5 1.5 0 0 1-1.5 1.5H11" /></Icon>;
 const IconFit = () => <Icon><path d="M2 5.5V2h3.5M10.5 2H14v3.5M14 10.5V14h-3.5M5.5 14H2v-3.5" /></Icon>;
@@ -425,13 +427,14 @@ function OffscreenHints({ targets, size, insets, avoid, onGo }: { targets: Offsc
           type="button"
           className="canvas__offscreen"
           data-side={h.side}
-          style={h.side === "right" ? { right: insets.right + 8, top: h.y } : { left: insets.left + 8, top: h.y }}
-          aria-label={`${h.text}개, 화면 ${h.side === "right" ? "오른쪽" : "왼쪽"} 밖. 누르면 그쪽으로 이동`}
+          style={h.side === "bottom" ? { left: h.x, bottom: (insets.bottom ?? 0) + 8 } : h.side === "right" ? { right: insets.right + 8, top: h.y } : { left: insets.left + 8, top: h.y }}
+          aria-label={`${h.text}개, 화면 ${h.side === "right" ? "오른쪽" : h.side === "bottom" ? "아래쪽" : "왼쪽"} 밖. 누르면 그쪽으로 이동`}
           onClick={() => onGo(h.rect)}
         >
           {h.side === "left" && <IconArrow left />}
           <span>{h.text}</span>
           {h.side === "right" && <IconArrow />}
+          {h.side === "bottom" && <IconArrow down />}
         </button>
       ))}
     </>
@@ -449,7 +452,7 @@ interface FlowProps extends CanvasProps {
   updated: Set<string>;
 }
 
-function Flow({ state, pinned, editMode, options, onOptionsChange, onSelect, onPinnedChange, motion, layout, settled, layoutFailed, fitRequest, fitAllRequest, display, appearing, updated, diffMarks, turnMarks, fitKey, streaming = false, cameraInsets = NO_INSETS, focusRequest, frameRequest, overview = false, onMention, onAskNode, askDisabled, askReason, onBadgeClick, onWarnBadgeClick, onPlaced, flow = null, knowledge, trunk: trunkProp = null, onTrunkChange }: FlowProps) {
+function Flow({ state, pinned, editMode, options, onOptionsChange, onSelect, onPinnedChange, motion, layout, settled, layoutFailed, fitRequest, fitAllRequest, display, appearing, updated, diffMarks, turnMarks, fitKey, streaming = false, cameraInsets = NO_INSETS, focusRequest, frameRequest, overview = false, onMention, onAskNode, askDisabled, askReason, onBadgeClick, onWarnBadgeClick, onPlaced, flow = null, knowledge, trunk: trunkProp = null, onTrunkChange, direction }: FlowProps) {
   const far = useStore((s) => s.transform[2] < FAR_ZOOM);
   const selected = drawnId(state, options.collapsed, options.selectedId);
   // 펼친 줄기: 흐름을 보는 동안은 쓰지 않는다. 연결선 층에는 받은 그대로 넘긴다(색 차례는 처음 펼친 연결 차례).
@@ -531,7 +534,7 @@ function Flow({ state, pinned, editMode, options, onOptionsChange, onSelect, onP
   // 키보드 이동(roving.ts): 캔버스는 Tab 한 칸이다. tabindex 0 은 한 곳(선택 → 마지막 포커스 → 읽는 순서 첫 노드)뿐이고,
   // 안에서는 화살표·Home·End 로 옮겨 다닌다.
   const nav = useMemo(() => navItems(layout, display), [layout, display]);
-  const order = useMemo(() => readingOrder(nav), [nav]);
+  const order = useMemo(() => readingOrder(nav, direction), [nav, direction]);
   const [lastFocus, setLastFocus] = useState<string | null>(null);
   const stop = tabStop(nav, order, selected, lastFocus);
   // 노드 목록(computed)은 stop 으로 다시 만들지 않는다(화살표마다 노드 전부를 새로 만들게 된다): 만들 때의 값만 읽고,
@@ -718,6 +721,7 @@ function Flow({ state, pinned, editMode, options, onOptionsChange, onSelect, onP
     layoutFailed,
     reducedMotion: prefersReducedMotion(),
     overview,
+    direction,
     getViewport,
     setViewport: applyViewport,
   });

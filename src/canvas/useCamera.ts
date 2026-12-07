@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 
+import type { LayoutDirection } from "@/domain/layoutRequest";
+
 import type { Rect } from "./layout";
 
 export type Viewport = { x: number; y: number; zoom: number };
@@ -24,6 +26,8 @@ export interface CameraInput {
   /** A chat turn is assembling the diagram. */
   streaming: boolean;
   reducedMotion: boolean;
+  /** 배치 방향(기본 down). 다 못 담을 때 어느 줄을 첫 화면 기준으로 삼을지 정한다. */
+  direction?: LayoutDirection;
   /** Changes to ask for one full fit at once (자동 정렬·대화 재정렬). It waits until `settled`. */
   fitRequest?: number;
   /** Changes to ask for one fit of the WHOLE diagram (전체 보기): no READABLE_ZOOM floor. It waits until `settled`. */
@@ -120,6 +124,19 @@ export function topRow(rects: Iterable<Rect>): Rect | null {
   return unionRect(all.filter((r) => r.y - y0 <= r.height / 2));
 }
 
+/** 맨 왼쪽 열 노드들(가장 왼쪽 노드와 왼쪽 끝이 반 폭 안에 있는 것)을 감싸는 상자(topRow 의 거울). 왼쪽→오른쪽 배치에서 다 못 담을 때 세로 기준이다. */
+export function leftColumn(rects: Iterable<Rect>): Rect | null {
+  const all = [...rects];
+  if (all.length === 0) return null;
+  const x0 = Math.min(...all.map((r) => r.x));
+  return unionRect(all.filter((r) => r.x - x0 <= r.width / 2));
+}
+
+/** 첫 화면의 기준 줄: 위→아래는 맨 윗줄, 왼쪽→오른쪽은 맨 왼쪽 열. */
+export function entryLine(rects: Iterable<Rect>, direction: LayoutDirection): Rect | null {
+  return direction === "right" ? leftColumn(rects) : topRow(rects);
+}
+
 /**
  * 위치 보기: `r` 의 가운데를 보이는 빈 곳의 가운데에 둔다. 줌은 `zoom` 을 유지하되 FOCUS_MIN_ZOOM 아래면 올린다.
  * 카드가 열려 있으면 카드를 피한다: 카드 오른쪽이 FOCUS_SIDE_MIN 이상이면 그쪽, 아니면 카드 위쪽.
@@ -209,7 +226,7 @@ export function useCamera(input: CameraInput): { onMoveStart(event: unknown): vo
     // 읽을 수 있는 줌 바닥이 없는 것은 전체 보기와, 대화가 그리는 동안의 따라가기뿐이다. 대화 밖에서 노드가 새로 생겨
     // 따라갈 때(샘플 가져오기 직후 등)는 바닥을 지킨다.
     const floorless = all || !!latest.current.overview || (follow && st.current.streaming);
-    const opts: FitOptions = { anchor: topRow(Object.values(rects)), ...(floorless ? {} : { minZoom: READABLE_ZOOM }) };
+    const opts: FitOptions = { anchor: entryLine(Object.values(rects), latest.current.direction ?? "down"), ...(floorless ? {} : { minZoom: READABLE_ZOOM }) };
     let v = fitViewport(b, size, insets, maxZoom, opts);
     if (follow) {
       const cur = getViewport().zoom;

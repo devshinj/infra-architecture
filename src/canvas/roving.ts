@@ -1,3 +1,5 @@
+import type { LayoutDirection } from "@/domain/layoutRequest";
+
 import type { DisplayGraph } from "./display";
 import type { Layout, Rect } from "./layout";
 
@@ -29,8 +31,12 @@ export function navItems(layout: Layout, display: DisplayGraph): NavItem[] {
   return out;
 }
 
-/** 읽는 순서: 위에서 아래로 줄을 나누고(ROW_TOLERANCE), 줄 안에서는 왼쪽에서 오른쪽. 영역은 안쪽 것보다 먼저 온다. */
-export function readingOrder(items: NavItem[]): string[] {
+/**
+ * 읽는 순서: 위에서 아래로 줄을 나누고(ROW_TOLERANCE), 줄 안에서는 왼쪽에서 오른쪽. 영역은 안쪽 것보다 먼저 온다.
+ * `right`(왼쪽→오른쪽 배치)면 축을 바꿔 왼쪽에서 오른쪽으로 열을 나누고, 열 안에서는 위에서 아래.
+ */
+export function readingOrder(items: NavItem[], direction: LayoutDirection = "down"): string[] {
+  if (direction === "right") return readingOrderByColumn(items);
   const sorted = [...items].sort((a, b) => a.rect.y - b.rect.y || a.rect.x - b.rect.x || Number(b.zone) - Number(a.zone));
   const out: string[] = [];
   let row: NavItem[] = [];
@@ -42,6 +48,23 @@ export function readingOrder(items: NavItem[]): string[] {
   for (const it of sorted) {
     if (row.length > 0 && it.rect.y - row[0].rect.y > ROW_TOLERANCE) flush();
     row.push(it);
+  }
+  flush();
+  return out;
+}
+
+function readingOrderByColumn(items: NavItem[]): string[] {
+  const sorted = [...items].sort((a, b) => a.rect.x - b.rect.x || a.rect.y - b.rect.y || Number(b.zone) - Number(a.zone));
+  const out: string[] = [];
+  let col: NavItem[] = [];
+  const flush = () => {
+    col.sort((a, b) => a.rect.y - b.rect.y || Number(b.zone) - Number(a.zone));
+    for (const it of col) out.push(it.id);
+    col = [];
+  };
+  for (const it of sorted) {
+    if (col.length > 0 && it.rect.x - col[0].rect.x > ROW_TOLERANCE) flush();
+    col.push(it);
   }
   flush();
   return out;

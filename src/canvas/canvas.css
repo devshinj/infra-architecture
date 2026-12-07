@@ -250,6 +250,7 @@ button.node__badge--pair-end::before { left: -1px; transform: none; }
   font: inherit; font-size: 12px; white-space: nowrap; color: var(--text-primary);
   background: var(--bg-sidebar); border: 1px solid var(--glass-line); border-radius: var(--radius-control); cursor: pointer;
 }
+.canvas__offscreen[data-side="bottom"] { transform: translateX(-50%); }
 .canvas__offscreen:hover { background: var(--bg-panel-raised); border-color: var(--line-node); }
 .canvas__offscreen:active { background: var(--line-node); }
 .canvas__offscreen:focus-visible { outline: 1.5px solid var(--focus-ring); outline-offset: 1px; }

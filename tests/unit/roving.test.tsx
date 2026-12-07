@@ -27,6 +27,13 @@ test("reading order goes row by row (small y offsets share a row), zones before 
   expect(readingOrder(items)).toEqual(["z", "a", "b", "c", "d"]);
 });
 
+test("right 방향 읽는 순서는 왼쪽에서 오른쪽으로 열을 나누고 열 안에서는 위에서 아래, 영역이 먼저다", () => {
+  const cols = [it("rb", 300, 130), it("lb", 20, 120), it("rt", 305, 40), it("lt", 22, 40), it("zone", 0, 0, true, 500, 30)];
+  expect(readingOrder(cols, "right")).toEqual(["zone", "lt", "lb", "rt", "rb"]);
+  // "down" 과 기본값은 예전 결과 그대로다.
+  expect(readingOrder(items, "down")).toEqual(readingOrder(items));
+});
+
 test("arrows go to the nearest item in that direction, preferring ones in line; Home/End go to the ends", () => {
   const order = readingOrder(items);
   expect(step(items, order, "a", "ArrowRight")).toBe("b");
