@@ -68,7 +68,8 @@ const LABEL_ROOM = NODE_RING + ROW_GAP + LABEL_LINE / 2;
 const RIGHT_LAYER_GAP = 112;
 // 왼쪽→오른쪽에서 막힌 이름 하나 때문에 층 사이 토막을 늘릴 수 있는 폭의 위쪽 한계: 노드 최대 폭 두 개(480px). 반대 방향 쌍에 노드만큼
 // 긴 이름이 둘 붙어도 들어가는 폭이다(측정에서 가장 큰 것은 state-portal 의 280px). 모자란 폭이 이보다 크면 그 이름 때문에는 틈을 아예
-// 벌리지 않고 막힌 채 둔다(labelBlocked, rightGapSpan 이 null). 그래서 여러 번 나눠 벌려 한계를 넘기는 일도 없다.
+// 벌리지 않고 막힌 채 둔다(labelBlocked, rightGapSpan 이 null). 한계는 이름 하나마다 지킨다: 한 줄에서 여러 이름이 차례로
+// 막히면 라운드마다 벌린 폭이 쌓일 수 있다.
 export const RIGHT_GAP_MAX = 2 * NODE.maxWidth;
 const GAP_ROUNDS = 4; // 붐비는 외부 연결 줄·막힌 이름을 위해 틈을 벌리는 횟수(한 번에 LINE_GAP)
 const END_GAP_TRIM = 8; // 이보다 짧게 나란한 것은 붐빈다고 보지 않는다(선 끝 모임, layoutMetrics 의 END_TRIM 과 같다)
