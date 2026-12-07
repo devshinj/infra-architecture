@@ -161,6 +161,8 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
   const [pinned, setPinned] = useState<Pinned>(initialPinned);
   /** 배치 방향: 자동 정렬로 바꾸면 바로 화면에 쓰고 저장한다(저장이 실패해도 화면은 고른 방향). */
   const [direction, setDirection] = useState<LayoutDirection>(initialDirection);
+  /** 마지막으로 저장에 성공한 방향. 화면 방향과 달라질 수 있다(저장 실패). */
+  const savedDirection = useRef<LayoutDirection>(initialDirection);
   /** 대화의 재정렬 요청. Canvas 가 받아 「화면에 맞게」면 방향을 골라 onArrange 로 돌려준다. */
   const [arrangeRequest, setArrangeRequest] = useState<{ choice: ArrangeChoice; token: number } | null>(null);
   const [options, setOptions] = useState<CanvasOptions>(() => optionsFor(latest.state));
@@ -1089,9 +1091,15 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
     setTrunk(null); // 고정 위치를 지우고 다시 배치하므로 펼친 줄기 자리가 맞지 않는다.
     setArranged((n) => n + 1);
     clearPinnedAction(diagramId).catch(fail);
-    if (dir === direction) return;
     setDirection(dir);
-    setLayoutDirectionAction(diagramId, dir).then((r) => (r.ok ? setError(null) : setError(r.error)), fail);
+    // 화면 방향이 아니라 마지막으로 저장에 성공한 방향과 견준다. 저장에 실패한 뒤 같은 방향을 다시 고르면 다시 시도한다.
+    if (dir === savedDirection.current) return;
+    setLayoutDirectionAction(diagramId, dir).then((r) => {
+      if (r.ok) {
+        savedDirection.current = dir;
+        setError(null);
+      } else setError(r.error);
+    }, fail);
   };
 
   const chatLines = sessions.active === "main" ? chat.lines : sessions.linesOf(sessions.active);

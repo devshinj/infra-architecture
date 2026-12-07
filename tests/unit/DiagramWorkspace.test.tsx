@@ -177,6 +177,22 @@ describe("배치 방향과 자동 정렬", () => {
     expect(hookState.direction.at(-1)).toBe("right");
   });
 
+  test("저장에 실패한 뒤 같은 방향을 다시 고르면 저장을 다시 시도하고, 성공하면 오류가 사라진다", async () => {
+    vi.mocked(setLayoutDirectionAction).mockResolvedValueOnce({ ok: false, error: "x" });
+    render(arrangeUi());
+    await act(async () => hookState.arrange!("right"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("x");
+    expect(setLayoutDirectionAction).toHaveBeenCalledTimes(1);
+    // 화면은 이미 right 지만 저장된 값은 아직 down 이라 다시 시도한다.
+    await act(async () => hookState.arrange!("right"));
+    expect(setLayoutDirectionAction).toHaveBeenCalledTimes(2);
+    expect(setLayoutDirectionAction).toHaveBeenLastCalledWith("d", "right");
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+    // 저장에 성공한 방향을 또 고르면 더는 저장하지 않는다.
+    await act(async () => hookState.arrange!("right"));
+    expect(setLayoutDirectionAction).toHaveBeenCalledTimes(2);
+  });
+
   test("도구 모음의 자동 정렬도 같은 길로 고정 위치를 비운다", () => {
     render(arrangeUi({ a: { x: 5, y: 5 } }));
     fireEvent.click(screen.getByRole("button", { name: "자동정렬" }));
