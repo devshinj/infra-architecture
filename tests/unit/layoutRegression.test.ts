@@ -44,9 +44,19 @@ import { fx } from "../fixtures/spike";
 //  - 보이는 상자 60개 이하에서만 탐색 늘리기(thoroughness 50): state-50 펼친 화면 교차 69→56·꺾임 155→147, 대신 s3 꺾임 34→36.
 //    상자가 더 많은 화면(state-100·200 펼친 화면)은 탐색을 늘리면 16px 미만 평행이 생겨(48px·428px) 기본 탐색으로 두었고 값이 그대로다.
 //  - 평행 0·노드 통과 0·이름 겹침 0·빠진 이름 0 은 모든 화면에서 그대로다.
+// 왼쪽→오른쪽 기준선(defaultRight·expandedRight, 2026-12-07, 배치 방향 고르기 Task 2): 층 간격 RIGHT_LAYER_GAP 112, 막힌 이름 틈을
+// 모자란 폭만큼 한 번에 벌리기, 이름 머리 띠를 지키는 길이 없을 때만 띠를 넘는 외부 연결로 같은 측정 스크립트(measureLayout, 위와
+// 같은 기본·모두 펼친 화면)를 돌려 그대로 적었다. 위→아래 값(default·expanded)과 지문(down-golden.json)은 바뀌지 않았다.
+// 규칙도 위→아래와 같다. 다만 아래 RIGHT_EXCEPTIONS 의 구성도·화면만 그 값은 "잰 값 이하"로 지킨다(사용자 결정, 지금 길찾기 안에서 남은 것):
+//  - state-50 기본 labelViolations 2: 같은 이름 외부 연결 둘이 노드 열 곁 세로 줄로 지난다. 이름을 띄워 다시 그리면 붐빔(crowdPx)이
+//    늘어 받아들이지 않는 규칙을 그대로 둔다.
+//  - state-100 기본 labelViolations 1·parallelPx 16: 띠를 넘는 외부 연결로 노드 통과 2·꺾은선 1 을 없앤 대신, 외부 영역 왼쪽의 좁은
+//    들어가는 줄(NODE.gap)에서 두 외부 연결이 14px 로 16px 나란하고 그 이름이 막힌다.
+//  - state-portal 기본·펼친 화면 labelViolations 1: 긴 이름(197px)의 층 사이 토막을 벌릴 자리가 없다. 다른 줄의 노드가 그 틈 전체를
+//    가로질러 놓여, 노드를 가르지 않고는 그 토막만 늘릴 수 없다.
 const baseline = JSON.parse(readFileSync(join(process.cwd(), "tests/fixtures/layout/baseline.json"), "utf8")) as Record<
   string,
-  { default: LayoutMetrics; expanded: LayoutMetrics }
+  { default: LayoutMetrics; expanded: LayoutMetrics; defaultRight: LayoutMetrics; expandedRight: LayoutMetrics }
 >;
 
 const load = (name: string): DiagramState =>
@@ -76,6 +86,47 @@ test.each(Object.keys(baseline))("%s: 모두 펼친 화면은 기준선보다 �
   const { layout, ends, groupLabels, labels } = await viewLayout(buildDisplayGraph(st, { ...defaultDisplayOptions(st), collapsed: new Set() }));
   const m = measureLayout(layout, ends, 16, groupLabels, labels);
   expect(m.labelViolations).toBe(0);
+  expect(m.labelMissing).toBe(0);
+  expect(m.parallelPx).toBeLessThanOrEqual(base.parallelPx);
+  expect(m.crossings).toBeLessThanOrEqual(base.crossings);
+  expect(m.throughNode).toBe(0);
+  expect(m.bends).toBeLessThanOrEqual(base.bends);
+  expect(m.zoneHeadCrossings).toBeLessThanOrEqual(base.zoneHeadCrossings);
+}, LIMIT);
+
+// 왼쪽→오른쪽 기준선(defaultRight·expandedRight). 규칙은 위→아래와 같고, 여기 적은 구성도·화면·값만 0 대신 기준선 이하로 지킨다(머리 주석).
+type ZeroRule = "labelViolations" | "parallelPx";
+const RIGHT_EXCEPTIONS: Record<string, { default?: ZeroRule[]; expanded?: ZeroRule[] }> = {
+  "state-50": { default: ["labelViolations"] },
+  "state-100": { default: ["labelViolations", "parallelPx"] },
+  "state-portal": { default: ["labelViolations"], expanded: ["labelViolations"] },
+};
+/** 0 을 지킬 값. 예외로 적은 것만 기준선 이하. */
+const expectZero = (m: LayoutMetrics, base: LayoutMetrics, key: ZeroRule, excepted: ZeroRule[] | undefined): void => {
+  if (excepted?.includes(key)) expect(m[key]).toBeLessThanOrEqual(base[key]);
+  else expect(m[key]).toBe(0);
+};
+
+test.each(Object.keys(baseline))("%s: 왼쪽→오른쪽 기본 화면은 기준선보다 나빠지지 않는다", async (name) => {
+  const base = baseline[name].defaultRight;
+  const excepted = RIGHT_EXCEPTIONS[name]?.default;
+  const { layout, ends, groupLabels, labels } = await defaultViewLayout(load(name), "right");
+  const m = measureLayout(layout, ends, 16, groupLabels, labels);
+  expectZero(m, base, "labelViolations", excepted);
+  expect(m.labelMissing).toBe(0);
+  expect(m.crossings).toBeLessThanOrEqual(base.crossings);
+  expectZero(m, base, "parallelPx", excepted);
+  expect(m.throughNode).toBe(0);
+  expect(m.bends).toBeLessThanOrEqual(base.bends);
+  expect(m.zoneHeadCrossings).toBeLessThanOrEqual(base.zoneHeadCrossings);
+}, LIMIT);
+
+test.each(Object.keys(baseline))("%s: 왼쪽→오른쪽 모두 펼친 화면은 기준선보다 나빠지지 않는다", async (name) => {
+  const base = baseline[name].expandedRight;
+  const st = load(name);
+  const { layout, ends, groupLabels, labels } = await viewLayout(buildDisplayGraph(st, { ...defaultDisplayOptions(st), collapsed: new Set() }), "right");
+  const m = measureLayout(layout, ends, 16, groupLabels, labels);
+  expectZero(m, base, "labelViolations", RIGHT_EXCEPTIONS[name]?.expanded);
   expect(m.labelMissing).toBe(0);
   expect(m.parallelPx).toBeLessThanOrEqual(base.parallelPx);
   expect(m.crossings).toBeLessThanOrEqual(base.crossings);
