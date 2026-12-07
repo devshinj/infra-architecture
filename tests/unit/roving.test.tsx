@@ -58,7 +58,7 @@ const baseProps = (): CanvasProps => {
   const options: CanvasOptions = { ...defaultDisplayOptions(state), hoverLabels: true, showMissingBadges: true };
   return {
     state, pinned: {}, editMode: false, options, motion: false,
-    onOptionsChange: vi.fn(), onSelect: vi.fn(), onPinnedChange: vi.fn(), onAutoArrange: vi.fn(), onEditModeChange: vi.fn(), onMotionChange: vi.fn(),
+    onOptionsChange: vi.fn(), onSelect: vi.fn(), onPinnedChange: vi.fn(), direction: "down", onArrange: vi.fn(), onEditModeChange: vi.fn(), onMotionChange: vi.fn(),
     onBadgeClick: vi.fn(), onWarnBadgeClick: vi.fn(),
   };
 };

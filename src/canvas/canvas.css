@@ -345,6 +345,10 @@ button.node__badge--pair-end::before { left: -1px; transform: none; }
 .canvas__export-item:focus-visible { outline: 1.5px solid var(--focus-ring); outline-offset: -1px; }
 .canvas__export-swatch { flex: none; width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line-node); }
 .canvas__export-swatch--dark { background: var(--bg-canvas); }
+/* 자동 정렬 메뉴(ArrangeMenu): 항목 모양은 이미지 저장 메뉴와 같고, 지금 방향 앞에 체크를 둔다(빈 칸으로 글 줄을 맞춘다). */
+.canvas__arrange-menu { width: 180px; }
+.canvas__arrange-check { flex: none; width: 12px; height: 12px; color: var(--accent); }
+.canvas__arrange-sep { height: 1px; margin: 3px 0; background: var(--glass-line); }
 .canvas__export-foot { margin: 2px 0 0; padding: 6px 10px 4px; border-top: 1px solid var(--glass-line); font-size: 12px; line-height: 1.45; color: var(--text-secondary); }
 .canvas__export-note {
   position: absolute; z-index: 30; top: calc(100% + 10px); right: 0; margin: 0; padding: 7px 12px; white-space: nowrap;

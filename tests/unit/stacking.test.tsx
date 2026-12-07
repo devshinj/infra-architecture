@@ -44,7 +44,7 @@ test("an inner zone's wrapper is stacked above its outer zone, and nodes above e
   const options: CanvasOptions = { ...defaultDisplayOptions(state), hoverLabels: true, showMissingBadges: false };
   const props: CanvasProps = {
     state, pinned: {}, editMode: false, options, motion: false,
-    onOptionsChange: vi.fn(), onSelect: vi.fn(), onPinnedChange: vi.fn(), onAutoArrange: vi.fn(), onEditModeChange: vi.fn(), onMotionChange: vi.fn(),
+    onOptionsChange: vi.fn(), onSelect: vi.fn(), onPinnedChange: vi.fn(), direction: "down", onArrange: vi.fn(), onEditModeChange: vi.fn(), onMotionChange: vi.fn(),
   };
   const { container } = render(<div style={{ width: 800, height: 600 }}><Canvas {...props} /></div>);
   const z = (id: string) => Number((container.querySelector(`.react-flow__node[data-id="${id}"]`) as HTMLElement).style.zIndex);
@@ -64,7 +64,7 @@ test("the zone-name layer sits above the edge layer and below nodes", async () =
   const options: CanvasOptions = { ...defaultDisplayOptions(state), hoverLabels: true, showMissingBadges: false };
   const props: CanvasProps = {
     state, pinned: {}, editMode: false, options, motion: false,
-    onOptionsChange: vi.fn(), onSelect: vi.fn(), onPinnedChange: vi.fn(), onAutoArrange: vi.fn(), onEditModeChange: vi.fn(), onMotionChange: vi.fn(),
+    onOptionsChange: vi.fn(), onSelect: vi.fn(), onPinnedChange: vi.fn(), direction: "down", onArrange: vi.fn(), onEditModeChange: vi.fn(), onMotionChange: vi.fn(),
   };
   const { container } = render(<div style={{ width: 800, height: 600 }}><Canvas {...props} /></div>);
   await waitFor(() => expect(container.querySelector(".zone-names")).not.toBeNull());

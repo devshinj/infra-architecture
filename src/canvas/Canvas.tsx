@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 
 import { crossesBoundary } from "@/domain/boundary";
 import { categoryOf } from "@/domain/catalog";
+import type { ArrangeChoice, LayoutDirection } from "@/domain/layoutRequest";
 import { computeMissing } from "@/domain/missing";
 import type { NetworkKnowledge } from "@/domain/network";
 import type { DiagramState } from "@/domain/types";
@@ -11,11 +12,13 @@ import { mergeWarnings, warningsByNode } from "@/domain/warnings";
 import { AI_BADGE_SR, AI_GUESS_BADGE } from "@/ui/glossary/aiBadge";
 
 import { canvasAriaLabels, zoneDescription } from "./ariaLabels";
+import { ArrangeMenu } from "./ArrangeMenu";
 import "./canvas.css";
 import { EdgeLayerPortal } from "./EdgeLayer";
 import { emphasisOf, flowEmphasis, litZones, zoneEmphasis, type Emphasis } from "./emphasis";
 import { ExportMenu } from "./ExportMenu";
 import { exportDiagramImage, exportFileName, type ExportBackground, type ExportFormat } from "./exportImage";
+import { chooseFitDirection } from "./fitDirection";
 import type { GroupBoxData } from "./GroupBox";
 import type { NodeCardData, NodeVisualState } from "./NodeCard";
 import { displayEdgeFor, outermostCollapsedAncestor, redundancyGroupIds, type DisplayGraph, type DisplayOptions } from "./display";
@@ -49,7 +52,12 @@ export interface CanvasProps {
   onOptionsChange(o: CanvasOptions): void;
   onSelect(id: string | null): void;
   onPinnedChange(p: Pinned): void;
-  onAutoArrange(): void;
+  /** 배치 방향(구성도에 저장된 값). 이력 보기·비교·이미지 내보내기도 같은 방향으로 그린다. */
+  direction: LayoutDirection;
+  /** 자동 정렬로 방향이 정해졌을 때(메뉴·대화 공통, 「화면에 맞게」는 고른 방향으로). 고정 위치를 풀고 그 방향으로 다시 배치한다. */
+  onArrange(direction: LayoutDirection): void;
+  /** 대화의 재정렬 요청: 토큰이 바뀔 때마다 메뉴에서 고른 것과 같다. 처음 그릴 때 이미 있던 토큰은 다시 하지 않는다. */
+  arrangeRequest?: { choice: ArrangeChoice; token: number };
   /** 자동 정렬 버튼을 막는다(이력 보기·비교). 편집 모드와는 상관없다. */
   autoArrangeDisabled?: boolean;
   /** 바뀔 때마다 새 배치가 나온 뒤 화면 전체를 한 번 맞춘다(자동 정렬·대화 재정렬). */
@@ -157,7 +165,6 @@ const Icon = ({ children }: { children: React.ReactNode }) => (
 );
 const IconEye = () => <Icon><path d="M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8 12.1 12.5 8 12.5 1.5 8 1.5 8Z" /><circle cx="8" cy="8" r="1.8" /></Icon>;
 const IconMove = () => <Icon><path d="M8 1.5v13M1.5 8h13M8 1.5 6.2 3.3M8 1.5l1.8 1.8M8 14.5l-1.8-1.8M8 14.5l1.8-1.8M1.5 8l1.8-1.8M1.5 8l1.8 1.8M14.5 8l-1.8-1.8M14.5 8l-1.8 1.8" /></Icon>;
-const IconArrange = () => <Icon><rect x="2" y="2" width="5" height="4" rx="1" /><rect x="9" y="2" width="5" height="4" rx="1" /><rect x="5.5" y="10" width="5" height="4" rx="1" /><path d="M4.5 6v2h7V6M8 8v2" /></Icon>;
 const IconArrow = ({ left = false }: { left?: boolean }) => <Icon>{left ? <path d="M13.5 8h-11M6.5 4 2.5 8l4 4" /> : <path d="M2.5 8h11M9.5 4l4 4-4 4" />}</Icon>;
 /** 겹친 상자 둘: 이중화 묶음을 한 상자로 접는다. */
 const IconStack = () => <Icon><rect x="2" y="5.5" width="9" height="8" rx="1.5" /><path d="M5 5.5V4a1.5 1.5 0 0 1 1.5-1.5h6A1.5 1.5 0 0 1 14 4v5a1.5 1.5 0 0 1-1.5 1.5H11" /></Icon>;
@@ -233,11 +240,11 @@ function SamplePicker({ samples, onImport, disabled, openRequest }: { samples: {
 }
 
 export function Canvas(props: CanvasProps) {
-  const { state, pinned, editMode, options, onOptionsChange, onAutoArrange, autoArrangeDisabled = false, motion } = props;
+  const { state, pinned, editMode, options, onOptionsChange, direction, autoArrangeDisabled = false, motion } = props;
   // 흐름을 보는 동안 그 단계 연결은 보조 연결 숨김에서 빼고 그린다(번호가 빠지지 않게). 내용으로 묶어 새 객체에 흔들리지 않게 한다.
   const keepKey = props.flow ? [...new Set(props.flow.steps.map((s) => s.edge))].sort().join(" ") : "";
   const viewOptions = useMemo(() => (keepKey ? { ...options, keepEdges: new Set(keepKey.split(" ")) } : options), [options, keepKey]);
-  const view = useDiagramView(state, pinned, viewOptions);
+  const view = useDiagramView(state, pinned, viewOptions, direction);
   const empty = Object.keys(state.nodes).length === 0 && Object.keys(state.groups).length === 0;
   // 전체 보기: 구성도 전체를 담는 맞춤 요청(fitAllRequest). 자동 정렬 등 부모의 fitRequest 는 읽을 수 있는 줌 규칙을 따른다.
   const [fitTick, setFitTick] = useState(0);
@@ -287,6 +294,38 @@ export function Canvas(props: CanvasProps) {
   const tip = (label: string) => (compact ? label : undefined);
   const parentInsets = props.cameraInsets ?? NO_INSETS;
   const insets = useMemo<Insets>(() => (toolbarBottom > 0 ? { ...parentInsets, top: Math.max(parentInsets.top ?? 0, toolbarBottom + TOOLBAR_GAP) } : parentInsets), [parentInsets, toolbarBottom]);
+  // 자동 정렬(메뉴·대화 공통): 「화면에 맞게」는 패널·도구 모음이 가리지 않는 띠의 비율로 방향을 고른다.
+  // 그릴 배치가 없으면(빈 구성도·첫 배치 전) 지금 방향. 늦게 끝난 앞선 요청은 버린다.
+  const arrangeSeq = useRef(0);
+  // 배치를 기다린 뒤에는 그사이 바뀐 부모 함수를 부른다(지금 방향을 비교하는 쪽이 옛 값을 보지 않게).
+  const onArrange = useRef(props.onArrange);
+  onArrange.current = props.onArrange;
+  const arrangeRef = useRef<(choice: ArrangeChoice) => Promise<void>>(async () => {});
+  arrangeRef.current = async (choice) => {
+    const seq = ++arrangeSeq.current;
+    let dir: LayoutDirection = choice === "fit" ? direction : choice;
+    const display = empty ? null : view.baseDisplay;
+    if (choice === "fit" && display) {
+      const el = rootRef.current;
+      const visible = {
+        width: Math.max(0, (el?.clientWidth ?? 0) - insets.left - insets.right),
+        height: Math.max(0, (el?.clientHeight ?? 0) - (insets.top ?? 0) - (insets.bottom ?? 0)),
+      };
+      dir = await chooseFitDirection(display, visible, direction).catch((err: unknown) => {
+        console.error("fit direction failed", err);
+        return direction;
+      });
+    }
+    if (seq === arrangeSeq.current) onArrange.current(dir);
+  };
+  const arrange = (choice: ArrangeChoice) => void arrangeRef.current(choice);
+  const arrangeRequest = props.arrangeRequest;
+  const seenArrange = useRef(arrangeRequest?.token);
+  useEffect(() => {
+    if (!arrangeRequest || arrangeRequest.token === seenArrange.current) return;
+    seenArrange.current = arrangeRequest.token;
+    void arrangeRef.current(arrangeRequest.choice);
+  }, [arrangeRequest]);
   // 다시 배치하는 중(settled 아님)에는 화면과 배치가 어긋날 수 있어 막는다.
   const exportBlocked = empty || !view.settled || !view.baseLayout || !view.baseDisplay;
   const onExport = async (format: ExportFormat, background: ExportBackground) => {
@@ -321,10 +360,7 @@ export function Canvas(props: CanvasProps) {
             <IconMove />
             <span>위치 옮기기</span>
           </button>
-          <button type="button" className="canvas__tool" title={tip("자동 정렬")} disabled={autoArrangeDisabled} onClick={onAutoArrange}>
-            <IconArrange />
-            <span>자동 정렬</span>
-          </button>
+          <ArrangeMenu direction={direction} disabled={autoArrangeDisabled} compact={compact} onChoose={arrange} />
         </div>
         <span className="canvas__sep" role="separator" aria-orientation="vertical" />
         <div className="canvas__group" role="group" aria-label="화면">

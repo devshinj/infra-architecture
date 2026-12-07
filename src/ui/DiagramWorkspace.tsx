@@ -14,6 +14,7 @@ import {
   restoreVersionAction,
   saveFieldsAction,
   savePinnedAction,
+  setLayoutDirectionAction,
   setWarningIgnoredAction,
 } from "@/app/(app)/actions";
 import { Canvas, type CanvasOptions, type DiffMarks, type TurnMarks } from "@/canvas/Canvas";
@@ -26,6 +27,7 @@ import { gwaWa } from "@/domain/josa";
 import { diffStates } from "@/domain/diff";
 import { checkFlow } from "@/domain/flows";
 import type { GuideView } from "@/domain/guides/view";
+import type { ArrangeChoice, LayoutDirection } from "@/domain/layoutRequest";
 import type { NetworkKnowledge } from "@/domain/network";
 import type { DiagramState } from "@/domain/types";
 
@@ -85,6 +87,8 @@ export interface DiagramWorkspaceProps {
   projectName?: string;
   latest: { number: number; state: DiagramState };
   initialPinned: Pinned;
+  /** 저장된 배치 방향. 없으면 위→아래. */
+  initialDirection?: LayoutDirection;
   samples: { id: string; title: string }[];
   /** Saved conversation (Task 10 maps server messages to lines). */
   initialChat?: ChatLine[];
@@ -151,10 +155,14 @@ function escapeBelongsElsewhere(e: KeyboardEvent): boolean {
 
 const sameSet = (a: ReadonlySet<string>, b: ReadonlySet<string>) => a.size === b.size && [...a].every((x) => b.has(x));
 
-export function DiagramWorkspace({ diagramId, name, projectName, latest, initialPinned, samples, initialChat = NO_LINES, initialSessions = NO_SESSIONS, initialPaging, knowledge = null, guide: guideProp = null }: DiagramWorkspaceProps) {
+export function DiagramWorkspace({ diagramId, name, projectName, latest, initialPinned, initialDirection = "down", samples, initialChat = NO_LINES, initialSessions = NO_SESSIONS, initialPaging, knowledge = null, guide: guideProp = null }: DiagramWorkspaceProps) {
   const router = useRouter();
   const [current, setCurrent] = useState(latest);
   const [pinned, setPinned] = useState<Pinned>(initialPinned);
+  /** 배치 방향: 자동 정렬로 바꾸면 바로 화면에 쓰고 저장한다(저장이 실패해도 화면은 고른 방향). */
+  const [direction, setDirection] = useState<LayoutDirection>(initialDirection);
+  /** 대화의 재정렬 요청. Canvas 가 받아 「화면에 맞게」면 방향을 골라 onArrange 로 돌려준다. */
+  const [arrangeRequest, setArrangeRequest] = useState<{ choice: ArrangeChoice; token: number } | null>(null);
   const [options, setOptions] = useState<CanvasOptions>(() => optionsFor(latest.state));
   /** 펼친 줄기. 선택과 배타다: 펼치면 선택을 풀고, 무언가를 고르면(selectedId 를 non-null 로) 펼침을 푼다. */
   const [trunk, setTrunk] = useState<TrunkSelection | null>(null);
@@ -456,7 +464,8 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
       // 단계 글과 칩은 저장된 메시지에만 있으므로, 새로 그린 저장된 줄로 대화를 바꾼다(늦게 마친 것도 두 번째 새로 그리기에서).
       refreshAfterInterrupt(guide.learning ? guide.reloadChat : undefined);
     },
-    onRelayout: () => onAutoArrange(),
+    // 방향이 없는 옛 이벤트는 저장된 방향으로 다시 정렬한다.
+    onRelayout: (d) => setArrangeRequest((r) => ({ choice: d ?? direction, token: (r?.token ?? 0) + 1 })),
     onGuide: (v) => guide.onEvent(v),
   });
   // 학습: 단계 카드의 진행 상태, 학습 차례 뒤 저장된 대화 줄(해설 칩·완료 판)로 다시 그리기, 그만두기·다시 만들기.
@@ -1073,12 +1082,16 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
     setTrunk(null); // 고정 위치가 바뀌면 배치가 달라져 펼친 줄기 자리가 맞지 않는다.
     savePinnedAction(diagramId, p).then((r) => (r.ok ? setError(null) : setError(r.error)), fail);
   };
-  // 고정 위치를 풀고 자동 배치한 뒤 화면을 맞춘다(버튼·대화 재정렬 공통). 버튼은 이력 보기·비교 중에 막힌다.
-  const onAutoArrange = () => {
+  // 고정 위치를 풀고 고른 방향으로 자동 배치한 뒤 화면을 맞춘다(메뉴·대화 재정렬 공통, 「화면에 맞게」는 Canvas 가 고른 방향).
+  // 메뉴는 이력 보기·비교 중에 막힌다. 방향이 바뀌었으면 저장하고, 실패하면 알리되 화면은 고른 방향 그대로 둔다.
+  const onArrange = (dir: LayoutDirection) => {
     setPinned({});
     setTrunk(null); // 고정 위치를 지우고 다시 배치하므로 펼친 줄기 자리가 맞지 않는다.
     setArranged((n) => n + 1);
     clearPinnedAction(diagramId).catch(fail);
+    if (dir === direction) return;
+    setDirection(dir);
+    setLayoutDirectionAction(diagramId, dir).then((r) => (r.ok ? setError(null) : setError(r.error)), fail);
   };
 
   const chatLines = sessions.active === "main" ? chat.lines : sessions.linesOf(sessions.active);
@@ -1220,7 +1233,9 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
               askDisabled={askLocked}
               {...(askReason ? { askReason } : {})}
               onPinnedChange={live ? onPinnedChange : () => {}}
-              onAutoArrange={onAutoArrange}
+              direction={direction}
+              onArrange={onArrange}
+              {...(arrangeRequest ? { arrangeRequest } : {})}
               autoArrangeDisabled={!live}
               fitRequest={arranged}
               fitAllSignal={fitAll}

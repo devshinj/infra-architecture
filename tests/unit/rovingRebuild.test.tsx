@@ -27,7 +27,7 @@ test("moving focus with arrows does not rebuild the node list; only the tab stop
   const options: CanvasOptions = { ...defaultDisplayOptions(state), hoverLabels: true, showMissingBadges: false };
   const props: CanvasProps = {
     state, pinned: {}, editMode: false, options, motion: false,
-    onOptionsChange: vi.fn(), onSelect: vi.fn(), onPinnedChange: vi.fn(), onAutoArrange: vi.fn(), onEditModeChange: vi.fn(), onMotionChange: vi.fn(),
+    onOptionsChange: vi.fn(), onSelect: vi.fn(), onPinnedChange: vi.fn(), direction: "down", onArrange: vi.fn(), onEditModeChange: vi.fn(), onMotionChange: vi.fn(),
   };
   const { container } = render(<div style={{ width: 800, height: 600 }}><Canvas {...props} /></div>);
   await waitFor(() => expect(container.querySelector(".react-flow__node-infra")).not.toBeNull());

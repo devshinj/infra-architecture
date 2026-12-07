@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { diffStates } from "@/domain/diff";
+import type { LayoutDirection } from "@/domain/layoutRequest";
 import type { DiagramState } from "@/domain/types";
 
 import { buildDisplayGraph, type DisplayGraph, type DisplayOptions } from "./display";
@@ -27,8 +28,8 @@ export interface DiagramView {
   updated: Set<string>;
 }
 
-/** Display graph + async ELK layout (previous layout kept until the next is ready) + change markers. */
-export function useDiagramView(state: DiagramState, pinned: Pinned, opts: DisplayOptions): DiagramView {
+/** Display graph + async ELK layout (previous layout kept until the next is ready) + change markers. direction 은 배치 방향(기본 위→아래). */
+export function useDiagramView(state: DiagramState, pinned: Pinned, opts: DisplayOptions, direction: LayoutDirection = "down"): DiagramView {
   // Callers often pass fresh option/pinned objects every render; key on content so layout is not redone endlessly.
   const collapsedKey = JSON.stringify([...opts.collapsed].sort());
   const pinnedKey = JSON.stringify(pinned);
@@ -46,7 +47,7 @@ export function useDiagramView(state: DiagramState, pinned: Pinned, opts: Displa
     [state, hideAux, busSimplify, mergeDuplicates, selectedId, collapsedKey, keepKey],
   );
   /* eslint-enable react-hooks/exhaustive-deps */
-  const [base, setBase] = useState<{ layout: Layout; display: DisplayGraph; pinnedKey: string } | null>(null);
+  const [base, setBase] = useState<{ layout: Layout; display: DisplayGraph; pinnedKey: string; direction: LayoutDirection } | null>(null);
   const baseLayout = base?.layout ?? null;
   const [layoutFailed, setLayoutFailed] = useState(false);
   const [appearing, setAppearing] = useState<Set<string>>(() => new Set());
@@ -54,10 +55,10 @@ export function useDiagramView(state: DiagramState, pinned: Pinned, opts: Displa
 
   useEffect(() => {
     let cancelled = false;
-    layoutDiagram(layoutDisplay, JSON.parse(pinnedKey) as Pinned)
+    layoutDiagram(layoutDisplay, JSON.parse(pinnedKey) as Pinned, { direction })
       .then((l) => {
         if (cancelled) return;
-        setBase({ layout: l, display: layoutDisplay, pinnedKey });
+        setBase({ layout: l, display: layoutDisplay, pinnedKey, direction });
         setLayoutFailed(false);
       })
       .catch((err) => {
@@ -67,7 +68,7 @@ export function useDiagramView(state: DiagramState, pinned: Pinned, opts: Displa
     return () => {
       cancelled = true;
     };
-  }, [layoutDisplay, pinnedKey]);
+  }, [layoutDisplay, pinnedKey, direction]);
 
   // Edges revealed only by the selection (aux) are drawn as degraded elbows between laid-out boxes.
   const layout = useMemo<Layout | null>(() => {
@@ -103,6 +104,6 @@ export function useDiagramView(state: DiagramState, pinned: Pinned, opts: Displa
   }, [state]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  const settled = base !== null && base.display === layoutDisplay && base.pinnedKey === pinnedKey;
+  const settled = base !== null && base.display === layoutDisplay && base.pinnedKey === pinnedKey && base.direction === direction;
   return { layout, layoutFailed, settled, display, baseLayout, baseDisplay: base?.display ?? null, appearing, updated };
 }

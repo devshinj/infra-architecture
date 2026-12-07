@@ -2,11 +2,12 @@ import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-const hookState = vi.hoisted(() => ({ send: vi.fn(), busy: false, onCommand: null as null | ((c: unknown) => void), badgeFns: [] as unknown[], warnFns: [] as unknown[], lines: [] as unknown[], insets: [] as unknown[], focus: [] as unknown[], turn: null as null | { onDone(): void; onInterrupted(): void; onRelayout?(): void; onRejected?(text: string): boolean; onSessionLines?(key: string, fn: (ls: { id: string; kind: string; text: string }[]) => { id: string; kind: string; text: string }[]): void }, pushLine: vi.fn(), pinned: [] as unknown[], fitRequest: [] as unknown[], fitAll: [] as unknown[], placed: null as null | ((locate: (id: string) => { x: number; y: number } | null) => void), flow: [] as unknown[], selected: [] as unknown[], turnMarks: [] as unknown[], frames: [] as unknown[], samplesReq: [] as (number | undefined)[], refresh: vi.fn(), rfNodes: false, trunk: [] as unknown[], optionsChange: null as null | ((o: unknown) => void), optionsSeen: null as unknown, pinnedChange: null as null | ((p: unknown) => void), trunkChange: null as null | ((t: { segKey: string; edgeIds: string[]; at: { x: number; y: number } } | null) => void) }));
+const hookState = vi.hoisted(() => ({ send: vi.fn(), busy: false, onCommand: null as null | ((c: unknown) => void), badgeFns: [] as unknown[], warnFns: [] as unknown[], lines: [] as unknown[], insets: [] as unknown[], focus: [] as unknown[], turn: null as null | { onDone(): void; onInterrupted(): void; onRelayout?(direction?: "down" | "right" | "fit"): void; onRejected?(text: string): boolean; onSessionLines?(key: string, fn: (ls: { id: string; kind: string; text: string }[]) => { id: string; kind: string; text: string }[]): void }, pushLine: vi.fn(), pinned: [] as unknown[], fitRequest: [] as unknown[], direction: [] as unknown[], arrangeRequest: [] as unknown[], arrange: null as null | ((d: "down" | "right") => void), fitAll: [] as unknown[], placed: null as null | ((locate: (id: string) => { x: number; y: number } | null) => void), flow: [] as unknown[], selected: [] as unknown[], turnMarks: [] as unknown[], frames: [] as unknown[], samplesReq: [] as (number | undefined)[], refresh: vi.fn(), rfNodes: false, trunk: [] as unknown[], optionsChange: null as null | ((o: unknown) => void), optionsSeen: null as unknown, pinnedChange: null as null | ((p: unknown) => void), trunkChange: null as null | ((t: { segKey: string; edgeIds: string[]; at: { x: number; y: number } } | null) => void) }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: hookState.refresh }) }));
 vi.mock("@/app/(app)/actions", () => ({
   clearPinnedAction: vi.fn(async () => undefined), getVersionAction: vi.fn(), importSampleAction: vi.fn(),
+  setLayoutDirectionAction: vi.fn(async () => ({ ok: true })),
   listVersionsAction: vi.fn(async () => []), restoreVersionAction: vi.fn(), savePinnedAction: vi.fn(async () => ({ ok: true })),
   saveFieldsAction: vi.fn(async () => ({ ok: true, number: 2 })),
   setWarningIgnoredAction: vi.fn(async () => ({ ok: true, number: 2 })),
@@ -17,7 +18,7 @@ vi.mock("@/app/(app)/actions", () => ({
   renameFlowAction: vi.fn(async () => ({ ok: true })), deleteFlowAction: vi.fn(async () => ({ ok: true })), confirmFlowAction: vi.fn(async () => ({ ok: true })), removeFlowStepAction: vi.fn(async () => ({ ok: true })),
 }));
 vi.mock("@/canvas/Canvas", () => ({
-  Canvas: ({ flow, options, state, pinned, fitRequest, fitAllSignal, onAutoArrange, fitKey, cameraInsets, focusRequest, onMention, onAskNode, onBadgeClick, onWarnBadgeClick, onSelect, onImportSample, samplesOpenRequest, onPlaced, turnMarks, frameRequest, trunk, onTrunkChange, onOptionsChange, onPinnedChange }: { onOptionsChange?: (o: never) => void; onPinnedChange?: (p: never) => void; trunk?: unknown; onTrunkChange?: (t: { segKey: string; edgeIds: string[]; at: { x: number; y: number } } | null) => void; frameRequest?: { ids: string[]; token: number }; turnMarks?: { added: Set<string>; changed: Set<string> }; flow?: unknown; options: { selectedId: string | null }; onAskNode?: (id: string) => void;  onPlaced?: (l: (id: string) => { x: number; y: number } | null) => void; onImportSample?: (id: string) => void; samplesOpenRequest?: number; state: { nodes: object }; pinned: unknown; fitRequest?: unknown; fitAllSignal?: unknown; onAutoArrange(): void; fitKey?: string; cameraInsets?: unknown; focusRequest?: unknown; onMention?: (id: string) => void; onBadgeClick?: (id: string) => void; onWarnBadgeClick?: (id: string) => void; onSelect: (id: string | null) => void }) => {
+  Canvas: ({ flow, options, state, pinned, fitRequest, fitAllSignal, direction, onArrange, arrangeRequest, fitKey, cameraInsets, focusRequest, onMention, onAskNode, onBadgeClick, onWarnBadgeClick, onSelect, onImportSample, samplesOpenRequest, onPlaced, turnMarks, frameRequest, trunk, onTrunkChange, onOptionsChange, onPinnedChange }: { onOptionsChange?: (o: never) => void; onPinnedChange?: (p: never) => void; trunk?: unknown; onTrunkChange?: (t: { segKey: string; edgeIds: string[]; at: { x: number; y: number } } | null) => void; frameRequest?: { ids: string[]; token: number }; turnMarks?: { added: Set<string>; changed: Set<string> }; flow?: unknown; options: { selectedId: string | null }; onAskNode?: (id: string) => void;  onPlaced?: (l: (id: string) => { x: number; y: number } | null) => void; onImportSample?: (id: string) => void; samplesOpenRequest?: number; state: { nodes: object }; pinned: unknown; fitRequest?: unknown; fitAllSignal?: unknown; direction: "down" | "right"; onArrange(d: "down" | "right"): void; arrangeRequest?: { choice: string; token: number }; fitKey?: string; cameraInsets?: unknown; focusRequest?: unknown; onMention?: (id: string) => void; onBadgeClick?: (id: string) => void; onWarnBadgeClick?: (id: string) => void; onSelect: (id: string | null) => void }) => {
     hookState.samplesReq.push(samplesOpenRequest);
     hookState.flow.push(flow ?? null);
     hookState.trunk.push(trunk ?? null);
@@ -32,6 +33,9 @@ vi.mock("@/canvas/Canvas", () => ({
     hookState.placed = onPlaced ?? null;
     hookState.pinned.push(pinned);
     hookState.fitRequest.push(fitRequest);
+    hookState.direction.push(direction);
+    hookState.arrangeRequest.push(arrangeRequest ?? null);
+    hookState.arrange = onArrange;
     hookState.fitAll.push(fitAllSignal);
     hookState.focus.push(focusRequest);
     hookState.badgeFns.push(onBadgeClick);
@@ -48,7 +52,7 @@ vi.mock("@/canvas/Canvas", () => ({
       <button onClick={() => onSelect("b")}>선택b</button>
       <button onClick={() => onSelect("a")}>선택a</button>
       <button onClick={() => onSelect("e1")}>선택e1</button>
-      <button onClick={onAutoArrange}>자동정렬</button>
+      <button onClick={() => onArrange(direction)}>자동정렬</button>
       {onImportSample && <button onClick={() => onImportSample("s")}>샘플 불러오기</button>}
       <button onClick={() => onSelect(null)}>선택해제</button>
     </div>
@@ -58,7 +62,7 @@ vi.mock("@/canvas/Canvas", () => ({
 // 학습 차례 뒤 저장된 줄로 대화를 바꾸는 고리(useChatTurn.replaceLines).
 const chatExtra = vi.hoisted(() => ({ replaceLines: vi.fn() }));
 vi.mock("@/ui/chat/useChatTurn", () => ({
-  useChatTurn: (a: { onCommand: (c: unknown) => void; onDone(): void; onInterrupted(): void; onRelayout?(): void }) => {
+  useChatTurn: (a: { onCommand: (c: unknown) => void; onDone(): void; onInterrupted(): void; onRelayout?(direction?: "down" | "right" | "fit"): void }) => {
     hookState.onCommand = a.onCommand;
     hookState.turn = a;
     return { lines: hookState.lines, busy: hookState.busy, send: hookState.send, stop: vi.fn(), pushLine: hookState.pushLine, replaceLines: chatExtra.replaceLines };
@@ -67,7 +71,7 @@ vi.mock("@/ui/chat/useChatTurn", () => ({
 
 import { readFileSync } from "node:fs";
 
-import { clearPinnedAction, confirmAssumptionAction, getVersionAction, importSampleAction, listVersionsAction, removeFlowStepAction, removeNoLinkAction, restoreVersionAction, saveFieldsAction, setWarningIgnoredAction, setZoneTypeAction } from "@/app/(app)/actions";
+import { clearPinnedAction, confirmAssumptionAction, getVersionAction, importSampleAction, listVersionsAction, removeFlowStepAction, removeNoLinkAction, restoreVersionAction, saveFieldsAction, setLayoutDirectionAction, setWarningIgnoredAction, setZoneTypeAction } from "@/app/(app)/actions";
 import { emptyState } from "@/domain/types";
 import { DiagramWorkspace } from "@/ui/DiagramWorkspace";
 import { NARROW_QUERY, ShellProvider } from "@/ui/Shell";
@@ -112,24 +116,75 @@ test("newer server state is not adopted while busy, then adopted after", () => {
   expect(screen.getByTestId("n")).toHaveTextContent("a,x");
 });
 
-test("relayout event clears pins and re-lays out", () => {
-  hookState.busy = false;
-  vi.mocked(clearPinnedAction).mockClear();
-  hookState.pinned.length = 0;
-  hookState.fitRequest.length = 0;
-  render(<DiagramWorkspace diagramId="d" name="n" latest={mk(1, ["a"]) as never} initialPinned={{ a: { x: 5, y: 5 } }} samples={[]} />);
-  expect(hookState.pinned.at(-1)).toEqual({ a: { x: 5, y: 5 } });
-  const before = hookState.fitRequest.at(-1) as number;
-  act(() => hookState.turn!.onRelayout!());
-  expect(hookState.pinned.at(-1)).toEqual({});
-  expect(clearPinnedAction).toHaveBeenCalledWith("d");
-  // 화면 맞춤 요청이 새로 간다.
-  const after = hookState.fitRequest.at(-1) as number;
-  expect(after).not.toBe(before);
-  // 버튼도 같은 동작을 한다.
-  fireEvent.click(screen.getByRole("button", { name: "자동정렬" }));
-  expect(clearPinnedAction).toHaveBeenCalledTimes(2);
-  expect(hookState.fitRequest.at(-1)).not.toBe(after);
+describe("배치 방향과 자동 정렬", () => {
+  const arrangeUi = (pinned = {}) => (
+    <DiagramWorkspace diagramId="d" name="n" latest={mk(1, ["a"]) as never} initialPinned={pinned} samples={[]} initialDirection="down" />
+  );
+  beforeEach(() => {
+    hookState.busy = false;
+    vi.mocked(clearPinnedAction).mockClear();
+    vi.mocked(setLayoutDirectionAction).mockReset().mockResolvedValue({ ok: true });
+    hookState.pinned.length = 0;
+    hookState.fitRequest.length = 0;
+    hookState.direction.length = 0;
+    hookState.arrangeRequest.length = 0;
+  });
+
+  test("대화의 재정렬 요청은 방향을 실어 Canvas 의 arrangeRequest 로 간다", () => {
+    render(arrangeUi());
+    expect(hookState.direction.at(-1)).toBe("down");
+    expect(hookState.arrangeRequest.at(-1)).toBeNull();
+    act(() => hookState.turn!.onRelayout!("right"));
+    const req = hookState.arrangeRequest.at(-1) as { choice: string; token: number };
+    expect(req.choice).toBe("right");
+    // 같은 방향을 다시 요청해도 토큰이 바뀌어 다시 정렬한다.
+    act(() => hookState.turn!.onRelayout!("right"));
+    expect((hookState.arrangeRequest.at(-1) as { token: number }).token).not.toBe(req.token);
+    // 화면에 맞게도 그대로 넘긴다(고르는 것은 Canvas).
+    act(() => hookState.turn!.onRelayout!("fit"));
+    expect((hookState.arrangeRequest.at(-1) as { choice: string }).choice).toBe("fit");
+  });
+
+  test("Canvas 가 방향을 정하면 고정 위치를 비우고 방향을 바꿔 저장한다", async () => {
+    render(arrangeUi({ a: { x: 5, y: 5 } }));
+    expect(hookState.pinned.at(-1)).toEqual({ a: { x: 5, y: 5 } });
+    const before = hookState.fitRequest.at(-1) as number;
+    await act(async () => hookState.arrange!("right"));
+    expect(hookState.pinned.at(-1)).toEqual({});
+    expect(clearPinnedAction).toHaveBeenCalledWith("d");
+    expect(setLayoutDirectionAction).toHaveBeenCalledWith("d", "right");
+    expect(hookState.direction.at(-1)).toBe("right");
+    // 화면 맞춤 요청이 새로 간다.
+    expect(hookState.fitRequest.at(-1)).not.toBe(before);
+    // 같은 방향으로 다시 정렬하면 고정 위치만 비우고 방향은 다시 저장하지 않는다.
+    await act(async () => hookState.arrange!("right"));
+    expect(clearPinnedAction).toHaveBeenCalledTimes(2);
+    expect(setLayoutDirectionAction).toHaveBeenCalledTimes(1);
+  });
+
+  test("값 없는 옛 재정렬 이벤트는 저장된 방향으로 요청한다", async () => {
+    render(arrangeUi());
+    await act(async () => hookState.arrange!("right"));
+    act(() => hookState.turn!.onRelayout!());
+    expect((hookState.arrangeRequest.at(-1) as { choice: string }).choice).toBe("right");
+  });
+
+  test("방향 저장에 실패하면 오류를 보이고 화면은 고른 방향 그대로 둔다", async () => {
+    vi.mocked(setLayoutDirectionAction).mockResolvedValue({ ok: false, error: "x" });
+    render(arrangeUi());
+    await act(async () => hookState.arrange!("right"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("x");
+    expect(hookState.direction.at(-1)).toBe("right");
+  });
+
+  test("도구 모음의 자동 정렬도 같은 길로 고정 위치를 비운다", () => {
+    render(arrangeUi({ a: { x: 5, y: 5 } }));
+    fireEvent.click(screen.getByRole("button", { name: "자동정렬" }));
+    expect(hookState.pinned.at(-1)).toEqual({});
+    expect(clearPinnedAction).toHaveBeenCalledWith("d");
+    // 방향이 그대로면 저장하지 않는다.
+    expect(setLayoutDirectionAction).not.toHaveBeenCalled();
+  });
 });
 
 test("canvas mention opens the 대화 tab and inserts a chip for the node", () => {
