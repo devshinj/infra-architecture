@@ -541,6 +541,13 @@ describe("runChatTurn", () => {
     expect(await logsOf(ids.userId)).toMatchObject([{ route: "layout", layoutRequest: "unsupported" }]);
   });
 
+  test("재정렬 답 문구 네 가지는 글자 그대로 고정한다", () => {
+    expect(layoutReply("down")).toBe("위에서 아래로 다시 정렬했어요.");
+    expect(layoutReply("right")).toBe("왼쪽에서 오른쪽으로 다시 정렬했어요.");
+    expect(layoutReply("fit")).toBe("화면에 맞는 방향으로 다시 정렬했어요.");
+    expect(layoutReply("unsupported")).toBe("종류끼리 모으는 정렬은 아직 못 해요. '가로로 정렬'이나 '세로로 정렬'처럼 방향은 바꿀 수 있어요.");
+  });
+
   test("assumption-change message is a structure change without asking Clef", async () => {
     const ids = await makeOwnedDiagram();
     const qwen = fakeQwen(JSON.stringify({ op: "say", text: "맞춰 볼게요" }));

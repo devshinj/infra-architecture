@@ -42,7 +42,9 @@ test.each(Object.keys(baseline))("%s: 위→아래 배치 지문이 그대로다
 
 afterAll(() => {
   if (!UPDATE) return;
-  // 기준 구성도 순서대로 적는다.
-  const ordered = Object.fromEntries(Object.keys(baseline).filter((k) => written[k]).map((k) => [k, written[k]]));
+  // 돌린 것만 덮어쓰고 안 돌린 구성도(-t 로 골라 돌린 경우)의 지문은 기존 파일에서 그대로 둔다. 기준 구성도 순서대로 적는다.
+  const existing = JSON.parse(readFileSync(GOLDEN, "utf8")) as Record<string, { default: string; expanded: string }>;
+  const merged = { ...existing, ...written };
+  const ordered = Object.fromEntries(Object.keys(baseline).filter((k) => merged[k]).map((k) => [k, merged[k]]));
   writeFileSync(GOLDEN, `${JSON.stringify(ordered, null, 2)}\n`);
 });
