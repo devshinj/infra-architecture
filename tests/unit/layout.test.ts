@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 
 import { buildDisplayGraph, defaultDisplayOptions } from "@/canvas/display";
 import { elbowRoute } from "@/canvas/elbow";
-import { COLLAPSED_MAX_WIDTH, CONTENT_WIDTH, GROUP_PAD, collapsedGroupWidth, SUB_PX, azChipWidth, layoutDiagram, type Layout, type Rect } from "@/canvas/layout";
+import { COLLAPSED_MAX_WIDTH, CONTENT_WIDTH, GROUP_PAD, collapsedGroupWidth, SUB_PX, azChipWidth, layoutDiagram, RIGHT_GAP_MAX, type Layout, type Rect } from "@/canvas/layout";
 import { measureLayout } from "@/canvas/layoutMetrics";
 import { labelViolates } from "@/canvas/restingLabels";
 import { findOverlaps, PAIR_BADGE_OFFSET } from "@/canvas/overlap";
@@ -641,6 +641,34 @@ test.each(["s1", "s2", "s3", "s4", "s5"])("왼쪽→오른쪽: 어느 선도 펼
   const l = await layoutDiagram(g, {}, { direction: "right" });
   const ends = Object.fromEntries(g.edges.map((e) => [e.id, [e.from, e.to] as [string, string]]));
   expect(measureLayout(l, ends, 16, groupLabelsOf(st)).zoneHeadCrossings).toBe(0);
+});
+
+// 막힌 이름 틈 벌리기의 위쪽 한계(RIGHT_GAP_MAX): 한계보다 더 늘려야 들어가는 이름은 틈을 벌리지 않고 막힌 채 둔다.
+// 한계 안에서 들어가는 이름은 벌리되, 늘어난 폭이 한계를 넘지 않는다.
+test("왼쪽→오른쪽: 한계보다 긴 이름은 층 사이 틈을 벌리지 않고, 한계 안의 이름은 한계 안에서만 벌린다", async () => {
+  const pair = (label?: string): DiagramState => {
+    const { state, errors } = applyCommands(emptyState(), [
+      { op: "add_node", id: "a", kind: "web_server", label: "A", parent: null },
+      { op: "add_node", id: "b", kind: "app_server", label: "B", parent: null },
+      { op: "add_edge", id: "e", from: "a", to: "b", edge_kind: "request", ...(label ? { label } : {}) },
+    ]);
+    expect(errors).toEqual([]);
+    return state;
+  };
+  const gapOf = (l: Layout): number => l.nodes.b.x - (l.nodes.a.x + l.nodes.a.width);
+  const plain = gapOf(await layRight(pair()));
+
+  const long = "가".repeat(90); // 이름 상자 폭이 한계(480px)를 훨씬 넘는다
+  expect(textWidth(long, 11)).toBeGreaterThan(plain + RIGHT_GAP_MAX);
+  const blocked = await layRight(pair(long));
+  expect(blocked.labelBlocked).toEqual(["e"]);
+  expect(gapOf(blocked)).toBe(plain);
+
+  const mid = "나".repeat(25); // 층 간격보다 길고 한계 안에서 들어가는 이름
+  const fitted = await layRight(pair(mid));
+  expect(fitted.labelBlocked).toEqual([]);
+  expect(gapOf(fitted)).toBeGreaterThan(plain);
+  expect(gapOf(fitted)).toBeLessThanOrEqual(plain + RIGHT_GAP_MAX);
 });
 
 test("방향을 주지 않으면 위→아래와 같다", async () => {

@@ -66,10 +66,10 @@ const LABEL_ROOM = NODE_RING + ROW_GAP + LABEL_LINE / 2;
 // 2026-12-04 측정(52·96·112·128·160·192·224·256): 112 는 층 사이 가로 토막에 이름 하나가 놓이는 겹침(s1·state-100 기본 등)이 모두
 // 풀리는 가장 작은 값이다. 더 키워도 남은 겹침(반대 방향 두 선이 한 토막을 함께 쓰는 쌍, 긴 이름, 외부 연결)은 풀리지 않고 가로로만 길어진다.
 const RIGHT_LAYER_GAP = 112;
-// 왼쪽→오른쪽에서 막힌 이름 하나를 위해 한 번에 벌리는 폭의 위쪽 한계: 노드 최대 폭 두 개(480px). 반대 방향 쌍에 노드만큼 긴 이름이
-// 둘 붙어도 들어가는 폭이다(측정에서 가장 큰 것은 state-portal 의 280px). 이보다 큰 틈은 구성도를 가로로 지나치게 늘려, 그런 이름은
-// 막힌 채 둔다(labelBlocked).
-const RIGHT_GAP_MAX = 2 * NODE.maxWidth;
+// 왼쪽→오른쪽에서 막힌 이름 하나 때문에 층 사이 토막을 늘릴 수 있는 폭의 위쪽 한계: 노드 최대 폭 두 개(480px). 반대 방향 쌍에 노드만큼
+// 긴 이름이 둘 붙어도 들어가는 폭이다(측정에서 가장 큰 것은 state-portal 의 280px). 모자란 폭이 이보다 크면 그 이름 때문에는 틈을 아예
+// 벌리지 않고 막힌 채 둔다(labelBlocked, rightGapSpan 이 null). 그래서 여러 번 나눠 벌려 한계를 넘기는 일도 없다.
+export const RIGHT_GAP_MAX = 2 * NODE.maxWidth;
 const GAP_ROUNDS = 4; // 붐비는 외부 연결 줄·막힌 이름을 위해 틈을 벌리는 횟수(한 번에 LINE_GAP)
 const END_GAP_TRIM = 8; // 이보다 짧게 나란한 것은 붐빈다고 보지 않는다(선 끝 모임, layoutMetrics 의 END_TRIM 과 같다)
 const ROW_GAP_TIGHT = 5; // LINE_GAP 줄이 다음 층까지 밀려날 때 외부 연결의 가로 토막이 다른 가로 토막과 띄우는 간격(예전 값, 6px 부터 붙는다)
@@ -1071,7 +1071,7 @@ export async function layoutDiagram(
       // 위→아래는 한 번에 LINE_GAP(이름 한 줄 높이쯤), 왼쪽→오른쪽은 이름 폭이 모자란 만큼(rightGapSpan) 한 번에 벌린다.
       const blockedLabels = cur.labels.filter((p) => cur.labelBlocked.includes(p.edgeIds[0]));
       const spans: (Span & { dy: number })[] = right
-        ? mergeGapSpans(blockedLabels.map((p) => rightGapSpan(cur, p)))
+        ? mergeGapSpans(blockedLabels.flatMap((p) => rightGapSpan(cur, p) ?? []))
         : mergeSpans(blockedLabels.map((p) => p.y).map((y) => ({ lo: y, hi: y + layerGap }))).map((sp) => ({ ...sp, dy: LINE_GAP }));
       const opened = spans.sort((a, b) => b.lo - a.lo).filter((sp) => openGap(next, sp, sp.dy, (id) => !!g.nodes[id])).length;
       if (opened === 0) break;
@@ -1091,8 +1091,9 @@ export async function layoutDiagram(
    * 가운데부터 보므로, 같은 토막에 먼저 놓인 이름(반대 방향 쌍 등)이 있으면 그 이름들이 가운데를 차지하고 p 는 한쪽 남은 자리에
    * 들어가야 한다: 필요한 길이 = 다른 이름 폭 합 + 2 × (p 폭 + ROW_GAP + 노드 고리 쪽 여유). 다른 이름이 없으면 p 폭 + 양쪽 여유.
    * 가로 토막 위가 아니거나(외부 연결의 세로 토막 등) 모자라지 않으면 예전처럼 이름 자리부터 한 층 간격 안을 LINE_GAP 만큼.
+   * 모자란 길이가 RIGHT_GAP_MAX 보다 크면 null: 그 이름 때문에는 벌리지 않는다.
    */
-  function rightGapSpan(l: Layout, p: PlacedRestingLabel): Span & { dy: number } {
+  function rightGapSpan(l: Layout, p: PlacedRestingLabel): (Span & { dy: number }) | null {
     const fallback = { lo: p.x, hi: p.x + layerGap, dy: LINE_GAP };
     const pts = l.edges.find((e) => e.id === p.edgeIds[0])?.points ?? [];
     const run = pts
@@ -1111,7 +1112,9 @@ export async function layoutDiagram(
     const need = others.length === 0 ? widthOf(p) + 2 * end : others.reduce((t, q) => t + widthOf(q), 0) + 2 * (widthOf(p) + ROW_GAP + end);
     const missing = Math.ceil(need - (x2 - x1));
     // 토막 양 끝(노드 변)은 빼고 벌린다: openGap 은 노드를 가로지르지 않는 첫 자리를 고르므로 토막 안에서만 고르게 한다.
-    return missing <= 0 ? fallback : { lo: x1 + 1, hi: x2 - 1, dy: Math.min(RIGHT_GAP_MAX, Math.max(LINE_GAP, missing)) };
+    if (missing <= 0) return fallback;
+    if (missing > RIGHT_GAP_MAX) return null;
+    return { lo: x1 + 1, hi: x2 - 1, dy: Math.max(LINE_GAP, missing) };
   }
 
   /** 끝점이 아닌 노드(또는 접힌·빈 영역) 상자를 지나는 (선, 상자) 수. */
