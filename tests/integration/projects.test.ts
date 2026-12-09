@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { TransactionRollbackError, sql } from "drizzle-orm";
+import { TransactionRollbackError, eq, sql } from "drizzle-orm";
 import postgres from "postgres";
 import { describe, expect, test } from "vitest";
 
@@ -20,11 +20,13 @@ import {
   duplicateDiagram,
   firstDiagramId,
   getDiagram,
+  getOwnedDiagram,
   lastActiveDiagram,
   listProjects,
   renameDiagram,
   renameProject,
   savePinnedPositions,
+  setLayoutDirection,
 } from "@/server/projects";
 import { listFlows } from "@/server/flows";
 import { SAMPLES, importSample } from "@/server/samples";
@@ -118,6 +120,49 @@ describe("projects", () => {
       await expect(savePinnedPositions(a, d.id, b as never)).rejects.toThrow("위치 정보가 올바르지 않습니다");
     }
     expect((await getDiagram(a, d.id)).pinnedPositions).toEqual(good);
+  });
+
+  test("새 구성도의 배치 방향은 위→아래이고 바꾸면 저장된다", async () => {
+    const a = await user("a"); const p = await createProject(a, "x"); const d = await createDiagram(a, p.id, "y");
+    expect((await getOwnedDiagram(a, d.id)).layoutDirection).toBe("down");
+    await setLayoutDirection(a, d.id, "right");
+    expect((await getOwnedDiagram(a, d.id)).layoutDirection).toBe("right");
+    await setLayoutDirection(a, d.id, "down");
+    expect((await getOwnedDiagram(a, d.id)).layoutDirection).toBe("down");
+  });
+
+  test("남의 구성도 배치 방향은 못 바꾸고 값이 그대로다", async () => {
+    const a = await user("a"), b = await user("b");
+    const p = await createProject(a, "x"); const d = await createDiagram(a, p.id, "y");
+    await expect(setLayoutDirection(b, d.id, "right")).rejects.toBeInstanceOf(NotFoundError);
+    expect((await getOwnedDiagram(a, d.id)).layoutDirection).toBe("down");
+  });
+
+  test("올바르지 않은 배치 방향은 거절하고 값이 그대로다", async () => {
+    const a = await user("a"); const p = await createProject(a, "x"); const d = await createDiagram(a, p.id, "y");
+    await setLayoutDirection(a, d.id, "right");
+    for (const bad of ["up", "", null, undefined, {}, 1]) {
+      await expect(setLayoutDirection(a, d.id, bad)).rejects.toBeInstanceOf(ValidationError);
+      await expect(setLayoutDirection(a, d.id, bad)).rejects.toThrow("배치 방향이 올바르지 않습니다");
+    }
+    expect((await getOwnedDiagram(a, d.id)).layoutDirection).toBe("right");
+  });
+
+  test("배치 방향을 바꾸면 updatedAt 이 갱신된다", async () => {
+    const a = await user("a"); const p = await createProject(a, "x"); const d = await createDiagram(a, p.id, "y");
+    const read = async () => (await db.select({ u: diagrams.updatedAt }).from(diagrams).where(eq(diagrams.id, d.id)))[0].u.getTime();
+    const before = await read();
+    await new Promise((r) => setTimeout(r, 20));
+    await setLayoutDirection(a, d.id, "right");
+    expect(await read()).toBeGreaterThan(before);
+  });
+
+  test("배치 방향이 right 인 구성도를 복제하면 사본도 right 다", async () => {
+    const a = await user("a"); const p = await createProject(a, "x"); const d = await createDiagram(a, p.id, "y");
+    await setLayoutDirection(a, d.id, "right");
+    const copy = await duplicateDiagram(a, d.id);
+    expect((await getOwnedDiagram(a, copy.id)).layoutDirection).toBe("right");
+    expect((await getOwnedDiagram(a, d.id)).layoutDirection).toBe("right");
   });
 
   test("names are trimmed and length-checked", async () => {

@@ -48,7 +48,7 @@ test("the flow wrapper carries the current zoom as --zoom", async () => {
   const options: CanvasOptions = { ...defaultDisplayOptions(state), hoverLabels: true, showMissingBadges: false };
   const props: CanvasProps = {
     state, pinned: {}, editMode: false, options, motion: false,
-    onOptionsChange: vi.fn(), onSelect: vi.fn(), onPinnedChange: vi.fn(), onAutoArrange: vi.fn(), onEditModeChange: vi.fn(), onMotionChange: vi.fn(),
+    onOptionsChange: vi.fn(), onSelect: vi.fn(), onPinnedChange: vi.fn(), direction: "down", onArrange: vi.fn(), onEditModeChange: vi.fn(), onMotionChange: vi.fn(),
   };
   const { container } = render(<div style={{ width: 800, height: 600 }}><Canvas {...props} /></div>);
   // React Flow 뷰포트의 scale 과 같은 값.

@@ -1,6 +1,7 @@
 /** 대화 이벤트·메시지 메타. 클라이언트도 쓰므로 서버 모듈을 import 하지 않는다. */
 import type { ClarifyQuestion } from "@/domain/clarify";
 import type { Command } from "@/domain/commands";
+import type { ArrangeChoice } from "@/domain/layoutRequest";
 import type { GuideEnv, GuideNote } from "@/domain/guides/types";
 import type { GuideView } from "@/domain/guides/view";
 import type { Warning } from "@/domain/types";
@@ -94,7 +95,8 @@ export type ChatEvent =
   | { t: "answer"; delta: string } // 질문 답변 글(ANSWER_PROMPT)
   | { t: "warnings"; items: Warning[] } // 새 경고만, done 앞
   | { t: "open_history" }
-  | { t: "relayout" } // 고정 위치를 풀고 다시 배치(구성도 재정렬 요청)
+  // 고정 위치를 풀고 다시 배치(구성도 재정렬 요청). direction 이 없으면(옛 서버) 받는 쪽이 저장된 방향으로 한다.
+  | { t: "relayout"; direction?: ArrangeChoice }
   // 그리기 전에 되묻기: 구성은 바꾸지 않고 선택지를 보낸다. 답은 다음 차례의 choices 로 온다.
   | { t: "clarify"; questions: ClarifyQuestion[] }
   | { t: "handoff"; text: string } // 노드 질문의 구성 변경 요청(사용자 글 그대로)

@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 
 import { buildDisplayGraph, defaultDisplayOptions } from "@/canvas/display";
 import { elbowRoute } from "@/canvas/elbow";
-import { COLLAPSED_MAX_WIDTH, CONTENT_WIDTH, GROUP_PAD, collapsedGroupWidth, SUB_PX, azChipWidth, layoutDiagram, type Layout, type Rect } from "@/canvas/layout";
+import { COLLAPSED_MAX_WIDTH, CONTENT_WIDTH, GROUP_PAD, collapsedGroupWidth, SUB_PX, azChipWidth, layoutDiagram, RIGHT_GAP_MAX, type Layout, type Rect } from "@/canvas/layout";
 import { measureLayout } from "@/canvas/layoutMetrics";
 import { labelViolates } from "@/canvas/restingLabels";
 import { findOverlaps, PAIR_BADGE_OFFSET } from "@/canvas/overlap";
@@ -559,4 +559,120 @@ test("with pinned nodes, distinct parallel lines are still pushed 16px apart on 
   expect(m.crossings).toBeLessThanOrEqual(2);
   // 처음과 끝 토막은 노드 가장자리에 그대로 붙는다.
   for (const e of l.edges) expect(e.points.length).toBeGreaterThanOrEqual(4);
+});
+
+// 왼쪽→오른쪽 배치(direction: "right"). 위→아래를 전제한 위 시험들은 그대로 두고, 같은 뜻을 왼쪽→오른쪽으로 잰다.
+const layRight = (st: DiagramState): Promise<Layout> => layoutDiagram(buildDisplayGraph(st, defaultDisplayOptions(st)), {}, { direction: "right" });
+
+test("왼쪽→오른쪽: 영역 없는 사슬 a→b→c 는 왼쪽에서 오른쪽으로 흐른다", async () => {
+  const { state, errors } = applyCommands(emptyState(), [
+    { op: "add_node", id: "a", kind: "web_server", label: "A", parent: null },
+    { op: "add_node", id: "b", kind: "app_server", label: "B", parent: null },
+    { op: "add_node", id: "c", kind: "db_rdb", label: "C", parent: null },
+    { op: "add_edge", from: "a", to: "b", edge_kind: "request" },
+    { op: "add_edge", from: "b", to: "c", edge_kind: "request" },
+  ]);
+  expect(errors).toEqual([]);
+  const l = await layRight(state);
+  const { a, b, c } = l.nodes;
+  expect(a.x + a.width).toBeLessThanOrEqual(b.x);
+  expect(b.x + b.width).toBeLessThanOrEqual(c.x);
+});
+
+test.each(["s1", "s2", "s3", "s4", "s5"])("왼쪽→오른쪽: 영역 안 노드는 영역 이름 머리(위쪽) 아래에 있다 (%s)", async (id) => {
+  const l = await layRight(fx(id));
+  const bad = Object.values(l.nodes)
+    .filter((n) => n.parent !== null && l.groups[n.parent])
+    .filter((n) => n.y < l.groups[n.parent!].y + GROUP_PAD.top)
+    .map((n) => `${n.id}@${n.y}<${l.groups[n.parent!].y}+${GROUP_PAD.top}`);
+  expect(bad).toEqual([]);
+});
+
+test("왼쪽→오른쪽: 외부 서비스 영역은 본 구성 아래 한 줄에 있다 (s1)", async () => {
+  const st = fx("s1");
+  const l = await layRight(st);
+  const ext = Object.values(st.groups)
+    .filter((g) => g.groupKind === "external_service" && g.parent === null)
+    .map((g) => l.groups[g.id]);
+  expect(ext.length).toBeGreaterThan(0);
+  const mainBottom = Math.max(
+    ...Object.values(st.nodes)
+      .filter((n) => !isInExternal(st, n.id))
+      .map((n) => l.nodes[n.id].y + l.nodes[n.id].height),
+  );
+  expect(ext.every((g) => g.y >= mainBottom)).toBe(true);
+});
+
+test("왼쪽→오른쪽: 고정 노드는 제자리에 있고, 그 노드에 닿는 선은 끝점이 노드 상자 테두리 위에 있다", async () => {
+  const { state, errors } = applyCommands(emptyState(), [
+    { op: "add_group", id: "pub", group_kind: "subnet_public", label: "공개 구역", parent: null },
+    { op: "add_group", id: "priv", group_kind: "subnet_private", label: "내부 구역", parent: null },
+    { op: "add_group", id: "ext", group_kind: "external_service", label: "외부", parent: null },
+    { op: "add_node", id: "lb", kind: "load_balancer", label: "LB", parent: "pub" },
+    { op: "add_node", id: "web", kind: "web_server", label: "웹 서버", parent: "pub" },
+    { op: "add_node", id: "app", kind: "app_server", label: "APP", parent: "priv" },
+    { op: "add_node", id: "db", kind: "db_rdb", label: "DB", parent: "priv" },
+    { op: "add_node", id: "pay", kind: "external_api", label: "결제 API", parent: "ext" },
+    { op: "add_edge", id: "e1", from: "lb", to: "web", edge_kind: "request", label: "HTTPS 443" },
+    { op: "add_edge", id: "e2", from: "web", to: "app", edge_kind: "request" },
+    { op: "add_edge", id: "e3", from: "app", to: "db", edge_kind: "request", label: "JDBC 3306" },
+    { op: "add_edge", id: "e4", from: "app", to: "pay", edge_kind: "request", label: "결제 요청" },
+  ]);
+  expect(errors).toEqual([]);
+  const g = buildDisplayGraph(state, defaultDisplayOptions(state));
+  const pin = { app: { x: 640, y: 420 } };
+  const l = await layoutDiagram(g, pin, { direction: "right" });
+  expect({ x: l.nodes.app.x, y: l.nodes.app.y }).toEqual(pin.app);
+  const touching = g.edges.filter((e) => e.from === "app" || e.to === "app");
+  expect(touching.map((e) => e.id).sort()).toEqual(["e2", "e3", "e4"]);
+  for (const de of touching) {
+    const pts = l.edges.find((x) => x.id === de.id)!.points;
+    expect(pts.length).toBeGreaterThanOrEqual(2);
+    expect(onBorder(pts[0], rectOf(l, de.from)), `${de.id} start ${JSON.stringify(pts[0])}`).toBe(true);
+    expect(onBorder(pts[pts.length - 1], rectOf(l, de.to)), `${de.id} end ${JSON.stringify(pts[pts.length - 1])}`).toBe(true);
+  }
+});
+
+// 위→아래에서는 영역에 들어가는 선이 위쪽 이름 머리를 세로로 지나지만, 왼쪽→오른쪽에서는 본 흐름이 영역 왼쪽으로 들어가고
+// 외부 열 길찾기도 기준 틀의 왼쪽 띠(화면 위쪽 머리)를 피하므로 펼친 영역 이름 알약을 지나는 선이 없다.
+test.each(["s1", "s2", "s3", "s4", "s5"])("왼쪽→오른쪽: 어느 선도 펼친 영역 이름 알약을 지나지 않는다 (%s)", async (id) => {
+  const st = fx(id);
+  const g = buildDisplayGraph(st, defaultDisplayOptions(st));
+  const l = await layoutDiagram(g, {}, { direction: "right" });
+  const ends = Object.fromEntries(g.edges.map((e) => [e.id, [e.from, e.to] as [string, string]]));
+  expect(measureLayout(l, ends, 16, groupLabelsOf(st)).zoneHeadCrossings).toBe(0);
+});
+
+// 막힌 이름 틈 벌리기의 위쪽 한계(RIGHT_GAP_MAX): 한계보다 더 늘려야 들어가는 이름은 틈을 벌리지 않고 막힌 채 둔다.
+// 한계 안에서 들어가는 이름은 벌리되, 늘어난 폭이 한계를 넘지 않는다.
+test("왼쪽→오른쪽: 한계보다 긴 이름은 층 사이 틈을 벌리지 않고, 한계 안의 이름은 한계 안에서만 벌린다", async () => {
+  const pair = (label?: string): DiagramState => {
+    const { state, errors } = applyCommands(emptyState(), [
+      { op: "add_node", id: "a", kind: "web_server", label: "A", parent: null },
+      { op: "add_node", id: "b", kind: "app_server", label: "B", parent: null },
+      { op: "add_edge", id: "e", from: "a", to: "b", edge_kind: "request", ...(label ? { label } : {}) },
+    ]);
+    expect(errors).toEqual([]);
+    return state;
+  };
+  const gapOf = (l: Layout): number => l.nodes.b.x - (l.nodes.a.x + l.nodes.a.width);
+  const plain = gapOf(await layRight(pair()));
+
+  const long = "가".repeat(90); // 이름 상자 폭이 한계(480px)를 훨씬 넘는다
+  expect(textWidth(long, 11)).toBeGreaterThan(plain + RIGHT_GAP_MAX);
+  const blocked = await layRight(pair(long));
+  expect(blocked.labelBlocked).toEqual(["e"]);
+  expect(gapOf(blocked)).toBe(plain);
+
+  const mid = "나".repeat(25); // 층 간격보다 길고 한계 안에서 들어가는 이름
+  const fitted = await layRight(pair(mid));
+  expect(fitted.labelBlocked).toEqual([]);
+  expect(gapOf(fitted)).toBeGreaterThan(plain);
+  expect(gapOf(fitted)).toBeLessThanOrEqual(plain + RIGHT_GAP_MAX);
+});
+
+test("방향을 주지 않으면 위→아래와 같다", async () => {
+  const st = fx("s1");
+  const g = buildDisplayGraph(st, defaultDisplayOptions(st));
+  expect(await layoutDiagram(g, {})).toEqual(await layoutDiagram(g, {}, { direction: "down" }));
 });

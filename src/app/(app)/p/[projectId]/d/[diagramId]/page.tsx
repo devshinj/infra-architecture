@@ -50,6 +50,7 @@ export default async function DiagramPage({ params }: { params: Promise<{ projec
       projectName={d.projectName}
       latest={d.latest}
       initialPinned={d.pinnedPositions ?? {}}
+      initialDirection={d.layoutDirection}
       samples={SAMPLES}
       initialChat={initialChat}
       initialSessions={initialSessions}

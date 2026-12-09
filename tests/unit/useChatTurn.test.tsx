@@ -59,9 +59,22 @@ test("relayout event calls onRelayout; the no-change card and chip are dropped",
   const h = setup();
   await act(() => h.result.current.send("정리해줘"));
   expect(h.onRelayout).toHaveBeenCalledTimes(1);
+  // 방향이 없는 옛 이벤트는 값 없이 넘긴다(받는 쪽이 저장된 방향을 쓴다).
+  expect(h.onRelayout).toHaveBeenCalledWith(undefined);
   expect(h.onCommand).not.toHaveBeenCalled();
   // 카드는 치우고 안내 줄만 남는다("변경 사항이 없어요." 칩은 정렬 안내와 어긋나 두지 않는다).
   expect(h.result.current.lines.map((l) => l.kind)).toEqual(["user", "progress"]);
+});
+
+test("방향이 실린 relayout 이벤트는 그 방향으로 onRelayout 을 부른다", async () => {
+  vi.stubGlobal("fetch", vi.fn(async () => streamOf([nd([
+    { t: "start", messageId: "m", intent: "layout" }, { t: "say", text: "왼쪽에서 오른쪽으로 다시 정렬했어요." },
+    { t: "relayout", direction: "right" }, done({ version: null, applied: 0, skipped: 0 }),
+  ])])));
+  const h = setup();
+  await act(() => h.result.current.send("가로로 정렬해 줘"));
+  expect(h.onRelayout).toHaveBeenCalledTimes(1);
+  expect(h.onRelayout).toHaveBeenCalledWith("right");
 });
 
 test("done adds the summary line and calls onDone", async () => {

@@ -42,7 +42,7 @@ const baseProps = (state = fx("s2")): CanvasProps => {
   const options: CanvasOptions = { ...defaultDisplayOptions(state), hoverLabels: true, showMissingBadges: false };
   return {
     state, pinned: {}, editMode: false, options, motion: false,
-    onOptionsChange: vi.fn(), onSelect: vi.fn(), onPinnedChange: vi.fn(), onAutoArrange: vi.fn(),
+    onOptionsChange: vi.fn(), onSelect: vi.fn(), onPinnedChange: vi.fn(), direction: "down", onArrange: vi.fn(),
     onEditModeChange: vi.fn(), onMotionChange: vi.fn(),
   };
 };
@@ -94,20 +94,73 @@ test("samplesOpenRequest opens the sample list and focuses the first item", () =
   expect(screen.getByRole("button", { name: "샘플 불러오기" })).toHaveAttribute("aria-expanded", "true");
 });
 
-test("auto arrange button enabled outside edit mode", () => {
+test("auto arrange menu works outside and inside edit mode", () => {
   const props = baseProps(emptyState());
   const { rerender } = render(<Canvas {...props} />);
   fireEvent.click(screen.getByRole("button", { name: "자동 정렬" }));
-  expect(props.onAutoArrange).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole("menuitemradio", { name: "왼쪽→오른쪽" }));
+  expect(props.onArrange).toHaveBeenCalledTimes(1);
+  expect(props.onArrange).toHaveBeenLastCalledWith("right");
   fireEvent.click(screen.getByRole("button", { name: "보기" }));
   fireEvent.click(screen.getByRole("checkbox", { name: "보조 연결 숨기기" }));
   expect(props.onOptionsChange).toHaveBeenCalledWith(expect.objectContaining({ hideAux: false }));
   rerender(<Canvas {...props} editMode />);
   fireEvent.click(screen.getByRole("button", { name: "자동 정렬" }));
-  expect(props.onAutoArrange).toHaveBeenCalledTimes(2);
+  fireEvent.click(screen.getByRole("menuitemradio", { name: "위→아래" }));
+  expect(props.onArrange).toHaveBeenCalledTimes(2);
+  expect(props.onArrange).toHaveBeenLastCalledWith("down");
+  // 지금 방향 항목에 표시가 붙는다.
+  rerender(<Canvas {...props} direction="right" />);
+  fireEvent.click(screen.getByRole("button", { name: "자동 정렬" }));
+  expect(screen.getByRole("menuitemradio", { name: "왼쪽→오른쪽" })).toHaveAttribute("aria-checked", "true");
   // 이력 보기·비교 화면처럼 정렬할 수 없는 곳에서는 막는다.
   rerender(<Canvas {...props} autoArrangeDisabled />);
   expect(screen.getByRole("button", { name: "자동 정렬" })).toBeDisabled();
+});
+
+test("빈 구성도에서 화면에 맞게 요청이 오면 지금 방향으로 한 번 정렬하고 예외가 없다", async () => {
+  const props = baseProps(emptyState());
+  props.direction = "right";
+  const { rerender } = render(<Canvas {...props} />);
+  vi.mocked(layoutMod.layoutDiagram).mockClear();
+  rerender(<Canvas {...props} arrangeRequest={{ choice: "fit", token: 1 }} />);
+  await waitFor(() => expect(props.onArrange).toHaveBeenCalledTimes(1));
+  expect(props.onArrange).toHaveBeenCalledWith("right");
+  // 같은 토큰으로 다시 그려도 다시 정렬하지 않는다.
+  rerender(<Canvas {...props} arrangeRequest={{ choice: "fit", token: 1 }} />);
+  await new Promise((r) => setTimeout(r, 0));
+  expect(props.onArrange).toHaveBeenCalledTimes(1);
+  // 비교할 배치를 만들지 않는다.
+  expect(layoutMod.layoutDiagram).not.toHaveBeenCalled();
+});
+
+test("arrangeRequest 의 방향은 그대로 onArrange 로 가고, 처음부터 있던 토큰은 다시 하지 않는다", async () => {
+  const props = baseProps(emptyState());
+  const { rerender } = render(<Canvas {...props} arrangeRequest={{ choice: "down", token: 3 }} />);
+  await new Promise((r) => setTimeout(r, 0));
+  expect(props.onArrange).not.toHaveBeenCalled();
+  rerender(<Canvas {...props} arrangeRequest={{ choice: "right", token: 4 }} />);
+  await waitFor(() => expect(props.onArrange).toHaveBeenCalledWith("right"));
+});
+
+test("보이는 크기가 있으면 화면에 맞게는 두 방향을 배치해 비교한다", async () => {
+  const props = baseProps(fx("s1"));
+  // jsdom 은 크기를 재지 않는다: 캔버스가 1600×600 으로 보이는 것처럼 둔다.
+  const sizes = { clientWidth: Object.getOwnPropertyDescriptor(Element.prototype, "clientWidth")!, clientHeight: Object.getOwnPropertyDescriptor(Element.prototype, "clientHeight")! };
+  Object.defineProperty(Element.prototype, "clientWidth", { configurable: true, get: () => 1600 });
+  Object.defineProperty(Element.prototype, "clientHeight", { configurable: true, get: () => 600 });
+  try {
+    const { container, rerender } = render(<Canvas {...props} />);
+    await waitFor(() => expect(container.querySelectorAll(".react-flow__node-infra").length).toBeGreaterThan(0));
+    vi.mocked(layoutMod.layoutDiagram).mockClear();
+    rerender(<Canvas {...props} arrangeRequest={{ choice: "fit", token: 1 }} />);
+    await waitFor(() => expect(props.onArrange).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(layoutMod.layoutDiagram).mock.calls.map((c) => c[2]?.direction).sort()).toEqual(["down", "right"]);
+    expect(["down", "right"]).toContain(vi.mocked(props.onArrange).mock.calls[0]![0]);
+  } finally {
+    Object.defineProperty(Element.prototype, "clientWidth", sizes.clientWidth);
+    Object.defineProperty(Element.prototype, "clientHeight", sizes.clientHeight);
+  }
 });
 
 test("「묶음 접기」는 이중화 묶음만 한 번에 접고, 모두 접혀 있으면 「묶음 펼치기」로 편다", () => {

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ClarifyQuestion } from "@/domain/clarify";
 import type { Command } from "@/domain/commands";
 import type { GuideView } from "@/domain/guides/view";
+import type { ArrangeChoice } from "@/domain/layoutRequest";
 import type { Warning } from "@/domain/types";
 import type { WarningCounts } from "@/domain/warnings";
 import type { ChatEvent, MessageMeta } from "@/server/chat/events";
@@ -82,8 +83,11 @@ export interface UseChatTurnArgs {
   onCommand(cmd: Command): void;
   onDone(e: DoneEvent): void;
   onOpenHistory(): void;
-  /** 대화로 재정렬을 요청함(`relayout`): 자동 정렬 버튼과 같은 동작을 한다. */
-  onRelayout?(): void;
+  /**
+   * 대화로 재정렬을 요청함(`relayout`): 자동 정렬 메뉴와 같은 동작을 한다. direction 은 서버가 정한 방향 또는 "fit".
+   * 방향이 없으면(방향을 싣기 전 옛 이벤트) undefined 로 넘기고, 받는 쪽이 저장된 방향을 쓴다.
+   */
+  onRelayout?(direction?: ArrangeChoice): void;
   /** The stream ended without `done` (user abort, network cut, error after commands): the saved version may differ from the canvas. */
   onInterrupted?(): void;
   /** 서버가 새 세션(노드 질문·구성도 대화)을 만들었다(`session` 이벤트). */
@@ -240,7 +244,7 @@ export function useChatTurn(args: UseChatTurnArgs) {
             if (!ask) a.onOpenHistory();
             break;
           case "relayout":
-            if (!ask) a.onRelayout?.();
+            if (!ask) a.onRelayout?.(ev.direction);
             break;
           case "guide":
             if (!ask) a.onGuide?.(ev.view);

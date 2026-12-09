@@ -111,6 +111,9 @@
     { "id": "c-e-lunch", "text": "오늘 점심 뭐 먹지", "want": "other", "qwen": { "expect": "skip" } },
     { "id": "c-o-export", "text": "이미지로 저장하려면 어떻게 해?", "want": "question", "qwen": { "expect": "skip" } },
 
-    { "id": "l-relayout", "text": "보기 좋게 다시 배치해 줘", "want": "layout", "qwen": { "expect": "skip" } }
+    { "id": "l-relayout", "text": "보기 좋게 다시 배치해 줘", "want": "layout", "qwen": { "expect": "skip" } },
+    { "id": "l-horizontal", "text": "가로로 정렬", "want": "layout", "qwen": { "expect": "skip" } },
+    { "id": "l-too-long", "text": "세로로 너무 길어 다시 정렬해 줘", "want": "layout", "qwen": { "expect": "skip" } },
+    { "id": "l-by-kind", "text": "서버끼리 정렬", "want": "layout", "qwen": { "expect": "skip" } }
   ]
 }

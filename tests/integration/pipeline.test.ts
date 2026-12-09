@@ -12,14 +12,14 @@ import { evaluateRules } from "@/domain/warnings";
 import type { ChatEvent } from "@/server/chat/events";
 import * as messagesModule from "@/server/chat/messages";
 import { listMessages } from "@/server/chat/messages";
-import { runChatTurn, STALE_TURN_MESSAGE, type ChatDeps } from "@/server/chat/pipeline";
+import { layoutReply, runChatTurn, STALE_TURN_MESSAGE, type ChatDeps } from "@/server/chat/pipeline";
 import { ANSWER_PROMPT, SYSTEM_PROMPT } from "@/server/chat/prompt";
 import type { ClefClient, Intent } from "@/server/llm/clef";
 import type { ChatMessage, QwenClient } from "@/server/llm/qwen";
 import * as flowsModule from "@/server/flows";
 import { applyFlowOps, confirmFlow, listFlows } from "@/server/flows";
 import * as networkServer from "@/server/network";
-import { NotFoundError } from "@/server/projects";
+import { NotFoundError, setLayoutDirection } from "@/server/projects";
 import { createVersion, getLatestState } from "@/server/versions";
 
 import { fx } from "../fixtures/spike";
@@ -28,7 +28,6 @@ import { holdDiagramLock, makeOwnedDiagram } from "./helpers";
 const BUSY = "다른 응답을 처리하고 있어요. 끝난 뒤 다시 보내 주세요.";
 const NO_AI = "AI 서버에 연결할 수 없어요. 잠시 뒤 다시 시도하거나 관리자에게 문의해 주세요.";
 const HISTORY_TEXT = "변경 이력은 오른쪽 '이력' 탭에서 보고 되돌릴 수 있어요.";
-const LAYOUT_TEXT = "구성도를 다시 정렬했어요.";
 const TIMEOUT_TEXT = "응답 시간이 너무 길어 중단했어요.";
 const GENERIC_ERR = "응답을 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.";
 
@@ -501,11 +500,52 @@ describe("runChatTurn", () => {
     });
     expect(events.map((e) => e.t)).toEqual(["start", "say", "relayout", "done"]);
     expect(of(events, "start")[0]).toMatchObject({ intent: "layout" });
-    expect(of(events, "say")[0]!.text).toBe(LAYOUT_TEXT);
+    expect(of(events, "say")[0]!.text).toBe(layoutReply("fit"));
+    expect(of(events, "relayout")[0]).toEqual({ t: "relayout", direction: "fit" });
     expect(events.at(-1)).toMatchObject({ t: "done", version: null, status: "complete", applied: 0 });
     const msgs = await listMessages(ids.diagramId);
-    expect(msgs[1]).toMatchObject({ role: "assistant", content: LAYOUT_TEXT, meta: { intent: "layout", says: [LAYOUT_TEXT] } });
+    expect(msgs[1]).toMatchObject({ role: "assistant", content: layoutReply("fit"), meta: { intent: "layout", says: [layoutReply("fit")] } });
     expect(await versions(ids.diagramId)).toHaveLength(1);
+    expect(await logsOf(ids.userId)).toMatchObject([{ route: "layout", layoutRequest: "fit" }]);
+  });
+
+  test("가로로 정렬 요청은 오른쪽 방향을 싣고 그대로 답한다", async () => {
+    const ids = await makeOwnedDiagram();
+    await createVersion(ids.diagramId, s2, { source: "import" });
+    const { events } = await turn(ids, "가로로 정렬", { qwen: neverQwen, clef: fakeClef({ intent: "layout", confidence: 0.8 }) });
+    expect(events.map((e) => e.t)).toEqual(["start", "say", "relayout", "done"]);
+    expect(of(events, "say")[0]!.text).toBe(layoutReply("right"));
+    expect(of(events, "relayout")[0]!.direction).toBe("right");
+    expect(await versions(ids.diagramId)).toHaveLength(1);
+    expect(await logsOf(ids.userId)).toMatchObject([{ route: "layout", layoutRequest: "right" }]);
+  });
+
+  test("반대로 정렬 요청은 저장된 방향의 반대를 풀어 싣는다", async () => {
+    const ids = await makeOwnedDiagram();
+    await createVersion(ids.diagramId, s2, { source: "import" });
+    await setLayoutDirection(ids.userId, ids.diagramId, "right");
+    const { events } = await turn(ids, "반대로 정렬해 줘", { qwen: neverQwen, clef: fakeClef({ intent: "layout", confidence: 0.8 }) });
+    expect(events.map((e) => e.t)).toEqual(["start", "say", "relayout", "done"]);
+    expect(of(events, "say")[0]!.text).toBe(layoutReply("down"));
+    expect(of(events, "relayout")[0]!.direction).toBe("down");
+    expect(await logsOf(ids.userId)).toMatchObject([{ route: "layout", layoutRequest: "flip" }]);
+  });
+
+  test("종류끼리 정렬 요청은 못 한다고 답하고 다시 배치하지 않는다", async () => {
+    const ids = await makeOwnedDiagram();
+    await createVersion(ids.diagramId, s2, { source: "import" });
+    const { events } = await turn(ids, "서버끼리 정렬", { qwen: neverQwen, clef: fakeClef({ intent: "layout", confidence: 0.8 }) });
+    expect(events.map((e) => e.t)).toEqual(["start", "say", "done"]);
+    expect(of(events, "say")[0]!.text).toBe(layoutReply("unsupported"));
+    expect(await versions(ids.diagramId)).toHaveLength(1);
+    expect(await logsOf(ids.userId)).toMatchObject([{ route: "layout", layoutRequest: "unsupported" }]);
+  });
+
+  test("재정렬 답 문구 네 가지는 글자 그대로 고정한다", () => {
+    expect(layoutReply("down")).toBe("위에서 아래로 다시 정렬했어요.");
+    expect(layoutReply("right")).toBe("왼쪽에서 오른쪽으로 다시 정렬했어요.");
+    expect(layoutReply("fit")).toBe("화면에 맞는 방향으로 다시 정렬했어요.");
+    expect(layoutReply("unsupported")).toBe("종류끼리 모으는 정렬은 아직 못 해요. '가로로 정렬'이나 '세로로 정렬'처럼 방향은 바꿀 수 있어요.");
   });
 
   test("assumption-change message is a structure change without asking Clef", async () => {
