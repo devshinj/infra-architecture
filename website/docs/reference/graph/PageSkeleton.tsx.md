@@ -1,6 +1,6 @@
 ---
 title: "PageSkeleton.tsx"
-sidebar_position: 67
+sidebar_position: 54
 ---
 # PageSkeleton.tsx
 
@@ -38,9 +38,9 @@ sidebar_position: 67
 - [ChatPanel.tsx](ChatPanel.tsx.md) (3 shared connections)
 - [Explanation.tsx](Explanation.tsx.md) (3 shared connections)
 - [Shell.tsx](Shell.tsx.md) (3 shared connections)
-- [display.ts](display.ts.md) (2 shared connections)
+- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (2 shared connections)
 - [RightPanel.tsx](RightPanel.tsx.md) (2 shared connections)
-- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (1 shared connections)
+- [src_ui_app_module](src_ui_app_module.md) (1 shared connections)
 
 ## Source Files
 

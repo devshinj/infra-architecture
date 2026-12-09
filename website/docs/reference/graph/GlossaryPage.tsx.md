@@ -1,17 +1,16 @@
 ---
 title: "GlossaryPage.tsx"
-sidebar_position: 63
+sidebar_position: 59
 ---
 # GlossaryPage.tsx
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 24 nodes · cohesion 0.16
+> 21 nodes · cohesion 0.19
 
 ## Key Concepts
 
 - **GlossaryPage.tsx** (23 connections) — `src/ui/glossary/GlossaryPage.tsx`
-- **aiBadge.ts** (12 connections) — `src/ui/glossary/aiBadge.ts`
 - **glossary/page.tsx** (11 connections) — `src/app/(app)/glossary/page.tsx`
 - **ensureSeeded()** (11 connections) — `src/server/glossary.ts`
 - **GlossaryPage()** (11 connections) — `src/ui/glossary/GlossaryPage.tsx`
@@ -19,16 +18,14 @@ sidebar_position: 63
 - **updateTermAction()** (7 connections) — `src/app/(app)/actions.ts`
 - **toGlossaryItem()** (7 connections) — `src/domain/glossary-types.ts`
 - **listTerms()** (7 connections) — `src/server/glossary.ts`
-- **AI_BADGE_SR** (7 connections) — `src/ui/glossary/aiBadge.ts`
+- **updateTerm()** (7 connections) — `src/server/glossary.ts`
 - **isUnreviewedAi()** (7 connections) — `src/ui/glossary/aiBadge.ts`
 - **Glossary()** (6 connections) — `src/app/(app)/glossary/page.tsx`
 - **listGlossaryAction()** (5 connections) — `src/app/(app)/actions.ts`
 - **glossary-types.ts** (5 connections) — `src/domain/glossary-types.ts`
-- **AI_GUESS_BADGE** (5 connections) — `src/ui/glossary/aiBadge.ts`
 - **GlossaryItem** (3 connections) — `src/domain/glossary-types.ts`
 - **AI_BADGE** (3 connections) — `src/ui/glossary/aiBadge.ts`
 - **escapeLike()** (2 connections) — `src/server/glossary.ts`
-- **AI_SUGGEST_BADGE** (2 connections) — `src/ui/glossary/aiBadge.ts`
 - **toDraft()** (2 connections) — `src/ui/glossary/GlossaryPage.tsx`
 - **src_ui_glossary_glossary_module** (1 connections)
 - **Draft** (1 connections) — `src/ui/glossary/GlossaryPage.tsx`
@@ -37,18 +34,18 @@ sidebar_position: 63
 
 ## Relationships
 
-- [(app)/actions.ts](app-actions.ts.md) (12 shared connections)
-- [Explanation.tsx](Explanation.tsx.md) (5 shared connections)
-- [FlowPanel.tsx](FlowPanel.tsx.md) (5 shared connections)
-- [NetworkKnowledgePage.tsx](NetworkKnowledgePage.tsx.md) (5 shared connections)
-- [Button](Button.md) (5 shared connections)
-- [glossary.ts](glossary.ts.md) (4 shared connections)
+- [(app)/actions.ts](app-actions.ts.md) (16 shared connections)
+- [glossary.ts](glossary.ts.md) (5 shared connections)
+- [ZoneTypePicker.tsx](ZoneTypePicker.tsx.md) (4 shared connections)
 - [domain/explain.ts](domain-explain.ts.md) (3 shared connections)
-- [Canvas.tsx](Canvas.tsx.md) (3 shared connections)
-- [display.ts](display.ts.md) (3 shared connections)
-- [MissingChecklist.tsx](MissingChecklist.tsx.md) (3 shared connections)
-- [NodeInfo.tsx](NodeInfo.tsx.md) (3 shared connections)
-- [server/flows.ts](server-flows.ts.md) (2 shared connections)
+- [Explanation.tsx](Explanation.tsx.md) (3 shared connections)
+- [StatusScreen.tsx](StatusScreen.tsx.md) (3 shared connections)
+- [Shell.tsx](Shell.tsx.md) (3 shared connections)
+- [auth](auth.md) (2 shared connections)
+- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (2 shared connections)
+- [FlowPanel.tsx](FlowPanel.tsx.md) (2 shared connections)
+- [File Structure](File_Structure.md) (1 shared connections)
+- [auth.ts](auth.ts.md) (1 shared connections)
 
 ## Source Files
 
@@ -61,7 +58,7 @@ sidebar_position: 63
 
 ## Audit Trail
 
-- EXTRACTED: 100 (97%)
+- EXTRACTED: 86 (97%)
 - INFERRED: 3 (3%)
 - AMBIGUOUS: 0 (0%)
 

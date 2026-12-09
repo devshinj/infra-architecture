@@ -1,15 +1,15 @@
 ---
 title: "NotFoundError"
-sidebar_position: 140
+sidebar_position: 146
 sidebar_label: "핵심 노드: NotFoundError"
 ---
 # NotFoundError
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> God node · 38 connections · `src/server/projects.ts`
+> God node · 39 connections · `src/server/projects.ts`
 
-**Community:** [server/flows.ts](server-flows.ts.md)
+**Community:** [projects.ts](projects.ts.md)
 
 ## Connections by Relation
 
@@ -33,14 +33,14 @@ sidebar_label: "핵심 노드: NotFoundError"
 ### imports
 - [(app)/actions.ts](app-actions.ts.md) `EXTRACTED`
 - [pipeline.ts](pipeline.ts.md) `EXTRACTED`
-- ask.ts `EXTRACTED`
+- [ask.ts](ask.ts.md) `EXTRACTED`
 - server/network.ts `EXTRACTED`
-- [server/flows.ts](server-flows.ts.md) `EXTRACTED`
+- server/flows.ts `EXTRACTED`
 - [glossary.ts](glossary.ts.md) `EXTRACTED`
 - \[sessionId\]/route.ts `EXTRACTED`
 - [ask/route.ts](ask-route.ts.md) `EXTRACTED`
 - chat/route.ts `EXTRACTED`
-- server.ts `EXTRACTED`
+- [server.ts](server.ts.md) `EXTRACTED`
 - \[diagramId\]/page.tsx `EXTRACTED`
 - turnLog.ts `EXTRACTED`
 - explain/route.ts `EXTRACTED`
@@ -55,6 +55,7 @@ sidebar_label: "핵심 노드: NotFoundError"
 
 ### references
 - Task 5: 대화 차례를 한 트랜잭션으로 저장하고 기록에 연결 `INFERRED`
+- Task 4: 방향 저장 `INFERRED`
 - Task 6: 읽기 서비스와 안내서 `INFERRED`
 - Task 4: 서버 설명 생성 `INFERRED`
 - Task 2: 용어 사전 시드와 서버 함수 `INFERRED`

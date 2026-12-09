@@ -1,6 +1,6 @@
 ---
 title: "withDiagramLock()"
-sidebar_position: 137
+sidebar_position: 144
 sidebar_label: "핵심 노드: withDiagramLock()"
 ---
 # withDiagramLock()
@@ -41,10 +41,10 @@ sidebar_label: "핵심 노드: withDiagramLock()"
 
 ### imports
 - [pipeline.ts](pipeline.ts.md) `EXTRACTED`
-- [mcp/apply.ts](mcp-apply.ts.md) `EXTRACTED`
-- ask.ts `EXTRACTED`
-- [start.ts](start.ts.md) `EXTRACTED`
-- [server/flows.ts](server-flows.ts.md) `EXTRACTED`
+- mcp/apply.ts `EXTRACTED`
+- [ask.ts](ask.ts.md) `EXTRACTED`
+- start.ts `EXTRACTED`
+- server/flows.ts `EXTRACTED`
 - versions.ts `EXTRACTED`
 - [samples.ts](samples.ts.md) `EXTRACTED`
 - \[sessionId\]/route.ts `EXTRACTED`

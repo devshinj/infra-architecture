@@ -1,6 +1,6 @@
 ---
 title: "useRemoteChanges.ts"
-sidebar_position: 97
+sidebar_position: 92
 ---
 # useRemoteChanges.ts
 
@@ -27,11 +27,11 @@ sidebar_position: 97
 ## Relationships
 
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (5 shared connections)
-- [mcp/apply.ts](mcp-apply.ts.md) (1 shared connections)
-- [FlyLayer.tsx](FlyLayer.tsx.md) (1 shared connections)
-- [DiagramState](DiagramState.md) (1 shared connections)
+- [File Structure](File_Structure.md) (1 shared connections)
+- [GhostLayer.tsx](GhostLayer.tsx.md) (1 shared connections)
+- [edgeCoalesce.ts](edgeCoalesce.ts.md) (1 shared connections)
 - [chat/warnings.ts](chat-warnings.ts.md) (1 shared connections)
-- [display.ts](display.ts.md) (1 shared connections)
+- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (1 shared connections)
 
 ## Source Files
 

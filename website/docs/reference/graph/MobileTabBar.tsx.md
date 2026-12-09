@@ -1,6 +1,6 @@
 ---
 title: "MobileTabBar.tsx"
-sidebar_position: 103
+sidebar_position: 104
 ---
 # MobileTabBar.tsx
 
@@ -24,9 +24,10 @@ sidebar_position: 103
 
 ## Relationships
 
-- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (9 shared connections)
+- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (8 shared connections)
 - [RightPanel.tsx](RightPanel.tsx.md) (2 shared connections)
-- [display.ts](display.ts.md) (1 shared connections)
+- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (1 shared connections)
+- [src_ui_app_module](src_ui_app_module.md) (1 shared connections)
 
 ## Source Files
 

@@ -1,6 +1,6 @@
 ---
 title: "NodeMenu"
-sidebar_position: 123
+sidebar_position: 126
 ---
 # NodeMenu
 
@@ -20,10 +20,9 @@ sidebar_position: 123
 
 ## Relationships
 
-- [Canvas.tsx](Canvas.tsx.md) (2 shared connections)
-- [display.ts](display.ts.md) (1 shared connections)
-- [Flow](Flow.md) (1 shared connections)
-- [NodeInfo.tsx](NodeInfo.tsx.md) (1 shared connections)
+- [Canvas.tsx](Canvas.tsx.md) (3 shared connections)
+- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (1 shared connections)
+- [Review Focus](Review_Focus.md) (1 shared connections)
 
 ## Source Files
 

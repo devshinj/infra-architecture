@@ -1,6 +1,6 @@
 ---
 title: "Button()"
-sidebar_position: 136
+sidebar_position: 143
 sidebar_label: "핵심 노드: Button()"
 ---
 # Button()
@@ -9,7 +9,7 @@ sidebar_label: "핵심 노드: Button()"
 
 > God node · 53 connections · `src/ui/Button.tsx`
 
-**Community:** [Button](Button.md)
+**Community:** [StatusScreen.tsx](StatusScreen.tsx.md)
 
 ## Connections by Relation
 
@@ -43,7 +43,7 @@ sidebar_label: "핵심 노드: Button()"
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) `EXTRACTED`
 - [NodeInfo.tsx](NodeInfo.tsx.md) `EXTRACTED`
 - [ChatPanel.tsx](ChatPanel.tsx.md) `EXTRACTED`
-- [NetworkKnowledgePage.tsx](NetworkKnowledgePage.tsx.md) `EXTRACTED`
+- NetworkKnowledgePage.tsx `EXTRACTED`
 - [Sidebar.tsx](Sidebar.tsx.md) `EXTRACTED`
 - [Explanation.tsx](Explanation.tsx.md) `EXTRACTED`
 - [MissingChecklist.tsx](MissingChecklist.tsx.md) `EXTRACTED`
@@ -54,16 +54,16 @@ sidebar_label: "핵심 노드: Button()"
 - [GlossaryPage.tsx](GlossaryPage.tsx.md) `EXTRACTED`
 - GuidePicker.tsx `EXTRACTED`
 - dialogs.tsx `EXTRACTED`
-- ZoneTypePicker.tsx `EXTRACTED`
+- [ZoneTypePicker.tsx](ZoneTypePicker.tsx.md) `EXTRACTED`
 - GuideCard.tsx `EXTRACTED`
 - McpKeysPage.tsx `EXTRACTED`
-- GuideDone.tsx `EXTRACTED`
+- [GuideDone.tsx](GuideDone.tsx.md) `EXTRACTED`
 - [StatusScreen.tsx](StatusScreen.tsx.md) `EXTRACTED`
 - AuthField.tsx `EXTRACTED`
 - *…and 2 more `imports` connection(s) not listed (lowest-degree first to go)*
 
 ### references
-- [Global Constraints](Global_Constraints.md) `INFERRED`
+- Global Constraints `INFERRED`
 
 ---
 

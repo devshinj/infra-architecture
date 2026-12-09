@@ -6,78 +6,79 @@ sidebar_position: 7
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 50 nodes · cohesion 0.07
+> 63 nodes · cohesion 0.06
 
 ## Key Concepts
 
-- **pipeline.ts** (150 connections) — `src/server/chat/pipeline.ts`
-- **lockedTurn()** (57 connections) — `src/server/chat/pipeline.ts`
-- **isFlowCommand()** (15 connections) — `src/domain/commands.ts`
-- **parseCommand()** (13 connections) — `src/domain/commands.ts`
-- **intent.ts** (13 connections) — `src/server/chat/intent.ts`
-- **buildMessages()** (12 connections) — `src/server/chat/prompt.ts`
-- **Task 6: 대화 차례 — 프롬프트, 종류 검사, 망연계 추정 기록, 흐름 나누기, 경고 점검** (11 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
-- **matchUserTerms()** (11 connections) — `src/server/glossary.ts`
-- **isStructural()** (10 connections) — `src/domain/commands.ts`
-- **toFlowOp()** (10 connections) — `src/domain/commands.ts`
-- **createEdgeCoalescer()** (10 connections) — `src/domain/edgeCoalesce.ts`
-- **checkCommands()** (9 connections) — `src/server/mcp/apply.ts`
-- **pickFlows()** (8 connections) — `src/server/flowSuggest.ts`
-- **Global Constraints** (7 connections) — `docs/superpowers/plans/2026-11-09-mcp-server.md`
-- **세부** (7 connections) — `docs/superpowers/specs/2026-11-30-turn-observability-design.md`
+- **pipeline.ts** (153 connections) — `src/server/chat/pipeline.ts`
+- **start.ts** (68 connections) — `src/server/guide/start.ts`
+- **lockedTurn()** (60 connections) — `src/server/chat/pipeline.ts`
+- **Task 6: 가이드 차례와 대화 경로 연결** (21 connections) — `docs/superpowers/plans/2026-11-19-learning-mode.md`
+- **createMessage()** (19 connections) — `src/server/chat/messages.ts`
+- **getGuide()** (14 connections) — `src/domain/guides/index.ts`
+- **startGuide()** (13 connections) — `src/server/guide/start.ts`
+- **confirmGuideEnv()** (13 connections) — `src/server/guide/turn.ts`
+- **rewriteFlows()** (12 connections) — `src/server/flows.ts`
+- **getLiveGuideRun()** (12 connections) — `src/server/guide/runs.ts`
+- **Task 7: 시작·그만두기·되돌리기 맞추기** (10 connections) — `docs/superpowers/plans/2026-11-19-learning-mode.md`
+- **syncGuideRun()** (10 connections) — `src/server/guide/start.ts`
+- **saveAuthoredExplanations()** (9 connections) — `src/server/explain.ts`
+- **applyFlowOps()** (9 connections) — `src/server/flows.ts`
+- **saveGuideRun()** (9 connections) — `src/server/guide/runs.ts`
+- **quitGuide()** (9 connections) — `src/server/guide/start.ts`
+- **finishSync()** (7 connections) — `src/server/guide/start.ts`
+- **restoreGuideVersion()** (7 connections) — `src/server/guide/start.ts`
 - **StaleVersionError** (7 connections) — `src/server/versions.ts`
-- **Task 5: 대화 차례의 흐름 명령** (6 connections) — `docs/superpowers/plans/2026-11-05-flows-and-network-boundaries.md`
 - **5·6. 차례 저장을 한 번에, 최신 확인** (6 connections) — `docs/superpowers/specs/2026-11-30-turn-observability-design.md`
+- **detectForks()** (6 connections) — `src/domain/clarify.ts`
 - **splitFlowSteps()** (6 connections) — `src/domain/linkGuess.ts`
-- **resolveIntent()** (6 connections) — `src/server/chat/intent.ts`
+- **saveGuideFlows()** (6 connections) — `src/server/flows.ts`
+- **saveInTx()** (6 connections) — `src/server/mcp/apply.ts`
 - **lockLatestNumber()** (6 connections) — `src/server/versions.ts`
-- **1. 차례 기록 (`turn_logs`)** (5 connections) — `docs/superpowers/specs/2026-11-30-turn-observability-design.md`
-- **summarizeState()** (5 connections) — `src/server/chat/prompt.ts`
-- **skips.ts** (5 connections) — `src/server/chat/skips.ts`
-- **skipKey()** (5 connections) — `src/server/chat/skips.ts`
-- *... and 25 more nodes in this community*
+- *... and 38 more nodes in this community*
 
 ## Relationships
 
-- [ask/route.ts](ask-route.ts.md) (29 shared connections)
-- [mcp/apply.ts](mcp-apply.ts.md) (25 shared connections)
-- [applyCommand](applyCommand.md) (24 shared connections)
-- [runChatTurn](runChatTurn.md) (23 shared connections)
-- [getOwnedDiagram](getOwnedDiagram.md) (19 shared connections)
-- [chat/warnings.ts](chat-warnings.ts.md) (16 shared connections)
-- [turn.ts](turn.ts.md) (15 shared connections)
-- [commands.ts](commands.ts.md) (11 shared connections)
-- [clarify.ts](clarify.ts.md) (11 shared connections)
-- [prompt.ts](prompt.ts.md) (10 shared connections)
-- [schema.ts](schema.ts.md) (8 shared connections)
-- [createJsonlParser](createJsonlParser.md) (7 shared connections)
+- [getOwnedDiagram](getOwnedDiagram.md) (60 shared connections)
+- [schema.ts](schema.ts.md) (41 shared connections)
+- [turn.ts](turn.ts.md) (31 shared connections)
+- [ask.ts](ask.ts.md) (26 shared connections)
+- [runChatTurn](runChatTurn.md) (19 shared connections)
+- [guideView](guideView.md) (15 shared connections)
+- [guides/apply.ts](guides-apply.ts.md) (12 shared connections)
+- [projects.ts](projects.ts.md) (10 shared connections)
+- [clarify.ts](clarify.ts.md) (10 shared connections)
+- [ValidationError](ValidationError.md) (8 shared connections)
+- [domain/linkGuess.ts](domain-linkGuess.ts.md) (8 shared connections)
+- [(app)/actions.ts](app-actions.ts.md) (8 shared connections)
 
 ## Source Files
 
-- `docs/superpowers/plans/2026-11-05-flows-and-network-boundaries.md`
-- `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
-- `docs/superpowers/plans/2026-11-09-mcp-server.md`
-- `docs/superpowers/specs/2026-11-12-mcp-parity-design.md`
+- `docs/superpowers/plans/2026-11-19-learning-mode.md`
 - `docs/superpowers/specs/2026-11-30-turn-observability-design.md`
-- `src/domain/assumptions.ts`
+- `src/domain/clarify.ts`
 - `src/domain/commands.ts`
-- `src/domain/edgeCoalesce.ts`
 - `src/domain/flows.ts`
+- `src/domain/guides/apply.ts`
+- `src/domain/guides/index.ts`
 - `src/domain/linkGuess.ts`
 - `src/server/chat/intent.ts`
+- `src/server/chat/messages.ts`
 - `src/server/chat/pipeline.ts`
 - `src/server/chat/prompt.ts`
 - `src/server/chat/skips.ts`
-- `src/server/flowSuggest.ts`
-- `src/server/glossary.ts`
-- `src/server/llm/clef.ts`
+- `src/server/explain.ts`
+- `src/server/flows.ts`
+- `src/server/guide/runs.ts`
+- `src/server/guide/start.ts`
+- `src/server/guide/turn.ts`
 - `src/server/mcp/apply.ts`
 - `src/server/versions.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 311 (86%)
-- INFERRED: 52 (14%)
+- EXTRACTED: 434 (90%)
+- INFERRED: 49 (10%)
 - AMBIGUOUS: 0 (0%)
 
 ---

@@ -1,6 +1,6 @@
 ---
 title: "emptyState()"
-sidebar_position: 139
+sidebar_position: 147
 sidebar_label: "핵심 노드: emptyState()"
 ---
 # emptyState()
@@ -26,9 +26,9 @@ sidebar_label: "핵심 노드: emptyState()"
 - removeNoLinkFor() `EXTRACTED`
 - getDiagramForMcp() `EXTRACTED`
 - createDiagram() `EXTRACTED`
+- duplicateDiagram() `EXTRACTED`
 - setZoneTypeFor() `EXTRACTED`
 - confirmLinkGuessFor() `EXTRACTED`
-- duplicateDiagram() `EXTRACTED`
 - buildSample() `EXTRACTED`
 - createDiagramWithFreeName() `EXTRACTED`
 - finishSync() `EXTRACTED`
@@ -37,21 +37,21 @@ sidebar_label: "핵심 노드: emptyState()"
 - *…and 2 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
-- [domain/types.ts](domain-types.ts.md) `EXTRACTED`
+- domain/types.ts `EXTRACTED`
 
 ### imports
 - [pipeline.ts](pipeline.ts.md) `EXTRACTED`
-- [mcp/apply.ts](mcp-apply.ts.md) `EXTRACTED`
 - [projects.ts](projects.ts.md) `EXTRACTED`
-- [start.ts](start.ts.md) `EXTRACTED`
+- mcp/apply.ts `EXTRACTED`
+- start.ts `EXTRACTED`
 - read.ts `EXTRACTED`
-- [server/flows.ts](server-flows.ts.md) `EXTRACTED`
+- server/flows.ts `EXTRACTED`
 - versions.ts `EXTRACTED`
 - [samples.ts](samples.ts.md) `EXTRACTED`
 - samples/index.ts `EXTRACTED`
 - server/linkGuess.ts `EXTRACTED`
 - fields.ts `EXTRACTED`
-- guides/apply.ts `EXTRACTED`
+- [guides/apply.ts](guides-apply.ts.md) `EXTRACTED`
 - server/assumptions.ts `EXTRACTED`
 - zoneType.ts `EXTRACTED`
 - ignore.ts `EXTRACTED`

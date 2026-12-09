@@ -6,71 +6,70 @@ sidebar_position: 3
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 65 nodes · cohesion 0.07
+> 77 nodes · cohesion 0.07
 
 ## Key Concepts
 
-- **(app)/actions.ts** (167 connections) — `src/app/(app)/actions.ts`
-- **runResult()** (37 connections) — `src/app/(app)/actions.ts`
-- **useFlows** (17 connections) — `src/ui/flows/useFlows.ts`
+- **(app)/actions.ts** (171 connections) — `src/app/(app)/actions.ts`
+- **NetworkKnowledgePage.tsx** (51 connections) — `src/ui/network/NetworkKnowledgePage.tsx`
+- **runResult()** (39 connections) — `src/app/(app)/actions.ts`
+- **NetworkKnowledgePage()** (22 connections) — `src/ui/network/NetworkKnowledgePage.tsx`
+- **refreshDiagram()** (14 connections) — `src/app/(app)/actions.ts`
 - **useFlows.ts** (14 connections) — `src/ui/flows/useFlows.ts`
-- **restoreVersionAction()** (13 connections) — `src/app/(app)/actions.ts`
-- **run()** (13 connections) — `src/app/(app)/actions.ts`
-- **refreshDiagram()** (12 connections) — `src/app/(app)/actions.ts`
+- **Task 9: 망 지식 화면** (11 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
+- **reqString()** (11 connections) — `src/app/(app)/actions.ts`
+- **setLayoutDirectionAction()** (11 connections) — `src/app/(app)/actions.ts`
 - **withOwnedFlow()** (11 connections) — `src/server/flows.ts`
+- **addNetworkTypeAction()** (10 connections) — `src/app/(app)/actions.ts`
+- **updateNetworkTypeAction()** (10 connections) — `src/app/(app)/actions.ts`
 - **Task 4: 흐름 저장소·조회·이름 바꾸기·삭제·확인** (9 connections) — `docs/superpowers/plans/2026-11-05-flows-and-network-boundaries.md`
+- **upsertNetworkRuleAction()** (9 connections) — `src/app/(app)/actions.ts`
+- **network/page.tsx** (9 connections) — `src/app/(app)/network/page.tsx`
 - **byKey()** (9 connections) — `src/server/flows.ts`
-- **deleteDiagramAction()** (8 connections) — `src/app/(app)/actions.ts`
-- **duplicateDiagramAction()** (7 connections) — `src/app/(app)/actions.ts`
-- **getVersionAction()** (7 connections) — `src/app/(app)/actions.ts`
+- **listNetworkRules()** (9 connections) — `src/server/network.ts`
+- **bad()** (8 connections) — `src/app/(app)/actions.ts`
+- **countNetworkTypeUsageAction()** (8 connections) — `src/app/(app)/actions.ts`
+- **deleteNetworkRuleAction()** (8 connections) — `src/app/(app)/actions.ts`
+- **deleteNetworkTypeAction()** (8 connections) — `src/app/(app)/actions.ts`
+- **setNetworkTypeHiddenAction()** (8 connections) — `src/app/(app)/actions.ts`
 - **importSampleAction()** (7 connections) — `src/app/(app)/actions.ts`
-- **quitGuideAction()** (7 connections) — `src/app/(app)/actions.ts`
+- **resetNetworkTypeAction()** (7 connections) — `src/app/(app)/actions.ts`
 - **saveFieldsAction()** (7 connections) — `src/app/(app)/actions.ts`
-- **setWarningIgnoredAction()** (7 connections) — `src/app/(app)/actions.ts`
-- **removeFlowStep()** (7 connections) — `src/server/flows.ts`
-- **renameFlow()** (7 connections) — `src/server/flows.ts`
-- **savePinnedPositions()** (7 connections) — `src/server/projects.ts`
-- **LinkGuessPart()** (7 connections) — `src/ui/NodeInfo.tsx`
-- **clearPinnedAction()** (6 connections) — `src/app/(app)/actions.ts`
-- **confirmAssumptionAction()** (6 connections) — `src/app/(app)/actions.ts`
-- **confirmFlowAction()** (6 connections) — `src/app/(app)/actions.ts`
-- **confirmLinkGuessAction()** (6 connections) — `src/app/(app)/actions.ts`
-- *... and 40 more nodes in this community*
+- *... and 52 more nodes in this community*
 
 ## Relationships
 
-- [getOwnedDiagram](getOwnedDiagram.md) (53 shared connections)
-- [NetworkKnowledgePage.tsx](NetworkKnowledgePage.tsx.md) (31 shared connections)
-- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (25 shared connections)
-- [Sidebar.tsx](Sidebar.tsx.md) (20 shared connections)
-- [server/flows.ts](server-flows.ts.md) (17 shared connections)
-- [schema.ts](schema.ts.md) (13 shared connections)
-- [projects.ts](projects.ts.md) (13 shared connections)
-- [Button](Button.md) (12 shared connections)
-- [GlossaryPage.tsx](GlossaryPage.tsx.md) (12 shared connections)
-- [ValidationError](ValidationError.md) (12 shared connections)
-- [start.ts](start.ts.md) (10 shared connections)
-- [guideView](guideView.md) (10 shared connections)
+- [getOwnedDiagram](getOwnedDiagram.md) (41 shared connections)
+- [ValidationError](ValidationError.md) (36 shared connections)
+- [projects.ts](projects.ts.md) (25 shared connections)
+- [schema.ts](schema.ts.md) (18 shared connections)
+- [GlossaryPage.tsx](GlossaryPage.tsx.md) (16 shared connections)
+- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (16 shared connections)
+- [Button](Button.md) (14 shared connections)
+- [File Structure](File_Structure.md) (13 shared connections)
+- [Sidebar.tsx](Sidebar.tsx.md) (13 shared connections)
+- [guideView](guideView.md) (11 shared connections)
+- [pipeline.ts](pipeline.ts.md) (8 shared connections)
+- [NodeInfo.tsx](NodeInfo.tsx.md) (8 shared connections)
 
 ## Source Files
 
 - `docs/superpowers/plans/2026-11-05-flows-and-network-boundaries.md`
+- `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
 - `docs/superpowers/plans/2026-11-09-mcp-server.md`
 - `src/app/(app)/actions.ts`
-- `src/auth.ts`
-- `src/server/fields.ts`
+- `src/app/(app)/network/page.tsx`
 - `src/server/flows.ts`
 - `src/server/mcpKeys.ts`
 - `src/server/network.ts`
-- `src/server/projects.ts`
-- `src/server/versions.ts`
-- `src/ui/NodeInfo.tsx`
 - `src/ui/flows/useFlows.ts`
+- `src/ui/network/NetworkKnowledgePage.tsx`
+- `src/ui/useNotesPanel.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 387 (94%)
-- INFERRED: 25 (6%)
+- EXTRACTED: 439 (92%)
+- INFERRED: 39 (8%)
 - AMBIGUOUS: 0 (0%)
 
 ---

@@ -1,6 +1,6 @@
 ---
 title: "userTurns.ts"
-sidebar_position: 89
+sidebar_position: 82
 ---
 # userTurns.ts
 
@@ -30,10 +30,10 @@ sidebar_position: 89
 ## Relationships
 
 - [설명 생성과 품질 검사](설명_생성과_품질_검사.md) (4 shared connections)
-- [flowSuggest.ts](flowSuggest.ts.md) (4 shared connections)
-- [runChatTurn](runChatTurn.md) (2 shared connections)
-- [ask/route.ts](ask-route.ts.md) (1 shared connections)
+- [ask.ts](ask.ts.md) (3 shared connections)
+- [schema.ts](schema.ts.md) (3 shared connections)
 - [pipeline.ts](pipeline.ts.md) (1 shared connections)
+- [flowSuggest.ts](flowSuggest.ts.md) (1 shared connections)
 
 ## Source Files
 

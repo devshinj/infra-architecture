@@ -1,15 +1,16 @@
 ---
 title: "ResetPasswordForm.tsx"
-sidebar_position: 41
+sidebar_position: 36
 ---
 # ResetPasswordForm.tsx
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 32 nodes · cohesion 0.20
+> 33 nodes · cohesion 0.20
 
 ## Key Concepts
 
+- **ref_react** (62 connections)
 - **ref_next** (35 connections)
 - **ResetPasswordForm.tsx** (24 connections) — `src/app/(auth)/reset/[token]/ResetPasswordForm.tsx`
 - **reset/page.tsx** (23 connections) — `src/app/(auth)/reset/page.tsx`
@@ -34,23 +35,22 @@ sidebar_position: 41
 - **validate()** (3 connections) — `src/app/(auth)/login/LoginForm.tsx`
 - **validate()** (3 connections) — `src/app/(auth)/reset/page.tsx`
 - **validate()** (3 connections) — `src/app/(auth)/reset/[token]/ResetPasswordForm.tsx`
-- **HINTS** (3 connections) — `src/server/auth/rules.ts`
-- *... and 7 more nodes in this community*
+- *... and 8 more nodes in this community*
 
 ## Relationships
 
 - [reset.ts](reset.ts.md) (19 shared connections)
 - [auth/actions.ts](auth-actions.ts.md) (18 shared connections)
-- [AuthStage.tsx](AuthStage.tsx.md) (9 shared connections)
-- [Button](Button.md) (8 shared connections)
-- [display.ts](display.ts.md) (6 shared connections)
-- [StatusScreen.tsx](StatusScreen.tsx.md) (6 shared connections)
-- [guideView](guideView.md) (3 shared connections)
+- [StatusScreen.tsx](StatusScreen.tsx.md) (15 shared connections)
+- [AuthStage.tsx](AuthStage.tsx.md) (10 shared connections)
+- [guideView](guideView.md) (5 shared connections)
+- [catalog.ts](catalog.ts.md) (5 shared connections)
+- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (5 shared connections)
+- [(app)/actions.ts](app-actions.ts.md) (4 shared connections)
+- [Shell.tsx](Shell.tsx.md) (4 shared connections)
+- [Button](Button.md) (4 shared connections)
 - [Sidebar.tsx](Sidebar.tsx.md) (3 shared connections)
-- [ask/route.ts](ask-route.ts.md) (2 shared connections)
-- [auth](auth.md) (2 shared connections)
-- [server/flows.ts](server-flows.ts.md) (2 shared connections)
-- [sessions.ts](sessions.ts.md) (2 shared connections)
+- [Canvas.tsx](Canvas.tsx.md) (3 shared connections)
 
 ## Source Files
 
@@ -68,8 +68,8 @@ sidebar_position: 41
 
 ## Audit Trail
 
-- EXTRACTED: 185 (96%)
-- INFERRED: 8 (4%)
+- EXTRACTED: 243 (97%)
+- INFERRED: 8 (3%)
 - AMBIGUOUS: 0 (0%)
 
 ---

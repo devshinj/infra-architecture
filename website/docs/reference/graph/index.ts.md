@@ -1,12 +1,12 @@
 ---
 title: "index.ts"
-sidebar_position: 18
+sidebar_position: 19
 ---
 # index.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 43 nodes · cohesion 0.13
+> 44 nodes · cohesion 0.13
 
 ## Key Concepts
 
@@ -35,21 +35,21 @@ sidebar_position: 18
 - **EKS_MSA** (2 connections) — `src/domain/samples/eks-msa.ts`
 - **GOV_NETSEP** (2 connections) — `src/domain/samples/gov-netsep.ts`
 - **IDC_3TIER** (2 connections) — `src/domain/samples/idc-3tier.ts`
-- *... and 18 more nodes in this community*
+- *... and 19 more nodes in this community*
 
 ## Relationships
 
-- [authoring.ts](authoring.ts.md) (29 shared connections)
-- [delivery-cloud.ts](delivery-cloud.ts.md) (24 shared connections)
-- [domain/types.ts](domain-types.ts.md) (7 shared connections)
-- [messenger-cloud.ts](messenger-cloud.ts.md) (6 shared connections)
+- [authoring.ts](authoring.ts.md) (52 shared connections)
+- [getOwnedDiagram](getOwnedDiagram.md) (7 shared connections)
+- [delivery-cloud.ts](delivery-cloud.ts.md) (7 shared connections)
 - [relay-onprem.ts](relay-onprem.ts.md) (6 shared connections)
-- [commands.ts](commands.ts.md) (5 shared connections)
-- [applyCommand](applyCommand.md) (3 shared connections)
+- [guides/types.ts](guides-types.ts.md) (3 shared connections)
 - [samples.ts](samples.ts.md) (3 shared connections)
+- [guideView](guideView.md) (2 shared connections)
 - [catalog.ts](catalog.ts.md) (2 shared connections)
+- [commands.ts](commands.ts.md) (2 shared connections)
+- [applyCommand](applyCommand.md) (2 shared connections)
 - [domain/flows.ts](domain-flows.ts.md) (2 shared connections)
-- [Review Focus](Review_Focus.md) (1 shared connections)
 - [학습 모드](학습_모드.md) (1 shared connections)
 
 ## Source Files
@@ -69,7 +69,7 @@ sidebar_position: 18
 
 ## Audit Trail
 
-- EXTRACTED: 203 (94%)
+- EXTRACTED: 204 (94%)
 - INFERRED: 12 (6%)
 - AMBIGUOUS: 0 (0%)
 

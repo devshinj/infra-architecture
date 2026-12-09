@@ -1,6 +1,6 @@
 ---
 title: "RightPanel.tsx"
-sidebar_position: 66
+sidebar_position: 53
 ---
 # RightPanel.tsx
 
@@ -35,17 +35,17 @@ sidebar_position: 66
 
 ## Relationships
 
-- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (10 shared connections)
+- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (9 shared connections)
 - [NodeInfo.tsx](NodeInfo.tsx.md) (6 shared connections)
 - [FlowPanel.tsx](FlowPanel.tsx.md) (5 shared connections)
 - [ChatPanel.tsx](ChatPanel.tsx.md) (5 shared connections)
-- [Button](Button.md) (3 shared connections)
+- [StatusScreen.tsx](StatusScreen.tsx.md) (3 shared connections)
 - [Explanation.tsx](Explanation.tsx.md) (3 shared connections)
-- [display.ts](display.ts.md) (2 shared connections)
+- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (2 shared connections)
 - [PageSkeleton.tsx](PageSkeleton.tsx.md) (2 shared connections)
 - [MobileTabBar.tsx](MobileTabBar.tsx.md) (2 shared connections)
-- [DiagramState](DiagramState.md) (2 shared connections)
-- [mcp/apply.ts](mcp-apply.ts.md) (1 shared connections)
+- [schema.ts](schema.ts.md) (2 shared connections)
+- [File Structure](File_Structure.md) (1 shared connections)
 - [domain/flows.ts](domain-flows.ts.md) (1 shared connections)
 
 ## Source Files
