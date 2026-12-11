@@ -1,0 +1,51 @@
+import { expect, test } from "vitest";
+
+import { checkMermaidWith, checkMessage, normalizeText, type ParseFn } from "@/domain/mermaidCheck";
+
+const ok: ParseFn = async () => ({ diagramType: "sequence" });
+
+test("normalizeText 는 줄바꿈과 앞뒤 빈 줄만 정리한다", () => {
+  expect(normalizeText("\r\n\r\nsequenceDiagram\r\n  A->>B: hi\r\n\r\n")).toBe("sequenceDiagram\n  A->>B: hi");
+});
+
+test("빈 글은 parse 를 부르지 않고 통과한다", async () => {
+  const never: ParseFn = async () => {
+    throw new Error("부르면 안 된다");
+  };
+  expect(await checkMermaidWith(never, "sequence", "  \n ")).toEqual({ ok: true, text: "" });
+});
+
+test("길이·지시문·종류 대조", async () => {
+  expect(await checkMermaidWith(ok, "sequence", "x".repeat(20_001))).toEqual({ ok: false, reason: "too_long" });
+  expect(await checkMermaidWith(ok, "sequence", "%%{init: {}}%%\nsequenceDiagram")).toEqual({ ok: false, reason: "directive" });
+  expect(await checkMermaidWith(ok, "er", "sequenceDiagram\n A->>B: x")).toEqual({ ok: false, reason: "kind", found: "sequence" });
+  expect(await checkMermaidWith(ok, "sequence", "sequenceDiagram\n A->>B: x")).toEqual({
+    ok: true,
+    text: "sequenceDiagram\n A->>B: x",
+  });
+});
+
+test("문법 오류는 줄 번호를 뽑는다", async () => {
+  const bad: ParseFn = async () => {
+    throw new Error("Parse error on line 3:\n...\nExpecting 'X'");
+  };
+  expect(await checkMermaidWith(bad, "flowchart", "flowchart TD\n A[")).toMatchObject({ ok: false, reason: "syntax", line: 3 });
+  const noLine: ParseFn = async () => {
+    throw new Error("뭔가 틀렸다");
+  };
+  const r = await checkMermaidWith(noLine, "flowchart", "flowchart TD\n A[");
+  expect(r).toMatchObject({ ok: false, reason: "syntax", message: "뭔가 틀렸다" });
+  expect(r).not.toHaveProperty("line");
+});
+
+test("checkMessage 문구", () => {
+  expect(checkMessage({ ok: false, reason: "syntax", line: 3, message: "" }, "flowchart")).toBe("3번째 줄에서 문법이 맞지 않아요.");
+  expect(checkMessage({ ok: false, reason: "syntax", message: "" }, "flowchart")).toBe("문법이 맞지 않아요.");
+  expect(checkMessage({ ok: false, reason: "kind", found: "er" }, "sequence")).toBe("이 다이어그램은 시퀀스예요. 다른 종류는 새로 만들어 주세요.");
+  expect(checkMessage({ ok: false, reason: "kind", found: "sequence" }, "flowchart")).toBe("이 다이어그램은 플로우예요. 다른 종류는 새로 만들어 주세요.");
+  expect(checkMessage({ ok: false, reason: "kind", found: "sequence" }, "class")).toBe("이 다이어그램은 클래스예요. 다른 종류는 새로 만들어 주세요.");
+  expect(checkMessage({ ok: false, reason: "kind", found: "sequence" }, "state")).toBe("이 다이어그램은 상태예요. 다른 종류는 새로 만들어 주세요.");
+  expect(checkMessage({ ok: false, reason: "kind", found: "sequence" }, "er")).toBe("이 다이어그램은 ER이에요. 다른 종류는 새로 만들어 주세요.");
+  expect(checkMessage({ ok: false, reason: "directive" }, "er")).toBe("설정 지시문(%%{ }%%)은 쓸 수 없어요.");
+  expect(checkMessage({ ok: false, reason: "too_long" }, "er")).toBe("글이 너무 길어요(최대 20,000자).");
+});
