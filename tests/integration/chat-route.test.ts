@@ -103,7 +103,7 @@ describe("POST /api/diagrams/:id/chat", () => {
     authMock.mockResolvedValue({ user: { id: other.userId } });
     const r404 = await call(ids.diagramId, { text: "x" });
     expect(r404.status).toBe(404);
-    expect(await r404.json()).toEqual({ error: "구성도를 찾을 수 없어요." });
+    expect(await r404.json()).toEqual({ error: "다이어그램을 찾을 수 없어요." });
 
     authMock.mockResolvedValue({ user: { id: ids.userId } });
     for (const body of [{ text: "" }, { text: "   " }, { text: "a".repeat(4001) }, {}, { text: 3 }]) {

@@ -51,7 +51,7 @@ function cleanName(name: string): string {
 const sameName = (col: typeof projects.name | typeof diagrams.name, name: string) => sql`lower(${col}) = lower(${name})`;
 
 const PROJECT_NAME_TAKEN = "같은 이름의 프로젝트가 이미 있어요. 다른 이름을 써 주세요";
-const DIAGRAM_NAME_TAKEN = "이 프로젝트에 같은 이름의 구성도가 이미 있어요. 다른 이름을 써 주세요";
+const DIAGRAM_NAME_TAKEN = "이 프로젝트에 같은 이름의 다이어그램이 이미 있어요. 다른 이름을 써 주세요";
 
 // DB 가 마지막으로 막는 자리(schema.ts 의 유니크 인덱스). 미리 검사한 뒤 동시에 들어온 요청이 같은 이름을 넣으면 여기서 걸린다.
 const PROJECT_NAME_INDEX = "projects_owner_name_uidx";

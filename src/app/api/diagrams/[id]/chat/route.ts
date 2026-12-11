@@ -37,7 +37,7 @@ const BodySchema = z
 
 const BAD_BODY = "메시지를 1~4000자로 입력해 주세요.";
 const NEED_LOGIN = "로그인이 필요해요.";
-const NOT_FOUND = "구성도를 찾을 수 없어요.";
+const NOT_FOUND = "다이어그램을 찾을 수 없어요.";
 
 /**
  * 상태 코드 결정 방식:

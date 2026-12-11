@@ -23,7 +23,7 @@ export const GUIDE_LINE = "InfraSketch에 처음 그리기 전에 get_guide를 �
 const COMMANDS_MAX = 500;
 const SUMMARY_MAX = 80;
 
-const NO_DIAGRAM = "구성도를 찾을 수 없어요. list_projects 로 diagram_id 를 확인해 주세요.";
+const NO_DIAGRAM = "다이어그램을 찾을 수 없어요. list_projects 로 diagram_id 를 확인해 주세요.";
 const NO_PROJECT = "프로젝트를 찾을 수 없어요. list_projects 로 project_id 를 확인해 주세요.";
 const GENERIC = "저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.";
 const READ_FAILED = "읽지 못했어요. 잠시 뒤 다시 시도해 주세요.";
@@ -125,7 +125,7 @@ export function createMcpServer(userId: string): McpServer {
       annotations: { readOnlyHint: true },
     },
     ({ project_id }) =>
-      guarded("list_diagrams", NO_PROJECT, READ_FAILED, async () => ok("구성도 목록이에요.", await listDiagramsForMcp(userId, project_id))),
+      guarded("list_diagrams", NO_PROJECT, READ_FAILED, async () => ok("다이어그램 목록이에요.", await listDiagramsForMcp(userId, project_id))),
   );
 
   server.registerTool(
@@ -183,7 +183,7 @@ export function createMcpServer(userId: string): McpServer {
   server.registerTool(
     "list_versions",
     {
-      description: describe("구성도 변경 이력(최근 50개, 최신부터): 번호, 시각, 출처, 요약 한 줄."),
+      description: describe("다이어그램 변경 이력(최근 50개, 최신부터): 번호, 시각, 출처, 요약 한 줄."),
       inputSchema: { diagram_id: diagramId },
       annotations: { readOnlyHint: true },
     },

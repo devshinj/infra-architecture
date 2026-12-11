@@ -270,3 +270,10 @@ test("a failed page shows 다시 불러오기 and keeps focus there", async () =
   const retry = await screen.findByRole("button", { name: "노드 질문 다시 불러오기" });
   expect(retry).toHaveFocus();
 });
+
+test("diagramGroupLabel 을 주면 무리 이름이 바뀐다(글 다이어그램 화면은 '다이어그램 대화')", async () => {
+  picker({ sessions: [c("x", "결제 붙이기", "2026-03-05T10:00:00Z")], diagramGroupLabel: "다이어그램 대화" });
+  await userEvent.click(screen.getByRole("button", { name: "기본 대화" }));
+  expect(screen.getByRole("region", { name: "다이어그램 대화" })).toBeInTheDocument();
+  expect(screen.queryByRole("region", { name: "구성도 대화" })).not.toBeInTheDocument();
+});

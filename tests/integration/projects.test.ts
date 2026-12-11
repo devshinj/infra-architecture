@@ -213,7 +213,7 @@ describe("projects", () => {
     await renameProject(a, q.id, "SHOP"); // 자기 자신과는 겹쳐도 된다(대소문자만 바꾸기)
 
     const d = await createDiagram(a, p.id, "운영");
-    await expect(createDiagram(a, p.id, "운영")).rejects.toThrow("같은 이름의 구성도가 이미 있어요");
+    await expect(createDiagram(a, p.id, "운영")).rejects.toThrow("같은 이름의 다이어그램이 이미 있어요");
     await createDiagram(a, q.id, "운영"); // 다른 프로젝트는 괜찮다
     const e = await createDiagram(a, p.id, "개발");
     await expect(renameDiagram(a, e.id, "운영")).rejects.toBeInstanceOf(ValidationError);
@@ -269,7 +269,7 @@ describe("projects", () => {
 });
 
 const PROJECT_TAKEN = "같은 이름의 프로젝트가 이미 있어요. 다른 이름을 써 주세요";
-const DIAGRAM_TAKEN = "이 프로젝트에 같은 이름의 구성도가 이미 있어요. 다른 이름을 써 주세요";
+const DIAGRAM_TAKEN = "이 프로젝트에 같은 이름의 다이어그램이 이미 있어요. 다른 이름을 써 주세요";
 
 /**
  * 다른 연결이 아직 커밋하지 않은 행을 넣어 둔 채 action 을 시작하고, action 이 그 행의 잠금을 기다리기 시작하면 커밋한다.

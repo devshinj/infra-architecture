@@ -362,6 +362,7 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
                   deleteDisabled: turn.busy,
                   more: sessions.more,
                   onMore: sessions.loadMore,
+                  diagramGroupLabel: "다이어그램 대화",
                 }}
                 {...(live ? {} : { disabledReason: VIEWING_REASON, disabledAction: { label: BACK_TO_LIVE, run: backToLive } })}
               />
