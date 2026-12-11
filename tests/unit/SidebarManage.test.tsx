@@ -134,7 +134,7 @@ test("행 메뉴: 열면 첫 항목, 방향키로 옮기고 Esc 는 ⋯ 로 돌�
   const menu = screen.getByRole("menu", { name: "쇼핑몰 메뉴" });
   expect(btn).toHaveAttribute("aria-controls", menu.id);
   const items = within(menu).getAllByRole("menuitem");
-  expect(items.map((i) => i.textContent)).toEqual(["새 구성도", "이름 바꾸기", "삭제"]);
+  expect(items.map((i) => i.textContent)).toEqual(["새 다이어그램", "이름 바꾸기", "삭제"]);
   expect(document.activeElement).toBe(items[0]);
   fireEvent.keyDown(items[0], { key: "ArrowDown" });
   expect(document.activeElement).toBe(items[1]);
@@ -596,7 +596,7 @@ test("이름을 고친 뒤에는 종류를 바꿔도 이름을 건드리지 않�
 test("프로젝트 메뉴의 새 다이어그램 대화상자도 종류를 고른다(프로젝트·이름 바꾸기 대화상자에는 종류가 없다)", () => {
   view(kindProjects);
   fireEvent.click(screen.getByRole("button", { name: "쇼핑몰 메뉴" }));
-  fireEvent.click(screen.getByRole("menuitem", { name: "새 구성도" }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "새 다이어그램" }));
   expect(within(screen.getByRole("dialog", { name: "새 다이어그램" })).getByRole("radiogroup")).toBeInTheDocument();
   fireEvent.keyDown(document, { key: "Escape" });
   fireEvent.click(screen.getByRole("button", { name: "새 프로젝트" }));

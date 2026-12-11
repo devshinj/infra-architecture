@@ -347,7 +347,7 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
 
   const menuFor = (t: MenuTarget) => {
     const items: MenuItem[] = [
-      ...(t.type === "project" ? [{ action: "newDiagram" as const, label: "새 구성도" }] : []),
+      ...(t.type === "project" ? [{ action: "newDiagram" as const, label: "새 다이어그램" }] : []),
       { action: "rename", label: "이름 바꾸기" },
       ...(t.type === "diagram" ? [{ action: "duplicate" as const, label: "복제", disabled: duplicating }] : []),
       { action: "delete", label: "삭제", danger: true },

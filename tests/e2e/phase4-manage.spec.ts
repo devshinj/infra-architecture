@@ -61,7 +61,7 @@ test("보던 구성도·프로젝트를 지우면 404 없이 다음 화면으로
   const firstUrl = page.url();
 
   await page.getByRole("button", { name: "삭제용 메뉴" }).click();
-  await page.getByRole("menuitem", { name: "새 구성도" }).click();
+  await page.getByRole("menuitem", { name: "새 다이어그램" }).click();
   await page.getByRole("dialog").getByLabel("이름").fill("운영");
   await page.getByRole("dialog").getByRole("button", { name: "만들기" }).click();
   await expect(page.getByRole("button", { name: "구성도, 운영", exact: true })).toHaveAttribute("aria-current", "page");
