@@ -2,7 +2,7 @@ import { confirmAssumption } from "@/domain/assumptions";
 import { emptyState } from "@/domain/types";
 import { BUSY_MESSAGE } from "@/server/chat/busy";
 import { USER_TURN_LOCK_WAIT_MS, withDiagramLock } from "@/server/chat/lock";
-import { getOwnedDiagram, ValidationError } from "@/server/projects";
+import { getOwnedInfraDiagram, ValidationError } from "@/server/projects";
 import { assertNotLearning } from "@/server/guide/runs";
 import { createVersion, getLatestInfraState } from "@/server/versions";
 
@@ -18,7 +18,7 @@ export async function confirmAssumptionFor(
   key: string,
   value: string,
 ): Promise<{ number: number }> {
-  await getOwnedDiagram(userId, diagramId);
+  await getOwnedInfraDiagram(userId, diagramId);
   await assertNotLearning(diagramId);
   if (typeof key !== "string" || !KEY.test(key)) throw new ValidationError("가정 항목이 올바르지 않아요");
   if (typeof value !== "string" || value.length < 1 || value.length > 80) {

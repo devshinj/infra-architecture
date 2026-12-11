@@ -15,7 +15,7 @@ import { createJsonlParser } from "@/server/llm/jsonl";
 import { failReason, logGaveUp } from "@/server/llm/failReason";
 import type { ChatMessage, QwenClient } from "@/server/llm/qwen";
 import { isLearning, LEARNING_LOCKED_MESSAGE } from "@/server/guide/runs";
-import { getOwnedDiagram } from "@/server/projects";
+import { getOwnedInfraDiagram } from "@/server/projects";
 import { getLatestInfraState } from "@/server/versions";
 
 export const FLOW_SUGGEST_BUSY_MESSAGE = FLOW_BUSY_MESSAGE;
@@ -62,7 +62,7 @@ export interface FlowSuggestDeps {
 }
 
 const dbRepo: FlowSuggestRepo = {
-  getOwnedDiagram,
+  getOwnedDiagram: getOwnedInfraDiagram,
   isLearning,
   withLock: withDiagramLock,
   async claimSuggest(diagramId, at, onlyFirst) {

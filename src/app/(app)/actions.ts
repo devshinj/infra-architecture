@@ -377,7 +377,13 @@ export async function savePinnedAction(diagramId: string, positions: PinnedPosit
 
 export async function clearPinnedAction(diagramId: string): Promise<void> {
   return run(async (uid) => {
-    await clearPinnedPositions(uid, diagramId);
+    try {
+      await clearPinnedPositions(uid, diagramId);
+    } catch (e) {
+      // 구성도가 아닌 다이어그램이면 저장할 위치가 없다. 오류를 화면에 새지 않고 그냥 돌아간다.
+      if (e instanceof ValidationError) return;
+      throw e;
+    }
     refreshDiagram();
   });
 }

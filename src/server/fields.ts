@@ -5,7 +5,7 @@ import { EDGE_DIRECTIONS, EDGE_PAYLOADS } from "@/domain/types";
 import { emptyState, type DiagramState, type EdgeDirection, type EdgePayload } from "@/domain/types";
 import { BUSY_MESSAGE } from "@/server/chat/busy";
 import { withDiagramLock } from "@/server/chat/lock";
-import { getOwnedDiagram, ValidationError } from "@/server/projects";
+import { getOwnedInfraDiagram, ValidationError } from "@/server/projects";
 import { assertNotLearning } from "@/server/guide/runs";
 import { createVersion, getLatestInfraState } from "@/server/versions";
 
@@ -30,7 +30,7 @@ export async function saveFieldsFor(
   diagramId: string,
   input: SaveFieldsInput,
 ): Promise<{ number: number | null }> {
-  await getOwnedDiagram(userId, diagramId);
+  await getOwnedInfraDiagram(userId, diagramId);
   await assertNotLearning(diagramId);
   const { targetKind, targetId } = input;
   if ((targetKind !== "node" && targetKind !== "edge") || typeof targetId !== "string") {

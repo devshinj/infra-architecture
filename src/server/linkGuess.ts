@@ -6,7 +6,7 @@ import { emptyState, type DiagramState } from "@/domain/types";
 import { BUSY_MESSAGE } from "@/server/chat/busy";
 import { withDiagramLock } from "@/server/chat/lock";
 import { rewriteFlows } from "@/server/flows";
-import { getOwnedDiagram, ValidationError } from "@/server/projects";
+import { getOwnedInfraDiagram, ValidationError } from "@/server/projects";
 import { assertNotLearning } from "@/server/guide/runs";
 import { createVersion, getLatestInfraState } from "@/server/versions";
 
@@ -18,7 +18,7 @@ export async function confirmLinkGuessFor(
   diagramId: string,
   nodeId: string,
 ): Promise<{ number: number | null }> {
-  await getOwnedDiagram(userId, diagramId);
+  await getOwnedInfraDiagram(userId, diagramId);
   await assertNotLearning(diagramId);
   const locked = await withDiagramLock(diagramId, async () => {
     const latest = await getLatestInfraState(diagramId);
@@ -44,7 +44,7 @@ export async function rejectLinkGuessFor(
   diagramId: string,
   nodeId: string,
 ): Promise<{ number: number | null; partial: boolean }> {
-  await getOwnedDiagram(userId, diagramId);
+  await getOwnedInfraDiagram(userId, diagramId);
   await assertNotLearning(diagramId);
   const locked = await withDiagramLock(diagramId, async () => {
     const latest = await getLatestInfraState(diagramId);
@@ -92,7 +92,7 @@ export async function rejectLinkGuessFor(
 
 /** 가정 칩의 지우기: 망연계 거절 기억(no_link 가정) 하나를 지운다. 그 짝의 안내가 다시 보인다. 없으면 `number: null`. */
 export async function removeNoLinkFor(userId: string, diagramId: string, key: string): Promise<{ number: number | null }> {
-  await getOwnedDiagram(userId, diagramId);
+  await getOwnedInfraDiagram(userId, diagramId);
   await assertNotLearning(diagramId);
   if (typeof key !== "string" || !parseNoLinkKey(key)) throw new ValidationError("가정 항목이 올바르지 않아요");
   const locked = await withDiagramLock(diagramId, async () => {

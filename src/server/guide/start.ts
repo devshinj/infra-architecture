@@ -12,7 +12,7 @@ import { USER_TURN_LOCK_WAIT_MS, withDiagramLock } from "@/server/chat/lock";
 import { createMessage } from "@/server/chat/messages";
 import { saveAuthoredExplanations } from "@/server/explain";
 import { deleteGuideFlows } from "@/server/flows";
-import { createDiagramWithFreeName, createProject, findProjectByName, getOwnedDiagram, ValidationError } from "@/server/projects";
+import { createDiagramWithFreeName, createProject, findProjectByName, getOwnedInfraDiagram, ValidationError } from "@/server/projects";
 import { getLatestInfraState, restoreVersionWithMessage, type RestoreMessageOpts } from "@/server/versions";
 
 import { createGuideRun, getLiveGuideRun, saveGuideRun, type GuideRun } from "./runs";
@@ -77,7 +77,7 @@ export async function startGuide(userId: string, guideId: string, env: GuideEnv 
 
 /** 학습을 그만둔다. 대화 차례와 겹치지 않게 구성도 잠금 안에서 한다. 이미 끝났거나 그만둔 학습이면 아무것도 하지 않는다. */
 export async function quitGuide(userId: string, diagramId: string): Promise<void> {
-  await getOwnedDiagram(userId, diagramId);
+  await getOwnedInfraDiagram(userId, diagramId);
   const locked = await withDiagramLock(
     diagramId,
     async () => {

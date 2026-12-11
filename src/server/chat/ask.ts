@@ -6,7 +6,7 @@ import { failReason, logGaveUp } from "@/server/llm/failReason";
 import { createThinkStripper } from "@/server/llm/think";
 import { matchUserTerms } from "@/server/glossary";
 import { getNetworkKnowledge } from "@/server/network";
-import { getOwnedDiagram, NotFoundError, ValidationError } from "@/server/projects";
+import { getOwnedInfraDiagram, NotFoundError, ValidationError } from "@/server/projects";
 import { writeTurnLog } from "@/server/turnLogs";
 import { getLatestInfraState } from "@/server/versions";
 
@@ -59,7 +59,7 @@ export async function runAskTurn(args: AskArgs, deps: ChatDeps): Promise<AskTurn
   // 차례가 어떻게 끝나든(거절·바쁨·예외 포함) 기록 한 줄을 남긴다. 기록은 실패해도 던지지 않는다.
   const log = startTurnLog("ask", args.userId, args.diagramId);
   try {
-    await getOwnedDiagram(args.userId, args.diagramId);
+    await getOwnedInfraDiagram(args.userId, args.diagramId);
     let session: SessionRow | null = null;
     if (args.sessionId !== null) {
       session = await getSession(args.diagramId, args.sessionId);

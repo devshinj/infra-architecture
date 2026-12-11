@@ -1,7 +1,7 @@
 import { emptyState, type DiagramState } from "@/domain/types";
 import { BUSY_MESSAGE } from "@/server/chat/busy";
 import { withDiagramLock } from "@/server/chat/lock";
-import { getOwnedDiagram, ValidationError } from "@/server/projects";
+import { getOwnedInfraDiagram, ValidationError } from "@/server/projects";
 import { assertNotLearning } from "@/server/guide/runs";
 import { createVersion, getLatestInfraState } from "@/server/versions";
 
@@ -17,7 +17,7 @@ export async function setWarningIgnoredFor(
   warningId: string,
   ignored: boolean,
 ): Promise<{ number: number | null }> {
-  await getOwnedDiagram(userId, diagramId);
+  await getOwnedInfraDiagram(userId, diagramId);
   await assertNotLearning(diagramId);
   if (typeof warningId !== "string" || !WARNING_ID.test(warningId)) {
     throw new ValidationError("경고를 찾을 수 없어요");

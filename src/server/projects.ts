@@ -144,6 +144,15 @@ export async function getOwnedDiagram(userId: string, diagramId: string) {
   return row;
 }
 
+export const INFRA_ONLY_MESSAGE = "구성도에서만 쓸 수 있는 기능이에요.";
+
+/** getOwnedDiagram 을 거친 뒤 종류가 infra 가 아니면 ValidationError(INFRA_ONLY_MESSAGE). 인프라 전용 기능은 이것으로 대상을 확인한다. */
+export async function getOwnedInfraDiagram(userId: string, diagramId: string) {
+  const row = await getOwnedDiagram(userId, diagramId);
+  if (row.kind !== "infra") throw new ValidationError(INFRA_ONLY_MESSAGE);
+  return row;
+}
+
 export async function listProjects(userId: string) {
   const ps = await db
     .select({ id: projects.id, name: projects.name })
@@ -403,7 +412,7 @@ export async function savePinnedPositions(
   diagramId: string,
   positions: PinnedPositions,
 ): Promise<void> {
-  await getOwnedDiagram(userId, diagramId);
+  await getOwnedInfraDiagram(userId, diagramId);
   const clean = parsePinned(positions);
   // 노드를 옮긴 것도 최근 작업으로 친다(lastActiveDiagram).
   await db.update(diagrams).set({ pinnedPositions: clean, updatedAt: sql`now()` }).where(eq(diagrams.id, diagramId));
@@ -411,7 +420,7 @@ export async function savePinnedPositions(
 
 /** 구성도의 배치 방향을 바꾼다. 방향 값이 아니면 ValidationError, 남의 구성도면 NotFoundError. */
 export async function setLayoutDirection(userId: string, diagramId: string, direction: unknown): Promise<void> {
-  await getOwnedDiagram(userId, diagramId);
+  await getOwnedInfraDiagram(userId, diagramId);
   if (!isLayoutDirection(direction)) throw new ValidationError("배치 방향이 올바르지 않습니다");
   // 고정 위치 저장과 같이 최근 작업으로 친다(lastActiveDiagram).
   await db.update(diagrams).set({ layoutDirection: direction, updatedAt: sql`now()` }).where(eq(diagrams.id, diagramId));

@@ -5,7 +5,7 @@ import { diagramVersions, flows, type FlowSource } from "@/db/schema";
 import { checkFlow, judgeFlowOps, type Flow, type FlowOp, type FlowProblem } from "@/domain/flows";
 import { emptyState, type DiagramState } from "@/domain/types";
 import { withDiagramLock } from "@/server/chat/lock";
-import { getOwnedDiagram, NotFoundError, ValidationError } from "@/server/projects";
+import { getOwnedDiagram, getOwnedInfraDiagram, NotFoundError, ValidationError } from "@/server/projects";
 import { assertNotLearning } from "@/server/guide/runs";
 import { getLatestInfraState } from "@/server/versions";
 
@@ -125,7 +125,7 @@ export async function rewriteFlows(diagramId: string, rewrite: (f: Flow) => Flow
 
 /** 구성도의 흐름을 만든 순서로 돌려준다. 끊김은 최신 구성도 상태로 다시 계산한다. */
 export async function listFlows(userId: string, diagramId: string): Promise<StoredFlow[]> {
-  await getOwnedDiagram(userId, diagramId);
+  await getOwnedInfraDiagram(userId, diagramId);
   const state = (await getLatestInfraState(diagramId))?.state ?? emptyState();
   const rows = await db
     .select({ data: flows.data, source: flows.source, reviewed: flows.reviewed })
@@ -170,7 +170,7 @@ async function withOwnedFlow(
   key: string,
   fn: (flow: Flow) => Promise<void>,
 ): Promise<void> {
-  await getOwnedDiagram(userId, diagramId);
+  await getOwnedInfraDiagram(userId, diagramId);
   await assertNotLearning(diagramId);
   if (typeof key !== "string" || !KEY_RE.test(key)) throw new NotFoundError();
   const locked = await withDiagramLock(diagramId, async () => {
