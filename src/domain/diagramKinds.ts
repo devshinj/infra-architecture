@@ -44,10 +44,12 @@ export const emptyTextState = (): TextState => ({ format: "mermaid", text: "" })
 
 /** 줄 묶음(multiset) 차이로 센다. "3줄 추가, 1줄 삭제" / "3줄 추가" / "1줄 삭제". 같으면 "". */
 export function lineSummary(before: string, after: string): string {
+  // 빈 글은 한 줄이 아니라 줄이 없는 것으로 센다.
+  const linesOf = (t: string) => (t === "" ? [] : t.split("\n"));
   const pool = new Map<string, number>();
-  for (const l of before.split("\n")) pool.set(l, (pool.get(l) ?? 0) + 1);
+  for (const l of linesOf(before)) pool.set(l, (pool.get(l) ?? 0) + 1);
   let added = 0;
-  for (const l of after.split("\n")) {
+  for (const l of linesOf(after)) {
     const n = pool.get(l) ?? 0;
     if (n > 0) pool.set(l, n - 1);
     else added++;
