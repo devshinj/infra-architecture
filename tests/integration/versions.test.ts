@@ -3,9 +3,12 @@ import { describe, expect, test } from "vitest";
 import {
   createVersion,
   getLatestState,
+  getLatestText,
   getVersion,
   listVersions,
   restoreVersion,
+  restoreVersionLocked,
+  restoreVersionWithMessage,
 } from "@/server/versions";
 
 import { fx } from "../fixtures/spike";
@@ -46,5 +49,32 @@ describe("diagram versions", () => {
 
   test("latest state is null for an empty diagram", async () => {
     expect(await getLatestState(await makeDiagram())).toBeNull();
+  });
+  describe("글 버전 되돌리기", () => {
+    const v2Text = "erDiagram\n  A ||--o{ B : has";
+    const v3Text = "erDiagram\n  C ||--o{ D : has";
+    const text = (t: string) => ({ format: "mermaid" as const, text: t });
+
+    test("describeChange 를 켜도 던지지 않고 글로 되돌린다", async () => {
+      const d = await makeDiagram();
+      await createVersion(d, text("erDiagram"), { source: "form" });
+      await createVersion(d, text(v2Text), { source: "form" });
+      await createVersion(d, text(v3Text), { source: "form" });
+      const r = await restoreVersionLocked(d, 2, { describeChange: {} });
+      expect(r.ok && r.number).toBe(4);
+      expect((await getLatestText(d))?.text).toBe(v2Text);
+      if (r.ok) expect(r.text).toBe("v2로 되돌림 (새 버전 v4)");
+    });
+
+    test("되돌릴 버전과 최신 버전의 모양이 달라도 던지지 않는다", async () => {
+      const d = await makeDiagram();
+      await createVersion(d, s1, { source: "import" });
+      await createVersion(d, text(v2Text), { source: "form" });
+      const r = await restoreVersionWithMessage(d, 1, { describeChange: {} });
+      expect(r.number).toBe(3);
+      expect(r.text.split("\n")).toHaveLength(1);
+      const r2 = await restoreVersionWithMessage(d, 2, { describeChange: {} });
+      expect(r2.text.split("\n")).toHaveLength(1);
+    });
   });
 });

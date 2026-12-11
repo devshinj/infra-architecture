@@ -19,7 +19,8 @@ export interface HistoryPanelProps {
   versions: VersionRow[];
   onView(number: number): void;
   onRestore(number: number): void;
-  onCompare(number: number): void;
+  /** 없으면 "현재와 비교" 단추를 그리지 않는다(글 다이어그램). */
+  onCompare?(number: number): void;
   /** Version number currently being viewed/compared, if any. */
   viewing?: number | null;
   /** True while the AI answers: every action is visibly disabled. */
@@ -84,7 +85,9 @@ export function HistoryPanel({ versions, onView, onRestore, onCompare, viewing =
               <div className={styles.actions}>
                 <Button size="sm" disabled={disabled} onClick={() => onView(v.number)}>이 버전 보기</Button>
                 <Button size="sm" disabled={disabled || v.number === latest} onClick={() => onRestore(v.number)}>이 버전으로 되돌리기</Button>
-                <Button size="sm" disabled={disabled || v.number === latest} onClick={() => onCompare(v.number)}>현재와 비교</Button>
+                {onCompare && (
+                  <Button size="sm" disabled={disabled || v.number === latest} onClick={() => onCompare(v.number)}>현재와 비교</Button>
+                )}
               </div>
             )}
           </li>

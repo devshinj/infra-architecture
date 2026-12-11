@@ -165,10 +165,18 @@ export async function restoreVersionWithMessage(
   opts: RestoreMessageOpts = {},
 ): Promise<{ number: number; text: string }> {
   const { tx } = opts;
-  const before = opts.describeChange ? await getLatestInfraState(diagramId, tx) : null;
+  // 정보 카드 비교는 되돌릴 버전·지금 최신이 모두 구성도일 때만. 글(또는 모양이 섞인 경우)이면 첫 줄만 남긴다.
+  let before: { number: number; state: DiagramState } | null = null;
+  let describe = Boolean(opts.describeChange);
+  if (describe) {
+    const target = await getVersion(diagramId, number, tx);
+    const latest = await getLatestState(diagramId, tx);
+    if ((target && isTextState(target)) || (latest && isTextState(latest.state))) describe = false;
+    else before = latest as { number: number; state: DiagramState } | null;
+  }
   const r = await restoreVersion(diagramId, number, tx);
   let text = `${euro(`v${number}`)} 되돌림 (새 버전 v${r.number})`;
-  if (opts.describeChange) {
+  if (describe && opts.describeChange) {
     const k = opts.describeChange.knowledge;
     const after = await getInfraVersion(diagramId, r.number, tx);
     if (after) text += `\n${infoChangeText(infoCounts(before?.state ?? emptyState(), k), infoCounts(after, k))}`;

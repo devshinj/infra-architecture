@@ -23,6 +23,7 @@ import { trunkColor, type TrunkSelection } from "@/canvas/trunk";
 import { applyCommand } from "@/domain/apply";
 import { assumptionChangeMessage, confirmAssumption } from "@/domain/assumptions";
 import { isFlowCommand } from "@/domain/commands";
+import { isTextState } from "@/domain/diagramKinds";
 import { gwaWa } from "@/domain/josa";
 import { diffStates } from "@/domain/diff";
 import { checkFlow } from "@/domain/flows";
@@ -1010,7 +1011,7 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
     !locked &&
     run(async () => {
       const state = await getVersionAction(diagramId, number);
-      if (!state) return;
+      if (!state || isTextState(state)) return; // 구성도 화면은 글 상태를 받을 일이 없다
       enter({ kind: "view", number, state }, state);
       setPanelShown(false); // 좁은 화면: 그 버전 그림을 보러 구성도 탭으로
     });
@@ -1019,7 +1020,7 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
     !locked &&
     run(async () => {
       const old = await getVersionAction(diagramId, number);
-      if (!old) return;
+      if (!old || isTextState(old)) return; // 구성도 화면은 글 상태를 받을 일이 없다
       const marks = diffStates(old, current.state);
       const union = unionState(old, current.state);
       enter({ kind: "compare", number, state: old, marks }, union);

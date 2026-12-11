@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 
 import { auth, signOut } from "@/auth";
-import type { DiagramKind } from "@/domain/diagramKinds";
+import type { DiagramKind, VersionState } from "@/domain/diagramKinds";
 import type { TermEntry } from "@/domain/explain";
 import type { GuideEnv } from "@/domain/guides/types";
 import type { GuideView } from "@/domain/guides/view";
@@ -56,7 +56,7 @@ import {
   type NetTypeRow,
 } from "@/server/network";
 import { createMcpKey, deleteMcpKey, listMcpKeys } from "@/server/mcpKeys";
-import { getInfraVersion, getVersion, listVersions, restoreVersionLocked, type RestoreMessageOpts } from "@/server/versions";
+import { getVersion, listVersions, restoreVersionLocked, type RestoreMessageOpts } from "@/server/versions";
 
 const DIAGRAM_ROUTE = "/p/[projectId]/d/[diagramId]";
 
@@ -234,11 +234,11 @@ export async function quitGuideAction(diagramId: string): Promise<ActionResult> 
   });
 }
 
-export async function getVersionAction(diagramId: string, number: number): Promise<DiagramState | null> {
+export async function getVersionAction(diagramId: string, number: number): Promise<VersionState | null> {
   validVersion(number);
   return run(async (uid) => {
     await getOwnedDiagram(uid, diagramId);
-    return getInfraVersion(diagramId, number);
+    return getVersion(diagramId, number);
   });
 }
 
