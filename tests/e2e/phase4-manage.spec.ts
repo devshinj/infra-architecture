@@ -64,7 +64,7 @@ test("보던 구성도·프로젝트를 지우면 404 없이 다음 화면으로
   await page.getByRole("menuitem", { name: "새 다이어그램" }).click();
   await page.getByRole("dialog").getByLabel("이름").fill("운영");
   await page.getByRole("dialog").getByRole("button", { name: "만들기" }).click();
-  await expect(page.getByRole("button", { name: "구성도, 운영", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("button", { name: /^구성도\s*,\s*운영$/ })).toHaveAttribute("aria-current", "page");
 
   // 보던 구성도 삭제 → 같은 프로젝트의 남은 구성도로
   await watch404(page);
@@ -73,7 +73,7 @@ test("보던 구성도·프로젝트를 지우면 404 없이 다음 화면으로
   await expect(page.getByRole("alertdialog")).toContainText("‘운영’ 다이어그램을 삭제할까요?");
   await page.getByRole("alertdialog").getByRole("button", { name: "삭제" }).click();
   await page.waitForURL(firstUrl);
-  await expect(page.getByRole("button", { name: "구성도, 운영", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^구성도\s*,\s*운영$/ })).toHaveCount(0);
   expect(await saw404(page)).toBe(false);
 
   // 보던 프로젝트 삭제 → 홈의 빈 상태로

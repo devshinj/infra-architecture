@@ -35,7 +35,7 @@ test("가입 → 프로젝트·구성도 → 샘플 → 선택 → 편집 이동
   await page.getByRole("menuitem", { name: "새 다이어그램" }).click();
   await page.getByRole("dialog").getByLabel("이름").fill("운영");
   await page.getByRole("dialog").getByRole("button", { name: "만들기" }).click();
-  await expect(page.getByRole("button", { name: "구성도, 운영", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("button", { name: /^구성도\s*,\s*운영$/ })).toHaveAttribute("aria-current", "page");
 
   await importSample(page, "IDC WEB-WAS-DB 이중화");
   const nodes = page.locator(".react-flow__node-infra");
