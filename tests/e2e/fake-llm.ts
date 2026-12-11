@@ -4,9 +4,12 @@ import http from "node:http";
 import "./fake-env";
 
 import spike from "../../docs/superpowers/spike/spike-results.json";
+import { DIAGRAM_KINDS, kindDef, type TextKind } from "../../src/domain/diagramKinds";
 import { GUIDE_LIST } from "../../src/domain/guides";
 import { normalizeUtterance } from "../../src/domain/guides/judge";
 import { ASK_PROMPT, EXPLAIN_EDGE_PROMPT, EXPLAIN_GROUP_PROMPT, EXPLAIN_NODE_PROMPT, FLOW_SUGGEST_PROMPT, WARNING_PROMPT } from "../../src/server/chat/prompt";
+import { buildTextMessages } from "../../src/server/chat/textPrompt";
+import { RULES } from "../../src/server/mermaid/rules";
 import { convertSpikeScenario, type SpikeState } from "../../src/server/samples";
 import { FAKE_PORT } from "./fake-config";
 
@@ -328,6 +331,27 @@ function guideAnswers(state: unknown): Record<string, unknown> | null {
   };
 }
 
+/** 글 차례 프롬프트의 첫 줄(종류마다 다르다). 시스템 글이 이것으로 시작하면 그 종류의 글 차례다. */
+const TEXT_HEADS = DIAGRAM_KINDS.flatMap((k) =>
+  k.engine === "mermaid" ? [{ kind: k.kind as TextKind, head: buildTextMessages({ kind: k.kind, current: "", history: [], text: "" })[0]!.content.split("\n")[0]! }] : [],
+);
+const textKindOf = (sys: string | undefined): TextKind | null => (sys === undefined ? null : (TEXT_HEADS.find((t) => sys.startsWith(t.head))?.kind ?? null));
+
+/** 다시 쓰기 요청(retryMessage)의 첫 말. 사용자가 실제로 한 요청을 찾을 때 건너뛴다. */
+const RETRY_HEAD = "방금 쓴 글은 검사를 통과하지 못했어요.";
+
+/**
+ * 글 차례 답: 사용자 요청(다시 쓰기 요청이 아닌 마지막 사용자 글)에 "틀리게" 가 들면 다시 써도 늘 문법이 틀린 블록,
+ * 아니면 그 종류의 규칙 예시(RULES[kind].example)를 블록으로 돌려준다.
+ */
+export const TEXT_BROKEN_LINE = "  ((( 틀린 줄 )))) -->> ::";
+function textLines(kind: TextKind, messages: Msg[]): string[] {
+  const request = [...messages].reverse().find((m) => m.role === "user" && !m.content.startsWith(RETRY_HEAD))?.content ?? "";
+  const def = kindDef(kind);
+  const block = request.includes("틀리게") ? [`${def.header}${kind === "flowchart" ? " TD" : ""}`, TEXT_BROKEN_LINE] : RULES[kind].example.split("\n");
+  return [`${def.labelKo} 다이어그램을 그렸어요.`, "```mermaid", ...block, "```"];
+}
+
 /** 받은 대화 요청의 마지막 사용자 글(넘치면 오래된 것부터 버린다). E2E 가 "다음 프롬프트에 무엇이 들어갔나"를 본다. */
 const received: string[] = [];
 const RECEIVED_LIMIT = 200;
@@ -368,8 +392,11 @@ export function startFakeLlm(): Promise<http.Server> {
       const sys = body.messages.find((m) => m.role === "system")?.content;
       const askQuestion = sys === ASK_PROMPT ? ([...body.messages].reverse().find((m) => m.role === "user")?.content.split("질문: ").pop() ?? "") : null;
       const explainKind = sys === EXPLAIN_NODE_PROMPT ? "node" : sys === EXPLAIN_EDGE_PROMPT ? "edge" : sys === EXPLAIN_GROUP_PROMPT ? "group" : null;
-      const { lines, delay, finish, tail }: { lines: string[]; delay: number; finish?: "stop" | "length"; tail?: string } = sys === FLOW_SUGGEST_PROMPT
-        ? { lines: suggestText(body.messages).includes(`노드 ${NET.link} `) ? netSuggestLines() : s1SuggestLines(), delay: FAST_MS }
+      const textKind = textKindOf(sys);
+      const { lines, delay, finish, tail }: { lines: string[]; delay: number; finish?: "stop" | "length"; tail?: string } = textKind
+        ? { lines: textLines(textKind, body.messages), delay: FAST_MS }
+        : sys === FLOW_SUGGEST_PROMPT
+        ?{ lines: suggestText(body.messages).includes(`노드 ${NET.link} `) ? netSuggestLines() : s1SuggestLines(), delay: FAST_MS }
         : askQuestion !== null
         ? { lines: [`가짜 답이에요. ${askQuestion}`], delay: FAST_MS }
         : explainKind
