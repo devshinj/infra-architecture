@@ -20,3 +20,68 @@
 .tool:hover { color: var(--text-primary); background: var(--bg-panel-raised); }
 .tool:active { background: var(--line-node); }
 .tool:focus-visible { outline: 1.5px solid var(--focus-ring); outline-offset: 1px; }
+
+/* 코드 탭: 줄 번호 칸 + 고정폭 편집 칸. 오류 줄 번호는 주의 색으로 칠한다. */
+.code { display: flex; flex-direction: column; gap: 8px; height: 100%; box-sizing: border-box; padding: 12px; }
+.editor {
+  flex: 1; min-height: 160px; display: flex; overflow: hidden;
+  font-family: var(--font-mono); font-size: 12.5px; line-height: 20px;
+  background: var(--bg-panel-raised); border: 1px solid var(--line-input); border-radius: var(--radius-control);
+}
+.editor:focus-within { outline: 1.5px solid var(--focus-ring); outline-offset: -1px; }
+.gutter {
+  flex: none; overflow: hidden; padding: 8px 0; text-align: right; color: var(--text-secondary); user-select: none;
+  border-right: 1px solid var(--glass-line); font-variant-numeric: tabular-nums;
+}
+.gutter span { display: block; min-width: 2ch; padding: 0 8px 0 10px; }
+.gutter [data-error-line] { color: var(--state-missing-text); background: color-mix(in srgb, var(--state-missing) 22%, transparent); }
+.textarea {
+  flex: 1; min-width: 0; margin: 0; padding: 8px; resize: none; overflow: auto; white-space: pre; tab-size: 2;
+  font: inherit; line-height: inherit; color: var(--text-primary); background: transparent; border: 0; outline: none;
+}
+.textarea[readonly] { color: var(--text-secondary); }
+.codeError { margin: 0; font-size: var(--text-label); color: var(--state-missing-text); }
+.notice {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 12px; font-size: 13px; color: var(--text-primary);
+  border: 1px solid var(--state-missing); border-radius: var(--radius-surface);
+}
+.codeActions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.codeNote { margin-right: auto; font-size: var(--text-label); color: var(--text-secondary); }
+
+/* 작업 화면: 그림은 사이드바·오른쪽 패널 사이의 보이는 띠에만 둔다(도구 단추가 패널 밑에 숨지 않게). */
+.picture { position: absolute; top: 0; bottom: 0; left: var(--canvas-inset-left, 0px); right: var(--canvas-inset-right, 0px); }
+.empty {
+  position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
+  font-size: 14px; line-height: 1.6; color: var(--text-secondary); text-align: center; word-break: keep-all; text-wrap: pretty;
+}
+.panelPart { height: 100%; }
+.panelPart[hidden] { display: none; }
+.draftAction { align-self: flex-start; }
+
+/* 내보내기: 그림 오른쪽 위. 색·모서리는 그림 도구 단추와 같다. */
+.export { position: absolute; top: var(--panel-gap); right: var(--panel-gap); z-index: 3; }
+.exportBtn {
+  composes: tool;
+  background: var(--glass-bg); backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-line); border-radius: var(--radius-surface);
+}
+.exportBtn:disabled { cursor: default; opacity: 0.55; }
+.menu {
+  position: absolute; top: calc(100% + 4px); right: 0; width: 220px; display: flex; flex-direction: column; gap: 2px; padding: 4px;
+  background: var(--glass-bg); backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-line); border-radius: var(--radius-surface);
+}
+.menuGroup { display: flex; flex-direction: column; gap: 1px; }
+.menuGroup + .menuGroup { border-top: 1px solid var(--glass-line); padding-top: 4px; }
+.menuHead { padding: 6px 10px 2px; font-size: 12px; color: var(--text-secondary); }
+.menuItem {
+  display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 6px 10px; box-sizing: border-box; text-align: left;
+  font: inherit; font-size: 13px; color: var(--text-primary); background: transparent; border: 0; border-radius: var(--radius-control); cursor: pointer;
+}
+.menuItem:hover { background: var(--bg-panel-raised); }
+.menuItem:focus-visible { outline: 1.5px solid var(--focus-ring); outline-offset: -1px; }
+.menuItem[aria-checked="true"] { font-weight: 600; }
+.menuItem[aria-checked="true"]::after { content: "✓"; margin-left: auto; color: var(--accent); }
+.exportNote { position: absolute; top: calc(100% + 4px); right: 0; margin: 0; white-space: nowrap; font-size: 12px; color: var(--text-secondary); }
+.exportNote:empty { display: none; }

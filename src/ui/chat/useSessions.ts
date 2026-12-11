@@ -102,7 +102,18 @@ function mergeSessions(have: SessionSummary[], incoming: SessionSummary[]): { li
 
 const NO_PAGING: SessionPaging = { diagram: { cursor: null, syncedAt: "" }, node: { cursor: null, syncedAt: "" } };
 
-export function useSessions({ diagramId, initial, paging = NO_PAGING }: { diagramId: string; initial: SessionSummary[]; paging?: SessionPaging }) {
+export function useSessions({
+  diagramId,
+  initial,
+  paging = NO_PAGING,
+  toLines = messagesToLines,
+}: {
+  diagramId: string;
+  initial: SessionSummary[];
+  paging?: SessionPaging;
+  /** 불러온 세션 메시지를 줄로 바꾸는 함수. 없으면 구성도 대화 모양(messagesToLines). */
+  toLines?: (rows: Row[]) => ChatLine[];
+}) {
   const [sessions, setSessions] = useState<SessionSummary[]>(initial);
   const [pages, setPages] = useState<SessionPaging>(paging);
   const [moreStatus, setMoreStatus] = useState<Record<SessionKind, "idle" | "loading" | "error">>({ diagram: "idle", node: "idle" });
@@ -143,7 +154,7 @@ export function useSessions({ diagramId, initial, paging = NO_PAGING }: { diagra
         const r = await fetch(`/api/diagrams/${encodeURIComponent(diagramId)}/sessions/${encodeURIComponent(id)}`, { signal });
         if (!r.ok) throw new Error(`status ${r.status}`);
         const j = (await r.json()) as { messages: Row[] };
-        next = messagesToLines(j.messages);
+        next = toLines(j.messages);
       } catch {
         // 끊긴 불러오기는 오류가 아니다(끊은 쪽이 이미 줄을 비웠다).
         if (signal.aborted) return;
@@ -160,7 +171,7 @@ export function useSessions({ diagramId, initial, paging = NO_PAGING }: { diagra
         return { ...ls, [id]: [...next, ...turnOnly(next, cur)] };
       });
     },
-    [diagramId],
+    [diagramId, toLines],
   );
   const select = useCallback(
     (key: SessionKey) => {

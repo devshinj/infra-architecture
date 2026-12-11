@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode, type RefObject, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, type ReactNode, type RefObject, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 import type { GuideEnv } from "@/domain/guides/types";
 import type { GuideView } from "@/domain/guides/view";
@@ -68,6 +68,10 @@ export interface ChatPanelProps {
    * 끝난 학습이어도 완료 판의 다시 만들기에 주제(view.guideId)를 쓴다.
    */
   guide?: ChatGuide;
+  /** 입력칸 안내 글. 없으면 구성도 대화의 안내(노드 참조 안내 포함). 노드 질문 세션은 늘 질문 안내. */
+  placeholder?: string;
+  /** 줄 아래에 덧붙일 것(글 다이어그램의 `코드 탭에서 열기` 등). 없거나 null 이면 아무것도 붙이지 않는다. */
+  lineExtra?(line: ChatLine): ReactNode;
 }
 
 export interface ChatGuide {
@@ -175,8 +179,13 @@ function Dots() {
 const BUILD_STEPS = ["review", "drawing", "checking"] as const;
 type StepState = "done" | "current" | "todo";
 
+/** 글 다이어그램 차례의 단계 이름: 설명 쓰기 → 그리기(다시 그리기) → 문법 검사. */
+const textStep = (card: ProgressCard) =>
+  card.step === "review" ? "답변 작성 중" : card.step === "checking" ? "문법 검사 중" : card.retry ? "다시 그리는 중" : "그리는 중";
+
 function stepRows(card: ProgressCard): { key: string; label: string; state: StepState }[] {
   if (card.mode === "answer") return [{ key: "answer", label: "답변 작성 중", state: "current" }];
+  if (card.mode === "text") return [{ key: "text", label: textStep(card), state: "current" }];
   const at = BUILD_STEPS.indexOf(card.step);
   const drawing = card.part
     ? `이어서 그리는 중 (${card.part.n}/${card.part.of}) · 변경 ${card.changes}개`
@@ -194,6 +203,7 @@ function stepRows(card: ProgressCard): { key: string; label: string; state: Step
 function stepName(card: ProgressCard): string {
   if (card.end) return card.end === "done" ? "완료" : "중단됨";
   if (card.mode === "answer") return "답변 작성 중";
+  if (card.mode === "text") return textStep(card);
   const drawing = card.part ? `이어서 그리는 중 (${card.part.n}/${card.part.of})` : card.retry ? "다시 그리는 중" : "그리는 중";
   return { review: "구성 검토", drawing, checking: "위험 요소 점검" }[card.step];
 }
@@ -250,6 +260,8 @@ export function ChatPanel({
   turnActions,
   undone,
   guide,
+  placeholder,
+  lineExtra,
 }: ChatPanelProps) {
   const { narrow } = useShell();
   const lines = ask ? allLines.filter((l) => !HIDDEN_IN_ASK.has(l.kind)) : allLines;
@@ -407,10 +419,19 @@ export function ChatPanel({
       );
     }
     const cls = l.kind === "system" && inTurn ? styles.note : styles[l.kind];
-    return (
+    const p = (
       <p key={l.id} className={`${styles.line} ${cls}`} data-kind={l.kind}>
         {renderText(l.text)}
       </p>
+    );
+    const extra = lineExtra?.(l);
+    return extra ? (
+      <Fragment key={l.id}>
+        {p}
+        {extra}
+      </Fragment>
+    ) : (
+      p
     );
   };
 
@@ -605,7 +626,7 @@ export function ChatPanel({
           <MentionInput
             key={sessionKey}
             ref={mentionRef}
-            placeholder={ask ? ASK_PLACEHOLDER : narrow ? PLACEHOLDER_NARROW : PLACEHOLDER}
+            placeholder={ask ? ASK_PLACEHOLDER : (placeholder ?? (narrow ? PLACEHOLDER_NARROW : PLACEHOLDER))}
             canSend={!blocked}
             disabled={blocked}
             onSend={(t) => send(t, { restore: true })}

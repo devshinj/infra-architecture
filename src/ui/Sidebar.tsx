@@ -225,7 +225,15 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
       router.push(diagramPath(projectId, diagramId));
       return;
     }
+    // 지금 화면이 떠나기를 막으면(저장하지 않은 글 등) 묻고, 머무르면 옮기지 않는다.
+    if (!shell.confirmLeave()) return;
     startNav(() => router.push(diagramPath(projectId, diagramId)));
+  };
+  /** 사이드바 링크: 지금 화면이 떠나기를 막고 머무르기로 하면 이동을 취소한다. */
+  const leaveOr = (e: React.MouseEvent) => {
+    if (shell.confirmLeave()) return true;
+    e.preventDefault();
+    return false;
   };
 
   const newProjectDialog = (): NameDialog => ({
@@ -365,7 +373,7 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
       href="/learn"
       className={rail ? `${styles.railBtn} ${learnCurrent ? styles.railBtnActive : ""}` : `${styles.sideLink} ${learnCurrent ? styles.sideLinkActive : ""}`}
       aria-current={learnCurrent ? "page" : undefined}
-      onClick={() => setDrawer(false)}
+      onClick={(e) => leaveOr(e) && setDrawer(false)}
       {...(rail ? { "aria-label": "학습 모드", title: "학습 모드" } : {})}
     >
       {rail ? <IconLearn /> : "학습 모드"}
@@ -377,7 +385,7 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
       href="/glossary"
       className={rail ? `${styles.railBtn} ${glossaryCurrent ? styles.railBtnActive : ""}` : `${styles.sideLink} ${glossaryCurrent ? styles.sideLinkActive : ""}`}
       aria-current={glossaryCurrent ? "page" : undefined}
-      onClick={() => setDrawer(false)}
+      onClick={(e) => leaveOr(e) && setDrawer(false)}
       {...(rail ? { "aria-label": "용어 사전", title: "용어 사전" } : {})}
     >
       {rail ? <IconBook /> : "용어 사전"}
@@ -389,7 +397,7 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
       href="/network"
       className={rail ? `${styles.railBtn} ${networkCurrent ? styles.railBtnActive : ""}` : `${styles.sideLink} ${networkCurrent ? styles.sideLinkActive : ""}`}
       aria-current={networkCurrent ? "page" : undefined}
-      onClick={() => setDrawer(false)}
+      onClick={(e) => leaveOr(e) && setDrawer(false)}
       {...(rail ? { "aria-label": "망 지식", title: "망 지식" } : {})}
     >
       {rail ? <IconNetwork /> : "망 지식"}
@@ -402,7 +410,8 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
       href="/mcp"
       className={`${styles.sideLink} ${inAccount ? styles.accountLink : ""} ${mcpCurrent ? styles.sideLinkActive : ""}`}
       aria-current={mcpCurrent ? "page" : undefined}
-      onClick={() => {
+      onClick={(e) => {
+        if (!leaveOr(e)) return;
         setAccount(false);
         setDrawer(false);
       }}

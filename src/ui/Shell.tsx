@@ -40,6 +40,10 @@ interface ShellValue {
   /** 사이드바에서 고른 구성도로 넘어가는 중(새 화면이 올 때까지). ShellMain 이 작업 화면 뼈대를 덮는다. */
   navigating: boolean;
   setNavigating(v: boolean): void;
+  /** 사이드바가 다른 화면으로 옮기기 전에 묻는다. 막는 화면이 없으면 늘 true. */
+  confirmLeave(): boolean;
+  /** 떠나기 전에 확인할 화면(저장하지 않은 글이 있는 코드 탭 등)이 거는 확인. null 이면 푼다. */
+  setLeaveGuard(fn: (() => boolean) | null): void;
 }
 
 const extentOf = (collapsed: boolean) => PANEL_GAP + (collapsed ? RAIL_WIDTH : SIDEBAR_WIDTH);
@@ -53,6 +57,8 @@ const ShellContext = createContext<ShellValue>({
   setCreateHandler: () => {},
   navigating: false,
   setNavigating: () => {},
+  confirmLeave: () => true,
+  setLeaveGuard: () => {},
 });
 
 export const useShell = () => useContext(ShellContext);
@@ -83,9 +89,14 @@ export function ShellProvider({ children }: { children: React.ReactNode }) {
     createHandler.current = fn;
   }, []);
   const [navigating, setNavigating] = useState(false);
+  const leaveGuard = useRef<(() => boolean) | null>(null);
+  const confirmLeave = useCallback(() => leaveGuard.current?.() ?? true, []);
+  const setLeaveGuard = useCallback((fn: (() => boolean) | null) => {
+    leaveGuard.current = fn;
+  }, []);
   const value = useMemo(
-    () => ({ narrow, collapsed, setCollapsed, sidebarExtent: narrow ? 0 : extentOf(collapsed), requestCreate, setCreateHandler, navigating, setNavigating }),
-    [narrow, collapsed, setCollapsed, requestCreate, setCreateHandler, navigating],
+    () => ({ narrow, collapsed, setCollapsed, sidebarExtent: narrow ? 0 : extentOf(collapsed), requestCreate, setCreateHandler, navigating, setNavigating, confirmLeave, setLeaveGuard }),
+    [narrow, collapsed, setCollapsed, requestCreate, setCreateHandler, navigating, confirmLeave, setLeaveGuard],
   );
   return (
     <ShellContext.Provider value={value}>
