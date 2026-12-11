@@ -16,7 +16,7 @@ import type { QwenClient } from "@/server/llm/qwen";
 import { db } from "@/db/client";
 import { getOwnedDiagram, NotFoundError, ValidationError } from "@/server/projects";
 import { writeTurnLog } from "@/server/turnLogs";
-import { createVersion, getLatestState, lockLatestNumber, StaleVersionError } from "@/server/versions";
+import { createVersion, getLatestInfraState, lockLatestNumber, StaleVersionError } from "@/server/versions";
 import { applyFlowOps, listFlows, rewriteFlows } from "@/server/flows";
 import { choiceValue, choicesNote, CLARIFY_AUTO, CLARIFY_REPLY, detectForks, validChoices, type ClarifyQuestion } from "@/domain/clarify";
 import { matchUserTerms } from "@/server/glossary";
@@ -217,7 +217,7 @@ async function lockedTurn(args: TurnArgs, sessionId: string | null, followUp: bo
   const { diagramId, emit } = args;
   const { signal, timeout } = turnSignals(args.signal, deps);
 
-  const latest = await getLatestState(diagramId);
+  const latest = await getLatestInfraState(diagramId);
   let state: DiagramState = latest?.state ?? emptyState();
   const turnStartState = state;
   const prevWarnings = latest?.state.warnings; // 차례 시작 상태의 경고

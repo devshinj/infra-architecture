@@ -8,7 +8,7 @@ import { matchUserTerms } from "@/server/glossary";
 import { getNetworkKnowledge } from "@/server/network";
 import { getOwnedDiagram, NotFoundError, ValidationError } from "@/server/projects";
 import { writeTurnLog } from "@/server/turnLogs";
-import { getLatestState } from "@/server/versions";
+import { getLatestInfraState } from "@/server/versions";
 
 import { NODE_GONE_MESSAGE, SESSION_GONE_MESSAGE, sessionPayload, type ChatEvent, type MessageMeta } from "./events";
 import { resolveIntent } from "./intent";
@@ -74,7 +74,7 @@ export async function runAskTurn(args: AskArgs, deps: ChatDeps): Promise<AskTurn
       return { status: "gone" };
     };
     // 잠금 전에 노드를 확인해 없으면 세션을 만들지 않는다.
-    if (!hasNode((await getLatestState(args.diagramId))?.state, args.nodeId)) return gone();
+    if (!hasNode((await getLatestInfraState(args.diagramId))?.state, args.nodeId)) return gone();
 
     // 계정의 동시 차례 자리를 먼저 잡는다(구성도 대화와 같은 한도).
     const slot = await withUserTurnSlot(args.userId, () =>
@@ -107,7 +107,7 @@ async function lockedAsk(args: AskArgs, existing: SessionRow | null, deps: ChatD
   if (existing && !(await getSession(diagramId, existing.id))) return "session_gone";
 
   // 잠금을 기다리는 사이 구성도 대화가 노드를 지웠을 수 있어 다시 읽는다.
-  const state = (await getLatestState(diagramId))?.state;
+  const state = (await getLatestInfraState(diagramId))?.state;
   if (!state || !hasNode(state, nodeId)) return "gone";
 
   let session = existing;

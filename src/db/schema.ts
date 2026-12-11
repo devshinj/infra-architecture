@@ -19,7 +19,7 @@ import type { AnyExplanation, ExplainTargetKind } from "@/domain/explain";
 import type { Flow } from "@/domain/flows";
 import type { LayoutDirection, LayoutRequest } from "@/domain/layoutRequest";
 import type { GuideEnv } from "@/domain/guides/types";
-import type { DiagramState } from "@/domain/types";
+import type { DiagramKind, VersionState } from "@/domain/diagramKinds";
 import type { MessageMeta } from "@/server/chat/events";
 import type { RejectReason, TurnKind, TurnRoute, TurnStatus } from "@/server/chat/turnLog";
 
@@ -95,6 +95,8 @@ export const diagrams = pgTable(
     // 흐름 자동 제안을 한 번만 하기 위한 표식. 제안한 시각이 들어간다.
     flowsSuggestedAt: timestamp("flows_suggested_at", { withTimezone: true }),
     // 자동 정렬이 쓰는 배치 방향. 위→아래(down)가 기본이다.
+    // 다이어그램 종류. 만들 때 정하고 바꾸지 않는다. 기존 것은 모두 infra.
+    kind: text("kind").$type<DiagramKind>().notNull().default("infra"),
     layoutDirection: text("layout_direction").$type<LayoutDirection>().notNull().default("down"),
     createdAt: createdAt(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
@@ -157,7 +159,7 @@ export const diagramVersions = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     diagramId: uuid("diagram_id").notNull().references(() => diagrams.id, { onDelete: "cascade" }),
     number: integer("number").notNull(),
-    state: jsonb("state").$type<DiagramState>().notNull(),
+    state: jsonb("state").$type<VersionState>().notNull(),
     source: text("source").$type<VersionSource>().notNull(),
     status: text("status").$type<VersionStatus>().notNull().default("complete"),
     restoredFrom: integer("restored_from"),

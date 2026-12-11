@@ -22,7 +22,7 @@ import type { ClefClient } from "@/server/llm/clef";
 import type { QwenClient } from "@/server/llm/qwen";
 import { NotFoundError, ValidationError } from "@/server/projects";
 import { withDiagramLock } from "@/server/chat/lock";
-import { getLatestState, listVersions, restoreVersionWithMessage } from "@/server/versions";
+import { getLatestInfraState, listVersions, restoreVersionWithMessage } from "@/server/versions";
 
 import { makeOwnedDiagram } from "./helpers";
 
@@ -135,7 +135,7 @@ describe("startGuide", () => {
       [2, "ai", "학습: 환경 온프레미스"],
       [1, "import", null],
     ]);
-    const state = (await getLatestState(diagramId))!.state;
+    const state = (await getLatestInfraState(diagramId))!.state;
     expect(state.assumptions.environment).toMatchObject({ value: ONPREM.environment, confirmed: true });
 
     // 메시지는 확정 안내 하나뿐이다(R3). 첫 대화라 가상 값 안내가 붙는다. 첫 단계는 카드(GuideView)가 보인다.
@@ -252,7 +252,7 @@ describe("syncGuideAfterRestore", () => {
     await doSteps(userId, diagramId, 3);
 
     await restoreVersionWithMessage(diagramId, 3);
-    const restored = (await getLatestState(diagramId))!.state;
+    const restored = (await getLatestInfraState(diagramId))!.state;
     const targets = Object.keys(ONPREM.steps[0]!.explains).map((key) => {
       const at = key.indexOf(":");
       return { kind: key.slice(0, at) as ExplainTargetKind, id: key.slice(at + 1) };

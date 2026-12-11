@@ -1,0 +1,1 @@
+ALTER TABLE "diagrams" ADD COLUMN "kind" text DEFAULT 'infra' NOT NULL;

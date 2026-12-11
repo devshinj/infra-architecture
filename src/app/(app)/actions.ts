@@ -55,7 +55,7 @@ import {
   type NetTypeRow,
 } from "@/server/network";
 import { createMcpKey, deleteMcpKey, listMcpKeys } from "@/server/mcpKeys";
-import { getVersion, listVersions, restoreVersionLocked, type RestoreMessageOpts } from "@/server/versions";
+import { getInfraVersion, getVersion, listVersions, restoreVersionLocked, type RestoreMessageOpts } from "@/server/versions";
 
 const DIAGRAM_ROUTE = "/p/[projectId]/d/[diagramId]";
 
@@ -237,7 +237,7 @@ export async function getVersionAction(diagramId: string, number: number): Promi
   validVersion(number);
   return run(async (uid) => {
     await getOwnedDiagram(uid, diagramId);
-    return getVersion(diagramId, number);
+    return getInfraVersion(diagramId, number);
   });
 }
 

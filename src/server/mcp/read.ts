@@ -20,7 +20,7 @@ import {
   listDiagramsWithVersions,
   listProjectsWithVersions,
 } from "@/server/projects";
-import { getLatestState } from "@/server/versions";
+import { getLatestInfraState } from "@/server/versions";
 
 import { diagramUrl } from "./url";
 
@@ -184,7 +184,7 @@ export type McpDiagram = {
 /** 구성도 최신 상태와 Claude Code 가 판단에 쓸 것들(망 영역 종류, 끊긴 흐름, 경고, 빠진 정보). 남의 구성도면 NotFoundError. */
 export async function getDiagramForMcp(userId: string, diagramId: string): Promise<McpDiagram> {
   const diagram = await getOwnedDiagram(userId, diagramId);
-  const latest = (await getLatestState(diagramId)) ?? { number: 0, state: emptyState() };
+  const latest = (await getLatestInfraState(diagramId)) ?? { number: 0, state: emptyState() };
   const { state } = latest;
   const [knowledge, flows] = await Promise.all([getNetworkKnowledge(userId), listFlows(userId, diagramId)]);
 

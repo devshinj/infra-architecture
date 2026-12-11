@@ -16,7 +16,7 @@ import { failReason, logGaveUp } from "@/server/llm/failReason";
 import type { ChatMessage, QwenClient } from "@/server/llm/qwen";
 import { isLearning, LEARNING_LOCKED_MESSAGE } from "@/server/guide/runs";
 import { getOwnedDiagram } from "@/server/projects";
-import { getLatestState } from "@/server/versions";
+import { getLatestInfraState } from "@/server/versions";
 
 export const FLOW_SUGGEST_BUSY_MESSAGE = FLOW_BUSY_MESSAGE;
 export const FLOW_SUGGEST_FAIL_MESSAGE = "흐름을 만들지 못했어요. 다시 시도해 주세요.";
@@ -76,7 +76,7 @@ const dbRepo: FlowSuggestRepo = {
       .set({ flowsSuggestedAt: null })
       .where(and(eq(diagrams.id, diagramId), eq(diagrams.flowsSuggestedAt, at)));
   },
-  getLatestState,
+  getLatestState: getLatestInfraState,
   async listFlows(diagramId) {
     const rows = await db.select({ data: flows.data }).from(flows).where(eq(flows.diagramId, diagramId));
     return rows.map((r) => r.data);

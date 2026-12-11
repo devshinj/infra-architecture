@@ -5,6 +5,7 @@ import { diagramVersions, type VersionSource, type VersionStatus } from "@/db/sc
 import { infoChangeText, infoCounts } from "@/domain/infoCounts";
 import { euro } from "@/domain/josa";
 import type { NetworkKnowledge } from "@/domain/network";
+import { isTextState, type VersionState } from "@/domain/diagramKinds";
 import { emptyState, type DiagramState } from "@/domain/types";
 import { USER_TURN_LOCK_WAIT_MS, withDiagramLock } from "@/server/chat/lock";
 import { createMessage } from "@/server/chat/messages";
@@ -48,7 +49,7 @@ export async function lockLatestNumber(tx: Tx, diagramId: string, expected?: num
 
 export async function createVersion(
   diagramId: string,
-  state: DiagramState,
+  state: VersionState,
   opts: CreateVersionOpts,
 ): Promise<{ id: string; number: number }> {
   const run = async (tx: Tx) => {
@@ -88,7 +89,7 @@ export async function listVersions(diagramId: string) {
     .orderBy(desc(diagramVersions.number));
 }
 
-export async function getVersion(diagramId: string, number: number, tx?: Tx): Promise<DiagramState | null> {
+export async function getVersion(diagramId: string, number: number, tx?: Tx): Promise<VersionState | null> {
   const [row] = await (tx ?? db)
     .select({ state: diagramVersions.state })
     .from(diagramVersions)
@@ -99,7 +100,7 @@ export async function getVersion(diagramId: string, number: number, tx?: Tx): Pr
 export async function getLatestState(
   diagramId: string,
   tx?: Tx,
-): Promise<{ number: number; state: DiagramState } | null> {
+): Promise<{ number: number; state: VersionState } | null> {
   const [row] = await (tx ?? db)
     .select({ number: diagramVersions.number, state: diagramVersions.state })
     .from(diagramVersions)
@@ -107,6 +108,36 @@ export async function getLatestState(
     .orderBy(desc(diagramVersions.number))
     .limit(1);
   return row ?? null;
+}
+
+function asInfra(state: VersionState): DiagramState {
+  if (isTextState(state)) throw new Error("구성도 상태가 아니라 글 상태입니다");
+  return state;
+}
+
+/** 모양이 인프라가 아니면 던진다(Error). */
+export async function getLatestInfraState(
+  diagramId: string,
+  tx?: Tx,
+): Promise<{ number: number; state: DiagramState } | null> {
+  const latest = await getLatestState(diagramId, tx);
+  return latest ? { number: latest.number, state: asInfra(latest.state) } : null;
+}
+
+export async function getInfraVersion(diagramId: string, number: number, tx?: Tx): Promise<DiagramState | null> {
+  const state = await getVersion(diagramId, number, tx);
+  return state ? asInfra(state) : null;
+}
+
+/** 모양이 글이 아니면 던진다(Error). */
+export async function getLatestText(
+  diagramId: string,
+  tx?: Tx,
+): Promise<{ number: number; text: string } | null> {
+  const latest = await getLatestState(diagramId, tx);
+  if (!latest) return null;
+  if (!isTextState(latest.state)) throw new Error("글 상태가 아니라 구성도 상태입니다");
+  return { number: latest.number, text: latest.state.text };
 }
 
 export async function restoreVersion(diagramId: string, number: number, tx?: Tx): Promise<{ number: number }> {
@@ -134,12 +165,12 @@ export async function restoreVersionWithMessage(
   opts: RestoreMessageOpts = {},
 ): Promise<{ number: number; text: string }> {
   const { tx } = opts;
-  const before = opts.describeChange ? await getLatestState(diagramId, tx) : null;
+  const before = opts.describeChange ? await getLatestInfraState(diagramId, tx) : null;
   const r = await restoreVersion(diagramId, number, tx);
   let text = `${euro(`v${number}`)} 되돌림 (새 버전 v${r.number})`;
   if (opts.describeChange) {
     const k = opts.describeChange.knowledge;
-    const after = await getVersion(diagramId, r.number, tx);
+    const after = await getInfraVersion(diagramId, r.number, tx);
     if (after) text += `\n${infoChangeText(infoCounts(before?.state ?? emptyState(), k), infoCounts(after, k))}`;
   }
   await createMessage(diagramId, "system", text, {}, null, tx);

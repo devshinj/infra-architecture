@@ -28,7 +28,9 @@ async function main(): Promise<number> {
         .select({ number: diagramVersions.number, state: diagramVersions.state })
         .from(diagramVersions)
         .where(eq(diagramVersions.diagramId, row.diagramId));
-      versions = new Map(vs.map((v) => [v.number, v.state]));
+      versions = new Map(
+        vs.flatMap((v) => ("format" in v.state ? [] : [[v.number, v.state] as const])), // 글 상태는 구성도 되살리기 대상이 아니다
+      );
       versionsCache.set(row.diagramId, versions);
     }
     const commands = planCommandBackfill(row.meta, versions);

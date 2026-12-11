@@ -8,7 +8,7 @@ import { withDiagramLock } from "@/server/chat/lock";
 import { rewriteFlows } from "@/server/flows";
 import { getOwnedDiagram, ValidationError } from "@/server/projects";
 import { assertNotLearning } from "@/server/guide/runs";
-import { createVersion, getLatestState } from "@/server/versions";
+import { createVersion, getLatestInfraState } from "@/server/versions";
 
 const NO_LINK_VALUE = "망연계 없이 통신(사용자 확인)";
 
@@ -21,7 +21,7 @@ export async function confirmLinkGuessFor(
   await getOwnedDiagram(userId, diagramId);
   await assertNotLearning(diagramId);
   const locked = await withDiagramLock(diagramId, async () => {
-    const latest = await getLatestState(diagramId);
+    const latest = await getLatestInfraState(diagramId);
     const before = latest?.state ?? emptyState();
     if (typeof nodeId !== "string" || !Object.hasOwn(before.nodes, nodeId) || !before.nodes[nodeId].guess) {
       return { number: null };
@@ -47,7 +47,7 @@ export async function rejectLinkGuessFor(
   await getOwnedDiagram(userId, diagramId);
   await assertNotLearning(diagramId);
   const locked = await withDiagramLock(diagramId, async () => {
-    const latest = await getLatestState(diagramId);
+    const latest = await getLatestInfraState(diagramId);
     const before = latest?.state ?? emptyState();
     if (typeof nodeId !== "string") return { number: null, partial: false };
     const r = revertLinkGuess(before, nodeId);
@@ -96,7 +96,7 @@ export async function removeNoLinkFor(userId: string, diagramId: string, key: st
   await assertNotLearning(diagramId);
   if (typeof key !== "string" || !parseNoLinkKey(key)) throw new ValidationError("가정 항목이 올바르지 않아요");
   const locked = await withDiagramLock(diagramId, async () => {
-    const latest = await getLatestState(diagramId);
+    const latest = await getLatestInfraState(diagramId);
     const before = latest?.state ?? emptyState();
     if (!Object.hasOwn(before.assumptions, key)) return { number: null };
     const state: DiagramState = structuredClone(before);

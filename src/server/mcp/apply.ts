@@ -18,7 +18,7 @@ import { applyFlowOps, listFlows, rewriteFlows } from "@/server/flows";
 import { getNetworkKnowledge } from "@/server/network";
 import { isLearning, LEARNING_LOCKED_MESSAGE } from "@/server/guide/runs";
 import { getOwnedDiagram } from "@/server/projects";
-import { createVersion, getLatestState, getVersion, StaleVersionError } from "@/server/versions";
+import { createVersion, getLatestInfraState, getLatestState, getVersion, StaleVersionError } from "@/server/versions";
 
 import { explainRejection, FLOW_REJECT_PREFIX, REJECT } from "./explain";
 import { diagramUrl } from "./url";
@@ -171,7 +171,7 @@ export async function applyMcpCommands(input: McpApplyInput): Promise<McpApplyRe
 async function lockedApply(input: McpApplyInput, url: string): Promise<McpApplyResult> {
   const { diagramId } = input;
   if (!Array.isArray(input.commands)) return { ok: false, kind: "rejected", message: NOT_ARRAY_MESSAGE };
-  const latest = await getLatestState(diagramId);
+  const latest = await getLatestInfraState(diagramId);
   const latestVersion = latest?.number ?? 0;
   const flowOnly = isFlowOnly(input.commands);
   if (!flowOnly && latestVersion !== input.baseVersion) {

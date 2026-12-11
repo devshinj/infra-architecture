@@ -7,7 +7,7 @@ import { emptyState, type DiagramState } from "@/domain/types";
 import { BUSY_MESSAGE } from "@/server/chat/pipeline";
 import { saveFieldsFor } from "@/server/fields";
 import { NotFoundError, ValidationError } from "@/server/projects";
-import { createVersion, getLatestState } from "@/server/versions";
+import { createVersion, getLatestInfraState } from "@/server/versions";
 
 import { holdDiagramLock, makeOwnedDiagram } from "./helpers";
 
@@ -35,7 +35,7 @@ test("saves node attrs as a form version", async () => {
   const ids = await setup();
   const r = await save(ids, { targetId: "was-1", values: { ram: " 32GB " } });
   expect(r.number).toBe(2);
-  const latest = await getLatestState(ids.diagramId);
+  const latest = await getLatestInfraState(ids.diagramId);
   expect(latest!.state.nodes["was-1"].attrs.ram).toBe("32GB");
   const [v2] = await db
     .select()
@@ -49,9 +49,9 @@ test("saves node attrs as a form version", async () => {
 test("marks unknown and clears it when filled", async () => {
   const ids = await setup();
   await save(ids, { targetId: "was-1", unknown: ["ip"] });
-  expect((await getLatestState(ids.diagramId))!.state.nodes["was-1"].unknown).toEqual(["ip"]);
+  expect((await getLatestInfraState(ids.diagramId))!.state.nodes["was-1"].unknown).toEqual(["ip"]);
   await save(ids, { targetId: "was-1", values: { ip: "10.0.0.1" }, unknown: ["ip"] });
-  const n = (await getLatestState(ids.diagramId))!.state.nodes["was-1"];
+  const n = (await getLatestInfraState(ids.diagramId))!.state.nodes["was-1"];
   expect(n.attrs.ip).toBe("10.0.0.1");
   expect("unknown" in n).toBe(false);
 });
@@ -59,7 +59,7 @@ test("marks unknown and clears it when filled", async () => {
 test("edge label is saved", async () => {
   const ids = await setup();
   await save(ids, { targetKind: "edge", targetId: "e1", values: { label: "HTTPS 443" } });
-  expect((await getLatestState(ids.diagramId))!.state.edges.e1.label).toBe("HTTPS 443");
+  expect((await getLatestInfraState(ids.diagramId))!.state.edges.e1.label).toBe("HTTPS 443");
 });
 
 test("whitespace-only values are ignored and no version is made when nothing changes", async () => {
@@ -121,7 +121,7 @@ async function setupCrossing() {
 test("saves payload/direction on edge", async () => {
   const ids = await setupCrossing();
   await save(ids, { targetKind: "edge", targetId: "e1", values: { payload: "file", direction: "two_way" } });
-  const e = (await getLatestState(ids.diagramId))!.state.edges.e1;
+  const e = (await getLatestInfraState(ids.diagramId))!.state.edges.e1;
   expect(e.payload).toBe("file");
   expect(e.direction).toBe("two_way");
 });

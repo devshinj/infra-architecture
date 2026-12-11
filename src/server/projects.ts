@@ -6,9 +6,10 @@ import { diagramVersions, diagrams, projects } from "@/db/schema";
 import { isLayoutDirection } from "@/domain/layoutRequest";
 import type { LayoutDirection } from "@/domain/layoutRequest";
 import { emptyState } from "@/domain/types";
+import type { VersionState } from "@/domain/diagramKinds";
 import type { DiagramState } from "@/domain/types";
 import { copyFlows } from "@/server/flows";
-import { createVersion, getLatestState } from "@/server/versions";
+import { createVersion, getLatestInfraState, getLatestState } from "@/server/versions";
 
 export class NotFoundError extends Error {
   constructor() {
@@ -348,7 +349,7 @@ export async function createDiagramWithFreeName(userId: string, projectId: strin
 export async function duplicateDiagram(userId: string, diagramId: string): Promise<{ id: string; name: string }> {
   const src = await getOwnedDiagram(userId, diagramId);
   const latest = await getLatestState(diagramId);
-  const state: DiagramState = latest?.state ?? emptyState();
+  const state: VersionState = latest?.state ?? emptyState();
   const row = await insertCopy(src.projectId, src.name, false, src.layoutDirection);
   await createVersion(row.id, state, { source: "import" });
   await copyFlows(diagramId, row.id);
@@ -357,7 +358,7 @@ export async function duplicateDiagram(userId: string, diagramId: string): Promi
 
 export async function getDiagram(userId: string, diagramId: string) {
   const d = await getOwnedDiagram(userId, diagramId);
-  const latest = (await getLatestState(diagramId)) ?? { number: 0, state: emptyState() };
+  const latest = (await getLatestInfraState(diagramId)) ?? { number: 0, state: emptyState() };
   return { ...d, latest };
 }
 

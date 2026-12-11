@@ -27,7 +27,7 @@ import type { ChatMessage, QwenClient } from "@/server/llm/qwen";
 import type { AuthoredExplains } from "@/domain/guides/types";
 import { isLearning, LEARNING_LOCKED_MESSAGE } from "@/server/guide/runs";
 import { getOwnedDiagram, ValidationError } from "@/server/projects";
-import { getLatestState } from "@/server/versions";
+import { getLatestInfraState } from "@/server/versions";
 
 export const EXPLAIN_FAIL_MESSAGE = "설명을 만들지 못했어요. 다시 시도해 주세요.";
 /** 이 계정의 설명·흐름 제안이 이미 여러 개 돌고 있어, 기다려도 자리가 나지 않았다. */
@@ -88,7 +88,7 @@ export interface ExplainDeps {
 
 const dbRepo: ExplainRepo = {
   getOwnedDiagram,
-  getLatestState,
+  getLatestState: getLatestInfraState,
   isLearning,
   ensureSeeded,
   findTerm,

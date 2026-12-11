@@ -12,7 +12,7 @@ vi.mock("@/server/projects", async (orig) => ({
 }));
 vi.mock("@/server/versions", async (orig) => ({
   StaleVersionError: (await orig<typeof import("@/server/versions")>()).StaleVersionError,
-  getLatestState: vi.fn(async () => null),
+  getLatestInfraState: vi.fn(async () => null),
   lockLatestNumber: vi.fn(async () => 0),
   createVersion: vi.fn(async (_d: string, state: { nodes: object; edges: object }, opts: { status: string }) => {
     store.versions.push({ status: opts.status, nodes: Object.keys(state.nodes).length, edges: Object.keys(state.edges).length });

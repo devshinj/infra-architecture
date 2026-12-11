@@ -7,7 +7,7 @@ import { emptyState, type DiagramState } from "@/domain/types";
 import { withDiagramLock } from "@/server/chat/lock";
 import { getOwnedDiagram, NotFoundError, ValidationError } from "@/server/projects";
 import { assertNotLearning } from "@/server/guide/runs";
-import { getLatestState } from "@/server/versions";
+import { getLatestInfraState } from "@/server/versions";
 
 export interface StoredFlow extends Flow {
   source: FlowSource;
@@ -126,7 +126,7 @@ export async function rewriteFlows(diagramId: string, rewrite: (f: Flow) => Flow
 /** 구성도의 흐름을 만든 순서로 돌려준다. 끊김은 최신 구성도 상태로 다시 계산한다. */
 export async function listFlows(userId: string, diagramId: string): Promise<StoredFlow[]> {
   await getOwnedDiagram(userId, diagramId);
-  const state = (await getLatestState(diagramId))?.state ?? emptyState();
+  const state = (await getLatestInfraState(diagramId))?.state ?? emptyState();
   const rows = await db
     .select({ data: flows.data, source: flows.source, reviewed: flows.reviewed })
     .from(flows)
