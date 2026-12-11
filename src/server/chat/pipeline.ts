@@ -98,7 +98,7 @@ export function runChatTurn(args: TurnArgs, deps: ChatDeps): Promise<ChatTurnRes
 }
 
 /** 차례 신호: 호출자 신호(연결 끊김) + 차례 전체 상한. */
-export function turnSignals(outer: AbortSignal, deps: ChatDeps): { signal: AbortSignal; timeout: AbortSignal } {
+export function turnSignals(outer: AbortSignal, deps: Pick<ChatDeps, "turnTimeoutMs">): { signal: AbortSignal; timeout: AbortSignal } {
   const timeout = AbortSignal.timeout(deps.turnTimeoutMs ?? TURN_TIMEOUT_MS);
   return { signal: AbortSignal.any([outer, timeout]), timeout };
 }

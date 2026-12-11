@@ -97,3 +97,28 @@ describe("createFenceSplitter", () => {
     }
   });
 });
+
+describe("createFenceSplitter onOpen", () => {
+  test("여는 줄을 알아챈 때 한 번만 부르고, 블록이 없으면 부르지 않는다", () => {
+    const seen: string[] = [];
+    const s = createFenceSplitter((d) => seen.push(d), () => seen.push("<open>"));
+    for (const c of chars("넣었어요.\n```mermaid\nsequenceDiagram\n```\n")) s.push(c);
+    s.end();
+    expect(seen.join("")).toBe("넣었어요.\n<open>");
+
+    let opened = 0;
+    const none = createFenceSplitter(() => {}, () => opened++);
+    none.push("그냥 답이에요.\n```ts\nx\n```\n");
+    none.end();
+    expect(opened).toBe(0);
+  });
+
+  test("여는 줄로 끝난 답은 end() 에서 부른다", () => {
+    let opened = 0;
+    const s = createFenceSplitter(() => {}, () => opened++);
+    s.push("바꿨어요.\n```mermaid");
+    expect(opened).toBe(0);
+    expect(s.end()).toEqual({ prose: "바꿨어요.", block: "", closed: false });
+    expect(opened).toBe(1);
+  });
+});

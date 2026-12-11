@@ -85,3 +85,13 @@ describe("turnLog", () => {
     expect(row).toMatchObject({ kind: "ask", userId: U, diagramId: D, route: "none", status: "error", totalMs: 50 });
   });
 });
+
+describe("turnLog time", () => {
+  test("같은 칸을 여러 번 재면 더한다", async () => {
+    const c = clock();
+    const rec = startTurnLog("chat", U, D, c.now);
+    await rec.time("modelMs", async () => void c.tick(30));
+    await rec.time("modelMs", async () => void c.tick(12));
+    expect(rec.row().modelMs).toBe(42);
+  });
+});

@@ -10,6 +10,7 @@ import type { ChatDeps } from "@/server/chat/pipeline";
 import { createGuideRun } from "@/server/guide/runs";
 import type { ClefClient } from "@/server/llm/clef";
 import type { QwenClient } from "@/server/llm/qwen";
+import { createDiagram, createProject } from "@/server/projects";
 
 import { makeOwnedDiagram } from "./helpers";
 
@@ -206,4 +207,60 @@ describe("POST /api/diagrams/:id/chat", () => {
 
   test("request signal abort aborts the turn", () => disconnectCase("signal"));
   test("response reader cancel aborts the turn", () => disconnectCase("cancel"));
+});
+
+describe("POST /api/diagrams/:id/chat 종류별 갈래", () => {
+  async function makeSequence(userId: string) {
+    const p = await createProject(userId, "route-text-p");
+    return (await createDiagram(userId, p.id, "시퀀스", "sequence")).id;
+  }
+  const SEQ_ANSWER = "주문을 넣었어요.\n```mermaid\nsequenceDiagram\n U->>S: 주문\n```";
+
+  test("(j) 시퀀스 다이어그램은 글 차례로 돌아 text_done 이 오고, 구성도는 지금처럼 done 이 온다", async () => {
+    const ids = await makeOwnedDiagram();
+    const seqId = await makeSequence(ids.userId);
+    authMock.mockResolvedValue({ user: { id: ids.userId } });
+
+    setChatDepsForTest({ qwen: qwenOf(SEQ_ANSWER), clef });
+    // 되묻기 답(choices)은 글 차례에서 쓰지 않는다.
+    const text = await call(seqId, { text: "주문 넣어 줘", choices: { db_ha: "yes" } });
+    expect(text.status).toBe(200);
+    const tev = await readEvents(text);
+    expect(tev[0]).toMatchObject({ t: "start", intent: null });
+    expect(tev.map((e) => e.t)).not.toContain("cmd");
+    expect(tev.at(-1)).toMatchObject({ t: "text_done", version: 2, status: "complete", text: "sequenceDiagram\n U->>S: 주문" });
+    const answered = tev.flatMap((e) => (e.t === "answer" ? [e.delta] : [])).join("");
+    expect(answered).not.toContain("```");
+    expect(answered.trim()).toBe("주문을 넣었어요.");
+
+    setChatDepsForTest({ qwen: qwenOf(LINES), clef });
+    const infra = await call(ids.diagramId, { text: "웹서버 그려줘" });
+    expect(infra.status).toBe(200);
+    const iev = await readEvents(infra);
+    expect(iev.at(-1)).toMatchObject({ t: "done", status: "complete", applied: 1 });
+    expect(iev.map((e) => e.t)).not.toContain("text_done");
+  });
+
+  test("글 다이어그램도 409·404·400 을 같이 쓴다", async () => {
+    const ids = await makeOwnedDiagram();
+    const other = await makeOwnedDiagram();
+    const seqId = await makeSequence(ids.userId);
+
+    authMock.mockResolvedValue({ user: { id: other.userId } });
+    expect((await call(seqId, { text: "x" })).status).toBe(404);
+
+    authMock.mockResolvedValue({ user: { id: ids.userId } });
+    expect((await call(seqId, { text: "" })).status).toBe(400);
+
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    setChatDepsForTest({ qwen: qwenOf(SEQ_ANSWER, gate), clef });
+    const first = await call(seqId, { text: "하나" });
+    expect(first.status).toBe(200);
+    const second = await call(seqId, { text: "둘" });
+    expect(second.status).toBe(409);
+    expect(await savedTexts(seqId)).not.toContain("둘");
+    release();
+    expect((await readEvents(first)).at(-1)!.t).toBe("text_done");
+  });
 });
