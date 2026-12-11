@@ -102,3 +102,21 @@ describe("buildGuide", () => {
     expect(text.length).toBeLessThanOrEqual(24000);
   });
 });
+
+describe("buildGuide 종류 안내 줄", () => {
+  const KIND_LINE = "시퀀스·플로우·클래스·상태·ER 은 get_guide 에 kind 를 넣어 다시 부르세요.";
+
+  test("끝에 종류 안내 한 줄이 붙고 24000자 이하", () => {
+    const guide = buildGuide(KNOWLEDGE);
+    expect(guide.endsWith(KIND_LINE)).toBe(true);
+    expect(guide.length).toBeLessThanOrEqual(24000);
+  });
+
+  test("망 지식이 아주 커도 안내 줄은 남고 24000자 이하", () => {
+    const types: Record<string, NetType> = {};
+    for (let i = 0; i < 400; i++) types[`t${i}`] = { key: `t${i}`, name: `망 ${"가".repeat(30)} ${i}`, grade: "external", separated: false, aliases: [], description: "" } as NetType;
+    const guide = buildGuide({ ...KNOWLEDGE, types });
+    expect(guide.endsWith(KIND_LINE)).toBe(true);
+    expect(guide.length).toBeLessThanOrEqual(24000);
+  });
+});

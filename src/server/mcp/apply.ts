@@ -17,6 +17,8 @@ import { checkCodeWarnings } from "@/server/chat/warnings";
 import { applyFlowOps, listFlows, rewriteFlows } from "@/server/flows";
 import { getNetworkKnowledge } from "@/server/network";
 import { isLearning, LEARNING_LOCKED_MESSAGE } from "@/server/guide/runs";
+import { engineOf } from "@/domain/diagramKinds";
+import { saveDiagramText } from "@/server/diagramText";
 import { getOwnedDiagram } from "@/server/projects";
 import { createVersion, getLatestInfraState, getLatestState, getVersion, StaleVersionError } from "@/server/versions";
 
@@ -26,6 +28,8 @@ import { diagramUrl } from "./url";
 export const MCP_BUSY_MESSAGE = "지금 다른 변경이 진행 중이에요. 잠시 뒤 다시 시도해 주세요.";
 export const staleMessage = (latest: number) => `구성도가 바뀌었어요(지금 버전 ${latest}). get_diagram 으로 다시 읽어 주세요.`;
 const SUMMARY_MAX = 80;
+export const NOT_INFRA_MESSAGE = "이 다이어그램은 set_diagram_text 로 고치세요.";
+export const NOT_TEXT_MCP_MESSAGE = "이 다이어그램은 구성도예요. apply_commands 로 고치세요.";
 export const NOT_ARRAY_MESSAGE = "commands 는 명령 목록(배열)이어야 해요. 아무것도 저장하지 않았어요.";
 
 export { diagramUrl };
@@ -161,6 +165,8 @@ async function readFlows(diagramId: string): Promise<Flow[]> {
  */
 export async function applyMcpCommands(input: McpApplyInput): Promise<McpApplyResult> {
   const diagram = await getOwnedDiagram(input.userId, input.diagramId);
+  // 종류 확인은 저장·잠금보다 앞. 글 다이어그램에는 아무것도 저장하지 않는다.
+  if (engineOf(diagram.kind) !== "infra") return { ok: false, kind: "rejected", message: NOT_INFRA_MESSAGE };
   const url = diagramUrl(diagram.projectId, diagram.id);
   if (await isLearning(input.diagramId)) return { ok: false, kind: "locked", message: LEARNING_LOCKED_MESSAGE };
   const locked = await withDiagramLock(input.diagramId, () => lockedApply(input, url));
@@ -265,6 +271,31 @@ async function lockedApply(input: McpApplyInput, url: string): Promise<McpApplyR
   }
 }
 
+export type McpSetTextResult =
+  | { ok: true; version: number; unchanged: boolean; url: string }
+  | { ok: false; kind: "invalid" | "stale" | "busy" | "not_text"; message: string; latestVersion?: number };
+
+/**
+ * Mermaid 글 다이어그램의 글을 통째로 바꾼다(검사를 통과해야 새 버전, 출처 mcp). 구성도면 not_text.
+ * 실패 문구는 MCP 말로 바꾼다. 남의 것이면 NotFoundError.
+ */
+export async function setMcpDiagramText(input: { userId: string; diagramId: string; text: string; expectedVersion?: number; summary?: string }): Promise<McpSetTextResult> {
+  const diagram = await getOwnedDiagram(input.userId, input.diagramId);
+  const url = diagramUrl(diagram.projectId, diagram.id);
+  const r = await saveDiagramText({ ...input, source: "mcp", via: "mcp" });
+  if (r.ok) return { ok: true, version: r.version, unchanged: r.unchanged === true, url };
+  switch (r.kind) {
+    case "invalid":
+      return { ok: false, kind: "invalid", message: r.message };
+    case "stale":
+      return { ok: false, kind: "stale", message: staleMessage(r.latestVersion), latestVersion: r.latestVersion };
+    case "busy":
+      return { ok: false, kind: "busy", message: MCP_BUSY_MESSAGE };
+    case "not_text":
+      return { ok: false, kind: "not_text", message: NOT_TEXT_MCP_MESSAGE };
+  }
+}
+
 /**
  * 예전 버전으로 되돌린다(새 버전 하나, 출처 restore·via mcp). 구성도 잠금과 base_version 검사를 한다.
  * 대화 메시지는 남기지 않는다. 흐름은 되돌리지 않고, 되돌린 뒤 끊긴 흐름을 알려 준다.
@@ -291,9 +322,11 @@ export async function restoreMcpVersion(input: {
       if (err instanceof StaleVersionError) return { ok: false, kind: "stale", message: staleMessage(err.latest), latestVersion: err.latest };
       throw err;
     }
-    const brokenFlows = (await listFlows(input.userId, input.diagramId))
-      .filter((f) => f.problems.length > 0)
-      .map((f) => ({ id: f.id, name: f.name }));
+    // 글 다이어그램에는 흐름이 없다(listFlows 는 구성도 전용).
+    const brokenFlows =
+      diagram.kind === "infra"
+        ? (await listFlows(input.userId, input.diagramId)).filter((f) => f.problems.length > 0).map((f) => ({ id: f.id, name: f.name }))
+        : [];
     return { ok: true, version: v.number, brokenFlows, url };
   });
   if (!locked.ok) return { ok: false, kind: "busy", message: MCP_BUSY_MESSAGE };

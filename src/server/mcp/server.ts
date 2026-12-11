@@ -2,15 +2,17 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 
+import { DIAGRAM_KINDS, TEXT_MAX, type TextKind } from "@/domain/diagramKinds";
 import { getNetworkKnowledge } from "@/server/network";
 import { NotFoundError, ValidationError } from "@/server/projects";
 
-import { applyMcpCommands, NOT_ARRAY_MESSAGE, restoreMcpVersion } from "./apply";
+import { applyMcpCommands, NOT_ARRAY_MESSAGE, restoreMcpVersion, setMcpDiagramText } from "./apply";
 import {
   buildGuide,
+  buildKindGuide,
   createDiagramForMcp,
   createProjectForMcp,
-  getDiagramForMcp,
+  getAnyDiagramForMcp,
   listDiagramsForMcp,
   listProjectsForMcp,
   listVersionsForMcp,
@@ -51,7 +53,9 @@ async function guarded(name: string, notFound: string, fallback: string, run: ()
   }
 }
 
-const diagramId = z.string().describe("구성도 id(list_projects·list_diagrams 에서 얻은 값)");
+const diagramId = z.string().describe("다이어그램 id(list_projects·list_diagrams 에서 얻은 값)");
+const KINDS = DIAGRAM_KINDS.map((k) => k.kind) as [(typeof DIAGRAM_KINDS)[number]["kind"], ...(typeof DIAGRAM_KINDS)[number]["kind"][]];
+const kindList = DIAGRAM_KINDS.map((k) => `${k.kind}(${k.labelKo})`).join(", ");
 const projectId = z.string().describe("프로젝트 id(list_projects 에서 얻은 값)");
 const baseVersion = z.number().int().min(0).describe("get_diagram 으로 읽은 version 을 그대로 써요");
 
@@ -62,17 +66,23 @@ export function createMcpServer(userId: string): McpServer {
   server.registerTool(
     "get_guide",
     {
-      description: describe("InfraSketch 그리는 법: 명령 형식, 종류 목록, 그리기 규칙, 표준 구성 패턴, 이 계정의 망 지식."),
+      description: describe(
+        "InfraSketch 그리는 법: 명령 형식, 종류 목록, 그리기 규칙, 표준 구성 패턴, 이 계정의 망 지식(구성도 안내서). kind 에 sequence·flowchart·class·state·er 를 넣으면 그 글 다이어그램의 작성 규칙과 set_diagram_text 쓰는 법만 돌려줘요.",
+      ),
+      inputSchema: { kind: z.enum(KINDS).optional().describe("비우면 구성도 안내서. 글 다이어그램 종류를 넣으면 그 종류의 작성 규칙") },
       annotations: { readOnlyHint: true },
     },
     // 안내서는 마크다운 글이라 JSON 으로 감싸지 않고 그대로 준다.
-    () => guarded("get_guide", NO_DIAGRAM, READ_FAILED, async () => ({ content: [{ type: "text", text: buildGuide(await getNetworkKnowledge(userId)) }] })),
+    ({ kind }) =>
+      guarded("get_guide", NO_DIAGRAM, READ_FAILED, async () => ({
+        content: [{ type: "text", text: kind && kind !== "infra" ? buildKindGuide(kind as TextKind) : buildGuide(await getNetworkKnowledge(userId)) }],
+      })),
   );
 
   server.registerTool(
     "list_projects",
     {
-      description: describe("내 프로젝트와 그 안 구성도 목록(id, 이름, 최신 버전 번호)."),
+      description: describe("내 프로젝트와 그 안 다이어그램 목록(id, 이름, 종류 kind, 최신 버전 번호)."),
       annotations: { readOnlyHint: true },
     },
     () => guarded("list_projects", NO_PROJECT, READ_FAILED, async () => ok("프로젝트 목록이에요.", await listProjectsForMcp(userId))),
@@ -110,7 +120,7 @@ export function createMcpServer(userId: string): McpServer {
   server.registerTool(
     "list_diagrams",
     {
-      description: describe("프로젝트 안 구성도 목록(id, 이름, 최신 버전 번호)."),
+      description: describe("프로젝트 안 다이어그램 목록(id, 이름, 종류 kind, 최신 버전 번호)."),
       inputSchema: { project_id: projectId },
       annotations: { readOnlyHint: true },
     },
@@ -121,26 +131,52 @@ export function createMcpServer(userId: string): McpServer {
   server.registerTool(
     "create_diagram",
     {
-      description: describe("프로젝트 안에 새 구성도를 만들어요(버전 1)."),
-      inputSchema: { project_id: projectId, name: z.string().describe("구성도 이름(1~60자, 프로젝트 안에서 겹치지 않게)") },
+      description: describe(`프로젝트 안에 새 다이어그램을 만들어요(버전 1). 종류(kind)는 만들 때 정하고 바꿀 수 없어요: ${kindList}. 비우면 infra(구성도).`),
+      inputSchema: {
+        project_id: projectId,
+        name: z.string().describe("다이어그램 이름(1~60자, 프로젝트 안에서 겹치지 않게)"),
+        kind: z.enum(KINDS).optional().describe("다이어그램 종류. 비우면 infra"),
+      },
     },
-    ({ project_id, name }) =>
-      guarded("create_diagram", NO_PROJECT, GENERIC, async () => ok("구성도를 만들었어요.", await createDiagramForMcp(userId, project_id, name))),
+    ({ project_id, name, kind }) =>
+      guarded("create_diagram", NO_PROJECT, GENERIC, async () => ok("다이어그램을 만들었어요.", await createDiagramForMcp(userId, project_id, name, kind))),
   );
 
   server.registerTool(
     "get_diagram",
     {
       description: describe(
-        "구성도 최신 모습을 한 번에 읽어요: 버전 번호, 영역·노드·연결·가정, 망 영역 종류와 출처, 망연계 추정, 흐름과 끊긴 흐름, 경고, 빠진 정보, 브라우저 주소.",
+        "구성도 최신 모습을 한 번에 읽어요: 버전 번호, 영역·노드·연결·가정, 망 영역 종류와 출처, 망연계 추정, 흐름과 끊긴 흐름, 경고, 빠진 정보, 브라우저 주소. 글 다이어그램(시퀀스·플로우·클래스·상태·ER)이면 { kind, name, version, text, url } 만 돌려줘요.",
       ),
       inputSchema: { diagram_id: diagramId },
       annotations: { readOnlyHint: true },
     },
     ({ diagram_id }) =>
       guarded("get_diagram", NO_DIAGRAM, READ_FAILED, async () => {
-        const d = await getDiagramForMcp(userId, diagram_id);
+        const d = await getAnyDiagramForMcp(userId, diagram_id);
+        if ("text" in d) return ok(`${d.kind} 다이어그램 버전 ${d.version}이에요. 고칠 때 set_diagram_text 의 expected_version 에 ${d.version} 을 써요.`, d);
         return ok(`구성도 버전 ${d.version}이에요. 고칠 때 base_version 에 ${d.version} 을 써요.`, d);
+      }),
+  );
+
+  server.registerTool(
+    "set_diagram_text",
+    {
+      description: describe(
+        "글 다이어그램(시퀀스·플로우·클래스·상태·ER)의 글을 통째로 바꿔요. 문법을 검사해 통과해야 새 버전으로 저장하고, 틀리면 저장하지 않고 틀린 줄 번호를 알려 줘요. 구성도에는 쓰지 않아요(apply_commands 를 써요).",
+      ),
+      inputSchema: {
+        diagram_id: diagramId,
+        // 정리 전 글(CRLF 등)은 서버가 정리한 뒤 ${TEXT_MAX}자로 다시 검사한다. 스키마는 서버의 정리 전 상한과 같게 둔다.
+        text: z.string().max(TEXT_MAX * 2).describe(`다이어그램 글 전체(정리한 뒤 ${TEXT_MAX.toLocaleString("en-US")}자까지)`),
+        expected_version: z.number().int().min(0).optional().describe("get_diagram 으로 읽은 version. 주면 그사이 바뀌었을 때 저장하지 않아요"),
+      },
+    },
+    ({ diagram_id, text, expected_version }) =>
+      guarded("set_diagram_text", NO_DIAGRAM, GENERIC, async () => {
+        const r = await setMcpDiagramText({ userId, diagramId: diagram_id, text, expectedVersion: expected_version });
+        if (!r.ok) return fail(r.message);
+        return ok(r.unchanged ? "바뀐 것이 없어 저장하지 않았어요." : `저장했어요. 새 버전은 ${r.version}이에요.`, { version: r.version, unchanged: r.unchanged, url: r.url });
       }),
   );
 
@@ -159,7 +195,7 @@ export function createMcpServer(userId: string): McpServer {
     "apply_commands",
     {
       description: describe(
-        "구성도에 명령을 적용해요. 전부 적용하거나 하나도 적용하지 않아요. 구성을 바꿀 때 base_version 이 최신이 아니면 저장하지 않아요(흐름만 바꿀 때는 보지 않아요). dry_run 이면 검사만 하고 저장하지 않아요.",
+        "구성도(infra)에 명령을 적용해요. 글 다이어그램에는 쓸 수 없어요(set_diagram_text). 전부 적용하거나 하나도 적용하지 않아요. 구성을 바꿀 때 base_version 이 최신이 아니면 저장하지 않아요(흐름만 바꿀 때는 보지 않아요). dry_run 이면 검사만 하고 저장하지 않아요.",
       ),
       inputSchema: {
         diagram_id: diagramId,
