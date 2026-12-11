@@ -14,8 +14,7 @@ import { createJsonlParser } from "@/server/llm/jsonl";
 import { createThinkStripper } from "@/server/llm/think";
 import type { QwenClient } from "@/server/llm/qwen";
 import { db } from "@/db/client";
-import { getOwnedDiagram, NotFoundError, ValidationError } from "@/server/projects";
-import { writeTurnLog } from "@/server/turnLogs";
+import { getOwnedDiagram, ValidationError } from "@/server/projects";
 import { createVersion, getLatestInfraState, lockLatestNumber, StaleVersionError } from "@/server/versions";
 import { applyFlowOps, listFlows, rewriteFlows } from "@/server/flows";
 import { choiceValue, choicesNote, CLARIFY_AUTO, CLARIFY_REPLY, detectForks, validChoices, type ClarifyQuestion } from "@/domain/clarify";
@@ -24,10 +23,8 @@ import { getNetworkKnowledge } from "@/server/network";
 import { getLiveGuideRun, isLearning, LEARNING_LOCKED_MESSAGE } from "@/server/guide/runs";
 import { runGuideTurn } from "@/server/guide/turn";
 
-import { doneEvent, SESSION_GONE_MESSAGE, sessionPayload, type ChatEvent, type MessageMeta } from "./events";
+import { doneEvent, type ChatEvent, type MessageMeta } from "./events";
 import { BUSY_MESSAGE } from "./busy";
-import { USER_TURN_LOCK_WAIT_MS, withDiagramLock } from "./lock";
-import { withUserTurnSlot } from "./userTurns";
 import { clefOpenItems, resolveIntent } from "./intent";
 import { createMessage, listMessages } from "./messages";
 import { normalizeAiCommand } from "./normalize";
@@ -35,9 +32,9 @@ import { checkWarnings } from "./warnings";
 import { settleTurn } from "./settle";
 import { createSkipTally, skipKey } from "./skips";
 import { buildMessages, parseMentions, REPLAY_COMMANDS_MAX, type HistoryItem } from "./prompt";
-import { createSession, getSession, touchSession } from "./sessions";
 import { failReason } from "@/server/llm/failReason";
-import { endStatus, errorText, startTurnLog, type TurnRecorder } from "./turnLog";
+import { endStatus, errorText, type TurnRecorder } from "./turnLog";
+import { guardEmit, runTurnShell, type ChatSessionTarget, type ChatTurnResult } from "./turnShell";
 
 export interface ChatDeps {
   qwen: QwenClient | null;
@@ -46,12 +43,8 @@ export interface ChatDeps {
   turnTimeoutMs?: number;
 }
 
-/**
- * `busy` 면 잠금을 얻지 못한 것, `session_gone` 이면 잠금을 기다리는 사이 세션이 지워진 것(둘 다 이미 `error`
- * 이벤트를 보냈고 아무것도 저장하지 않았다). 호출자는 409·404 로 바꾼다.
- */
-export type ChatTurnResult = { status: "ok" } | { status: "busy" } | { status: "session_gone" };
-
+// 차례 겉부분(turnShell)으로 옮긴 것도 지금 가져다 쓰는 곳을 깨지 않게 여기서 그대로 내보낸다.
+export { guardEmit, type ChatSessionTarget, type ChatTurnResult };
 export { BUSY_MESSAGE };
 export const AI_UNAVAILABLE_MESSAGE = "AI 서버에 연결할 수 없어요. 잠시 뒤 다시 시도하거나 관리자에게 문의해 주세요.";
 export const HISTORY_REPLY = "변경 이력은 오른쪽 '이력' 탭에서 보고 되돌릴 수 있어요.";
@@ -79,12 +72,6 @@ export const MAX_CONTINUATIONS = 2;
 export const HISTORY_FETCH = 40;
 const OP_MAX = 40;
 
-/**
- * 구성도 대화의 어느 줄기에 쌓을지: 없으면 기본 대화(session_id null), `{ id }` 면 그 구성도 대화 세션,
- * `"new"` 면 이 첫 메시지로 새 구성도 대화 세션을 만든다(만들면 session 이벤트로 id 를 알린다).
- */
-export type ChatSessionTarget = { id: string } | "new";
-
 interface TurnArgs {
   userId: string;
   diagramId: string;
@@ -100,57 +87,14 @@ interface TurnArgs {
  * 구성도 대화 한 차례. 구성도는 하나라 세션이 달라도 같은 상태를 바꾸고, 잠금도 구성도 하나에 하나다.
  * 남의 구성도·세션은 NotFoundError, 노드 질문 세션 id 면 ValidationError 를 던진다.
  */
-export async function runChatTurn(args: TurnArgs, deps: ChatDeps): Promise<ChatTurnResult> {
-  // 차례가 어떻게 끝나든(거절·바쁨·예외 포함) 기록 한 줄을 남긴다. 기록은 저장 트랜잭션 밖에서 넣고, 실패해도 던지지 않는다.
-  const log = startTurnLog("chat", args.userId, args.diagramId);
-  try {
-    await getOwnedDiagram(args.userId, args.diagramId); // NotFoundError 는 그대로 던진다
-    const target = args.session;
-    if (target !== undefined && target !== "new") {
-      const row = await getSession(args.diagramId, target.id);
-      if (!row) throw new NotFoundError();
-      // 노드 질문 세션은 /ask 로만 이어 간다(구성을 바꾸지 않는다).
-      if (row.kind !== "diagram") throw new ValidationError("구성도 대화 세션이 아니에요");
-    }
-    // 학습 대화는 기본 대화에만 쌓는다. 학습 중에는 구성도 대화 세션을 쓰지 않는다.
-    if (target !== undefined && (await isLearning(args.diagramId))) throw new ValidationError(LEARNING_LOCKED_MESSAGE);
-    const emit = guardEmit(args.emit);
-    const turnArgs = { ...args, emit };
-    // 계정의 동시 차례 자리를 먼저 잡는다(자리가 없으면 잠금용 연결도 열지 않는다).
-    const slot = await withUserTurnSlot(args.userId, () =>
-      withDiagramLock(args.diagramId, () => sessionTurn(turnArgs, deps, log), { waitMs: USER_TURN_LOCK_WAIT_MS }),
-    );
-    const locked = slot.ok ? slot.value : slot;
-    if (!locked.ok) {
-      log.set({ status: "busy" });
-      emit({ t: "error", message: BUSY_MESSAGE });
-      return { status: "busy" };
-    }
-    if (locked.value === "session_gone") {
-      log.set({ status: "session_gone" });
-      emit({ t: "error", message: SESSION_GONE_MESSAGE });
-      return { status: "session_gone" };
-    }
-    return { status: "ok" };
-  } catch (err) {
-    if (!log.reject(err)) log.fail(err);
-    throw err;
-  } finally {
-    await writeTurnLog(log);
-  }
-}
-
-/** 전송이 끊겨 emit 이 던져도 차례는 끝까지 돌아 버전·메시지를 저장하게 감싼다. */
-export function guardEmit(emit: (e: ChatEvent) => void, label = "chat"): (e: ChatEvent) => void {
-  let emitFailed = false;
-  return (e) => {
-    try {
-      emit(e);
-    } catch (err) {
-      if (!emitFailed) console.error(`${label} emit failed`, err);
-      emitFailed = true;
-    }
-  };
+export function runChatTurn(args: TurnArgs, deps: ChatDeps): Promise<ChatTurnResult> {
+  return runTurnShell(args, {
+    async precheck(target) {
+      // 학습 대화는 기본 대화에만 쌓는다. 학습 중에는 구성도 대화 세션을 쓰지 않는다.
+      if (target !== undefined && (await isLearning(args.diagramId))) throw new ValidationError(LEARNING_LOCKED_MESSAGE);
+    },
+    locked: (c) => lockedTurn({ ...args, emit: c.emit }, c.sessionId, c.followUp, deps, c.log),
+  });
 }
 
 /** 차례 신호: 호출자 신호(연결 끊김) + 차례 전체 상한. */
@@ -185,32 +129,6 @@ function opName(raw: unknown): string {
 const KNOWN_OPS: ReadonlySet<string> = new Set(COMMAND_OPS);
 const SKIP_PREFIX = "건너뜀: ";
 const SKIP_MAX = 120;
-
-/** 잠금 안: 새 세션이면 만들고 알린 뒤 차례를 돌리고, 세션이면 최근 이어간 순서를 갱신한다. */
-async function sessionTurn(args: TurnArgs, deps: ChatDeps, log: TurnRecorder): Promise<"ok" | "session_gone"> {
-  const target = args.session;
-  if (target === undefined) {
-    await lockedTurn(args, null, false, deps, log);
-    return "ok";
-  }
-  let sessionId: string;
-  if (target === "new") {
-    const row = await createSession(args.diagramId, { kind: "diagram" }, args.text);
-    args.emit({ t: "session", session: sessionPayload(row) });
-    sessionId = row.id;
-  } else {
-    // 잠금 전에 확인했지만, 잠금을 기다리는 사이 지워졌을 수 있다(삭제도 같은 잠금을 쓴다). 그러면 아무것도 쓰지 않는다.
-    if (!(await getSession(args.diagramId, target.id))) return "session_gone";
-    sessionId = target.id;
-  }
-  // 예상치 못한 예외로 끝나도 세션 순서(최근 이어감)는 갱신한다.
-  try {
-    await lockedTurn(args, sessionId, target !== "new", deps, log);
-    return "ok";
-  } finally {
-    await touchSession(sessionId).catch((err) => console.error("chat touch session failed", err));
-  }
-}
 
 /** sessionId 가 null 이면 기본 대화. followUp 이 false 인 새 세션은 기록이 없어 읽지 않는다. */
 async function lockedTurn(args: TurnArgs, sessionId: string | null, followUp: boolean, deps: ChatDeps, log: TurnRecorder): Promise<void> {
