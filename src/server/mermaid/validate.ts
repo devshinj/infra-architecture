@@ -11,6 +11,8 @@ function prepare(): Promise<Parser> {
   ready ??= (async () => {
     const { JSDOM } = await import("jsdom");
     const g = globalThis as Record<string, unknown>;
+    const had = { window: "window" in g, document: "document" in g };
+    const prev = { window: g.window, document: g.document };
     const dom = new JSDOM("<!DOCTYPE html><html><body></body></html>");
     g.window = dom.window;
     g.document = dom.window.document;
@@ -23,8 +25,10 @@ function prepare(): Promise<Parser> {
         return { diagramType: (r as { diagramType: string }).diagramType };
       };
     } finally {
-      delete g.window;
-      delete g.document;
+      for (const k of ["window", "document"] as const) {
+        if (had[k]) g[k] = prev[k];
+        else delete g[k];
+      }
     }
   })();
   ready.catch(() => {

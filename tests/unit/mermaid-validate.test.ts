@@ -11,7 +11,7 @@ const samples = {
   er: "erDiagram\n ORDER ||--o{ ITEM : contains",
 } as const;
 
-test("동시에 처음 불러도 한 번만 준비한다", async () => {
+test("동시에 처음 불러도 둘 다 통과한다", async () => {
   const [a, b] = await Promise.all([validateMermaid("er", samples.er), validateMermaid("state", samples.state)]);
   expect(a.ok).toBe(true);
   expect(b.ok).toBe(true);

@@ -7,18 +7,35 @@ export type MermaidCheckFail =
   | { ok: false; reason: "too_long" };
 export type MermaidCheck = { ok: true; text: string } | MermaidCheckFail; // text 는 정리된 글
 
-/** CRLF·CR → LF, 앞뒤 빈 줄 제거(줄 안의 들여쓰기는 둔다). */
+const blank = (s: string, from: number, to: number) => {
+  for (let i = from; i < to; i++) if (s[i] !== " " && s[i] !== "\t") return false;
+  return true;
+};
+
+/** CRLF·CR → LF, 앞뒤 빈 줄 제거(줄 안의 들여쓰기는 둔다). 정규식 역추적 없이 한 번씩만 훑는다. */
 export function normalizeText(raw: string): string {
-  return raw
-    .replace(/\r\n?/g, "\n")
-    .replace(/^(?:[ \t]*\n)+/, "")
-    .replace(/(?:\n[ \t]*)+$/, "");
+  const s = raw.replace(/\r\n?/g, "\n");
+  let start = 0;
+  for (;;) {
+    const nl = s.indexOf("\n", start);
+    if (nl < 0 || !blank(s, start, nl)) break;
+    start = nl + 1;
+  }
+  let end = s.length;
+  for (;;) {
+    const nl = s.lastIndexOf("\n", end - 1);
+    if (nl < start || !blank(s, nl + 1, end)) break;
+    end = nl;
+  }
+  return s.slice(start, end);
 }
 
 export type ParseFn = (text: string) => Promise<{ diagramType: string }>;
 
 /** 순서: 정리 → 빈 글이면 ok → 길이 → 지시문(/%%\{/) → parse → 종류 대조. */
 export async function checkMermaidWith(parse: ParseFn, kind: TextKind, raw: string): Promise<MermaidCheck> {
+  // 정리 전 상한: CRLF 가 LF 로 줄어드는 몫(최대 2배)을 감안한다. 큰 글은 정리하지 않고 거절한다.
+  if (raw.length > TEXT_MAX * 2) return { ok: false, reason: "too_long" };
   const text = normalizeText(raw);
   if (text.trim() === "") return { ok: true, text: "" };
   if (text.length > TEXT_MAX) return { ok: false, reason: "too_long" };

@@ -49,3 +49,28 @@ test("checkMessage 문구", () => {
   expect(checkMessage({ ok: false, reason: "directive" }, "er")).toBe("설정 지시문(%%{ }%%)은 쓸 수 없어요.");
   expect(checkMessage({ ok: false, reason: "too_long" }, "er")).toBe("글이 너무 길어요(최대 20,000자).");
 });
+
+test("병적 입력에서도 normalizeText 가 빠르고 결과가 맞다", () => {
+  const n = 200_000;
+  for (const [input, want] of [
+    ["a" + "\n".repeat(n) + "x", "a" + "\n".repeat(n) + "x"],
+    ["a" + "\n ".repeat(n), "a"],
+    ["\n ".repeat(n) + "a", " a"],
+    ["\n".repeat(n) + "a\n", "a"],
+  ] as const) {
+    const t0 = performance.now();
+    const out = normalizeText(input);
+    expect(performance.now() - t0).toBeLessThan(100);
+    expect(out).toBe(want);
+  }
+});
+
+test("정리 전 길이가 40,000자를 넘으면 parse 도 정리도 없이 too_long", async () => {
+  let called = false;
+  const spy: ParseFn = async () => {
+    called = true;
+    return { diagramType: "sequence" };
+  };
+  expect(await checkMermaidWith(spy, "sequence", "\n".repeat(40_001))).toEqual({ ok: false, reason: "too_long" });
+  expect(called).toBe(false);
+});
