@@ -6,10 +6,11 @@ import { diagramVersions, diagrams, projects } from "@/db/schema";
 import { isLayoutDirection } from "@/domain/layoutRequest";
 import type { LayoutDirection } from "@/domain/layoutRequest";
 import { emptyState } from "@/domain/types";
-import type { VersionState } from "@/domain/diagramKinds";
+import { emptyTextState, isDiagramKind } from "@/domain/diagramKinds";
+import type { DiagramKind, VersionState } from "@/domain/diagramKinds";
 import type { DiagramState } from "@/domain/types";
 import { copyFlows } from "@/server/flows";
-import { createVersion, getLatestInfraState, getLatestState } from "@/server/versions";
+import { createVersion, getLatestState } from "@/server/versions";
 
 export class NotFoundError extends Error {
   constructor() {
@@ -134,6 +135,7 @@ export async function getOwnedDiagram(userId: string, diagramId: string) {
       projectName: projects.name,
       pinnedPositions: diagrams.pinnedPositions,
       layoutDirection: diagrams.layoutDirection,
+      kind: diagrams.kind,
     })
     .from(diagrams)
     .innerJoin(projects, eq(projects.id, diagrams.projectId))
@@ -150,7 +152,7 @@ export async function listProjects(userId: string) {
     .orderBy(asc(projects.createdAt), asc(projects.id));
   if (ps.length === 0) return [];
   const ds = await db
-    .select({ id: diagrams.id, name: diagrams.name, projectId: diagrams.projectId })
+    .select({ id: diagrams.id, name: diagrams.name, projectId: diagrams.projectId, kind: diagrams.kind })
     .from(diagrams)
     .innerJoin(projects, eq(projects.id, diagrams.projectId))
     .where(eq(projects.ownerId, userId))
@@ -158,7 +160,7 @@ export async function listProjects(userId: string) {
   return ps.map((p) => ({
     id: p.id,
     name: p.name,
-    diagrams: ds.filter((d) => d.projectId === p.id).map((d) => ({ id: d.id, name: d.name })),
+    diagrams: ds.filter((d) => d.projectId === p.id).map((d) => ({ id: d.id, name: d.name, kind: d.kind })),
   }));
 }
 
@@ -174,7 +176,7 @@ export async function listProjectsWithVersions(userId: string) {
     .orderBy(asc(projects.createdAt), asc(projects.id));
   if (ps.length === 0) return [];
   const ds = await db
-    .select({ id: diagrams.id, name: diagrams.name, projectId: diagrams.projectId, version: latestNumber })
+    .select({ id: diagrams.id, name: diagrams.name, projectId: diagrams.projectId, kind: diagrams.kind, version: latestNumber })
     .from(diagrams)
     .innerJoin(projects, eq(projects.id, diagrams.projectId))
     .where(eq(projects.ownerId, userId))
@@ -182,7 +184,7 @@ export async function listProjectsWithVersions(userId: string) {
   return ps.map((p) => ({
     id: p.id,
     name: p.name,
-    diagrams: ds.filter((d) => d.projectId === p.id).map((d) => ({ id: d.id, name: d.name, version: d.version })),
+    diagrams: ds.filter((d) => d.projectId === p.id).map((d) => ({ id: d.id, name: d.name, kind: d.kind, version: d.version })),
   }));
 }
 
@@ -190,7 +192,7 @@ export async function listProjectsWithVersions(userId: string) {
 export async function listDiagramsWithVersions(userId: string, projectId: string) {
   await assertOwnedProject(userId, projectId);
   const ds = await db
-    .select({ id: diagrams.id, name: diagrams.name, version: latestNumber })
+    .select({ id: diagrams.id, name: diagrams.name, kind: diagrams.kind, version: latestNumber })
     .from(diagrams)
     .where(eq(diagrams.projectId, projectId))
     .orderBy(asc(diagrams.createdAt), asc(diagrams.id));
@@ -270,14 +272,22 @@ export async function deleteProject(userId: string, projectId: string): Promise<
   await db.delete(projects).where(eq(projects.id, projectId));
 }
 
-export async function createDiagram(userId: string, projectId: string, name: string): Promise<{ id: string }> {
+function assertKind(kind: unknown): asserts kind is DiagramKind {
+  if (!isDiagramKind(kind)) throw new ValidationError("다이어그램 종류가 올바르지 않습니다");
+}
+
+/** 종류의 첫 버전 상태. 인프라는 빈 구성도, 나머지는 빈 글. */
+const firstState = (kind: DiagramKind): VersionState => (kind === "infra" ? emptyState() : emptyTextState());
+
+export async function createDiagram(userId: string, projectId: string, name: string, kind: DiagramKind = "infra"): Promise<{ id: string }> {
+  assertKind(kind);
   const clean = cleanName(name);
   await assertOwnedProject(userId, projectId);
   await assertUniqueDiagramName(projectId, clean);
   const [row] = await mapNameTaken(DIAGRAM_NAME_INDEX, DIAGRAM_NAME_TAKEN, () =>
-    db.insert(diagrams).values({ projectId, name: clean }).returning({ id: diagrams.id }),
+    db.insert(diagrams).values({ projectId, name: clean, kind }).returning({ id: diagrams.id }),
   );
-  await createVersion(row.id, emptyState(), { source: "import" });
+  await createVersion(row.id, firstState(kind), { source: "import" });
   return { id: row.id };
 }
 
@@ -318,6 +328,7 @@ async function insertCopy(
   base: string,
   keepBase = false,
   layoutDirection: LayoutDirection = "down",
+  kind: DiagramKind = "infra",
 ): Promise<{ id: string; name: string }> {
   const lost: string[] = [];
   for (let attempt = 1; ; attempt++) {
@@ -326,7 +337,7 @@ async function insertCopy(
     const free = keepBase && !taken.some((t) => t.toLowerCase() === base.toLowerCase());
     const name = free ? base : copyName(base, taken);
     try {
-      const [row] = await db.insert(diagrams).values({ projectId, name, layoutDirection }).returning({ id: diagrams.id, name: diagrams.name });
+      const [row] = await db.insert(diagrams).values({ projectId, name, layoutDirection, kind }).returning({ id: diagrams.id, name: diagrams.name });
       return row;
     } catch (e) {
       if (!isUniqueViolation(e, DIAGRAM_NAME_INDEX)) throw e;
@@ -338,27 +349,34 @@ async function insertCopy(
 }
 
 /** 빈 구성도를 만든다. 이름이 겹치면 copyName 규칙(‘이름 사본’, ‘이름 사본 2’ …)으로 비어 있는 이름을 쓴다. */
-export async function createDiagramWithFreeName(userId: string, projectId: string, name: string): Promise<{ id: string; name: string }> {
+export async function createDiagramWithFreeName(
+  userId: string,
+  projectId: string,
+  name: string,
+  kind: DiagramKind = "infra",
+): Promise<{ id: string; name: string }> {
+  assertKind(kind);
   const clean = cleanName(name);
   await assertOwnedProject(userId, projectId);
-  const row = await insertCopy(projectId, clean, true);
-  await createVersion(row.id, emptyState(), { source: "import" });
+  const row = await insertCopy(projectId, clean, true, "down", kind);
+  await createVersion(row.id, firstState(kind), { source: "import" });
   return row;
 }
 
 export async function duplicateDiagram(userId: string, diagramId: string): Promise<{ id: string; name: string }> {
   const src = await getOwnedDiagram(userId, diagramId);
   const latest = await getLatestState(diagramId);
-  const state: VersionState = latest?.state ?? emptyState();
-  const row = await insertCopy(src.projectId, src.name, false, src.layoutDirection);
+  const state: VersionState = latest?.state ?? firstState(src.kind);
+  const row = await insertCopy(src.projectId, src.name, false, src.layoutDirection, src.kind);
   await createVersion(row.id, state, { source: "import" });
-  await copyFlows(diagramId, row.id);
+  // 흐름은 인프라 구성도에만 있다.
+  if (src.kind === "infra") await copyFlows(diagramId, row.id);
   return row;
 }
 
 export async function getDiagram(userId: string, diagramId: string) {
   const d = await getOwnedDiagram(userId, diagramId);
-  const latest = (await getLatestInfraState(diagramId)) ?? { number: 0, state: emptyState() };
+  const latest: { number: number; state: VersionState } = (await getLatestState(diagramId)) ?? { number: 0, state: firstState(d.kind) };
   return { ...d, latest };
 }
 

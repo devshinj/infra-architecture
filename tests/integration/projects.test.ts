@@ -13,6 +13,7 @@ import {
   ValidationError,
   clearPinnedPositions,
   createDiagram,
+  createDiagramWithFreeName,
   createProject,
   createProjectWithDiagram,
   deleteDiagram,
@@ -23,12 +24,15 @@ import {
   getOwnedDiagram,
   lastActiveDiagram,
   listProjects,
+  listProjectsWithVersions,
+  listDiagramsWithVersions,
   renameDiagram,
   renameProject,
   savePinnedPositions,
   setLayoutDirection,
 } from "@/server/projects";
 import { listFlows } from "@/server/flows";
+import type { DiagramState } from "@/domain/types";
 import { SAMPLES, importSample } from "@/server/samples";
 
 async function user(name: string): Promise<string> {
@@ -71,7 +75,7 @@ describe("projects", () => {
     await importSample(a, d.id, "idc-3tier");
     const g = await getDiagram(a, d.id);
     expect(g.latest.number).toBe(2);
-    expect(Object.keys(g.latest.state.nodes).length).toBeGreaterThan(0);
+    expect(Object.keys((g.latest.state as DiagramState).nodes).length).toBeGreaterThan(0);
     // 샘플 흐름은 사람이 확인한 흐름으로 함께 들어온다. 다시 불러와도 같은 흐름이 겹치지 않는다.
     const flowsOf = async () => (await listFlows(a, d.id)).map((f) => [f.id, f.source, f.reviewed, f.problems.length]);
     expect(await flowsOf()).toEqual([["login", "user", true, 0]]);
@@ -191,7 +195,7 @@ describe("projects", () => {
     const d = await createDiagram(a, p.id, "y");
     await renameProject(a, p.id, "새 이름");
     await renameDiagram(a, d.id, "새 구성도");
-    expect(await listProjects(a)).toEqual([{ id: p.id, name: "새 이름", diagrams: [{ id: d.id, name: "새 구성도" }] }]);
+    expect(await listProjects(a)).toEqual([{ id: p.id, name: "새 이름", diagrams: [{ id: d.id, name: "새 구성도", kind: "infra" }] }]);
     await deleteProject(a, p.id);
     expect(await listProjects(a)).toEqual([]);
     await expect(getDiagram(a, d.id)).rejects.toBeInstanceOf(NotFoundError);
@@ -230,7 +234,7 @@ describe("projects", () => {
   test("createProjectWithDiagram makes both, and leaves nothing behind when the diagram fails", async () => {
     const a = await user("a");
     const r = await createProjectWithDiagram(a, "쇼핑몰", "새 구성도");
-    expect(await listProjects(a)).toEqual([{ id: r.id, name: "쇼핑몰", diagrams: [{ id: r.diagramId, name: "새 구성도" }] }]);
+    expect(await listProjects(a)).toEqual([{ id: r.id, name: "쇼핑몰", diagrams: [{ id: r.diagramId, name: "새 구성도", kind: "infra" }] }]);
     expect((await getDiagram(a, r.diagramId)).latest.number).toBe(1);
     await expect(createProjectWithDiagram(a, "예약", "   ")).rejects.toBeInstanceOf(ValidationError);
     expect((await listProjects(a)).map((p) => p.name)).toEqual(["쇼핑몰"]);
@@ -505,5 +509,37 @@ describe("0004 migration renames existing duplicates", () => {
     const idx = await db.execute(sql`select indexname from pg_indexes where indexname in ('projects_owner_name_uidx', 'diagrams_project_name_uidx')`);
     expect(idx).toHaveLength(2);
     expect(await db.execute(sql`select 1 from users where username like 'mig-%'`)).toHaveLength(0);
+  });
+});
+
+describe("diagram kinds", () => {
+  test("종류를 정해 만들고 복제·목록·읽기가 종류를 돌려준다", async () => {
+    const userId = await user("k");
+    const { id: projectId } = await createProject(userId, "종류");
+    const s = await createDiagram(userId, projectId, "주문 흐름", "sequence");
+    expect((await getOwnedDiagram(userId, s.id)).kind).toBe("sequence");
+    expect((await getDiagram(userId, s.id)).latest).toEqual({ number: 1, state: { format: "mermaid", text: "" } });
+    const copy = await duplicateDiagram(userId, s.id);
+    expect((await getOwnedDiagram(userId, copy.id)).kind).toBe("sequence");
+    expect((await getDiagram(userId, copy.id)).latest.state).toEqual({ format: "mermaid", text: "" });
+    const list = await listProjects(userId);
+    expect(list[0].diagrams.find((d) => d.id === s.id)?.kind).toBe("sequence");
+    const withV = await listProjectsWithVersions(userId);
+    expect(withV[0].diagrams.find((d) => d.id === s.id)?.kind).toBe("sequence");
+    expect((await listDiagramsWithVersions(userId, projectId)).find((d) => d.id === s.id)?.kind).toBe("sequence");
+    await expect(createDiagram(userId, projectId, "x", "pie" as never)).rejects.toThrow(ValidationError);
+    await expect(createDiagramWithFreeName(userId, projectId, "x", "pie" as never)).rejects.toThrow(ValidationError);
+  });
+
+  test("종류를 안 주면 인프라, 이름 자동 부여도 종류를 따른다", async () => {
+    const userId = await user("k2");
+    const { id: projectId } = await createProject(userId, "기본");
+    const i = await createDiagram(userId, projectId, "구성");
+    expect((await getOwnedDiagram(userId, i.id)).kind).toBe("infra");
+    const c = await createDiagramWithFreeName(userId, projectId, "클래스", "class");
+    expect((await getOwnedDiagram(userId, c.id)).kind).toBe("class");
+    expect((await getDiagram(userId, c.id)).latest.state).toEqual({ format: "mermaid", text: "" });
+    const icopy = await duplicateDiagram(userId, i.id);
+    expect((await getOwnedDiagram(userId, icopy.id)).kind).toBe("infra");
   });
 });

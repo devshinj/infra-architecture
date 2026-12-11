@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 
 import { auth, signOut } from "@/auth";
+import type { DiagramKind } from "@/domain/diagramKinds";
 import type { TermEntry } from "@/domain/explain";
 import type { GuideEnv } from "@/domain/guides/types";
 import type { GuideView } from "@/domain/guides/view";
@@ -129,9 +130,9 @@ export async function deleteProjectAction(projectId: string, leave = false): Pro
   if (leave) redirect("/");
 }
 
-export async function createDiagramAction(projectId: string, name: string): Promise<ActionResult<{ id: string }>> {
+export async function createDiagramAction(projectId: string, name: string, kind?: DiagramKind): Promise<ActionResult<{ id: string }>> {
   return runResult(async (uid) => {
-    const d = await createDiagram(uid, projectId, name);
+    const d = await createDiagram(uid, projectId, name, kind);
     refreshAll();
     return d;
   });

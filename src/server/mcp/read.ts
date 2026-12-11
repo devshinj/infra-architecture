@@ -146,7 +146,11 @@ export function buildGuide(k: NetworkKnowledge): string {
 export type McpProject = { id: string; name: string; diagrams: { id: string; name: string; version: number }[] };
 
 export async function listProjectsForMcp(userId: string): Promise<McpProject[]> {
-  return listProjectsWithVersions(userId);
+  // MCP 응답은 아직 종류를 싣지 않는다(뒤 작업에서 정한다).
+  return (await listProjectsWithVersions(userId)).map((p) => ({
+    ...p,
+    diagrams: p.diagrams.map(({ id, name, version }) => ({ id, name, version })),
+  }));
 }
 
 export async function createProjectForMcp(
@@ -159,7 +163,7 @@ export async function createProjectForMcp(
 }
 
 export async function listDiagramsForMcp(userId: string, projectId: string): Promise<{ id: string; name: string; version: number }[]> {
-  return listDiagramsWithVersions(userId, projectId);
+  return (await listDiagramsWithVersions(userId, projectId)).map(({ id, name, version }) => ({ id, name, version }));
 }
 
 export async function createDiagramForMcp(userId: string, projectId: string, name: string): Promise<{ diagramId: string; version: 1 }> {
