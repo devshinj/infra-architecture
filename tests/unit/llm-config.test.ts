@@ -26,6 +26,30 @@ describe("llmConfig", () => {
     expect(llmConfig({ QWEN_CODER_KEY: "", QWEN_API_URL: "" }).qwen).toBeNull();
   });
 
+  test("GLM_KEY 만 있으면 GLM 기본 주소·모델로 만든다", () => {
+    expect(llmConfig({ GLM_KEY: "g" }).qwen).toEqual({
+      baseUrl: "https://open-llm.cudo.co.kr:8877",
+      key: "g",
+      model: "glm-5.3-flash",
+    });
+  });
+
+  test("GLM_KEY 가 있으면 QWEN_* 보다 먼저 쓴다", () => {
+    const c = llmConfig({
+      GLM_KEY: "g",
+      GLM_API_URL: "https://llm.example/v1/",
+      GLM_MODEL: "glm-x",
+      QWEN_CODER_KEY: "k",
+      QWEN_API_URL: "10.0.0.1:8000/v1",
+    });
+    expect(c.qwen).toEqual({ baseUrl: "https://llm.example/v1", key: "g", model: "glm-x" });
+  });
+
+  test("GLM_KEY 가 비면 예전 QWEN_* 설정을 쓴다", () => {
+    const c = llmConfig({ GLM_KEY: "", QWEN_CODER_KEY: "k", QWEN_API_URL: "10.0.0.1:8000/v1" });
+    expect(c.qwen).toEqual({ baseUrl: "http://10.0.0.1:8000/v1", key: "k", model: "qwen3.8-flash-next" });
+  });
+
   test("builds normalized config", () => {
     const c = llmConfig({
       QWEN_CODER_KEY: "k",

@@ -61,7 +61,7 @@ async function main(): Promise<number> {
   const rows: string[][] = [];
   const reasons: { id: string; tally: ReturnType<typeof createSkipTally> }[] = [];
   if (!cfg.qwen) {
-    console.log("Qwen 설정 없음(QWEN_CODER_KEY / QWEN_API_URL) - 건너뜀");
+    console.log("생성 모델 설정 없음(GLM_KEY 또는 QWEN_CODER_KEY / QWEN_API_URL) - 건너뜀");
     failed = true;
   } else {
     console.log(`모델: ${cfg.qwen.model}`);

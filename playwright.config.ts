@@ -30,6 +30,8 @@ export default defineConfig({
       // 앞단 프록시가 없다. 이 값이 없으면 Next 가 붙이는 x-forwarded-for(::1)로 모든 가입이 한 IP 로 세어져,
       // 여섯 번째 가입부터 "같은 IP 1시간 5개" 제한에 걸린다.
       TRUSTED_PROXY_HOPS: "0",
+      // 빈 값이라야 .env 의 실제 GLM 키가 들어오지 않는다(Next 는 이미 있는 값을 .env 로 덮지 않고, 앱은 빈 값을 없는 것으로 본다).
+      GLM_KEY: "",
       QWEN_API_URL: `http://127.0.0.1:${FAKE_PORT}/v1`,
       QWEN_CODER_KEY: FAKE_QWEN_KEY,
       CLEF_API_URL: `http://127.0.0.1:${FAKE_PORT}`,
