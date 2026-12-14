@@ -14,7 +14,7 @@ import {
   renameDiagramAction,
   renameProjectAction,
 } from "@/app/(app)/actions";
-import { defaultDiagramName, type DiagramKind, kindDef } from "@/domain/diagramKinds";
+import { type DiagramKind, freeDiagramName, kindDef } from "@/domain/diagramKinds";
 import { LogoMark } from "@/ui/brand/Logo";
 
 import styles from "./app.module.css";
@@ -251,21 +251,27 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
       goDiagram(p.id, p.diagramId);
     },
   });
-  const newDiagramDialog = (projectId: string, projectName: string): NameDialog => ({
-    kind: "name",
-    title: "새 다이어그램",
-    hint: `‘${projectName}’ 프로젝트 안에 빈 다이어그램을 만들어요.`,
-    placeholder: "예: 운영 환경",
-    submit: "만들기",
-    pendingLabel: "만드는 중…",
-    initial: defaultDiagramName("infra"),
-    kindChoice: true,
-    run: async (name, kind = "infra") => {
-      const d = await createDiagramAction(projectId, name, kind);
-      if (!d.ok) return d.error;
-      goDiagram(projectId, d.id);
-    },
-  });
+  const newDiagramDialog = (project: SidebarProject): NameDialog => {
+    // 이름 칸에는 이 프로젝트에 아직 없는 기본 이름을 채운다(그대로 만들어도 이름이 겹치지 않게).
+    const taken = project.diagrams.map((d) => d.name);
+    const nameFor = (kind: DiagramKind) => freeDiagramName(kind, taken);
+    return {
+      kind: "name",
+      title: "새 다이어그램",
+      hint: `‘${project.name}’ 프로젝트 안에 빈 다이어그램을 만들어요.`,
+      placeholder: "예: 운영 환경",
+      submit: "만들기",
+      pendingLabel: "만드는 중…",
+      initial: nameFor("infra"),
+      kindChoice: true,
+      nameFor,
+      run: async (name, kind = "infra") => {
+        const d = await createDiagramAction(project.id, name, kind);
+        if (!d.ok) return d.error;
+        goDiagram(project.id, d.id);
+      },
+    };
+  };
 
   const newProject = () => openDialog(newProjectDialog(), document.activeElement);
 
@@ -273,7 +279,7 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
   const opener = useRef<(projectId?: string) => void>(() => {});
   opener.current = (projectId) => {
     const p = projectId ? projects.find((x) => x.id === projectId) : undefined;
-    openDialog(p ? newDiagramDialog(p.id, p.name) : newProjectDialog(), document.activeElement);
+    openDialog(p ? newDiagramDialog(p) : newProjectDialog(), document.activeElement);
   };
   const { setCreateHandler } = shell;
   useEffect(() => {
@@ -286,7 +292,7 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
     setNotice(null);
     const from = menuBtns.current.get(t.id) ?? null;
     if (action === "newDiagram") {
-      openDialog(newDiagramDialog(t.id, t.name), from);
+      openDialog(newDiagramDialog(t.project), from);
     } else if (action === "rename") {
       openDialog(
         {
@@ -580,7 +586,7 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
                   <ul className={styles.subtree}>
                     {p.diagrams.length === 0 && (
                       <li>
-                        <button type="button" className={styles.addRow} onClick={(e) => openDialog(newDiagramDialog(p.id, p.name), e.currentTarget)}>
+                        <button type="button" className={styles.addRow} onClick={(e) => openDialog(newDiagramDialog(p), e.currentTarget)}>
                           + 다이어그램 추가
                         </button>
                       </li>

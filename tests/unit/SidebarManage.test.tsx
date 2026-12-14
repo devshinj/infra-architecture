@@ -593,6 +593,40 @@ test("이름을 고친 뒤에는 종류를 바꿔도 이름을 건드리지 않�
   expect(input.value).toBe("내 이름");
 });
 
+test("기본 이름이 프로젝트에 이미 있으면 비어 있는 이름(… 2, … 3)을 채우고, 종류를 바꿀 때도 그렇다", async () => {
+  actions.createDiagramAction.mockResolvedValue({ ok: true, id: "d9" });
+  const taken: SidebarProject[] = [
+    { id: "p1", name: "쇼핑몰", diagrams: [{ id: "d1", name: "새 구성도", kind: "infra" }, { id: "d2", name: "새 시퀀스", kind: "sequence" }, { id: "d3", name: "새 시퀀스 2", kind: "sequence" }] },
+  ];
+  view(taken);
+  fireEvent.click(screen.getByRole("button", { name: "쇼핑몰 메뉴" }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "새 다이어그램" }));
+  const dialog = screen.getByRole("dialog", { name: "새 다이어그램" });
+  const input = within(dialog).getByLabelText("이름") as HTMLInputElement;
+  expect(input.value).toBe("새 구성도 2");
+  fireEvent.click(within(dialog).getByRole("radio", { name: "시퀀스" }));
+  expect(input.value).toBe("새 시퀀스 3");
+  fireEvent.click(within(dialog).getByRole("radio", { name: "ER" }));
+  expect(input.value).toBe("새 ER");
+  fireEvent.click(within(dialog).getByRole("radio", { name: "구성도" }));
+  expect(input.value).toBe("새 구성도 2");
+  fireEvent.click(within(dialog).getByRole("radio", { name: "시퀀스" }));
+  fireEvent.submit(dialog);
+  await waitFor(() => expect(actions.createDiagramAction).toHaveBeenCalledWith("p1", "새 시퀀스 3", "sequence"));
+});
+
+test("채운 이름을 고친 뒤에는 종류를 바꿔도 건드리지 않는다(겹침을 피해 채운 이름이어도)", () => {
+  view([{ id: "p1", name: "쇼핑몰", diagrams: [{ id: "d1", name: "새 구성도", kind: "infra" }] }]);
+  fireEvent.click(screen.getByRole("button", { name: "쇼핑몰 메뉴" }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "새 다이어그램" }));
+  const dialog = screen.getByRole("dialog", { name: "새 다이어그램" });
+  const input = within(dialog).getByLabelText("이름") as HTMLInputElement;
+  expect(input.value).toBe("새 구성도 2");
+  fireEvent.change(input, { target: { value: "새 구성도" } });
+  fireEvent.click(within(dialog).getByRole("radio", { name: "상태" }));
+  expect(input.value).toBe("새 구성도");
+});
+
 test("프로젝트 메뉴의 새 다이어그램 대화상자도 종류를 고른다(프로젝트·이름 바꾸기 대화상자에는 종류가 없다)", () => {
   view(kindProjects);
   fireEvent.click(screen.getByRole("button", { name: "쇼핑몰 메뉴" }));

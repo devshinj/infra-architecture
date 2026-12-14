@@ -22,6 +22,8 @@ export type NameDialog = {
   initial: string;
   /** 새 다이어그램: 종류 고르기를 이름 위에 둔다(기본 구성도). 종류를 바꾸면 손대지 않은 기본 이름이 따라 바뀐다. */
   kindChoice?: boolean;
+  /** kindChoice 일 때 종류마다 이름 칸에 채울 이름(없으면 그 종류의 기본 이름). initial 은 구성도의 값이어야 한다. */
+  nameFor?(kind: DiagramKind): string;
   run(name: string, kind?: DiagramKind): Promise<string | void>;
 };
 /** 되돌릴 수 없는 일의 확인. 확인 버튼 글은 기본 「삭제」(진행 중 「삭제하는 중…」), 다른 일이면 submit·pendingLabel 로 바꾼다. */
@@ -137,6 +139,8 @@ const DIALOG_ERROR_ID = "app-dialog-error";
 export function DialogView({ dialog, onClose }: { dialog: Dialog; onClose(): void }) {
   const [value, setValue] = useState(dialog.kind === "name" ? dialog.initial : "");
   const [kind, setKind] = useState<DiagramKind>("infra");
+  // 직전에 우리가 이름 칸에 채운 값. 지금 값이 이것과 같으면 사용자가 손대지 않은 것으로 본다.
+  const filled = useRef(dialog.kind === "name" ? dialog.initial : "");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const busy = useRef(false);
@@ -180,9 +184,13 @@ export function DialogView({ dialog, onClose }: { dialog: Dialog; onClose(): voi
     };
   }, []);
 
-  // 종류를 바꾸면 이름 칸이 아직 이전 종류의 기본 이름 그대로일 때만 새 종류의 기본 이름으로 따라간다.
+  // 종류를 바꾸면 이름 칸이 아직 우리가 채운 이름 그대로일 때만 새 종류의 이름으로 따라간다.
   const pickKind = (next: DiagramKind) => {
-    if (value === defaultDiagramName(kind)) setValue(defaultDiagramName(next));
+    if (value === filled.current) {
+      const name = dialog.kind === "name" && dialog.nameFor ? dialog.nameFor(next) : defaultDiagramName(next);
+      filled.current = name;
+      setValue(name);
+    }
     setKind(next);
     setError(null);
   };

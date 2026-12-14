@@ -33,6 +33,17 @@ export const engineOf = (kind: DiagramKind): "infra" | "mermaid" => kindDef(kind
 
 export const defaultDiagramName = (kind: DiagramKind): string => `새 ${kindDef(kind).labelKo}`;
 
+/**
+ * 프로젝트의 이름들(taken)과 겹치지 않는 기본 이름. 비어 있으면 「새 시퀀스」, 있으면 「새 시퀀스 2」, 3, ….
+ * 겹침은 서버 검사(앞뒤 공백을 지운 이름을 lower() 로 비교)와 같은 기준으로 본다.
+ */
+export function freeDiagramName(kind: DiagramKind, taken: readonly string[]): string {
+  const used = new Set(taken.map((n) => n.trim().toLowerCase()));
+  const base = defaultDiagramName(kind);
+  if (!used.has(base.toLowerCase())) return base;
+  for (let i = 2; ; i++) if (!used.has(`${base} ${i}`.toLowerCase())) return `${base} ${i}`;
+}
+
 export const TEXT_MAX = 20_000;
 
 export type TextState = { format: "mermaid"; text: string };

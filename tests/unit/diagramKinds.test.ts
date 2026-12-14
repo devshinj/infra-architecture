@@ -5,6 +5,7 @@ import {
   defaultDiagramName,
   emptyTextState,
   engineOf,
+  freeDiagramName,
   isDiagramKind,
   isTextState,
   kindDef,
@@ -43,4 +44,17 @@ test("텍스트 상태", () => {
   expect(isTextState({ format: "mermaid", text: "" })).toBe(true);
   expect(isTextState(emptyState())).toBe(false);
   expect(emptyTextState()).toEqual({ format: "mermaid", text: "" });
+});
+
+test("freeDiagramName: 기본 이름이 비어 있으면 그대로, 있으면 2, 3, … 을 붙인다", () => {
+  expect(freeDiagramName("sequence", [])).toBe("새 시퀀스");
+  expect(freeDiagramName("sequence", ["운영", "새 시퀀스 2"])).toBe("새 시퀀스");
+  expect(freeDiagramName("sequence", ["새 시퀀스"])).toBe("새 시퀀스 2");
+  expect(freeDiagramName("sequence", ["새 시퀀스", "새 시퀀스 2", "새 시퀀스 4"])).toBe("새 시퀀스 3");
+  expect(freeDiagramName("infra", ["새 구성도"])).toBe("새 구성도 2");
+});
+
+test("freeDiagramName: 서버 겹침 검사처럼 대소문자와 앞뒤 공백을 무시한다", () => {
+  expect(freeDiagramName("er", ["새 er"])).toBe("새 ER 2");
+  expect(freeDiagramName("er", ["  새 ER  ", "새 Er 2"])).toBe("새 ER 3");
 });
