@@ -56,7 +56,15 @@ export function runTextTurn(args: TextTurnArgs, deps: TextDeps): Promise<ChatTur
 
 const abortError = () => new DOMException("The operation was aborted.", "AbortError");
 
+// 닫히지 않은·빈 블록은 사용자에게 문법 문구 대신 원인을 말한다(모델에게는 위 사유 글을 그대로 준다).
+const DRAFT_MESSAGE = new Map<MermaidCheckFail, string>([
+  [UNCLOSED, "글이 끝까지 오지 않았어요."],
+  [EMPTY, "그림 글이 비어 있었어요."],
+]);
+
 function draftErrorOf(fail: MermaidCheckFail, kind: TextKind): { line?: number; message: string } {
+  const own = DRAFT_MESSAGE.get(fail);
+  if (own) return { message: own };
   return { ...(fail.reason === "syntax" && fail.line ? { line: fail.line } : {}), message: checkMessage(fail, kind) };
 }
 

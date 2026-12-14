@@ -237,10 +237,17 @@ describe("runTextTurn", () => {
     expect(qwen.calls).toHaveLength(3);
     expect(qwen.calls[1]!.at(-1)!.role).toBe("user");
     expect(qwen.calls[1]!.at(-1)!.content).toContain("검사를 통과하지 못했어요");
+    // 모델에게 주는 사유는 그대로(블록이 닫히지 않음), 사용자에게 보이는 초안 오류는 원인에 맞는 문구.
+    expect(qwen.calls[1]!.at(-1)!.content).toContain("```mermaid 블록이 ``` 로 닫히지 않았어요(글이 끊겼어요)");
     expect((await listVersions(ids.diagramId)).length).toBe(1);
-    expect(textDone(events)).toMatchObject({ version: null, status: "failed", draft: "sequenceDiagram\n U->>S: 끊김", draftError: { message: expect.any(String) } });
+    const done = textDone(events);
+    expect(done).toMatchObject({ version: null, status: "failed", draft: "sequenceDiagram\n U->>S: 끊김", draftError: { message: "글이 끝까지 오지 않았어요." } });
+    expect((done as { draftError?: unknown }).draftError).toEqual({ message: "글이 끝까지 오지 않았어요." }); // 줄 번호 없음
     const msgs = await listMessages(ids.diagramId);
-    expect(msgs[1]).toMatchObject({ content: `넣었어요.\n${TEXT_FAILED_MESSAGE}`, meta: { status: "error", version: null, draft: "sequenceDiagram\n U->>S: 끊김" } });
+    expect(msgs[1]).toMatchObject({
+      content: `넣었어요.\n${TEXT_FAILED_MESSAGE}`,
+      meta: { status: "error", version: null, draft: "sequenceDiagram\n U->>S: 끊김", draftError: { message: "글이 끝까지 오지 않았어요." } },
+    });
   });
 
   test("빈 블록과 여는 줄만 있고 끝난 답도 실패로 보고 빈 글을 저장하지 않는다", async () => {
@@ -248,14 +255,16 @@ describe("runTextTurn", () => {
     await turn(ids, "그려 줘", scriptedQwen([fenced("그렸어요.", SEQ)]));
 
     const empty = "비웠어요.\n```mermaid\n   \n```";
-    const r1 = await turn(ids, "비워 줘", scriptedQwen([empty, empty, empty]));
-    expect(textDone(r1.events)).toMatchObject({ version: null, status: "failed" });
+    const q1 = scriptedQwen([empty, empty, empty]);
+    const r1 = await turn(ids, "비워 줘", q1);
+    expect(textDone(r1.events)).toMatchObject({ version: null, status: "failed", draftError: { message: "그림 글이 비어 있었어요." } });
+    expect(q1.calls[1]!.at(-1)!.content).toContain("```mermaid 블록이 비어 있어요");
 
     const open = "비웠어요.\n```mermaid";
     const q2 = scriptedQwen([open, open, open]);
     const r2 = await turn(ids, "비워 줘", q2);
     expect(q2.calls).toHaveLength(3);
-    expect(textDone(r2.events)).toMatchObject({ version: null, status: "failed" });
+    expect(textDone(r2.events)).toMatchObject({ version: null, status: "failed", draftError: { message: "글이 끝까지 오지 않았어요." } });
     expectNoBlockLeak(r2.events);
     expect(answerText(r2.events).trim()).toBe(`비웠어요.\n${TEXT_FAILED_MESSAGE}`);
 
