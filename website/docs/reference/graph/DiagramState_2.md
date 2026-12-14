@@ -1,6 +1,6 @@
 ---
 title: "DiagramState"
-sidebar_position: 166
+sidebar_position: 155
 ---
 # DiagramState
 
@@ -8,7 +8,7 @@ sidebar_position: 166
 
 > God node · 72 connections · `src/domain/types.ts`
 
-**Community:** [DiagramState](DiagramState.md)
+**Community:** [chat/warnings.ts](chat-warnings.ts.md)
 
 ## Connections by Relation
 
@@ -30,8 +30,8 @@ sidebar_position: 166
 - [turn.ts](turn.ts.md) `EXTRACTED`
 - flowSuggest.ts `EXTRACTED`
 - [domain/warnings.ts](domain-warnings.ts.md) `EXTRACTED`
-- versions.ts `EXTRACTED`
-- [server/flows.ts](server-flows.ts.md) `EXTRACTED`
+- [versions.ts](versions.ts.md) `EXTRACTED`
+- server/flows.ts `EXTRACTED`
 - server/network.ts `EXTRACTED`
 - samples.ts `EXTRACTED`
 - [domain/explain.ts](domain-explain.ts.md) `EXTRACTED`

@@ -1,6 +1,6 @@
 ---
 title: "createJsonlParser"
-sidebar_position: 125
+sidebar_position: 111
 ---
 # createJsonlParser
 
@@ -23,12 +23,14 @@ sidebar_position: 125
 
 ## Relationships
 
-- [pipeline.ts](pipeline.ts.md) (6 shared connections)
-- [chat/warnings.ts](chat-warnings.ts.md) (4 shared connections)
-- [textTurn.ts](textTurn.ts.md) (4 shared connections)
-- [DiagramState](DiagramState.md) (3 shared connections)
+- [pipeline.ts](pipeline.ts.md) (7 shared connections)
+- [chat/warnings.ts](chat-warnings.ts.md) (3 shared connections)
 - [ask.ts](ask.ts.md) (3 shared connections)
-- [commands.ts](commands.ts.md) (1 shared connections)
+- [textTurn.ts](textTurn.ts.md) (3 shared connections)
+- [DiagramState](DiagramState.md) (2 shared connections)
+- [guides/apply.ts](guides-apply.ts.md) (1 shared connections)
+- [Task 6: 가이드 차례와 대화 경로 연결](Task_6-_가이드_차례와_대화_경로_연결.md) (1 shared connections)
+- [mcp/apply.ts](mcp-apply.ts.md) (1 shared connections)
 - [InfraSketch 설계 문서](InfraSketch_설계_문서.md) (1 shared connections)
 
 ## Source Files

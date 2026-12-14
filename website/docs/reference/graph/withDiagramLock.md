@@ -1,6 +1,6 @@
 ---
 title: "withDiagramLock()"
-sidebar_position: 161
+sidebar_position: 150
 sidebar_label: "핵심 노드: withDiagramLock()"
 ---
 # withDiagramLock()
@@ -42,9 +42,9 @@ sidebar_label: "핵심 노드: withDiagramLock()"
 ### imports
 - [mcp/apply.ts](mcp-apply.ts.md) `EXTRACTED`
 - [ask.ts](ask.ts.md) `EXTRACTED`
-- [start.ts](start.ts.md) `EXTRACTED`
-- versions.ts `EXTRACTED`
-- [server/flows.ts](server-flows.ts.md) `EXTRACTED`
+- start.ts `EXTRACTED`
+- [versions.ts](versions.ts.md) `EXTRACTED`
+- server/flows.ts `EXTRACTED`
 - samples.ts `EXTRACTED`
 - \[sessionId\]/route.ts `EXTRACTED`
 - turnShell.ts `EXTRACTED`
@@ -59,7 +59,7 @@ sidebar_label: "핵심 노드: withDiagramLock()"
 - flowSuggest.ts `INFERRED`
 
 ### references
-- Task 6: 가이드 차례와 대화 경로 연결 `INFERRED`
+- [Task 6: 가이드 차례와 대화 경로 연결](Task_6-_가이드_차례와_대화_경로_연결.md) `INFERRED`
 - Task 5: MCP 고치기·되돌리기 서비스 `INFERRED`
 - Task 7: 시작·그만두기·되돌리기 맞추기 `INFERRED`
 - Task 2: 질문 차례(서버) `INFERRED`

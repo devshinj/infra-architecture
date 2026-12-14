@@ -1,68 +1,74 @@
 ---
 title: "TextDiagramWorkspace.tsx"
-sidebar_position: 59
+sidebar_position: 34
 ---
 # TextDiagramWorkspace.tsx
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 25 nodes · cohesion 0.10
+> 37 nodes · cohesion 0.08
 
 ## Key Concepts
 
 - **TextDiagramWorkspace.tsx** (79 connections) — `src/ui/textDiagram/TextDiagramWorkspace.tsx`
-- **MermaidView.tsx** (15 connections) — `src/ui/textDiagram/MermaidView.tsx`
-- **MermaidView()** (9 connections) — `src/ui/textDiagram/MermaidView.tsx`
-- **renderMermaid()** (7 connections) — `src/ui/textDiagram/mermaidClient.ts`
+- **TextDiagramWorkspace()** (28 connections) — `src/ui/textDiagram/TextDiagramWorkspace.tsx`
+- **Task 12: 새 작업 화면** (13 connections) — `docs/superpowers/plans/2026-12-10-diagram-kinds-stage1.md`
+- **useRemoteChanges.ts** (11 connections) — `src/ui/useRemoteChanges.ts`
+- **useRemoteChanges()** (10 connections) — `src/ui/useRemoteChanges.ts`
+- **useLlmHealth.ts** (7 connections) — `src/ui/chat/useLlmHealth.ts`
+- **useLlmHealth()** (7 connections) — `src/ui/chat/useLlmHealth.ts`
+- **downloadText()** (7 connections) — `src/ui/textDiagram/exportText.ts`
+- **Task 9: 열어 둔 브라우저가 변경을 알아채기** (6 connections) — `docs/superpowers/plans/2026-11-09-mcp-server.md`
 - **SessionPaging** (5 connections) — `src/ui/chat/useSessions.ts`
 - **TextDiagramWorkspaceProps** (5 connections) — `src/ui/textDiagram/TextDiagramWorkspace.tsx`
 - **SessionEventPayload** (4 connections) — `src/server/chat/events.ts`
-- **removeLeftovers()** (2 connections) — `src/ui/textDiagram/mermaidClient.ts`
-- **clamp()** (2 connections) — `src/ui/textDiagram/MermaidView.tsx`
-- **sizeOf()** (2 connections) — `src/ui/textDiagram/MermaidView.tsx`
+- **.pending()** (3 connections) — `src/domain/edgeCoalesce.ts`
+- **UseRemoteChangesInput** (3 connections) — `src/ui/useRemoteChanges.ts`
+- **.onFlows()** (3 connections) — `src/ui/useRemoteChanges.ts`
+- **.onVersion()** (3 connections) — `src/ui/useRemoteChanges.ts`
+- **LlmHealth** (2 connections) — `src/ui/chat/ChatPanel.tsx`
+- **fetchHealth()** (2 connections) — `src/ui/chat/useLlmHealth.ts`
+- **save()** (2 connections) — `src/ui/textDiagram/exportText.ts`
+- **TextExportFormat** (2 connections) — `src/ui/textDiagram/exportText.ts`
 - **tabId()** (2 connections) — `src/ui/textDiagram/TextDiagramWorkspace.tsx`
-- **MAX_SCALE** (1 connections) — `src/ui/textDiagram/MermaidView.tsx`
-- **MIN_SCALE** (1 connections) — `src/ui/textDiagram/MermaidView.tsx`
-- **Size** (1 connections) — `src/ui/textDiagram/MermaidView.tsx`
-- **View** (1 connections) — `src/ui/textDiagram/MermaidView.tsx`
-- **BACKGROUNDS** (1 connections) — `src/ui/textDiagram/TextDiagramWorkspace.tsx`
-- **FORMATS** (1 connections) — `src/ui/textDiagram/TextDiagramWorkspace.tsx`
-- **Mode** (1 connections) — `src/ui/textDiagram/TextDiagramWorkspace.tsx`
-- **Saved** (1 connections) — `src/ui/textDiagram/TextDiagramWorkspace.tsx`
-- **TABS** (1 connections) — `src/ui/textDiagram/TextDiagramWorkspace.tsx`
-- **TEXT_EMPTY_MESSAGE** (1 connections) — `src/ui/textDiagram/TextDiagramWorkspace.tsx`
-- **TEXT_REMOTE_CHANGED** (1 connections) — `src/ui/textDiagram/TextDiagramWorkspace.tsx`
-- **TextTab** (1 connections) — `src/ui/textDiagram/TextDiagramWorkspace.tsx`
-- **View** (1 connections) — `src/ui/textDiagram/TextDiagramWorkspace.tsx`
-- **VIEWS** (1 connections) — `src/ui/textDiagram/TextDiagramWorkspace.tsx`
+- **isHead()** (2 connections) — `src/ui/useRemoteChanges.ts`
+- **read()** (2 connections) — `src/ui/useRemoteChanges.ts`
+- **REMOTE_CHANGED** (2 connections) — `src/ui/useRemoteChanges.ts`
+- **REMOTE_LOAD** (2 connections) — `src/ui/useRemoteChanges.ts`
+- *... and 12 more nodes in this community*
 
 ## Relationships
 
-- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (13 shared connections)
-- [getOwnedDiagram](getOwnedDiagram.md) (10 shared connections)
-- [exportImage.ts](exportImage.ts.md) (6 shared connections)
+- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (20 shared connections)
+- [(app)/actions.ts](app-actions.ts.md) (10 shared connections)
+- [useTextTurn.ts](useTextTurn.ts.md) (8 shared connections)
+- [exportText.ts](exportText.ts.md) (8 shared connections)
+- [ChatPanel.tsx](ChatPanel.tsx.md) (7 shared connections)
+- [useChatTurn.ts](useChatTurn.ts.md) (7 shared connections)
+- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (6 shared connections)
 - [mermaidClient.ts](mermaidClient.ts.md) (5 shared connections)
+- [RightPanel.tsx](RightPanel.tsx.md) (5 shared connections)
 - [PageSkeleton.tsx](PageSkeleton.tsx.md) (5 shared connections)
-- [CodeTab.tsx](CodeTab.tsx.md) (5 shared connections)
-- [useSessions.ts](useSessions.ts.md) (4 shared connections)
-- [ArrangeMenu.tsx](ArrangeMenu.tsx.md) (4 shared connections)
-- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (3 shared connections)
-- [ChatPanel.tsx](ChatPanel.tsx.md) (3 shared connections)
-- [\[diagramId\]/page.tsx]([diagramId]-page.tsx.md) (3 shared connections)
-- [useTextTurn.ts](useTextTurn.ts.md) (3 shared connections)
+- [SessionPicker.tsx](SessionPicker.tsx.md) (5 shared connections)
+- [Shell.tsx](Shell.tsx.md) (5 shared connections)
 
 ## Source Files
 
+- `docs/superpowers/plans/2026-11-09-mcp-server.md`
+- `docs/superpowers/plans/2026-12-10-diagram-kinds-stage1.md`
+- `src/domain/edgeCoalesce.ts`
 - `src/server/chat/events.ts`
+- `src/ui/chat/ChatPanel.tsx`
+- `src/ui/chat/useLlmHealth.ts`
 - `src/ui/chat/useSessions.ts`
-- `src/ui/textDiagram/MermaidView.tsx`
 - `src/ui/textDiagram/TextDiagramWorkspace.tsx`
-- `src/ui/textDiagram/mermaidClient.ts`
+- `src/ui/textDiagram/exportText.ts`
+- `src/ui/useRemoteChanges.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 114 (99%)
-- INFERRED: 1 (1%)
+- EXTRACTED: 152 (88%)
+- INFERRED: 20 (12%)
 - AMBIGUOUS: 0 (0%)
 
 ---

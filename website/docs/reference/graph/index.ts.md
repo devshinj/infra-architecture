@@ -1,16 +1,15 @@
 ---
 title: "index.ts"
-sidebar_position: 11
+sidebar_position: 17
 ---
 # index.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 45 nodes · cohesion 0.12
+> 48 nodes · cohesion 0.10
 
 ## Key Concepts
 
-- **dsl.ts** (41 connections) — `src/domain/samples/dsl.ts`
 - **samples/index.ts** (33 connections) — `src/domain/samples/index.ts`
 - **edge()** (22 connections) — `src/domain/samples/dsl.ts`
 - **assume()** (20 connections) — `src/domain/samples/dsl.ts`
@@ -27,30 +26,31 @@ sidebar_position: 11
 - **idc-3tier.ts** (11 connections) — `src/domain/samples/idc-3tier.ts`
 - **access-control.ts** (10 connections) — `src/domain/samples/access-control.ts`
 - **llm-rag.ts** (10 connections) — `src/domain/samples/llm-rag.ts`
+- **구조** (8 connections) — `docs/superpowers/specs/2026-11-19-learning-mode-design.md`
+- **buildSample()** (8 connections) — `src/domain/samples/index.ts`
 - **Task 3: 대형 쇼핑몰 대본 두 벌 (초안 → 사용자 검토)** (7 connections) — `docs/superpowers/plans/2026-11-19-learning-mode.md`
-- **zoneType()** (7 connections) — `src/domain/samples/dsl.ts`
 - **대본 (`src/domain/guides/`)** (6 connections) — `docs/superpowers/specs/2026-11-19-learning-mode-design.md`
-- **Attrs** (3 connections) — `src/domain/types.ts`
+- **대본이 넣은 것은 확정으로 저장한다 (설계자)** (2 connections) — `docs/superpowers/specs/2026-11-19-learning-mode-design.md`
 - **redis()** (2 connections) — `src/domain/guides/delivery-cloud.ts`
 - **ACCESS_CONTROL** (2 connections) — `src/domain/samples/access-control.ts`
 - **AWS_SHOP** (2 connections) — `src/domain/samples/aws-shop.ts`
 - **EKS_MSA** (2 connections) — `src/domain/samples/eks-msa.ts`
-- *... and 20 more nodes in this community*
+- *... and 23 more nodes in this community*
 
 ## Relationships
 
-- [authoring.ts](authoring.ts.md) (42 shared connections)
-- [relay-onprem.ts](relay-onprem.ts.md) (10 shared connections)
-- [domain/types.ts](domain-types.ts.md) (8 shared connections)
-- [delivery-cloud.ts](delivery-cloud.ts.md) (7 shared connections)
-- [commands.ts](commands.ts.md) (6 shared connections)
-- [messenger-cloud.ts](messenger-cloud.ts.md) (6 shared connections)
-- [ValidationError](ValidationError.md) (4 shared connections)
-- [applyCommand](applyCommand.md) (2 shared connections)
+- [authoring.ts](authoring.ts.md) (27 shared connections)
+- [domain/types.ts](domain-types.ts.md) (17 shared connections)
+- [relay-onprem.ts](relay-onprem.ts.md) (7 shared connections)
+- [cctv-onprem.ts](cctv-onprem.ts.md) (7 shared connections)
+- [delivery-cloud.ts](delivery-cloud.ts.md) (6 shared connections)
+- [ValidationError](ValidationError.md) (6 shared connections)
+- [messenger-cloud.ts](messenger-cloud.ts.md) (5 shared connections)
+- [applyCommand](applyCommand.md) (3 shared connections)
+- [domain/flows.ts](domain-flows.ts.md) (3 shared connections)
+- [Command](Command.md) (2 shared connections)
+- [guides/apply.ts](guides-apply.ts.md) (2 shared connections)
 - [Review Focus](Review_Focus.md) (1 shared connections)
-- [학습 모드](학습_모드.md) (1 shared connections)
-- [runs.ts](runs.ts.md) (1 shared connections)
-- [segments.ts](segments.ts.md) (1 shared connections)
 
 ## Source Files
 
@@ -67,11 +67,10 @@ sidebar_position: 11
 - `src/domain/samples/iot-control.ts`
 - `src/domain/samples/llm-rag.ts`
 - `src/domain/samples/serverless.ts`
-- `src/domain/types.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 206 (94%)
+- EXTRACTED: 190 (94%)
 - INFERRED: 13 (6%)
 - AMBIGUOUS: 0 (0%)
 

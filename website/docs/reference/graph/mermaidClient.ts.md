@@ -1,12 +1,12 @@
 ---
 title: "mermaidClient.ts"
-sidebar_position: 73
+sidebar_position: 66
 ---
 # mermaidClient.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 22 nodes · cohesion 0.15
+> 21 nodes · cohesion 0.17
 
 ## Key Concepts
 
@@ -14,13 +14,11 @@ sidebar_position: 73
 - **mermaidCheck.ts** (17 connections) — `src/domain/mermaidCheck.ts`
 - **validate.ts** (13 connections) — `src/server/mermaid/validate.ts`
 - **checkMermaidWith()** (7 connections) — `src/domain/mermaidCheck.ts`
+- **renderMermaid()** (7 connections) — `src/ui/textDiagram/mermaidClient.ts`
 - **checkMermaidClient()** (6 connections) — `src/ui/textDiagram/mermaidClient.ts`
 - **load()** (5 connections) — `src/ui/textDiagram/mermaidClient.ts`
 - **ready()** (5 connections) — `src/ui/textDiagram/mermaidClient.ts`
-- **TEXT_MAX** (4 connections) — `src/domain/diagramKinds.ts`
-- **MermaidCheckFail** (4 connections) — `src/domain/mermaidCheck.ts`
 - **prepare()** (4 connections) — `src/server/mermaid/validate.ts`
-- **Task 1: 사용자포털 기준 구성도와 지금 값 기록** (3 connections) — `docs/superpowers/plans/2026-11-16-edge-routing-readability.md`
 - **ref_mermaid** (3 connections)
 - **MermaidCheck** (3 connections) — `src/domain/mermaidCheck.ts`
 - **normalizeText()** (3 connections) — `src/domain/mermaidCheck.ts`
@@ -28,6 +26,7 @@ sidebar_position: 73
 - **LIGHT_TOKENS** (2 connections) — `src/canvas/exportImage.ts`
 - **blank()** (2 connections) — `src/domain/mermaidCheck.ts`
 - **ParseFn** (2 connections) — `src/domain/mermaidCheck.ts`
+- **removeLeftovers()** (2 connections) — `src/ui/textDiagram/mermaidClient.ts`
 - **tokens()** (2 connections) — `src/ui/textDiagram/mermaidClient.ts`
 - **jsdom** (1 connections) — `jsdom`
 - **ref_jsdom** (1 connections)
@@ -35,33 +34,31 @@ sidebar_position: 73
 
 ## Relationships
 
-- [getOwnedDiagram](getOwnedDiagram.md) (8 shared connections)
-- [textTurn.ts](textTurn.ts.md) (7 shared connections)
+- [textTurn.ts](textTurn.ts.md) (6 shared connections)
 - [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (5 shared connections)
-- [projects.ts](projects.ts.md) (4 shared connections)
-- [rules/index.ts](rules-index.ts.md) (4 shared connections)
+- [textPrompt.ts](textPrompt.ts.md) (4 shared connections)
+- [diagramKinds.ts](diagramKinds.ts.md) (4 shared connections)
 - [CodeTab.tsx](CodeTab.tsx.md) (4 shared connections)
-- [exportImage.ts](exportImage.ts.md) (3 shared connections)
+- [server.ts](server.ts.md) (3 shared connections)
+- [PageSkeleton.tsx](PageSkeleton.tsx.md) (3 shared connections)
+- [exportImage.ts](exportImage.ts.md) (2 shared connections)
+- [mcp/apply.ts](mcp-apply.ts.md) (2 shared connections)
+- [ExportMenu.tsx](ExportMenu.tsx.md) (1 shared connections)
 - [EdgeLayer.tsx](EdgeLayer.tsx.md) (1 shared connections)
-- [파일 지도](파일_지도.md) (1 shared connections)
-- [server.ts](server.ts.md) (1 shared connections)
-- [useRemoteChanges.ts](useRemoteChanges.ts.md) (1 shared connections)
 
 ## Source Files
 
-- `docs/superpowers/plans/2026-11-16-edge-routing-readability.md`
 - `jsdom`
 - `mermaid`
 - `src/canvas/exportImage.ts`
-- `src/domain/diagramKinds.ts`
 - `src/domain/mermaidCheck.ts`
 - `src/server/mermaid/validate.ts`
 - `src/ui/textDiagram/mermaidClient.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 70 (95%)
-- INFERRED: 4 (5%)
+- EXTRACTED: 68 (96%)
+- INFERRED: 3 (4%)
 - AMBIGUOUS: 0 (0%)
 
 ---

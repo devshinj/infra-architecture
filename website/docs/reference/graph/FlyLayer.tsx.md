@@ -41,11 +41,10 @@ sidebar_position: 45
 
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (9 shared connections)
 - [useCamera.ts](useCamera.ts.md) (3 shared connections)
+- [Canvas.tsx](Canvas.tsx.md) (2 shared connections)
 - [ChatPanel.tsx](ChatPanel.tsx.md) (2 shared connections)
 - [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (2 shared connections)
-- [Flow](Flow.md) (1 shared connections)
-- [Canvas.tsx](Canvas.tsx.md) (1 shared connections)
-- [useRemoteChanges.ts](useRemoteChanges.ts.md) (1 shared connections)
+- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (1 shared connections)
 
 ## Source Files
 

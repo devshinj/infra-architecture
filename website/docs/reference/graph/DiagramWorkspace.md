@@ -1,6 +1,6 @@
 ---
 title: "DiagramWorkspace()"
-sidebar_position: 158
+sidebar_position: 147
 sidebar_label: "핵심 노드: DiagramWorkspace()"
 ---
 # DiagramWorkspace()
@@ -14,7 +14,7 @@ sidebar_label: "핵심 노드: DiagramWorkspace()"
 ## Connections by Relation
 
 ### calls
-- [Button()](Button_2.md) `EXTRACTED`
+- [Button()](Button.md) `EXTRACTED`
 - applyCommand() `EXTRACTED`
 - Canvas() `EXTRACTED`
 - useChatTurn() `EXTRACTED`
@@ -40,7 +40,7 @@ sidebar_label: "핵심 노드: DiagramWorkspace()"
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) `EXTRACTED`
 
 ### imports
-- [\[diagramId\]/page.tsx]([diagramId]-page.tsx.md) `EXTRACTED`
+- \[diagramId\]/page.tsx `EXTRACTED`
 
 ### references
 - Task 6: 화면 — 방향 상태, 메뉴, 화면에 맞게 `INFERRED`

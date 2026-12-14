@@ -1,6 +1,6 @@
 ---
 title: "mcp/route.ts"
-sidebar_position: 79
+sidebar_position: 68
 ---
 # mcp/route.ts
 
@@ -35,7 +35,7 @@ sidebar_position: 79
 
 - [server.ts](server.ts.md) (4 shared connections)
 - [schema.ts](schema.ts.md) (3 shared connections)
-- [getOwnedDiagram](getOwnedDiagram.md) (1 shared connections)
+- [mcp/apply.ts](mcp-apply.ts.md) (1 shared connections)
 - [보안 작은 고침 (개선 묶음 A)](보안_작은_고침_개선_묶음_A.md) (1 shared connections)
 - [auth/actions.ts](auth-actions.ts.md) (1 shared connections)
 - [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (1 shared connections)

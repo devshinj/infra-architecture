@@ -1,6 +1,6 @@
 ---
 title: "createVersion()"
-sidebar_position: 162
+sidebar_position: 151
 sidebar_label: "핵심 노드: createVersion()"
 ---
 # createVersion()
@@ -37,7 +37,7 @@ sidebar_label: "핵심 노드: createVersion()"
 - *…and 1 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
-- versions.ts `EXTRACTED`
+- [versions.ts](versions.ts.md) `EXTRACTED`
 
 ### imports
 - [pipeline.ts](pipeline.ts.md) `EXTRACTED`
@@ -54,7 +54,7 @@ sidebar_label: "핵심 노드: createVersion()"
 - ignore.ts `EXTRACTED`
 
 ### references
-- Task 6: 가이드 차례와 대화 경로 연결 `INFERRED`
+- [Task 6: 가이드 차례와 대화 경로 연결](Task_6-_가이드_차례와_대화_경로_연결.md) `INFERRED`
 - File Structure `INFERRED`
 - Task 5: 대화 차례를 한 트랜잭션으로 저장하고 기록에 연결 `INFERRED`
 - Task 5: MCP 고치기·되돌리기 서비스 `INFERRED`

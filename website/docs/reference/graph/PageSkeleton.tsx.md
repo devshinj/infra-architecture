@@ -1,20 +1,22 @@
 ---
 title: "PageSkeleton.tsx"
-sidebar_position: 70
+sidebar_position: 44
 ---
 # PageSkeleton.tsx
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 22 nodes · cohesion 0.20
+> 31 nodes · cohesion 0.13
 
 ## Key Concepts
 
+- **MermaidView.tsx** (15 connections) — `src/ui/textDiagram/MermaidView.tsx`
 - **PageSkeleton.tsx** (13 connections) — `src/ui/skeleton/PageSkeleton.tsx`
 - **PageSkeleton()** (12 connections) — `src/ui/skeleton/PageSkeleton.tsx`
 - **Skeleton.tsx** (12 connections) — `src/ui/skeleton/Skeleton.tsx`
 - **WorkspaceSkeleton.tsx** (11 connections) — `src/ui/skeleton/WorkspaceSkeleton.tsx`
 - **SkeletonLines()** (10 connections) — `src/ui/skeleton/Skeleton.tsx`
+- **MermaidView()** (9 connections) — `src/ui/textDiagram/MermaidView.tsx`
 - **ChatSkeleton()** (7 connections) — `src/ui/skeleton/Skeleton.tsx`
 - **Loading()** (7 connections) — `src/ui/skeleton/Skeleton.tsx`
 - **WorkspaceSkeleton()** (7 connections) — `src/ui/skeleton/WorkspaceSkeleton.tsx`
@@ -23,24 +25,28 @@ sidebar_position: 70
 - **learn/loading.tsx** (3 connections) — `src/app/(app)/learn/loading.tsx`
 - **mcp/loading.tsx** (3 connections) — `src/app/(app)/mcp/loading.tsx`
 - **network/loading.tsx** (3 connections) — `src/app/(app)/network/loading.tsx`
+- **src_ui_textdiagram_textdiagram_module** (3 connections)
 - **Loading()** (2 connections) — `src/app/(app)/glossary/loading.tsx`
 - **Loading()** (2 connections) — `src/app/(app)/learn/loading.tsx`
 - **Loading()** (2 connections) — `src/app/(app)/mcp/loading.tsx`
 - **Loading()** (2 connections) — `src/app/(app)/network/loading.tsx`
 - **src_ui_skeleton_skeleton_skeletonstyles** (2 connections)
+- **clamp()** (2 connections) — `src/ui/textDiagram/MermaidView.tsx`
+- **sizeOf()** (2 connections) — `src/ui/textDiagram/MermaidView.tsx`
 - **CELL_WIDTHS** (1 connections) — `src/ui/skeleton/PageSkeleton.tsx`
 - **PageSkeletonProps** (1 connections) — `src/ui/skeleton/PageSkeleton.tsx`
-- **src_ui_skeleton_skeleton_module** (1 connections)
-- **Vars** (1 connections) — `src/ui/skeleton/Skeleton.tsx`
+- *... and 6 more nodes in this community*
 
 ## Relationships
 
 - [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (5 shared connections)
 - [Shell.tsx](Shell.tsx.md) (4 shared connections)
+- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (3 shared connections)
 - [ChatPanel.tsx](ChatPanel.tsx.md) (3 shared connections)
 - [Explanation.tsx](Explanation.tsx.md) (3 shared connections)
-- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (2 shared connections)
-- [FlowPanel.tsx](FlowPanel.tsx.md) (2 shared connections)
+- [mermaidClient.ts](mermaidClient.ts.md) (3 shared connections)
+- [RightPanel.tsx](RightPanel.tsx.md) (2 shared connections)
+- [CodeTab.tsx](CodeTab.tsx.md) (1 shared connections)
 
 ## Source Files
 
@@ -51,11 +57,12 @@ sidebar_position: 70
 - `src/ui/skeleton/PageSkeleton.tsx`
 - `src/ui/skeleton/Skeleton.tsx`
 - `src/ui/skeleton/WorkspaceSkeleton.tsx`
+- `src/ui/textDiagram/MermaidView.tsx`
 
 ## Audit Trail
 
-- EXTRACTED: 65 (100%)
-- INFERRED: 0 (0%)
+- EXTRACTED: 84 (99%)
+- INFERRED: 1 (1%)
 - AMBIGUOUS: 0 (0%)
 
 ---

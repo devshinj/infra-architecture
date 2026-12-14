@@ -1,12 +1,12 @@
 ---
 title: "drawing/rules.ts"
-sidebar_position: 43
+sidebar_position: 58
 ---
 # drawing/rules.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 31 nodes · cohesion 0.11
+> 23 nodes · cohesion 0.16
 
 ## Key Concepts
 
@@ -24,38 +24,34 @@ sidebar_position: 43
 - **patterns.ts** (4 connections) — `src/domain/patterns.ts`
 - **baseRuleLines()** (4 connections) — `src/server/drawing/rules.ts`
 - **byStr()** (4 connections) — `src/server/drawing/rules.ts`
-- **FIELD_LABELS** (3 connections) — `src/domain/missing.ts`
 - **GRADE_RULES** (3 connections) — `src/domain/network.ts`
 - **EDGE_MEDIA** (3 connections) — `src/domain/types.ts`
-- **COMMAND_EXAMPLES** (3 connections) — `src/server/drawing/rules.ts`
-- **KIND_BLOCK** (3 connections) — `src/server/drawing/rules.ts`
 - **networkSection()** (3 connections) — `src/server/mcp/read.ts`
-- **byStr()** (2 connections) — `src/server/chat/prompt.ts`
-- **ATTR_LIST** (2 connections) — `src/server/drawing/rules.ts`
-- **DRAW_RULE_GROUPS** (2 connections) — `src/server/drawing/rules.ts`
-- **DRAW_RULES** (2 connections) — `src/server/drawing/rules.ts`
-- **plainTypeLines()** (2 connections) — `src/server/mcp/read.ts`
-- *... and 6 more nodes in this community*
+- **Pattern** (1 connections) — `src/domain/patterns.ts`
+- **PATTERNS** (1 connections) — `src/domain/patterns.ts`
+- **EDGE_KIND_LIST** (1 connections) — `src/server/drawing/rules.ts`
+- **GROUP_KIND_LIST** (1 connections) — `src/server/drawing/rules.ts`
+- **GUIDE_ONLY_LINES** (1 connections) — `src/server/drawing/rules.ts`
+- **KIND_LIST** (1 connections) — `src/server/drawing/rules.ts`
 
 ## Relationships
 
 - [server.ts](server.ts.md) (14 shared connections)
-- [prompt.ts](prompt.ts.md) (12 shared connections)
-- [ValidationError](ValidationError.md) (8 shared connections)
-- [getOwnedDiagram](getOwnedDiagram.md) (3 shared connections)
-- [missing.ts](missing.ts.md) (2 shared connections)
+- [prompt.ts](prompt.ts.md) (11 shared connections)
+- [ValidationError](ValidationError.md) (9 shared connections)
+- [mcp/apply.ts](mcp-apply.ts.md) (3 shared connections)
 - [domain/types.ts](domain-types.ts.md) (2 shared connections)
-- [catalog.ts](catalog.ts.md) (2 shared connections)
-- [DiagramState](DiagramState.md) (1 shared connections)
-- [NodeInfo.tsx](NodeInfo.tsx.md) (1 shared connections)
-- [NetworkKnowledgePage.tsx](NetworkKnowledgePage.tsx.md) (1 shared connections)
-- [Claude Code 연동(MCP 서버) — 설계](Claude_Code_연동MCP_서버_—_설계.md) (1 shared connections)
-- [chat/warnings.ts](chat-warnings.ts.md) (1 shared connections)
+- [MissingChecklist.tsx](MissingChecklist.tsx.md) (2 shared connections)
+- [missing.ts](missing.ts.md) (2 shared connections)
+- [guides/apply.ts](guides-apply.ts.md) (1 shared connections)
+- [(app)/actions.ts](app-actions.ts.md) (1 shared connections)
+- [목표](목표.md) (1 shared connections)
+- [Task 6: 가이드 차례와 대화 경로 연결](Task_6-_가이드_차례와_대화_경로_연결.md) (1 shared connections)
+- [Global Constraints](Global_Constraints.md) (1 shared connections)
 
 ## Source Files
 
 - `docs/superpowers/plans/2026-11-09-mcp-server.md`
-- `src/domain/missing.ts`
 - `src/domain/network.ts`
 - `src/domain/patterns.ts`
 - `src/domain/types.ts`
@@ -65,8 +61,8 @@ sidebar_position: 43
 
 ## Audit Trail
 
-- EXTRACTED: 92 (88%)
-- INFERRED: 12 (12%)
+- EXTRACTED: 81 (87%)
+- INFERRED: 12 (13%)
 - AMBIGUOUS: 0 (0%)
 
 ---

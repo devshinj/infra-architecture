@@ -1,47 +1,42 @@
 ---
 title: "Review Focus"
-sidebar_position: 169
+sidebar_position: 158
 ---
 # Review Focus
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 9 nodes · cohesion 0.22
+> 7 nodes · cohesion 0.29
 
 ## Key Concepts
 
-- **Review Focus** (14 connections) — `docs/superpowers/plans/2026-11-19-learning-mode.md`
-- **학습 모드 1차 Implementation Plan** (5 connections) — `docs/superpowers/plans/2026-11-19-learning-mode.md`
-- **Global Constraints** (2 connections) — `docs/superpowers/plans/2026-11-19-learning-mode.md`
-- **Task 1: 대본 타입과 판정 함수** (2 connections) — `docs/superpowers/plans/2026-11-19-learning-mode.md`
-- **Task 4: 진행 상태 저장(`guide_runs`)** (2 connections) — `docs/superpowers/plans/2026-11-19-learning-mode.md`
-- **2026-11-19-learning-mode.md** (1 connections) — `docs/superpowers/plans/2026-11-19-learning-mode.md`
-- **Task 0: 작업 공간** (1 connections) — `docs/superpowers/plans/2026-11-19-learning-mode.md`
-- **Task 11: E2E** (1 connections) — `docs/superpowers/plans/2026-11-19-learning-mode.md`
-- **Task 12: 마무리** (1 connections) — `docs/superpowers/plans/2026-11-19-learning-mode.md`
+- **Review Focus** (11 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
+- **Global Constraints** (5 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
+- **망 종류 지식과 망연계 예상 Implementation Plan** (5 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
+- **Task 2: 구성도 상태 — 망 종류 칸, `set_zone_type`, 망연계 추정 표시 명령** (2 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
+- **2026-11-06-network-knowledge-link-guess.md** (1 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
+- **Task 10: E2E 와 문서** (1 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
+- **Task 1: 망 지식 도메인 — 타입, 기본 제공 목록, 필요한 방식 계산** (1 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
 
 ## Relationships
 
-- [turn.ts](turn.ts.md) (3 shared connections)
-- [Button](Button.md) (1 shared connections)
-- [guides/apply.ts](guides-apply.ts.md) (1 shared connections)
-- [index.ts](index.ts.md) (1 shared connections)
-- [domain/explain.ts](domain-explain.ts.md) (1 shared connections)
-- [start.ts](start.ts.md) (1 shared connections)
-- [ValidationError](ValidationError.md) (1 shared connections)
-- [GuidePicker.tsx](GuidePicker.tsx.md) (1 shared connections)
-- [guides/judge.ts](guides-judge.ts.md) (1 shared connections)
-- [runs.ts](runs.ts.md) (1 shared connections)
-- [pipeline.ts](pipeline.ts.md) (1 shared connections)
+- [ValidationError](ValidationError.md) (3 shared connections)
+- [guides/apply.ts](guides-apply.ts.md) (2 shared connections)
+- [domain/warnings.ts](domain-warnings.ts.md) (2 shared connections)
+- [domain/linkGuess.ts](domain-linkGuess.ts.md) (2 shared connections)
+- [(app)/actions.ts](app-actions.ts.md) (2 shared connections)
+- [applyCommand](applyCommand.md) (1 shared connections)
+- [normalize.ts](normalize.ts.md) (1 shared connections)
+- [missing.ts](missing.ts.md) (1 shared connections)
 
 ## Source Files
 
-- `docs/superpowers/plans/2026-11-19-learning-mode.md`
+- `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
 
 ## Audit Trail
 
-- EXTRACTED: 16 (76%)
-- INFERRED: 5 (24%)
+- EXTRACTED: 13 (65%)
+- INFERRED: 7 (35%)
 - AMBIGUOUS: 0 (0%)
 
 ---

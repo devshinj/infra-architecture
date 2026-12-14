@@ -1,62 +1,69 @@
 ---
-title: "Button"
-sidebar_position: 83
+title: "Button()"
+sidebar_position: 149
+sidebar_label: "핵심 노드: Button()"
 ---
-# Button
+# Button()
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 19 nodes · cohesion 0.16
+> God node · 57 connections · `src/ui/Button.tsx`
 
-## Key Concepts
+**Community:** [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md)
 
-- **Button()** (57 connections) — `src/ui/Button.tsx`
-- **Button.tsx** (33 connections) — `src/ui/Button.tsx`
-- **GuideDone.tsx** (18 connections) — `src/ui/guide/GuideDone.tsx`
-- **ClarifyCard.tsx** (11 connections) — `src/ui/chat/ClarifyCard.tsx`
-- **GuideDone()** (8 connections) — `src/ui/guide/GuideDone.tsx`
-- **ClarifyCard()** (6 connections) — `src/ui/chat/ClarifyCard.tsx`
-- **iGa()** (5 connections) — `src/domain/josa.ts`
-- **ClarifyCardProps** (3 connections) — `src/ui/chat/ClarifyCard.tsx`
-- **GuideDoneProps** (3 connections) — `src/ui/guide/GuideDone.tsx`
-- **.onRebuild()** (3 connections) — `src/ui/guide/GuideDone.tsx`
-- **ramyeon()** (3 connections) — `src/ui/guide/GuideDone.tsx`
-- **rebuildLabel()** (3 connections) — `src/ui/guide/GuideDone.tsx`
-- **.onSubmit()** (2 connections) — `src/ui/chat/ClarifyCard.tsx`
-- **ButtonSize** (1 connections) — `src/ui/Button.tsx`
-- **ButtonVariant** (1 connections) — `src/ui/Button.tsx`
-- **Look** (1 connections) — `src/ui/Button.tsx`
-- **src_ui_button_module** (1 connections)
-- **Props** (1 connections) — `src/ui/Button.tsx`
-- **GUIDE_FREE_LINE** (1 connections) — `src/ui/guide/GuideDone.tsx`
+## Connections by Relation
 
-## Relationships
+### calls
+- [DiagramWorkspace()](DiagramWorkspace.md) `EXTRACTED`
+- Sidebar() `EXTRACTED`
+- ChatPanel() `EXTRACTED`
+- TextDiagramWorkspace() `EXTRACTED`
+- NetworkKnowledgePage() `EXTRACTED`
+- MissingChecklist() `EXTRACTED`
+- FlowPanel() `EXTRACTED`
+- SessionPicker() `EXTRACTED`
+- DialogView() `EXTRACTED`
+- HistoryPanel() `EXTRACTED`
+- GlossaryPage() `EXTRACTED`
+- GuideCard() `EXTRACTED`
+- McpKeysPage() `EXTRACTED`
+- CodeTab() `EXTRACTED`
+- AuthSubmit() `EXTRACTED`
+- ResetRequestPage() `EXTRACTED`
+- ZoneTypePicker() `EXTRACTED`
+- ErrorScreen() `EXTRACTED`
+- GuideDone() `EXTRACTED`
+- expandedNav() `EXTRACTED`
+- *…and 11 more `calls` connection(s) not listed (lowest-degree first to go)*
 
-- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (10 shared connections)
-- [ChatPanel.tsx](ChatPanel.tsx.md) (9 shared connections)
-- [Sidebar.tsx](Sidebar.tsx.md) (8 shared connections)
-- [domain/flows.ts](domain-flows.ts.md) (5 shared connections)
-- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (5 shared connections)
-- [GuidePicker.tsx](GuidePicker.tsx.md) (5 shared connections)
-- [NetworkKnowledgePage.tsx](NetworkKnowledgePage.tsx.md) (5 shared connections)
-- [StatusScreen.tsx](StatusScreen.tsx.md) (5 shared connections)
-- [Explanation.tsx](Explanation.tsx.md) (4 shared connections)
-- [GuideCard.tsx](GuideCard.tsx.md) (4 shared connections)
-- [NodeInfo.tsx](NodeInfo.tsx.md) (4 shared connections)
-- [clarify.ts](clarify.ts.md) (4 shared connections)
+### contains
+- Button.tsx `EXTRACTED`
 
-## Source Files
+### imports
+- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) `EXTRACTED`
+- [NodeInfo.tsx](NodeInfo.tsx.md) `EXTRACTED`
+- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) `EXTRACTED`
+- [ChatPanel.tsx](ChatPanel.tsx.md) `EXTRACTED`
+- [Sidebar.tsx](Sidebar.tsx.md) `EXTRACTED`
+- NetworkKnowledgePage.tsx `EXTRACTED`
+- [Explanation.tsx](Explanation.tsx.md) `EXTRACTED`
+- [MissingChecklist.tsx](MissingChecklist.tsx.md) `EXTRACTED`
+- [SessionPicker.tsx](SessionPicker.tsx.md) `EXTRACTED`
+- [FlowPanel.tsx](FlowPanel.tsx.md) `EXTRACTED`
+- [Shell.tsx](Shell.tsx.md) `EXTRACTED`
+- dialogs.tsx `EXTRACTED`
+- reset/page.tsx `EXTRACTED`
+- [GlossaryPage.tsx](GlossaryPage.tsx.md) `EXTRACTED`
+- [GuidePicker.tsx](GuidePicker.tsx.md) `EXTRACTED`
+- ZoneTypePicker.tsx `EXTRACTED`
+- GuideCard.tsx `EXTRACTED`
+- McpKeysPage.tsx `EXTRACTED`
+- GuideDone.tsx `EXTRACTED`
+- [StatusScreen.tsx](StatusScreen.tsx.md) `EXTRACTED`
+- *…and 4 more `imports` connection(s) not listed (lowest-degree first to go)*
 
-- `src/domain/josa.ts`
-- `src/ui/Button.tsx`
-- `src/ui/chat/ClarifyCard.tsx`
-- `src/ui/guide/GuideDone.tsx`
-
-## Audit Trail
-
-- EXTRACTED: 131 (98%)
-- INFERRED: 3 (2%)
-- AMBIGUOUS: 0 (0%)
+### references
+- [Global Constraints](Global_Constraints.md) `INFERRED`
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "runResult()"
-sidebar_position: 165
+sidebar_position: 154
 sidebar_label: "핵심 노드: runResult()"
 ---
 # runResult()
@@ -9,7 +9,7 @@ sidebar_label: "핵심 노드: runResult()"
 
 > God node · 40 connections · `src/app/(app)/actions.ts`
 
-**Community:** [NetworkKnowledgePage.tsx](NetworkKnowledgePage.tsx.md)
+**Community:** [(app)/actions.ts](app-actions.ts.md)
 
 ## Connections by Relation
 

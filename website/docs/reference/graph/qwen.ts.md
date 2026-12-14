@@ -1,6 +1,6 @@
 ---
 title: "qwen.ts"
-sidebar_position: 139
+sidebar_position: 126
 ---
 # qwen.ts
 
@@ -24,7 +24,7 @@ sidebar_position: 139
 - [ask/route.ts](ask-route.ts.md) (3 shared connections)
 - [textTurn.ts](textTurn.ts.md) (3 shared connections)
 - [prompt.ts](prompt.ts.md) (2 shared connections)
-- [rules/index.ts](rules-index.ts.md) (2 shared connections)
+- [textPrompt.ts](textPrompt.ts.md) (2 shared connections)
 - [설명 생성과 품질 검사](설명_생성과_품질_검사.md) (2 shared connections)
 - [DiagramState](DiagramState.md) (2 shared connections)
 - [pipeline.ts](pipeline.ts.md) (1 shared connections)

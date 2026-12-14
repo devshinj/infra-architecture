@@ -1,16 +1,17 @@
 ---
 title: "ExportMenu.tsx"
-sidebar_position: 96
+sidebar_position: 81
 ---
 # ExportMenu.tsx
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 17 nodes · cohesion 0.15
+> 18 nodes · cohesion 0.14
 
 ## Key Concepts
 
 - **ExportMenu.tsx** (23 connections) — `src/canvas/ExportMenu.tsx`
+- **ExportBackground** (7 connections) — `src/canvas/exportImage.ts`
 - **ExportMenu()** (7 connections) — `src/canvas/ExportMenu.tsx`
 - **ExportFormat** (4 connections) — `src/canvas/exportImage.ts`
 - **.onExport()** (4 connections) — `src/canvas/ExportMenu.tsx`
@@ -30,9 +31,12 @@ sidebar_position: 96
 
 ## Relationships
 
-- [exportImage.ts](exportImage.ts.md) (5 shared connections)
-- [Canvas.tsx](Canvas.tsx.md) (4 shared connections)
-- [ArrangeMenu.tsx](ArrangeMenu.tsx.md) (4 shared connections)
+- [Canvas.tsx](Canvas.tsx.md) (5 shared connections)
+- [layoutRequest.ts](layoutRequest.ts.md) (4 shared connections)
+- [exportImage.ts](exportImage.ts.md) (3 shared connections)
+- [exportText.ts](exportText.ts.md) (2 shared connections)
+- [mermaidClient.ts](mermaidClient.ts.md) (1 shared connections)
+- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (1 shared connections)
 - [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (1 shared connections)
 
 ## Source Files
@@ -42,7 +46,7 @@ sidebar_position: 96
 
 ## Audit Trail
 
-- EXTRACTED: 34 (100%)
+- EXTRACTED: 39 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

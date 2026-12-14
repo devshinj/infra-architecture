@@ -1,6 +1,6 @@
 ---
 title: "MCP 그리기를 앱 대화와 맞추기 — 설계"
-sidebar_position: 153
+sidebar_position: 142
 ---
 # MCP 그리기를 앱 대화와 맞추기 — 설계
 

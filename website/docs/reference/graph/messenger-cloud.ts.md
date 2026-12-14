@@ -1,6 +1,6 @@
 ---
 title: "messenger-cloud.ts"
-sidebar_position: 144
+sidebar_position: 129
 ---
 # messenger-cloud.ts
 
@@ -21,11 +21,13 @@ sidebar_position: 144
 
 ## Relationships
 
-- [authoring.ts](authoring.ts.md) (12 shared connections)
-- [index.ts](index.ts.md) (6 shared connections)
-- [commands.ts](commands.ts.md) (2 shared connections)
+- [authoring.ts](authoring.ts.md) (10 shared connections)
+- [index.ts](index.ts.md) (5 shared connections)
+- [guides/types.ts](guides-types.ts.md) (4 shared connections)
 - [relay-onprem.ts](relay-onprem.ts.md) (2 shared connections)
-- [guides/index.ts](guides-index.ts.md) (2 shared connections)
+- [Command](Command.md) (1 shared connections)
+- [commands.ts](commands.ts.md) (1 shared connections)
+- [domain/types.ts](domain-types.ts.md) (1 shared connections)
 - [pipeline.ts](pipeline.ts.md) (1 shared connections)
 
 ## Source Files

@@ -1,6 +1,6 @@
 ---
 title: "Global Constraints"
-sidebar_position: 148
+sidebar_position: 134
 ---
 # Global Constraints
 
