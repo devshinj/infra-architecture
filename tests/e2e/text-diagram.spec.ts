@@ -96,6 +96,9 @@ test("시퀀스 다이어그램: 대화·코드·이력·오류 초안·HTML 글
     await expect(stage(page).locator("svg")).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText(EMPTY)).toHaveCount(0);
     await expect(stage(page)).toContainText("주문 요청");
+    // 규칙 예시의 이름·메시지가 큰따옴표 없이 그려진다(시퀀스는 따옴표를 글자로 남긴다).
+    await expect(stage(page)).toContainText("사용자");
+    await expect(stage(page)).not.toContainText('"');
     await tab(page, "이력").click();
     await expect(versionRows(page, "AI")).toHaveCount(1);
   });

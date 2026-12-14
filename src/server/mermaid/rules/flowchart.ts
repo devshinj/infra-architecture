@@ -15,6 +15,7 @@ export const flowchartRules: KindRules = {
     "  db --> pack",
   ].join("\n"),
   musts: [
+    "한글이나 특수문자가 든 이름은 큰따옴표로 감싼다",
     "노드는 `id[\"글\"]` 꼴로 쓴다. 괄호·따옴표 짝을 맞추고 글은 항상 큰따옴표로 감싼다",
     "id 로 `end`·`graph`·`subgraph`·`class`·`default` 를 쓰지 않는다",
     "연결 글은 `-->|\"글\"|` 꼴로 쓴다. `-- 글 -->` 꼴은 쓰지 않는다",
