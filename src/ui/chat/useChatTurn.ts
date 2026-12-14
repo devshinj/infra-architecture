@@ -13,10 +13,10 @@ import type { ChatEvent, MessageMeta } from "@/server/chat/events";
 import { keepsCard, summaryText, warningsChip } from "./lines";
 import { NEW_SESSION, type SessionKey, type SessionSummary } from "./useSessions";
 
-/** 진행 카드의 단계. 답변 모드는 한 단계(`답변 작성 중`)뿐이다. */
+/** 진행 카드의 단계. 답변 모드는 한 단계(`답변 작성 중`)뿐이다. 글 다이어그램(text)은 지금 단계 한 줄만 보인다. */
 export type CardStep = "review" | "drawing" | "checking";
 export interface ProgressCard {
-  mode: "build" | "answer";
+  mode: "build" | "answer" | "text";
   step: CardStep;
   /** 이번 차례에 적용된 변경 수(cmd 이벤트마다 1. 빈 영역 정리도 cmd 로 와서 구별하지 않는다). */
   changes: number;

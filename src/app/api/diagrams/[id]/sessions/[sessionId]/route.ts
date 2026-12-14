@@ -13,7 +13,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const NEED_LOGIN = "로그인이 필요해요.";
-const NO_DIAGRAM = "구성도를 찾을 수 없어요.";
+const NO_DIAGRAM = "다이어그램을 찾을 수 없어요.";
 const NOT_FOUND = "대화를 찾을 수 없어요.";
 const BAD_TITLE = `대화 이름은 1~${TITLE_MAX}자로 입력해 주세요.`;
 const MESSAGE_LIMIT = 100;

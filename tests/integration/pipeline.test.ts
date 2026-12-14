@@ -20,7 +20,7 @@ import * as flowsModule from "@/server/flows";
 import { applyFlowOps, confirmFlow, listFlows } from "@/server/flows";
 import * as networkServer from "@/server/network";
 import { NotFoundError, setLayoutDirection } from "@/server/projects";
-import { createVersion, getLatestState } from "@/server/versions";
+import { createVersion, getLatestInfraState } from "@/server/versions";
 
 import { fx } from "../fixtures/spike";
 import { holdDiagramLock, makeOwnedDiagram } from "./helpers";
@@ -240,7 +240,7 @@ describe("runChatTurn", () => {
     expect(events.at(-1)).toMatchObject({ t: "done", applied: 3, skipped: 0, nodes: 2, edges: 1 });
     // 다시 불러올 때 요약 칩·완료 카드가 쓰는 수도 메타에 남는다.
     expect((await listMessages(ids.diagramId))[1]!.meta).toMatchObject({ nodes: 2, edges: 1 });
-    const saved = await getLatestState(ids.diagramId);
+    const saved = await getLatestInfraState(ids.diagramId);
     expect(saved!.state.nodes["client-web"]).toBeDefined();
   });
 
@@ -582,7 +582,7 @@ describe("runChatTurn", () => {
     const { events } = await turn(ids, "그려줘", { qwen: fakeQwen(lines.join("\n")), clef: fakeClef(null) });
     expect(of(events, "skip")).toHaveLength(1);
     expect(of(events, "cmd").map((e) => e.cmd)).toEqual([{ op: "set_assumption", key: "deploy", value: "단일 리전" }]);
-    const latest = await getLatestState(ids.diagramId);
+    const latest = await getLatestInfraState(ids.diagramId);
     expect(latest!.number).toBe(2);
     expect(latest!.state.assumptions.scale).toEqual({ key: "scale", value: "100명", confirmed: true });
   });
@@ -806,7 +806,7 @@ describe("runChatTurn", () => {
     ].map((l) => JSON.stringify(l));
     const { events } = await turn(ids, "가정 변경: 환경 → 사내 IDC", { qwen: fakeQwen(lines.join("\n")), clef: fakeClef(null) });
 
-    const latest = await getLatestState(ids.diagramId);
+    const latest = await getLatestInfraState(ids.diagramId);
     expect(latest!.number).toBe(2);
     const st = latest!.state;
     expect(Object.keys(st.groups).sort()).toEqual(["idc", "spare"]);
@@ -849,7 +849,7 @@ describe("runChatTurn", () => {
     const { events } = await turn(ids, "가정 변경: 환경 → 사내 IDC", { qwen: fakeQwen(lines.join("\n")), clef: fakeClef(null) });
 
     expect(of(events, "skip")).toEqual([]);
-    const st = (await getLatestState(ids.diagramId))!.state;
+    const st = (await getLatestInfraState(ids.diagramId))!.state;
     expect(Object.keys(st.groups)).toEqual(["idc"]);
     expect(st.nodes["was-1"]).toMatchObject({ parent: "idc", attrs: { ip: "10.0.1.5" } });
     expect(st.nodes.alb).toBeUndefined();
@@ -899,7 +899,7 @@ describe("runChatTurn", () => {
       expect(w.items.map((x) => x.id).sort()).toEqual(["db_public:db-1", "spof:db-1"]);
       expect(w.items.find((x) => x.id === "db_public:db-1")!.text).toBe("DB 가 공개 구역에 있어 위험해요.");
 
-      const latest = await getLatestState(ids.diagramId);
+      const latest = await getLatestInfraState(ids.diagramId);
       expect(latest!.state.warnings).toEqual(w.items);
       expect(Object.keys(latest!.state.nodes)).toEqual(["db-1"]);
       const msgs = await listMessages(ids.diagramId);
@@ -912,7 +912,7 @@ describe("runChatTurn", () => {
       await createVersion(ids.diagramId, base, { source: "import" });
       const { events } = await turn(ids, "DB 그려줘", { qwen: seqQwen(PUBLIC_DB_LINES.join("\n"), ""), clef: spyClef() });
       expect(of(events, "warnings")[0]!.items.map((x) => x.id)).toEqual(["spof:db-1"]);
-      const latest = await getLatestState(ids.diagramId);
+      const latest = await getLatestInfraState(ids.diagramId);
       expect(latest!.state.warnings?.map((x) => x.id).sort()).toEqual(["db_public:db-1", "spof:db-1"]);
       expect(latest!.state.ignoredWarnings).toEqual(["db_public:db-1"]);
       const msgs = await listMessages(ids.diagramId);
@@ -948,7 +948,7 @@ describe("runChatTurn", () => {
       expect(events.at(-1)).toMatchObject({ t: "done", status: "aborted", applied: 2 });
       const vs = await versions(ids.diagramId);
       expect(vs[0]).toMatchObject({ status: "aborted" });
-      expect((await getLatestState(ids.diagramId))!.state.warnings!.find((x) => x.id === "db_public:db-1")!.text).toBe(TEMPLATE);
+      expect((await getLatestInfraState(ids.diagramId))!.state.warnings!.find((x) => x.id === "db_public:db-1")!.text).toBe(TEMPLATE);
       expect((await listMessages(ids.diagramId))[1]!.meta.status).toBe("aborted");
       const next = await turn(ids, "다시", { qwen: fakeQwen(JSON.stringify({ op: "say", text: "네" })), clef: fakeClef(null) });
       expect(next.events.at(-1)).toMatchObject({ t: "done", status: "complete" });
@@ -974,7 +974,7 @@ describe("runChatTurn", () => {
         },
       );
       expect(events.at(-1)).toMatchObject({ t: "done", status: "aborted" });
-      const saved = (await getLatestState(ids.diagramId))!.state.warnings!;
+      const saved = (await getLatestInfraState(ids.diagramId))!.state.warnings!;
       expect(saved.find((x) => x.id === "db_exposed:db-9")!.text).toBe("예전 노출 문구");
       expect(of(events, "warnings").flatMap((w) => w.items.map((x) => x.id))).not.toContain("db_exposed:db-9");
     });
@@ -1021,7 +1021,7 @@ describe("runChatTurn", () => {
       );
       expect(events.at(-1)).toMatchObject({ t: "done", status: "aborted", applied: 2 });
       expect(clef.decide).not.toHaveBeenCalled();
-      const latest = await getLatestState(ids.diagramId);
+      const latest = await getLatestInfraState(ids.diagramId);
       expect(latest!.state.warnings!.map((x) => x.id).sort()).toEqual(["db_public:db-1", "spof:db-1"]);
       expect(latest!.state.warnings!.find((x) => x.id === "db_public:db-1")!.text).toBe(TEMPLATE);
       expect(of(events, "status").some((e) => e.phase === "checking")).toBe(false);
@@ -1153,9 +1153,9 @@ describe("flow commands in a chat turn", () => {
     expect(events.at(-1)).toMatchObject({ t: "done", version: 2, applied: 4, changed: 3, flows: 1, skipped: 0 });
 
     // 클라이언트처럼 받은 명령을 차례 시작 상태에 다시 적용하면 저장된 구성과 같다.
-    const prev = (await versions(ids.diagramId))[0]!.state;
+    const prev = (await versions(ids.diagramId))[0]!.state as DiagramState;
     const replayed = applyCommands(prev, cmds).state;
-    const st = (await getLatestState(ids.diagramId))!.state;
+    const st = (await getLatestInfraState(ids.diagramId))!.state;
     expect(replayed.edges).toEqual(st.edges);
     expect(Object.keys(st.edges).sort()).toEqual(["e-a-b", "e-b-c"]);
     expect(st.edges["e-a-b"]).toMatchObject({ from: "a", to: "b", label: "HTTP 8080" });
@@ -1169,7 +1169,7 @@ describe("flow commands in a chat turn", () => {
     const { events } = await turn(ids, "a-b 연결 지워줘", { qwen: fakeQwen(j({ op: "remove_edge", id: "e-a-b" })), clef: clef() });
     expect(of(events, "cmd").map((e) => e.cmd)).toEqual([{ op: "remove_edge", id: "e-a-b" }]);
     expect(events.at(-1)).toMatchObject({ t: "done", version: 2, applied: 1, changed: 1, skipped: 0 });
-    expect((await getLatestState(ids.diagramId))!.state.edges).toEqual({});
+    expect((await getLatestInfraState(ids.diagramId))!.state.edges).toEqual({});
   });
 
   test("saved flows are listed in the next prompt", async () => {
@@ -1231,7 +1231,7 @@ describe("network knowledge in a chat turn", () => {
     expect(of(events, "skip")).toEqual([]);
     // 프롬프트에 망 지식 블록이 들어간다.
     expect(qwen.calls[0]!.at(-1)!.content).toContain("망 종류:\nadmin-net ");
-    const st = (await getLatestState(ids.diagramId))!.state;
+    const st = (await getLatestInfraState(ids.diagramId))!.state;
     expect(st.groups.gov!.netType).toEqual({ key: "admin-net", source: "ai", confirmed: false });
     expect(st.groups.cloud!.netType).toEqual({ key: "gcloud-internet", source: "ai", confirmed: false });
     const guess = { replaced: [], bridge: { from: "fw", to: "was", edgeKind: "request", label: "HTTPS 443", payload: "api", direction: "one_way" } };
@@ -1260,7 +1260,7 @@ describe("network knowledge in a chat turn", () => {
     ];
     const { events } = await turn(ids, "망연계 필요하면 넣어 줘", { qwen: fakeQwen(lines.join("\n")), clef: clef() });
     expect(of(events, "skip")).toEqual([]);
-    const st = (await getLatestState(ids.diagramId))!.state;
+    const st = (await getLatestInfraState(ids.diagramId))!.state;
     expect(st.nodes["link-1"]!.guess).toEqual({
       replaced: [{ id: "e-fw-was", from: "fw", to: "was", edgeKind: "request", label: "HTTPS 443", payload: "api", direction: "one_way" }],
     });
@@ -1283,7 +1283,7 @@ describe("network knowledge in a chat turn", () => {
     expect(of(events, "skip").map((e) => e.reason)).toEqual(["건너뜀: 알 수 없는 망 종류(no-such-net)"]);
     expect(of(events, "cmd")).toEqual([]);
     expect(events.at(-1)).toMatchObject({ t: "done", version: null, applied: 0, skipped: 1 });
-    expect((await getLatestState(ids.diagramId))!.state).toEqual(state);
+    expect((await getLatestInfraState(ids.diagramId))!.state).toEqual(state);
   });
 
   test("AI 가 set_link_guess 를 쓰면 건너뜀", async () => {
@@ -1291,7 +1291,7 @@ describe("network knowledge in a chat turn", () => {
     const line = j({ op: "set_link_guess", id: "fw", guess: { replaced: [] } });
     const { events } = await turn(ids, "x", { qwen: fakeQwen(line, { once: true }), clef: clef() });
     expect(of(events, "skip").map((e) => e.reason)).toEqual(["건너뜀: 지원하지 않는 명령(set_link_guess)"]);
-    expect((await getLatestState(ids.diagramId))!.state).toEqual(state);
+    expect((await getLatestInfraState(ids.diagramId))!.state).toEqual(state);
   });
 
   test("사용자 확정 종류에 대한 set_zone_type 은 건너뜀", async () => {
@@ -1299,7 +1299,7 @@ describe("network knowledge in a chat turn", () => {
     const { events } = await turn(ids, "x", { qwen: fakeQwen(j({ op: "set_zone_type", id: "gov", type: "internet" }), { once: true }), clef: clef() });
     expect(of(events, "skip")).toHaveLength(1);
     expect(of(events, "skip")[0]!.reason).toContain("적용할 수 없는 명령(set_zone_type)");
-    expect((await getLatestState(ids.diagramId))!.state.groups.gov!.netType).toEqual(state.groups.gov!.netType);
+    expect((await getLatestInfraState(ids.diagramId))!.state.groups.gov!.netType).toEqual(state.groups.gov!.netType);
     expect(await versions(ids.diagramId)).toHaveLength(1);
   });
 
@@ -1312,7 +1312,7 @@ describe("network knowledge in a chat turn", () => {
     expect(user).not.toContain("gone-net");
     expect(of(events, "skip")).toEqual([]);
     expect(of(events, "cmd").map((e) => e.cmd)).toContainEqual({ op: "set_zone_type", id: "gov", type: "admin-net" });
-    expect((await getLatestState(ids.diagramId))!.state.groups.gov!.netType).toEqual({ key: "admin-net", source: "ai", confirmed: false });
+    expect((await getLatestInfraState(ids.diagramId))!.state.groups.gov!.netType).toEqual({ key: "admin-net", source: "ai", confirmed: false });
   });
 
   test("망 지식 읽기 실패면 판정·프롬프트 블록 없이 지금처럼 끝난다", async () => {
@@ -1330,7 +1330,7 @@ describe("network knowledge in a chat turn", () => {
       expect(user).not.toContain("망 짝 규칙:");
       expect(of(events, "skip").map((e) => e.reason)).toEqual(["건너뜀: 알 수 없는 망 종류(admin-net)"]);
       expect(events.at(-1)).toMatchObject({ t: "done", version: 2, status: "complete", changed: 1 });
-      const st = (await getLatestState(ids.diagramId))!.state;
+      const st = (await getLatestInfraState(ids.diagramId))!.state;
       expect(st.nodes.was!.attrs.ram).toBe("16GB");
       expect(st.warnings?.some((w) => w.rule.startsWith("link_"))).toBe(false);
     } finally {
@@ -1360,7 +1360,7 @@ describe("network knowledge in a chat turn", () => {
     const clefWithDecide = Object.assign(clef(), { decide: vi.fn(async () => null as never) });
     await turn(ids, "WAS 램 16GB", { qwen, clef: clefWithDecide });
 
-    const st = (await getLatestState(ids.diagramId))!.state;
+    const st = (await getLatestInfraState(ids.diagramId))!.state;
     const knowledge = await networkServer.getNetworkKnowledge(ids.userId);
     const expected = evaluateRules(st, knowledge).find((w) => w.id === id)!;
     expect(expected.text).toContain("기관 규정과 방화벽 담당자에게 확인해 보세요.");
@@ -1548,7 +1548,7 @@ describe("turn save and log", () => {
       [1, "import"],
       [2, "form"],
     ]);
-    expect(Object.keys((await getLatestState(ids.diagramId))!.state.nodes)).toEqual(["form-1"]);
+    expect(Object.keys((await getLatestInfraState(ids.diagramId))!.state.nodes)).toEqual(["form-1"]);
 
     const msgs = await listMessages(ids.diagramId);
     expect(msgs.map((m) => m.role)).toEqual(["user", "assistant"]);
@@ -1591,7 +1591,7 @@ describe("turn save and log", () => {
     for (let i = 1; i <= 7; i++) s.nodes[`db-${i}`] = { id: `db-${i}`, kind: "db_rdb", label: `DB ${i}`, parent: null, attrs: {} };
     await createVersion(ids.diagramId, s, { source: "import" });
     const judge = () => Object.assign(fakeClef(null), { decide: vi.fn(async () => ({ q: { noul: 0.1 } }) as never) });
-    const checks = async () => Object.keys((await getLatestState(ids.diagramId))!.state.exposedChecks ?? {});
+    const checks = async () => Object.keys((await getLatestInfraState(ids.diagramId))!.state.exposedChecks ?? {});
 
     const c1 = judge();
     await turn(ids, "웹 하나", { qwen: fakeQwen(nodeLine("web-1", "web_server"), { once: true }), clef: c1 });

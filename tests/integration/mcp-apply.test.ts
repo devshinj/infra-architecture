@@ -9,7 +9,7 @@ import { withDiagramLock } from "@/server/chat/lock";
 import { applyFlowOps, listFlows } from "@/server/flows";
 import { applyMcpCommands, diagramUrl, MCP_BUSY_MESSAGE, restoreMcpVersion } from "@/server/mcp/apply";
 import { getOwnedDiagram, NotFoundError } from "@/server/projects";
-import { createVersion, getLatestState, listVersions } from "@/server/versions";
+import { createVersion, getLatestInfraState, listVersions } from "@/server/versions";
 
 import { adminCase } from "../fixtures/network";
 
@@ -61,7 +61,7 @@ async function setup(state = sample()) {
 const versionCount = async (d: string) => (await db.select().from(diagramVersions).where(eq(diagramVersions.diagramId, d))).length;
 const flowRows = async (d: string) => db.select().from(flows).where(eq(flows.diagramId, d));
 const messageCount = async (d: string) => (await db.select().from(messages).where(eq(messages.diagramId, d))).length;
-const latest = async (d: string) => (await getLatestState(d))!.state;
+const latest = async (d: string) => (await getLatestInfraState(d))!.state;
 
 const addDb = { op: "add_node", id: "db", kind: "db_rdb", label: "DB", parent: null };
 const addEdge = { op: "add_edge", id: "e2", from: "was", to: "db", edge_kind: "request", label: "TCP 5432" };

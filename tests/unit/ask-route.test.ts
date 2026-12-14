@@ -9,7 +9,7 @@ vi.mock("@/server/chat/ask", async (importOriginal) => ({
 }));
 vi.mock("@/server/projects", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/server/projects")>()),
-  getOwnedDiagram: vi.fn(),
+  getOwnedInfraDiagram: vi.fn(),
 }));
 
 import { POST } from "@/app/api/diagrams/[id]/ask/route";
@@ -17,11 +17,11 @@ import { auth } from "@/auth";
 import { NODE_GONE_MESSAGE, runAskTurn } from "@/server/chat/ask";
 import type { ChatEvent } from "@/server/chat/events";
 import { getSession, type SessionRow } from "@/server/chat/sessions";
-import { getOwnedDiagram, NotFoundError, ValidationError } from "@/server/projects";
+import { getOwnedInfraDiagram, NotFoundError, ValidationError } from "@/server/projects";
 
 const authMock = vi.mocked(auth) as unknown as ReturnType<typeof vi.fn>;
 const runMock = vi.mocked(runAskTurn);
-const ownedMock = vi.mocked(getOwnedDiagram);
+const ownedMock = vi.mocked(getOwnedInfraDiagram);
 const sessionMock = vi.mocked(getSession);
 
 const DIAGRAM = "11111111-1111-4111-8111-111111111111";
@@ -52,7 +52,7 @@ function call(body: unknown, contentType = "application/json") {
 
 function signedIn() {
   authMock.mockResolvedValue({ user: { id: "u1" } });
-  ownedMock.mockResolvedValue({ id: DIAGRAM, name: "d", projectId: "p", projectName: "p", pinnedPositions: {}, layoutDirection: "down" });
+  ownedMock.mockResolvedValue({ id: DIAGRAM, name: "d", projectId: "p", projectName: "p", pinnedPositions: {}, layoutDirection: "down", kind: "infra" });
 }
 
 afterEach(() => {

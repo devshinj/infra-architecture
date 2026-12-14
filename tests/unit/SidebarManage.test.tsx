@@ -134,7 +134,7 @@ test("행 메뉴: 열면 첫 항목, 방향키로 옮기고 Esc 는 ⋯ 로 돌�
   const menu = screen.getByRole("menu", { name: "쇼핑몰 메뉴" });
   expect(btn).toHaveAttribute("aria-controls", menu.id);
   const items = within(menu).getAllByRole("menuitem");
-  expect(items.map((i) => i.textContent)).toEqual(["새 구성도", "이름 바꾸기", "삭제"]);
+  expect(items.map((i) => i.textContent)).toEqual(["새 다이어그램", "이름 바꾸기", "삭제"]);
   expect(document.activeElement).toBe(items[0]);
   fireEvent.keyDown(items[0], { key: "ArrowDown" });
   expect(document.activeElement).toBe(items[1]);
@@ -164,8 +164,8 @@ test("보던 구성도를 지우면 무엇이 지워지는지 알리고, 서버�
   view();
   fireEvent.click(screen.getByRole("button", { name: "운영 메뉴" }));
   fireEvent.click(screen.getByRole("menuitem", { name: "삭제" }));
-  const dialog = screen.getByRole("alertdialog", { name: "구성도 삭제" });
-  expect(dialog).toHaveAccessibleDescription(/‘운영’ 구성도를 삭제할까요\? .*버전 이력·대화.*되돌릴 수 없어요/);
+  const dialog = screen.getByRole("alertdialog", { name: "다이어그램 삭제" });
+  expect(dialog).toHaveAccessibleDescription(/‘운영’ 다이어그램을 삭제할까요\? .*버전 이력·대화.*되돌릴 수 없어요/);
   // 실수로 Enter 를 눌러도 지워지지 않게 취소에 포커스.
   expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "취소" }));
   fireEvent.click(within(dialog).getByRole("button", { name: "삭제" }));
@@ -185,7 +185,7 @@ test("프로젝트 삭제는 구성도 개수를 알리고, 보던 프로젝트�
   fireEvent.click(screen.getByRole("button", { name: "쇼핑몰 메뉴" }));
   fireEvent.click(screen.getByRole("menuitem", { name: "삭제" }));
   const dialog = screen.getByRole("alertdialog", { name: "프로젝트 삭제" });
-  expect(dialog).toHaveAccessibleDescription(/‘쇼핑몰’ 프로젝트를 삭제할까요\? 안에 있는 구성도 2개와/);
+  expect(dialog).toHaveAccessibleDescription(/‘쇼핑몰’ 프로젝트를 삭제할까요\? 안에 있는 다이어그램 2개와/);
   fireEvent.click(within(dialog).getByRole("button", { name: "삭제" }));
   await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
   expect(actions.deleteProjectAction).toHaveBeenLastCalledWith("p1", true);
@@ -193,7 +193,7 @@ test("프로젝트 삭제는 구성도 개수를 알리고, 보던 프로젝트�
 
   fireEvent.click(screen.getByRole("button", { name: "빈 프로젝트 메뉴" }));
   fireEvent.click(screen.getByRole("menuitem", { name: "삭제" }));
-  expect(screen.getByRole("alertdialog")).toHaveAccessibleDescription(/안에 구성도는 없어요/);
+  expect(screen.getByRole("alertdialog")).toHaveAccessibleDescription(/안에 다이어그램은 없어요/);
   fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "삭제" }));
   await waitFor(() => expect(nav.refresh).toHaveBeenCalled());
   expect(actions.deleteProjectAction).toHaveBeenLastCalledWith("p2", false);
@@ -217,7 +217,7 @@ test("이름 바꾸기: 기존 이름을 골라 두고, 그대로면 바꾸기�
   view();
   fireEvent.click(screen.getByRole("button", { name: "운영 메뉴" }));
   fireEvent.click(screen.getByRole("menuitem", { name: "이름 바꾸기" }));
-  const dialog = screen.getByRole("dialog", { name: "구성도 이름 바꾸기" });
+  const dialog = screen.getByRole("dialog", { name: "다이어그램 이름 바꾸기" });
   const input = within(dialog).getByLabelText<HTMLInputElement>("이름");
   expect(input.value).toBe("운영");
   expect([input.selectionStart, input.selectionEnd]).toEqual([0, 2]);
@@ -234,22 +234,22 @@ test("이름 바꾸기: 기존 이름을 골라 두고, 그대로면 바꾸기�
 test("목록: 구성도 개수·긴 이름 툴팁·지금 연 구성도 표시, 빈 프로젝트는 바로 구성도를 추가할 수 있다", () => {
   nav.params = { projectId: "p1", diagramId: "d2" };
   view();
-  const project = screen.getByRole("button", { name: "쇼핑몰, 구성도 2개" });
+  const project = screen.getByRole("button", { name: "쇼핑몰, 다이어그램 2개" });
   expect(project).toHaveAttribute("aria-expanded", "true");
   // 툴팁은 포커스되지 않는 안쪽 글자에만: 버튼 이름을 설명으로 한 번 더 읽지 않는다.
   expect(project).not.toHaveAttribute("title");
   expect(project).not.toHaveAccessibleDescription();
   expect(within(project).getByText("쇼핑몰")).toHaveAttribute("title", "쇼핑몰");
-  const current = screen.getByRole("button", { name: "개발" });
+  const current = screen.getByRole("button", { name: "구성도, 개발" });
   expect(current).toHaveAttribute("aria-current", "page");
   expect(current).not.toHaveAccessibleDescription();
   expect(within(current).getByText("개발")).toHaveAttribute("title", "개발");
   const more = screen.getByRole("button", { name: "개발 메뉴" });
   expect(more).not.toHaveAttribute("title"); // aria-label 이 이름이므로 같은 툴팁을 또 읽지 않게 둔다
   expect(more).not.toHaveAccessibleDescription();
-  expect(screen.getByRole("button", { name: "운영" })).not.toHaveAttribute("aria-current");
-  fireEvent.click(screen.getByRole("button", { name: "+ 구성도 추가" }));
-  const dialog = screen.getByRole("dialog", { name: "새 구성도" });
+  expect(screen.getByRole("button", { name: "구성도, 운영" })).not.toHaveAttribute("aria-current");
+  fireEvent.click(screen.getByRole("button", { name: "+ 다이어그램 추가" }));
+  const dialog = screen.getByRole("dialog", { name: "새 다이어그램" });
   expect(within(dialog).getByLabelText("이름")).toHaveAccessibleDescription(/‘빈 프로젝트’ 프로젝트 안에/);
 });
 
@@ -352,7 +352,7 @@ test("복제가 실패하면 안내를 보이고, 다음 메뉴 동작에서 지
 });
 
 test("복제가 이름 충돌로 실패하면 서버가 돌려준 안내를 그대로 보인다", async () => {
-  const error = "이 프로젝트에 같은 이름의 구성도가 이미 있어요. 다른 이름을 써 주세요";
+  const error = "이 프로젝트에 같은 이름의 다이어그램이 이미 있어요. 다른 이름을 써 주세요";
   actions.duplicateDiagramAction.mockResolvedValue({ ok: false, error });
   view();
   fireEvent.click(screen.getByRole("button", { name: "운영 메뉴" }));
@@ -375,7 +375,7 @@ test("빈 홈 화면의 시작 버튼은 사이드바와 같은 대화상자를 
   expect(screen.getByRole("dialog", { name: "새 프로젝트" })).toBeInTheDocument();
   fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "취소" }));
   fireEvent.click(screen.getByRole("button", { name: "구성도 만들기" }));
-  const dialog = screen.getByRole("dialog", { name: "새 구성도" });
+  const dialog = screen.getByRole("dialog", { name: "새 다이어그램" });
   expect(within(dialog).getByLabelText("이름")).toHaveAccessibleDescription(/‘빈 프로젝트’/);
 });
 
@@ -465,9 +465,9 @@ test("narrow drawer: a row menu's Esc closes only the menu; choosing a diagram n
     fireEvent.keyDown(within(drawer).getByRole("menu"), { key: "Escape" });
     expect(screen.queryByRole("menu")).toBeNull();
     expect(screen.getByRole("dialog", { name: "프로젝트 목록" })).toBeInTheDocument();
-    fireEvent.click(within(drawer).getByRole("button", { name: "개발" }));
+    fireEvent.click(within(drawer).getByRole("button", { name: "구성도, 개발" }));
     expect(nav.push).toHaveBeenCalledWith("/p/p1/d/d2");
-    fireEvent.click(within(drawer).getByRole("button", { name: "운영" }));
+    fireEvent.click(within(drawer).getByRole("button", { name: "구성도, 운영" }));
     expect(screen.queryByRole("dialog", { name: "프로젝트 목록" })).toBeNull();
   } finally {
     nav.params = {};
@@ -539,4 +539,100 @@ test("narrow drawer makes the background inert while open and skips tabindex=-1 
     nav.params = {};
     vi.unstubAllGlobals();
   }
+});
+
+// ── 다이어그램 종류(Task 13) ──
+const kindProjects: SidebarProject[] = [
+  { id: "p1", name: "쇼핑몰", diagrams: [{ id: "d1", name: "운영", kind: "infra" }, { id: "d2", name: "주문 흐름", kind: "sequence" }] },
+  { id: "p2", name: "빈 프로젝트", diagrams: [] },
+];
+
+test("목록: 항목 앞에 종류가 보이고 보조기기에는 '종류, 이름' 으로 읽힌다", () => {
+  view(kindProjects);
+  const seq = screen.getByRole("button", { name: "시퀀스, 주문 흐름" });
+  expect(within(seq).getByText("시퀀스")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "구성도, 운영" })).toBeInTheDocument();
+});
+
+test("+ 다이어그램 추가: 종류 여섯 개가 보이고 기본은 구성도, ER 을 고르면 이름이 '새 ER' 로 따라가 만든다", async () => {
+  actions.createDiagramAction.mockResolvedValue({ ok: true, id: "d9" });
+  view(kindProjects);
+  fireEvent.click(screen.getByRole("button", { name: "+ 다이어그램 추가" }));
+  const dialog = screen.getByRole("dialog", { name: "새 다이어그램" });
+  expect(within(dialog).getByLabelText("이름")).toHaveAccessibleDescription("‘빈 프로젝트’ 프로젝트 안에 빈 다이어그램을 만들어요.");
+  const group = within(dialog).getByRole("radiogroup");
+  const radios = within(group).getAllByRole("radio");
+  expect(radios.map((r) => (r as HTMLInputElement).value)).toEqual(["infra", "sequence", "flowchart", "class", "state", "er"]);
+  expect(within(group).getByRole("radio", { name: "구성도" })).toBeChecked();
+  const input = within(dialog).getByLabelText("이름") as HTMLInputElement;
+  expect(input.value).toBe("새 구성도");
+  fireEvent.click(within(group).getByRole("radio", { name: "ER" }));
+  expect(input.value).toBe("새 ER");
+  fireEvent.submit(dialog);
+  await waitFor(() => expect(actions.createDiagramAction).toHaveBeenCalledWith("p2", "새 ER", "er"));
+  expect(nav.push).toHaveBeenCalledWith("/p/p2/d/d9");
+});
+
+test("종류를 고르지 않고 만들면 kind 는 infra", async () => {
+  actions.createDiagramAction.mockResolvedValue({ ok: true, id: "d9" });
+  view(kindProjects);
+  fireEvent.click(screen.getByRole("button", { name: "+ 다이어그램 추가" }));
+  const dialog = screen.getByRole("dialog", { name: "새 다이어그램" });
+  fireEvent.change(within(dialog).getByLabelText("이름"), { target: { value: "운영 환경" } });
+  fireEvent.submit(dialog);
+  await waitFor(() => expect(actions.createDiagramAction).toHaveBeenCalledWith("p2", "운영 환경", "infra"));
+});
+
+test("이름을 고친 뒤에는 종류를 바꿔도 이름을 건드리지 않는다", () => {
+  view(kindProjects);
+  fireEvent.click(screen.getByRole("button", { name: "+ 다이어그램 추가" }));
+  const dialog = screen.getByRole("dialog", { name: "새 다이어그램" });
+  const input = within(dialog).getByLabelText("이름") as HTMLInputElement;
+  fireEvent.change(input, { target: { value: "내 이름" } });
+  fireEvent.click(within(dialog).getByRole("radio", { name: "상태" }));
+  expect(input.value).toBe("내 이름");
+});
+
+test("기본 이름이 프로젝트에 이미 있으면 비어 있는 이름(… 2, … 3)을 채우고, 종류를 바꿀 때도 그렇다", async () => {
+  actions.createDiagramAction.mockResolvedValue({ ok: true, id: "d9" });
+  const taken: SidebarProject[] = [
+    { id: "p1", name: "쇼핑몰", diagrams: [{ id: "d1", name: "새 구성도", kind: "infra" }, { id: "d2", name: "새 시퀀스", kind: "sequence" }, { id: "d3", name: "새 시퀀스 2", kind: "sequence" }] },
+  ];
+  view(taken);
+  fireEvent.click(screen.getByRole("button", { name: "쇼핑몰 메뉴" }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "새 다이어그램" }));
+  const dialog = screen.getByRole("dialog", { name: "새 다이어그램" });
+  const input = within(dialog).getByLabelText("이름") as HTMLInputElement;
+  expect(input.value).toBe("새 구성도 2");
+  fireEvent.click(within(dialog).getByRole("radio", { name: "시퀀스" }));
+  expect(input.value).toBe("새 시퀀스 3");
+  fireEvent.click(within(dialog).getByRole("radio", { name: "ER" }));
+  expect(input.value).toBe("새 ER");
+  fireEvent.click(within(dialog).getByRole("radio", { name: "구성도" }));
+  expect(input.value).toBe("새 구성도 2");
+  fireEvent.click(within(dialog).getByRole("radio", { name: "시퀀스" }));
+  fireEvent.submit(dialog);
+  await waitFor(() => expect(actions.createDiagramAction).toHaveBeenCalledWith("p1", "새 시퀀스 3", "sequence"));
+});
+
+test("채운 이름을 고친 뒤에는 종류를 바꿔도 건드리지 않는다(겹침을 피해 채운 이름이어도)", () => {
+  view([{ id: "p1", name: "쇼핑몰", diagrams: [{ id: "d1", name: "새 구성도", kind: "infra" }] }]);
+  fireEvent.click(screen.getByRole("button", { name: "쇼핑몰 메뉴" }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "새 다이어그램" }));
+  const dialog = screen.getByRole("dialog", { name: "새 다이어그램" });
+  const input = within(dialog).getByLabelText("이름") as HTMLInputElement;
+  expect(input.value).toBe("새 구성도 2");
+  fireEvent.change(input, { target: { value: "새 구성도" } });
+  fireEvent.click(within(dialog).getByRole("radio", { name: "상태" }));
+  expect(input.value).toBe("새 구성도");
+});
+
+test("프로젝트 메뉴의 새 다이어그램 대화상자도 종류를 고른다(프로젝트·이름 바꾸기 대화상자에는 종류가 없다)", () => {
+  view(kindProjects);
+  fireEvent.click(screen.getByRole("button", { name: "쇼핑몰 메뉴" }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "새 다이어그램" }));
+  expect(within(screen.getByRole("dialog", { name: "새 다이어그램" })).getByRole("radiogroup")).toBeInTheDocument();
+  fireEvent.keyDown(document, { key: "Escape" });
+  fireEvent.click(screen.getByRole("button", { name: "새 프로젝트" }));
+  expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
 });

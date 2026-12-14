@@ -9,7 +9,7 @@ import { SESSION_GONE_MESSAGE } from "@/server/chat/events";
 import { BUSY_MESSAGE, GENERIC_ERROR_MESSAGE } from "@/server/chat/pipeline";
 import { getSession } from "@/server/chat/sessions";
 import { streamTurn } from "@/server/chat/stream";
-import { getOwnedDiagram, NotFoundError, ValidationError } from "@/server/projects";
+import { getOwnedInfraDiagram, NotFoundError, ValidationError } from "@/server/projects";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -54,7 +54,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
 
   const { id } = await ctx.params;
   try {
-    await getOwnedDiagram(userId, id);
+    await getOwnedInfraDiagram(userId, id);
     if (sessionId !== null) {
       const row = await getSession(id, sessionId);
       if (!row) return json(NOT_FOUND, 404);
@@ -63,6 +63,8 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
     }
   } catch (err) {
     if (err instanceof NotFoundError) return json(NOT_FOUND, 404);
+    // 구성도가 아닌 다이어그램(INFRA_ONLY_MESSAGE)
+    if (err instanceof ValidationError) return json(err.message, 400);
     console.error("ask route ownership check failed", err);
     return json(GENERIC_ERROR_MESSAGE, 500);
   }

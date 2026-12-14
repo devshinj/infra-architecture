@@ -12,7 +12,7 @@ import { BUSY_MESSAGE } from "@/server/chat/busy";
 import { USER_TURN_LOCK_WAIT_MS, withDiagramLock } from "@/server/chat/lock";
 import { createVersion } from "@/server/versions";
 
-import { getOwnedDiagram, ValidationError } from "./projects";
+import { getOwnedInfraDiagram, ValidationError } from "./projects";
 import { assertNotLearning } from "./guide/runs";
 
 export interface SpikeGroup { id: string; group_kind: string; label: string; parent: string | null }
@@ -130,7 +130,7 @@ export function sampleState(sampleId: string): DiagramState {
  * 대화 차례가 돌고 있으면(잠금) 넣지 않고 BUSY_MESSAGE: 차례가 끝나며 옛 상태로 샘플을 덮지 않게 한다.
  */
 export async function importSample(userId: string, diagramId: string, sampleId: string): Promise<{ number: number }> {
-  await getOwnedDiagram(userId, diagramId);
+  await getOwnedInfraDiagram(userId, diagramId);
   await assertNotLearning(diagramId);
   const { state, flows: sampleFlows } = sampleOf(sampleId);
   const locked = await withDiagramLock(

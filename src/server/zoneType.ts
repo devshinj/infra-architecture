@@ -2,9 +2,9 @@ import { emptyState, type DiagramState } from "@/domain/types";
 import { BUSY_MESSAGE } from "@/server/chat/busy";
 import { withDiagramLock } from "@/server/chat/lock";
 import { getNetworkKnowledge } from "@/server/network";
-import { getOwnedDiagram, ValidationError } from "@/server/projects";
+import { getOwnedInfraDiagram, ValidationError } from "@/server/projects";
 import { assertNotLearning } from "@/server/guide/runs";
-import { createVersion, getLatestState } from "@/server/versions";
+import { createVersion, getLatestInfraState } from "@/server/versions";
 
 const NO_TARGET = "대상을 찾을 수 없어요";
 const BAD_KEY = "고를 수 없는 값이에요";
@@ -19,7 +19,7 @@ export async function setZoneTypeFor(
   groupId: string,
   key: string | null,
 ): Promise<{ number: number | null }> {
-  await getOwnedDiagram(userId, diagramId);
+  await getOwnedInfraDiagram(userId, diagramId);
   await assertNotLearning(diagramId);
   if (typeof groupId !== "string") throw new ValidationError(NO_TARGET);
   if (key !== null) {
@@ -29,7 +29,7 @@ export async function setZoneTypeFor(
   }
 
   const locked = await withDiagramLock(diagramId, async () => {
-    const latest = await getLatestState(diagramId);
+    const latest = await getLatestInfraState(diagramId);
     const before = latest?.state ?? emptyState();
     const group = Object.hasOwn(before.groups, groupId) ? before.groups[groupId] : undefined;
     if (!group || group.groupKind !== "network_zone") throw new ValidationError(NO_TARGET);

@@ -2,6 +2,8 @@
 
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 
+import { defaultDiagramName, DIAGRAM_KINDS, type DiagramKind } from "@/domain/diagramKinds";
+
 import styles from "./app.module.css";
 import { Button } from "./Button";
 
@@ -18,7 +20,11 @@ export type NameDialog = {
   submit: string;
   pendingLabel: string;
   initial: string;
-  run(name: string): Promise<string | void>;
+  /** 새 다이어그램: 종류 고르기를 이름 위에 둔다(기본 구성도). 종류를 바꾸면 손대지 않은 기본 이름이 따라 바뀐다. */
+  kindChoice?: boolean;
+  /** kindChoice 일 때 종류마다 이름 칸에 채울 이름(없으면 그 종류의 기본 이름). initial 은 구성도의 값이어야 한다. */
+  nameFor?(kind: DiagramKind): string;
+  run(name: string, kind?: DiagramKind): Promise<string | void>;
 };
 /** 되돌릴 수 없는 일의 확인. 확인 버튼 글은 기본 「삭제」(진행 중 「삭제하는 중…」), 다른 일이면 submit·pendingLabel 로 바꾼다. */
 export type DeleteDialog = { kind: "delete"; title: string; message: ReactNode; submit?: string; pendingLabel?: string; run(): Promise<string | void> };
@@ -122,7 +128,9 @@ export function RowMenu<A extends string>({ id, label, open, onOpenChange, butto
   );
 }
 
-const focusables = (root: HTMLElement) => Array.from(root.querySelectorAll<HTMLElement>("input, button:not(:disabled)"));
+// 라디오는 고른 것 하나만 Tab 으로 닿는다.
+const focusables = (root: HTMLElement) =>
+  Array.from(root.querySelectorAll<HTMLElement>("input:not([type=radio]), input[type=radio]:checked, button:not(:disabled)"));
 
 // 대화상자는 한 번에 하나만 뜬다(사이드바·대화 세션 고르기가 함께 쓴다).
 const DIALOG_HINT_ID = "app-dialog-hint";
@@ -130,6 +138,9 @@ const DIALOG_ERROR_ID = "app-dialog-error";
 
 export function DialogView({ dialog, onClose }: { dialog: Dialog; onClose(): void }) {
   const [value, setValue] = useState(dialog.kind === "name" ? dialog.initial : "");
+  const [kind, setKind] = useState<DiagramKind>("infra");
+  // 직전에 우리가 이름 칸에 채운 값. 지금 값이 이것과 같으면 사용자가 손대지 않은 것으로 본다.
+  const filled = useRef(dialog.kind === "name" ? dialog.initial : "");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const busy = useRef(false);
@@ -173,12 +184,23 @@ export function DialogView({ dialog, onClose }: { dialog: Dialog; onClose(): voi
     };
   }, []);
 
+  // 종류를 바꾸면 이름 칸이 아직 우리가 채운 이름 그대로일 때만 새 종류의 이름으로 따라간다.
+  const pickKind = (next: DiagramKind) => {
+    if (value === filled.current) {
+      const name = dialog.kind === "name" && dialog.nameFor ? dialog.nameFor(next) : defaultDiagramName(next);
+      filled.current = name;
+      setValue(name);
+    }
+    setKind(next);
+    setError(null);
+  };
+
   const submit = () => {
     if (busy.current) return;
     busy.current = true;
     start(async () => {
       try {
-        const err = dialog.kind === "name" ? await dialog.run(value) : await dialog.run();
+        const err = dialog.kind === "name" ? await dialog.run(value, dialog.kindChoice ? kind : undefined) : await dialog.run();
         busy.current = false;
         if (err) setError(err);
         else onClose();
@@ -205,7 +227,7 @@ export function DialogView({ dialog, onClose }: { dialog: Dialog; onClose(): voi
   };
 
   const blank = isName && value.trim() === "";
-  const unchanged = isName && dialog.initial !== "" && value.trim() === dialog.initial.trim();
+  const unchanged = isName && !dialog.kindChoice && dialog.initial !== "" && value.trim() === dialog.initial.trim();
   const submitDisabled = pending || blank || unchanged;
   const describedBy = [isName && dialog.hint ? DIALOG_HINT_ID : "", error ? DIALOG_ERROR_ID : ""].filter(Boolean).join(" ") || undefined;
   const submitLabel = pending ? (dialog.pendingLabel ?? "삭제하는 중…") : (dialog.submit ?? "삭제");
@@ -236,6 +258,16 @@ export function DialogView({ dialog, onClose }: { dialog: Dialog; onClose(): voi
         {dialog.kind === "name" ? (
           <>
             {dialog.hint && <p id={DIALOG_HINT_ID} className={styles.dialogHint}>{dialog.hint}</p>}
+            {dialog.kindChoice && (
+              <div role="radiogroup" aria-label="종류" className={styles.kindGroup}>
+                {DIAGRAM_KINDS.map((k) => (
+                  <label key={k.kind} className={styles.kindOption}>
+                    <input type="radio" name="diagram-kind" value={k.kind} checked={kind === k.kind} onChange={() => pickKind(k.kind)} />
+                    {k.labelKo}
+                  </label>
+                ))}
+              </div>
+            )}
             <label>
               이름
               <input

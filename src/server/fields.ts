@@ -5,9 +5,9 @@ import { EDGE_DIRECTIONS, EDGE_PAYLOADS } from "@/domain/types";
 import { emptyState, type DiagramState, type EdgeDirection, type EdgePayload } from "@/domain/types";
 import { BUSY_MESSAGE } from "@/server/chat/busy";
 import { withDiagramLock } from "@/server/chat/lock";
-import { getOwnedDiagram, ValidationError } from "@/server/projects";
+import { getOwnedInfraDiagram, ValidationError } from "@/server/projects";
 import { assertNotLearning } from "@/server/guide/runs";
-import { createVersion, getLatestState } from "@/server/versions";
+import { createVersion, getLatestInfraState } from "@/server/versions";
 
 const VALUE_MAX = 80;
 const BAD_KEY = "입력할 수 없는 항목이에요";
@@ -30,7 +30,7 @@ export async function saveFieldsFor(
   diagramId: string,
   input: SaveFieldsInput,
 ): Promise<{ number: number | null }> {
-  await getOwnedDiagram(userId, diagramId);
+  await getOwnedInfraDiagram(userId, diagramId);
   await assertNotLearning(diagramId);
   const { targetKind, targetId } = input;
   if ((targetKind !== "node" && targetKind !== "edge") || typeof targetId !== "string") {
@@ -40,7 +40,7 @@ export async function saveFieldsFor(
   const rawUnknown = Array.isArray(input.unknown) ? input.unknown : [];
 
   const locked = await withDiagramLock(diagramId, async () => {
-    const latest = await getLatestState(diagramId);
+    const latest = await getLatestInfraState(diagramId);
     const before = latest?.state ?? emptyState();
     const state: DiagramState = structuredClone(before);
     const allowed = requiredKeysFor(state, targetKind, targetId);

@@ -84,3 +84,16 @@ test("undoneVersions: a version is undone when the last restore after it went ba
   // 되돌리기 뒤에 만든 AI 버전(v4)은 상관없다. 이력에서 아주 앞(v1)으로 가면 그 사이 버전이 모두 되돌려진다.
   expect([...undoneVersions([row(1, "import"), row(2, "ai"), row(3, "ai"), row(4, "restore", 1), row(5, "ai")])].sort()).toEqual([2, 3]);
 });
+
+test("onCompare 없이 그리면 현재와 비교 단추가 없다", async () => {
+  const { onView, onRestore } = mk();
+  render(<HistoryPanel versions={versions} onView={onView} onRestore={onRestore} />);
+  await userEvent.click(screen.getByRole("button", { name: /v1/ }));
+  expect(screen.getByRole("button", { name: "이 버전 보기" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "현재와 비교" })).toBeNull();
+});
+
+test("직접 입력 라벨은 그대로다", () => {
+  render(<HistoryPanel versions={[{ ...versions[1], source: "form" as const }]} {...mk()} />);
+  expect(screen.getByText("직접 입력")).toBeInTheDocument();
+});

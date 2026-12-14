@@ -14,6 +14,7 @@ import {
   renameDiagramAction,
   renameProjectAction,
 } from "@/app/(app)/actions";
+import { type DiagramKind, freeDiagramName, kindDef } from "@/domain/diagramKinds";
 import { LogoMark } from "@/ui/brand/Logo";
 
 import styles from "./app.module.css";
@@ -31,7 +32,7 @@ export interface SidebarProject {
   id: string;
   name: string;
   /** learning: 학습 중인 구성도의 배지("학습 3/12"). 학습 중이 아니면 없다. */
-  diagrams: { id: string; name: string; learning?: string }[];
+  diagrams: { id: string; name: string; /** 없으면 구성도(infra). */ kind?: DiagramKind; learning?: string }[];
 }
 
 type MenuTarget = { type: "project" | "diagram"; id: string; name: string; project: SidebarProject };
@@ -49,10 +50,10 @@ export const isRedirect = (e: unknown): boolean => {
 
 export function deleteMessage(t: Pick<MenuTarget, "type" | "name" | "project">): string {
   if (t.type === "diagram") {
-    return `‘${t.name}’ 구성도를 삭제할까요? 그림과 버전 이력·대화가 모두 함께 지워져요. 되돌릴 수 없어요.`;
+    return `‘${t.name}’ 다이어그램을 삭제할까요? 그림과 버전 이력·대화가 모두 함께 지워져요. 되돌릴 수 없어요.`;
   }
   const n = t.project.diagrams.length;
-  const inside = n > 0 ? `안에 있는 구성도 ${n}개와 각 구성도의 버전 이력·대화가 모두 함께 지워져요.` : "안에 구성도는 없어요.";
+  const inside = n > 0 ? `안에 있는 다이어그램 ${n}개와 각 다이어그램의 버전 이력·대화가 모두 함께 지워져요.` : "안에 다이어그램은 없어요.";
   return `‘${t.name}’ 프로젝트를 삭제할까요? ${inside} 되돌릴 수 없어요.`;
 }
 
@@ -225,7 +226,15 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
       router.push(diagramPath(projectId, diagramId));
       return;
     }
+    // 지금 화면이 떠나기를 막으면(저장하지 않은 글 등) 묻고, 머무르면 옮기지 않는다.
+    if (!shell.confirmLeave()) return;
     startNav(() => router.push(diagramPath(projectId, diagramId)));
+  };
+  /** 사이드바 링크: 지금 화면이 떠나기를 막고 머무르기로 하면 이동을 취소한다. */
+  const leaveOr = (e: React.MouseEvent) => {
+    if (shell.confirmLeave()) return true;
+    e.preventDefault();
+    return false;
   };
 
   const newProjectDialog = (): NameDialog => ({
@@ -242,20 +251,27 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
       goDiagram(p.id, p.diagramId);
     },
   });
-  const newDiagramDialog = (projectId: string, projectName: string): NameDialog => ({
-    kind: "name",
-    title: "새 구성도",
-    hint: `‘${projectName}’ 프로젝트 안에 빈 구성도를 만들어요.`,
-    placeholder: "예: 운영 환경",
-    submit: "만들기",
-    pendingLabel: "만드는 중…",
-    initial: "",
-    run: async (name) => {
-      const d = await createDiagramAction(projectId, name);
-      if (!d.ok) return d.error;
-      goDiagram(projectId, d.id);
-    },
-  });
+  const newDiagramDialog = (project: SidebarProject): NameDialog => {
+    // 이름 칸에는 이 프로젝트에 아직 없는 기본 이름을 채운다(그대로 만들어도 이름이 겹치지 않게).
+    const taken = project.diagrams.map((d) => d.name);
+    const nameFor = (kind: DiagramKind) => freeDiagramName(kind, taken);
+    return {
+      kind: "name",
+      title: "새 다이어그램",
+      hint: `‘${project.name}’ 프로젝트 안에 빈 다이어그램을 만들어요.`,
+      placeholder: "예: 운영 환경",
+      submit: "만들기",
+      pendingLabel: "만드는 중…",
+      initial: nameFor("infra"),
+      kindChoice: true,
+      nameFor,
+      run: async (name, kind = "infra") => {
+        const d = await createDiagramAction(project.id, name, kind);
+        if (!d.ok) return d.error;
+        goDiagram(project.id, d.id);
+      },
+    };
+  };
 
   const newProject = () => openDialog(newProjectDialog(), document.activeElement);
 
@@ -263,7 +279,7 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
   const opener = useRef<(projectId?: string) => void>(() => {});
   opener.current = (projectId) => {
     const p = projectId ? projects.find((x) => x.id === projectId) : undefined;
-    openDialog(p ? newDiagramDialog(p.id, p.name) : newProjectDialog(), document.activeElement);
+    openDialog(p ? newDiagramDialog(p) : newProjectDialog(), document.activeElement);
   };
   const { setCreateHandler } = shell;
   useEffect(() => {
@@ -276,12 +292,12 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
     setNotice(null);
     const from = menuBtns.current.get(t.id) ?? null;
     if (action === "newDiagram") {
-      openDialog(newDiagramDialog(t.id, t.name), from);
+      openDialog(newDiagramDialog(t.project), from);
     } else if (action === "rename") {
       openDialog(
         {
           kind: "name",
-          title: t.type === "project" ? "프로젝트 이름 바꾸기" : "구성도 이름 바꾸기",
+          title: t.type === "project" ? "프로젝트 이름 바꾸기" : "다이어그램 이름 바꾸기",
           placeholder: t.name,
           submit: "바꾸기",
           pendingLabel: "바꾸는 중…",
@@ -313,7 +329,7 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
       openDialog(
         {
           kind: "delete",
-          title: t.type === "project" ? "프로젝트 삭제" : "구성도 삭제",
+          title: t.type === "project" ? "프로젝트 삭제" : "다이어그램 삭제",
           message: deleteMessage(t),
           run: async () => {
             // 보던 것을 지우면 서버가 지운 뒤 곧바로 다음 화면(같은 프로젝트의 다른 구성도, 없으면 홈)으로 보낸다.
@@ -337,7 +353,7 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
 
   const menuFor = (t: MenuTarget) => {
     const items: MenuItem[] = [
-      ...(t.type === "project" ? [{ action: "newDiagram" as const, label: "새 구성도" }] : []),
+      ...(t.type === "project" ? [{ action: "newDiagram" as const, label: "새 다이어그램" }] : []),
       { action: "rename", label: "이름 바꾸기" },
       ...(t.type === "diagram" ? [{ action: "duplicate" as const, label: "복제", disabled: duplicating }] : []),
       { action: "delete", label: "삭제", danger: true },
@@ -365,7 +381,7 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
       href="/learn"
       className={rail ? `${styles.railBtn} ${learnCurrent ? styles.railBtnActive : ""}` : `${styles.sideLink} ${learnCurrent ? styles.sideLinkActive : ""}`}
       aria-current={learnCurrent ? "page" : undefined}
-      onClick={() => setDrawer(false)}
+      onClick={(e) => leaveOr(e) && setDrawer(false)}
       {...(rail ? { "aria-label": "학습 모드", title: "학습 모드" } : {})}
     >
       {rail ? <IconLearn /> : "학습 모드"}
@@ -377,7 +393,7 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
       href="/glossary"
       className={rail ? `${styles.railBtn} ${glossaryCurrent ? styles.railBtnActive : ""}` : `${styles.sideLink} ${glossaryCurrent ? styles.sideLinkActive : ""}`}
       aria-current={glossaryCurrent ? "page" : undefined}
-      onClick={() => setDrawer(false)}
+      onClick={(e) => leaveOr(e) && setDrawer(false)}
       {...(rail ? { "aria-label": "용어 사전", title: "용어 사전" } : {})}
     >
       {rail ? <IconBook /> : "용어 사전"}
@@ -389,7 +405,7 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
       href="/network"
       className={rail ? `${styles.railBtn} ${networkCurrent ? styles.railBtnActive : ""}` : `${styles.sideLink} ${networkCurrent ? styles.sideLinkActive : ""}`}
       aria-current={networkCurrent ? "page" : undefined}
-      onClick={() => setDrawer(false)}
+      onClick={(e) => leaveOr(e) && setDrawer(false)}
       {...(rail ? { "aria-label": "망 지식", title: "망 지식" } : {})}
     >
       {rail ? <IconNetwork /> : "망 지식"}
@@ -402,7 +418,8 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
       href="/mcp"
       className={`${styles.sideLink} ${inAccount ? styles.accountLink : ""} ${mcpCurrent ? styles.sideLinkActive : ""}`}
       aria-current={mcpCurrent ? "page" : undefined}
-      onClick={() => {
+      onClick={(e) => {
+        if (!leaveOr(e)) return;
         setAccount(false);
         setDrawer(false);
       }}
@@ -560,8 +577,8 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
                     <IconFolder />
                     <span className={styles.rowName} title={p.name}>{p.name}</span>
                     {/* 수는 접혀 있을 때만: 펼치면 아래 줄이 곧 그 수다. */}
-                    {isCollapsed && <span className={styles.count} aria-hidden="true">{`구성도 ${p.diagrams.length}`}</span>}
-                    <span className={styles.srOnly}>{`, 구성도 ${p.diagrams.length}개`}</span>
+                    {isCollapsed && <span className={styles.count} aria-hidden="true">{`다이어그램 ${p.diagrams.length}`}</span>}
+                    <span className={styles.srOnly}>{`, 다이어그램 ${p.diagrams.length}개`}</span>
                   </button>
                   {menuFor({ type: "project", id: p.id, name: p.name, project: p })}
                 </div>
@@ -569,8 +586,8 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
                   <ul className={styles.subtree}>
                     {p.diagrams.length === 0 && (
                       <li>
-                        <button type="button" className={styles.addRow} onClick={(e) => openDialog(newDiagramDialog(p.id, p.name), e.currentTarget)}>
-                          + 구성도 추가
+                        <button type="button" className={styles.addRow} onClick={(e) => openDialog(newDiagramDialog(p), e.currentTarget)}>
+                          + 다이어그램 추가
                         </button>
                       </li>
                     )}
@@ -587,6 +604,11 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
                               onClick={() => goDiagram(p.id, d.id)}
                             >
                               <IconDiagram />
+                              {/* 종류: 한 가지 색의 글자. 이름이 잘려도 남고(flex none), 보조기기에는 「시퀀스, 주문 흐름」으로 읽힌다. */}
+                              <span className={styles.kindTag}>
+                                {kindDef(d.kind ?? "infra").labelKo}
+                                <span className={styles.srOnly}>,</span>
+                              </span>{" "}
                               {/* 잘린 긴 이름은 마우스를 올리면 보인다. 포커스되지 않는 안쪽에 두어 이름을 두 번 읽지 않게. */}
                               <span className={styles.rowName} title={d.name}>{d.name}</span>
                               {/* 줄 이름 뒤 쉼표는 보조기기에만(「대형 쇼핑몰, 학습 3/12」). 빈칸 글자는 flex 안이라 그려지지 않는다. */}

@@ -8,7 +8,7 @@ import { BUSY_MESSAGE } from "@/server/chat/busy";
 import type { ClefClient } from "@/server/llm/clef";
 import type { QwenClient } from "@/server/llm/qwen";
 import { NotFoundError, ValidationError } from "@/server/projects";
-import { createVersion, getLatestState } from "@/server/versions";
+import { createVersion, getLatestInfraState } from "@/server/versions";
 
 import { holdDiagramLock, makeOwnedDiagram } from "./helpers";
 import { db } from "@/db/client";
@@ -53,7 +53,7 @@ test("confirmAssumptionFor creates a form version and the model cannot override 
   );
 
   expect(events.filter((e) => e.t === "skip")).toHaveLength(1);
-  const latest = await getLatestState(ids.diagramId);
+  const latest = await getLatestInfraState(ids.diagramId);
   expect(latest!.state.assumptions.environment).toEqual({ key: "environment", value: "사내 IDC", confirmed: true });
   expect(latest!.state.assumptions.scale?.value).toBe("소규모(일 1천 명 이하)");
 });
@@ -72,7 +72,7 @@ test("confirming while a chat turn holds the lock returns busy and saves nothing
   await createVersion(ids.diagramId, emptyState(), { source: "import" });
   const lock = await holdDiagramLock(ids.diagramId);
   await expect(confirmAssumptionFor(ids.userId, ids.diagramId, "environment", "사내 IDC")).rejects.toThrow(BUSY_MESSAGE);
-  expect((await getLatestState(ids.diagramId))?.number).toBe(1);
+  expect((await getLatestInfraState(ids.diagramId))?.number).toBe(1);
   await lock.release();
   expect((await confirmAssumptionFor(ids.userId, ids.diagramId, "environment", "사내 IDC")).number).toBe(2);
 });

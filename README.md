@@ -72,12 +72,16 @@
 AI 대화 기능에 쓰는 선택 값입니다. 모두 비워 두어도 앱은 시작되며, 이 경우 AI 기능만 꺼집니다. 키는 `.env` 에만 넣고 저장소에 올리지 마세요.
 
 ```env
-# 생성 모델 (OpenAI 호환 서버)
-QWEN_CODER_KEY=발급받은-키
-QWEN_MODEL=qwen3.8-flash-next
-# 내부망 예: 192.168.102.107:8000/v1   외부 예: https://open-llm.cudo.co.kr:8877/v1
+# 생성 모델 GLM (OpenAI 호환 서버). 키만 넣으면 아래 기본 주소·모델로 붙습니다.
+GLM_KEY=발급받은-키
+# GLM_API_URL=https://open-llm.cudo.co.kr:8877
+# GLM_MODEL=glm-5.3-flash
+
+# 예전 생성 모델 Qwen. GLM_KEY 가 있으면 쓰지 않습니다(qwen3.8-flash-next 는 2026-12-14 부터 쓸 수 없음).
 # 끝의 /chat/completions 나 /, 스킴 생략은 자동으로 정리됩니다.
-QWEN_API_URL=192.168.102.107:8000/v1
+# QWEN_CODER_KEY=발급받은-키
+# QWEN_MODEL=qwen3.8-flash-next
+# QWEN_API_URL=192.168.102.107:8000/v1
 
 # 의도 분류 (Clef, 선택)
 CLEF_API_KEY=발급받은-키

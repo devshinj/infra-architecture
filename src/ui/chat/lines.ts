@@ -88,6 +88,26 @@ const timeOf = (v: Row["createdAt"]): number | undefined => {
   return Number.isNaN(t) ? undefined : t;
 };
 
+/**
+ * 글(Mermaid) 다이어그램의 저장된 메시지를 화면 줄로 바꾼다. 진행 카드·요약·주의 칩은 없고 답 글만 둔다.
+ * 답 줄의 meta 에 초안(draft·draftError)이 실려 있으면 그 줄 아래 `코드 탭에서 열기` 를 둔다(새로고침 뒤에도).
+ * 실패·대신 문구는 서버가 답 글에 이미 넣었으므로 여기서 덧붙이지 않는다.
+ */
+export function textMessagesToLines(rows: Row[]): ChatLine[] {
+  const out: ChatLine[] = [];
+  for (const m of rows) {
+    const at = timeOf(m.createdAt);
+    const time = at !== undefined ? { at } : {};
+    if (m.role !== "assistant") {
+      const text = m.role === "system" ? fixLegacyJosa(m.content) : m.content;
+      out.push({ id: m.id, kind: m.role, text, meta: m.meta, ...time });
+      continue;
+    }
+    if (m.content.trim() || m.meta.draft !== undefined) out.push({ id: m.id, kind: "assistant", text: m.content, meta: m.meta, turn: m.id, ...time });
+  }
+  return out;
+}
+
 /** 저장된 메시지를 화면 줄로 바꾼다. 살아 있는 차례가 끝난 모양(카드·안내·답·칩)과 같게 만든다. */
 export function messagesToLines(rows: Row[]): ChatLine[] {
   const out: ChatLine[] = [];

@@ -6,7 +6,7 @@ import { listMessages } from "@/server/chat/messages";
 import { runChatTurn, type ChatDeps } from "@/server/chat/pipeline";
 import type { ClefClient, Intent } from "@/server/llm/clef";
 import type { ChatMessage, QwenClient } from "@/server/llm/qwen";
-import { getLatestState, listVersions } from "@/server/versions";
+import { getLatestInfraState, listVersions } from "@/server/versions";
 
 import { makeOwnedDiagram } from "./helpers";
 
@@ -94,7 +94,7 @@ describe("그리기 전에 되묻기", () => {
       { op: "set_assumption", key: "call_mode", value: "다자간(미디어 서버 경유)" },
       { op: "set_assumption", key: "llm_serving", value: CLARIFY_AUTO_VALUE },
     ]);
-    const state = (await getLatestState(ids.diagramId))!.state;
+    const state = (await getLatestInfraState(ids.diagramId))!.state;
     // 고른 것은 AI 가 바꾸지 못하고, 맡긴 것은 AI 가 정한 값이 남는다.
     expect(state.assumptions.call_mode.value).toBe("다자간(미디어 서버 경유)");
     expect(state.assumptions.llm_serving.value).toBe("외부 LLM API");

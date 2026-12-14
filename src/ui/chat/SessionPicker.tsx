@@ -30,6 +30,10 @@ export interface SessionPickerProps {
   deleteDisabled?: boolean;
   /** 대화상자를 닫은 뒤 고르기·`새 대화` 버튼이 모두 막혀 있을 때 포커스를 둘 곳(대화 입력칸 등). */
   fallbackFocus?(): void;
+  /** 기본 대화·대화 세션 무리의 이름. 없으면 인프라 화면의 「구성도 대화」. */
+  diagramGroupLabel?: string;
+  /** 대화 삭제 확인에서 그대로 남는 것(조사까지). 없으면 인프라 화면의 「구성도와 버전 이력」. */
+  deleteKeeps?: string;
   /** 무리마다 `더 보기` 상태. 없으면 더 불러올 것이 없다. */
   more?: Record<SessionKind, MoreState>;
   /** 무리의 다음 쪽을 불러온다. 새로 들어온 세션 id 를 돌려준다. */
@@ -39,6 +43,7 @@ export interface SessionPickerProps {
 /** 세션 없는 구성도 대화. 늘 맨 위에 있고 이름을 바꾸거나 지울 수 없다. */
 export const MAIN_LABEL = "기본 대화";
 const DIAGRAM_GROUP = "구성도 대화";
+const DELETE_KEEPS = "구성도와 버전 이력";
 const NODE_GROUP = "노드 질문";
 const NEW_LABEL = "새 대화";
 
@@ -100,6 +105,8 @@ export function SessionPicker({
   onDelete,
   deleteDisabled = false,
   fallbackFocus,
+  diagramGroupLabel = DIAGRAM_GROUP,
+  deleteKeeps = DELETE_KEEPS,
   more,
   onMore,
 }: SessionPickerProps) {
@@ -172,7 +179,7 @@ export function SessionPicker({
       setDialog({
         kind: "delete",
         title: "대화 삭제",
-        message: `‘${name}’ 대화를 삭제할까요? 이 대화의 메시지가 모두 지워져요. 구성도와 버전 이력은 그대로예요. 되돌릴 수 없어요.`,
+        message: `‘${name}’ 대화를 삭제할까요? 이 대화의 메시지가 모두 지워져요. ${deleteKeeps}은 그대로예요. 되돌릴 수 없어요.`,
         run: () => onDelete!(s.id),
       });
     }
@@ -306,13 +313,13 @@ export function SessionPicker({
         <div ref={list} className={styles.sessionList} role="dialog" aria-label="대화 고르기" data-scroll-root="" onKeyDown={move}>
           <section aria-labelledby="session-group-diagram">
             <h3 id="session-group-diagram" className={styles.sessionGroup}>
-              {DIAGRAM_GROUP}
+              {diagramGroupLabel}
             </h3>
             <ul className={styles.sessionRows}>
               <li className={styles.sessionRow}>{item("main", MAIN_LABEL)}</li>
               {draft?.kind === "diagram" && draftRow(draft)}
               {diagramRows.map(row)}
-              {moreRow("diagram", DIAGRAM_GROUP)}
+              {moreRow("diagram", diagramGroupLabel)}
             </ul>
           </section>
           {(nodeRows.length > 0 || draft?.kind === "node" || (more?.node ?? "none") !== "none") && (

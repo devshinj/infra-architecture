@@ -125,7 +125,7 @@ describe("/api/mcp", () => {
     expect((await DELETE()).status).toBe(405);
   });
 
-  test("도구 10개, 설명은 모두 get_guide 안내로 끝난다", async () => {
+  test("도구 11개, 설명은 모두 get_guide 안내로 끝난다", async () => {
     const { key } = await makeUserKey();
     const client = await connect(key);
     const { tools } = await client.listTools();
@@ -141,6 +141,7 @@ describe("/api/mcp", () => {
         "list_versions",
         "lookup_terms",
         "restore_version",
+        "set_diagram_text",
       ].sort(),
     );
     for (const t of tools) expect(t.description?.endsWith(GUIDE_LINE)).toBe(true);

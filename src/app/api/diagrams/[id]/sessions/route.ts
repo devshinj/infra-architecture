@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const NEED_LOGIN = "로그인이 필요해요.";
-const NOT_FOUND = "구성도를 찾을 수 없어요.";
+const NOT_FOUND = "다이어그램을 찾을 수 없어요.";
 const BAD_QUERY = "목록을 불러올 조건이 맞지 않아요.";
 
 const json = (error: string, status: number) => NextResponse.json({ error }, { status });

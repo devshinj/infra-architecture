@@ -75,6 +75,10 @@ export interface MessageMeta {
     otherEnv?: { from: string; to: string }[];
     rebuild?: GuideEnv[];
   };
+  /** 글 다이어그램 차례가 끝까지 검사를 통과하지 못했을 때 마지막 글(최대 20,000자). 코드 탭에서 이어 고친다. */
+  draft?: string;
+  /** draft 가 걸린 검사 오류. line 은 문법 오류의 줄 번호(있을 때만). */
+  draftError?: { line?: number; message: string };
 }
 
 /** 새로 만든 세션(session 이벤트). 노드 질문 세션은 노드가 있고, 구성도 대화 세션은 nodeId·nodeLabel 이 null. */
@@ -116,6 +120,16 @@ export type ChatEvent =
       edges: number;
       /** MessageMeta.warningCounts 와 같다(있을 때만). */
       warningCounts?: WarningCounts;
+      assistantMessageId: string;
+    }
+  // 글 다이어그램 차례의 끝(done 대신). text 는 새 버전이 생겼을 때의 글, draft·draftError 는 failed 일 때만.
+  | {
+      t: "text_done";
+      version: number | null;
+      status: "complete" | "aborted" | "failed";
+      text?: string;
+      draft?: string;
+      draftError?: { line?: number; message: string };
       assistantMessageId: string;
     }
   | { t: "error"; message: string };

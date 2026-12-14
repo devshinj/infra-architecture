@@ -8,6 +8,10 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   SMTP_FROM: z.string().optional(),
+  /** 생성 모델 GLM(OpenAI 호환). 키가 있으면 QWEN_* 대신 이쪽을 쓴다. Qwen 3.8 Flash Next 는 2026-12-14 부터 쓸 수 없다. */
+  GLM_KEY: z.string().optional(),
+  GLM_API_URL: z.string().default("https://open-llm.cudo.co.kr:8877"),
+  GLM_MODEL: z.string().default("glm-5.3-flash"),
   QWEN_CODER_KEY: z.string().optional(),
   QWEN_MODEL: z.string().default("qwen3.8-flash-next"),
   QWEN_API_URL: z.string().optional(),

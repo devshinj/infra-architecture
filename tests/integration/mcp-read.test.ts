@@ -23,12 +23,12 @@ const UUID0 = "00000000-0000-4000-8000-000000000000";
 describe("MCP 읽기 서비스", () => {
   test("프로젝트 목록에 구성도별 최신 버전 번호가 붙는다", async () => {
     const { userId, diagramId } = await makeOwnedDiagram();
-    expect((await listProjectsForMcp(userId))[0]!.diagrams).toEqual([{ id: diagramId, name: "d", version: 0 }]);
+    expect((await listProjectsForMcp(userId))[0]!.diagrams).toEqual([{ id: diagramId, name: "d", kind: "infra", version: 0 }]);
     await createVersion(diagramId, emptyState(), { source: "import" });
     await createVersion(diagramId, emptyState(), { source: "mcp", via: "mcp", summary: "x" });
     const list = await listProjectsForMcp(userId);
-    expect(list).toEqual([{ id: expect.any(String), name: "p", diagrams: [{ id: diagramId, name: "d", version: 2 }] }]);
-    expect(await listDiagramsForMcp(userId, list[0]!.id)).toEqual([{ id: diagramId, name: "d", version: 2 }]);
+    expect(list).toEqual([{ id: expect.any(String), name: "p", diagrams: [{ id: diagramId, name: "d", kind: "infra", version: 2 }] }]);
+    expect(await listDiagramsForMcp(userId, list[0]!.id)).toEqual([{ id: diagramId, name: "d", kind: "infra", version: 2 }]);
   });
 
   test("createProjectForMcp 는 첫 구성도 하나를 만든다", async () => {
@@ -36,7 +36,7 @@ describe("MCP 읽기 서비스", () => {
     const r = await createProjectForMcp(userId, "새 프로젝트");
     expect(r).toEqual({ projectId: expect.any(String), diagramId: expect.any(String) });
     const found = (await listProjectsForMcp(userId)).find((p) => p.id === r.projectId)!;
-    expect(found.diagrams).toEqual([{ id: r.diagramId, name: "새 구성도", version: 1 }]);
+    expect(found.diagrams).toEqual([{ id: r.diagramId, name: "새 구성도", kind: "infra", version: 1 }]);
   });
 
   test("createDiagramForMcp 는 v1 구성도를 만든다", async () => {

@@ -11,7 +11,7 @@ import { createGuideRun, getGuideRun, LEARNING_LOCKED_MESSAGE, saveGuideRun } fr
 import type { ClefClient, Intent } from "@/server/llm/clef";
 import type { QwenClient } from "@/server/llm/qwen";
 import { ValidationError } from "@/server/projects";
-import { getLatestState, listVersions } from "@/server/versions";
+import { getLatestInfraState, listVersions } from "@/server/versions";
 
 import { makeOwnedDiagram } from "./helpers";
 
@@ -97,7 +97,7 @@ describe("guide turn through runChatTurn", () => {
     const versions = await listVersions(ids.diagramId);
     expect(versions.at(-1)!.summary).toBe("학습: 환경 온프레미스");
     expect(versions[0]!.summary).toBe(`학습 ${ONPREM.steps.length}단계: ${ONPREM.steps.at(-1)!.goal}`);
-    const state = (await getLatestState(ids.diagramId))!.state;
+    const state = (await getLatestInfraState(ids.diagramId))!.state;
     expect(Object.values(state.assumptions).every((a) => a.confirmed)).toBe(true);
 
     // 흐름은 확인한 사용자 흐름으로, 설명은 대본 글로 저장된다.

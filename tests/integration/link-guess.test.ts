@@ -12,7 +12,7 @@ import { summarizeState } from "@/server/chat/prompt";
 import { applyFlowOps, listFlows } from "@/server/flows";
 import { confirmLinkGuessFor, rejectLinkGuessFor, removeNoLinkFor } from "@/server/linkGuess";
 import { NotFoundError, ValidationError } from "@/server/projects";
-import { createVersion, getLatestState } from "@/server/versions";
+import { createVersion, getLatestInfraState } from "@/server/versions";
 import { setZoneTypeFor } from "@/server/zoneType";
 
 import { adminCase, KNOWLEDGE } from "../fixtures/network";
@@ -39,7 +39,7 @@ async function setup(state = guessed()) {
   return ids;
 }
 const count = async (id: string) => (await db.select().from(diagramVersions).where(eq(diagramVersions.diagramId, id))).length;
-const latest = async (id: string) => (await getLatestState(id))!.state;
+const latest = async (id: string) => (await getLatestInfraState(id))!.state;
 
 describe("setZoneTypeFor", () => {
   test("AI 추정을 확인하면 user·confirmed, 같은 값 다시면 버전 없음, 지식에 없는 key 는 ValidationError", async () => {

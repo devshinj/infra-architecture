@@ -15,6 +15,7 @@
     "db:migrate": "node --env-file=.env node_modules/drizzle-kit/bin.cjs migrate",
     "eval:intent": "tsx --env-file=.env scripts/eval-intent.ts",
     "eval:guide": "tsx --env-file=.env scripts/eval-guide.ts",
+    "eval:mermaid": "tsx --env-file=.env scripts/eval-mermaid.ts",
     "backfill:commands": "tsx --env-file=.env scripts/backfill-message-commands.ts"
   },
   "dependencies": {
@@ -24,6 +25,8 @@
     "drizzle-orm": "^0.45.4",
     "elkjs": "^0.12.1",
     "html-to-image": "1.11.11",
+    "jsdom": "^30.1.3",
+    "mermaid": "^12.4.1",
     "next": "^15.5.28",
     "next-auth": "^5.0.0-beta.32",
     "nodemailer": "^8.0.11",
@@ -48,7 +51,6 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.28",
-    "jsdom": "^30.1.3",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^5.0.5"

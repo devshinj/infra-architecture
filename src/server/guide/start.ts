@@ -12,8 +12,8 @@ import { USER_TURN_LOCK_WAIT_MS, withDiagramLock } from "@/server/chat/lock";
 import { createMessage } from "@/server/chat/messages";
 import { saveAuthoredExplanations } from "@/server/explain";
 import { deleteGuideFlows } from "@/server/flows";
-import { createDiagramWithFreeName, createProject, findProjectByName, getOwnedDiagram, ValidationError } from "@/server/projects";
-import { getLatestState, restoreVersionWithMessage, type RestoreMessageOpts } from "@/server/versions";
+import { createDiagramWithFreeName, createProject, findProjectByName, getOwnedInfraDiagram, ValidationError } from "@/server/projects";
+import { getLatestInfraState, restoreVersionWithMessage, type RestoreMessageOpts } from "@/server/versions";
 
 import { createGuideRun, getLiveGuideRun, saveGuideRun, type GuideRun } from "./runs";
 import { confirmGuideEnv, quietMeta } from "./turn";
@@ -77,7 +77,7 @@ export async function startGuide(userId: string, guideId: string, env: GuideEnv 
 
 /** 학습을 그만둔다. 대화 차례와 겹치지 않게 구성도 잠금 안에서 한다. 이미 끝났거나 그만둔 학습이면 아무것도 하지 않는다. */
 export async function quitGuide(userId: string, diagramId: string): Promise<void> {
-  await getOwnedDiagram(userId, diagramId);
+  await getOwnedInfraDiagram(userId, diagramId);
   const locked = await withDiagramLock(
     diagramId,
     async () => {
@@ -192,7 +192,7 @@ async function syncGuideRun(diagramId: string, restoredFrom: number, tx: Tx): Pr
 /** 저장 뒤: 지금 상태(되돌린 상태)의 서명으로 끝낸 단계들의 대본 설명을 다시 넣는다. 실패해도 맞추기는 마친다. */
 async function finishSync(diagramId: string, { run, guide, variant }: SyncedRun): Promise<GuideView> {
   if (variant && run.step > 0) {
-    const state = (await getLatestState(diagramId))?.state ?? emptyState();
+    const state = (await getLatestInfraState(diagramId))?.state ?? emptyState();
     const explains: AuthoredExplains = Object.assign({}, ...variant.steps.slice(0, run.step).map((s) => s.explains));
     try {
       await saveAuthoredExplanations(diagramId, state, explains);

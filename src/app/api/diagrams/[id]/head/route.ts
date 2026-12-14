@@ -8,8 +8,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const NEED_LOGIN = "로그인이 필요해요.";
-const NOT_FOUND = "구성도를 찾을 수 없어요.";
-const GENERIC = "구성도 상태를 확인하지 못했어요. 다시 시도해 주세요.";
+const NOT_FOUND = "다이어그램을 찾을 수 없어요.";
+const GENERIC = "다이어그램 상태를 확인하지 못했어요. 다시 시도해 주세요.";
 
 type Ctx = { params: Promise<{ id: string }> };
 

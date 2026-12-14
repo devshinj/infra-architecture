@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 
 import { auth, signOut } from "@/auth";
+import type { DiagramKind, VersionState } from "@/domain/diagramKinds";
 import type { TermEntry } from "@/domain/explain";
 import type { GuideEnv } from "@/domain/guides/types";
 import type { GuideView } from "@/domain/guides/view";
@@ -129,9 +130,9 @@ export async function deleteProjectAction(projectId: string, leave = false): Pro
   if (leave) redirect("/");
 }
 
-export async function createDiagramAction(projectId: string, name: string): Promise<ActionResult<{ id: string }>> {
+export async function createDiagramAction(projectId: string, name: string, kind?: DiagramKind): Promise<ActionResult<{ id: string }>> {
   return runResult(async (uid) => {
-    const d = await createDiagram(uid, projectId, name);
+    const d = await createDiagram(uid, projectId, name, kind);
     refreshAll();
     return d;
   });
@@ -233,7 +234,7 @@ export async function quitGuideAction(diagramId: string): Promise<ActionResult> 
   });
 }
 
-export async function getVersionAction(diagramId: string, number: number): Promise<DiagramState | null> {
+export async function getVersionAction(diagramId: string, number: number): Promise<VersionState | null> {
   validVersion(number);
   return run(async (uid) => {
     await getOwnedDiagram(uid, diagramId);
@@ -376,7 +377,13 @@ export async function savePinnedAction(diagramId: string, positions: PinnedPosit
 
 export async function clearPinnedAction(diagramId: string): Promise<void> {
   return run(async (uid) => {
-    await clearPinnedPositions(uid, diagramId);
+    try {
+      await clearPinnedPositions(uid, diagramId);
+    } catch (e) {
+      // 구성도가 아닌 다이어그램이면 저장할 위치가 없다. 오류를 화면에 새지 않고 그냥 돌아간다.
+      if (e instanceof ValidationError) return;
+      throw e;
+    }
     refreshDiagram();
   });
 }

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { auth } from "@/auth";
+import { engineOf, type DiagramKind, type TextKind } from "@/domain/diagramKinds";
 import { MESSAGE_MAX } from "@/domain/message";
 import { defaultChatDeps } from "@/server/chat/deps";
 import { SESSION_GONE_MESSAGE } from "@/server/chat/events";
@@ -13,6 +14,7 @@ import {
   type ChatTurnResult,
 } from "@/server/chat/pipeline";
 import { getSession } from "@/server/chat/sessions";
+import { runTextTurn } from "@/server/chat/textTurn";
 import { LEARNING_LOCKED_MESSAGE } from "@/server/guide/runs";
 import { streamTurn } from "@/server/chat/stream";
 import { getOwnedDiagram, NotFoundError, ValidationError } from "@/server/projects";
@@ -35,7 +37,7 @@ const BodySchema = z
 
 const BAD_BODY = "메시지를 1~4000자로 입력해 주세요.";
 const NEED_LOGIN = "로그인이 필요해요.";
-const NOT_FOUND = "구성도를 찾을 수 없어요.";
+const NOT_FOUND = "다이어그램을 찾을 수 없어요.";
 
 /**
  * 상태 코드 결정 방식:
@@ -63,8 +65,9 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
   const target: ChatSessionTarget | undefined = newSession ? "new" : sessionId ? { id: sessionId } : undefined;
 
   const { id } = await ctx.params;
+  let kind: DiagramKind;
   try {
-    await getOwnedDiagram(userId, id);
+    ({ kind } = await getOwnedDiagram(userId, id));
     if (sessionId) {
       const row = await getSession(id, sessionId);
       if (!row) return NextResponse.json({ error: NOT_FOUND }, { status: 404 });
@@ -78,7 +81,11 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
 
   return streamTurn<ChatTurnResult>({
     requestSignal: request.signal,
-    run: (emit, signal) => runChatTurn({ userId, diagramId: id, text, session: target, ...(choices ? { choices } : {}), signal, emit }, defaultChatDeps()),
+    // 글(Mermaid) 다이어그램은 글 차례로 돈다. 되묻기 답(choices)은 구성도에만 있어 쓰지 않는다.
+    run: (emit, signal) =>
+      engineOf(kind) === "mermaid"
+        ? runTextTurn({ userId, diagramId: id, kind: kind as TextKind, text, session: target, signal, emit }, defaultChatDeps())
+        : runChatTurn({ userId, diagramId: id, text, session: target, ...(choices ? { choices } : {}), signal, emit }, defaultChatDeps()),
     early(outcome) {
       if (!outcome.ok && outcome.err instanceof NotFoundError) return NextResponse.json({ error: NOT_FOUND }, { status: 404 });
       // 학습 중 세션 요청은 막힘 문구를 그대로 보인다. 그 밖의 검증 실패는 지금처럼 본문 안내로 답한다.

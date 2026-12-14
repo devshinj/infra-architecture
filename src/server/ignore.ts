@@ -1,9 +1,9 @@
 import { emptyState, type DiagramState } from "@/domain/types";
 import { BUSY_MESSAGE } from "@/server/chat/busy";
 import { withDiagramLock } from "@/server/chat/lock";
-import { getOwnedDiagram, ValidationError } from "@/server/projects";
+import { getOwnedInfraDiagram, ValidationError } from "@/server/projects";
 import { assertNotLearning } from "@/server/guide/runs";
-import { createVersion, getLatestState } from "@/server/versions";
+import { createVersion, getLatestInfraState } from "@/server/versions";
 
 const WARNING_ID = /^[a-z_]{1,32}:[a-z0-9][a-z0-9-]{0,63}(--[a-z0-9][a-z0-9-]{0,63})?$/;
 
@@ -17,7 +17,7 @@ export async function setWarningIgnoredFor(
   warningId: string,
   ignored: boolean,
 ): Promise<{ number: number | null }> {
-  await getOwnedDiagram(userId, diagramId);
+  await getOwnedInfraDiagram(userId, diagramId);
   await assertNotLearning(diagramId);
   if (typeof warningId !== "string" || !WARNING_ID.test(warningId)) {
     throw new ValidationError("경고를 찾을 수 없어요");
@@ -26,7 +26,7 @@ export async function setWarningIgnoredFor(
   if (typeof ignored !== "boolean") throw new ValidationError("의도된 구성 값이 올바르지 않아요");
 
   const locked = await withDiagramLock(diagramId, async () => {
-    const latest = await getLatestState(diagramId);
+    const latest = await getLatestInfraState(diagramId);
     const before = latest?.state ?? emptyState();
     const current = before.ignoredWarnings ?? [];
     const has = current.includes(warningId);

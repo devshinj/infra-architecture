@@ -8,7 +8,7 @@ import { BUSY_MESSAGE } from "@/server/chat/busy";
 import { withDiagramLock } from "@/server/chat/lock";
 import { setWarningIgnoredFor } from "@/server/ignore";
 import { NotFoundError, ValidationError } from "@/server/projects";
-import { createVersion, getLatestState } from "@/server/versions";
+import { createVersion, getLatestInfraState } from "@/server/versions";
 
 import { makeOwnedDiagram } from "./helpers";
 
@@ -26,7 +26,7 @@ test("ignore adds the id as a form version", async () => {
   const ids = await setup();
   const r = await setWarningIgnoredFor(ids.userId, ids.diagramId, WID, true);
   expect(r.number).toBe(2);
-  expect((await getLatestState(ids.diagramId))!.state.ignoredWarnings).toEqual([WID]);
+  expect((await getLatestInfraState(ids.diagramId))!.state.ignoredWarnings).toEqual([WID]);
   const [v2] = await db
     .select()
     .from(diagramVersions)
@@ -41,7 +41,7 @@ test("unignore removes it and drops the empty field", async () => {
   await setWarningIgnoredFor(ids.userId, ids.diagramId, WID, true);
   const r = await setWarningIgnoredFor(ids.userId, ids.diagramId, WID, false);
   expect(r.number).toBe(3);
-  const state = (await getLatestState(ids.diagramId))!.state;
+  const state = (await getLatestInfraState(ids.diagramId))!.state;
   expect("ignoredWarnings" in state).toBe(false);
 });
 
@@ -102,6 +102,6 @@ test("망 짝 id(rule:<id>--<id>)도 받는다", async () => {
   const pair = "link_expected:admin-net--gcloud-internet";
   const r = await setWarningIgnoredFor(ids.userId, ids.diagramId, pair, true);
   expect(r.number).toBe(2);
-  expect((await getLatestState(ids.diagramId))!.state.ignoredWarnings).toEqual([pair]);
+  expect((await getLatestInfraState(ids.diagramId))!.state.ignoredWarnings).toEqual([pair]);
   await expect(setWarningIgnoredFor(ids.userId, ids.diagramId, "link_expected:--a", true)).rejects.toBeInstanceOf(ValidationError);
 });

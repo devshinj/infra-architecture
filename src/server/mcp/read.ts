@@ -3,6 +3,7 @@ import { desc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { diagramVersions } from "@/db/schema";
 import { CLARIFY_AUTO, CLARIFY_KEYS, CLARIFY_MAX, clarifyGuideLines } from "@/domain/clarify";
+import { engineOf, kindDef, type DiagramKind, type TextKind } from "@/domain/diagramKinds";
 import { computeMissing, type MissingItem } from "@/domain/missing";
 import type { NetworkKnowledge } from "@/domain/network";
 import { emptyState, type DiagramState, type Warning } from "@/domain/types";
@@ -20,13 +21,18 @@ import {
   listDiagramsWithVersions,
   listProjectsWithVersions,
 } from "@/server/projects";
-import { getLatestState } from "@/server/versions";
+import { readDiagramText } from "@/server/diagramText";
+import { rulesText } from "@/server/mermaid/rules";
+import { getLatestInfraState } from "@/server/versions";
 
 import { diagramUrl } from "./url";
 
 const FIRST_DIAGRAM_NAME = "새 구성도";
 const VERSION_LIST_LIMIT = 50;
 const GUIDE_MAX = 24000;
+/** 인자 없는 안내서 끝에 붙는 한 줄(24,000자 계산에 포함). */
+export const KIND_GUIDE_LINE = "시퀀스·플로우·클래스·상태·ER 은 get_guide 에 kind 를 넣어 다시 부르세요.";
+const KIND_GUIDE_TAIL = `\n\n${KIND_GUIDE_LINE}`;
 
 const INTRO = `# InfraSketch 그리기 안내서
 
@@ -113,7 +119,7 @@ function networkGuideSection(k: NetworkKnowledge, restLength: number): string {
   let types = networkTypeLines(k);
   let rules = userRuleLines(k);
   const base = baseRuleBlock(k);
-  const fits = (t: string[], r: string[], note: string) => restLength + networkSection(t, r, base).length + note.length <= GUIDE_MAX;
+  const fits = (t: string[], r: string[], note: string) => restLength + networkSection(t, r, base).length + note.length + KIND_GUIDE_TAIL.length <= GUIDE_MAX;
   if (fits(types, rules, "")) return networkSection(types, rules, base);
   const totalTypes = types.length;
   const totalRules = rules.length;
@@ -140,13 +146,33 @@ export function buildGuide(k: NetworkKnowledge): string {
     `## 자주 쓰는 구성 패턴\n\n${patternBlock()}`,
   ].join("\n\n");
   const title = "\n\n## 망 지식\n\n";
-  return head + title + networkGuideSection(k, head.length + title.length);
+  return head + title + networkGuideSection(k, head.length + title.length) + KIND_GUIDE_TAIL;
 }
 
-export type McpProject = { id: string; name: string; diagrams: { id: string; name: string; version: number }[] };
+/** 글 다이어그램 종류의 작성 안내. 프롬프트와 같은 규칙 원본(rulesText)에 MCP 로 쓰는 법을 더한다. */
+export function buildKindGuide(kind: TextKind): string {
+  const def = kindDef(kind);
+  return [
+    `# ${def.labelKo} 다이어그램 작성 안내`,
+    rulesText(kind),
+    `## 쓰는 법
+
+1. create_diagram 에 kind: "${kind}" 를 넣어 만들거나, list_projects 에서 이 종류의 다이어그램을 찾아요.
+2. get_diagram 으로 글(text)과 version 을 읽어요.
+3. set_diagram_text 에 글 전체를 보내요(일부만 보내지 않아요). 읽은 version 을 expected_version 에 넣으면 그사이 바뀐 글을 덮어쓰지 않아요.
+4. 문법이 틀리면 저장되지 않고 틀린 줄 번호를 알려 줘요. 고쳐서 다시 보내요.
+5. 글 다이어그램에는 apply_commands 를 쓰지 않아요.`,
+  ].join("\n\n");
+}
+
+export type McpDiagramItem = { id: string; name: string; kind: DiagramKind; version: number };
+export type McpProject = { id: string; name: string; diagrams: McpDiagramItem[] };
 
 export async function listProjectsForMcp(userId: string): Promise<McpProject[]> {
-  return listProjectsWithVersions(userId);
+  return (await listProjectsWithVersions(userId)).map((p) => ({
+    ...p,
+    diagrams: p.diagrams.map(({ id, name, kind, version }) => ({ id, name, kind, version })),
+  }));
 }
 
 export async function createProjectForMcp(
@@ -158,12 +184,12 @@ export async function createProjectForMcp(
   return { projectId: r.id, diagramId: r.diagramId };
 }
 
-export async function listDiagramsForMcp(userId: string, projectId: string): Promise<{ id: string; name: string; version: number }[]> {
-  return listDiagramsWithVersions(userId, projectId);
+export async function listDiagramsForMcp(userId: string, projectId: string): Promise<McpDiagramItem[]> {
+  return (await listDiagramsWithVersions(userId, projectId)).map(({ id, name, kind, version }) => ({ id, name, kind, version }));
 }
 
-export async function createDiagramForMcp(userId: string, projectId: string, name: string): Promise<{ diagramId: string; version: 1 }> {
-  const r = await createDiagram(userId, projectId, name);
+export async function createDiagramForMcp(userId: string, projectId: string, name: string, kind?: DiagramKind): Promise<{ diagramId: string; version: 1 }> {
+  const r = await createDiagram(userId, projectId, name, kind);
   return { diagramId: r.id, version: 1 };
 }
 
@@ -181,10 +207,22 @@ export type McpDiagram = {
   url: string;
 };
 
+export type McpTextDiagram = { kind: TextKind; name: string; version: number; text: string; url: string };
+
+/** get_diagram 도구가 쓴다: 글(mermaid) 다이어그램이면 { kind, name, version, text, url }, 아니면 구성도 읽기. 남의 것이면 NotFoundError. */
+export async function getAnyDiagramForMcp(userId: string, diagramId: string): Promise<McpDiagram | McpTextDiagram> {
+  const diagram = await getOwnedDiagram(userId, diagramId);
+  if (engineOf(diagram.kind) === "mermaid") {
+    const r = await readDiagramText(userId, diagramId);
+    return { kind: r.kind, name: diagram.name, version: r.version, text: r.text, url: diagramUrl(diagram.projectId, diagram.id) };
+  }
+  return getDiagramForMcp(userId, diagramId);
+}
+
 /** 구성도 최신 상태와 Claude Code 가 판단에 쓸 것들(망 영역 종류, 끊긴 흐름, 경고, 빠진 정보). 남의 구성도면 NotFoundError. */
 export async function getDiagramForMcp(userId: string, diagramId: string): Promise<McpDiagram> {
   const diagram = await getOwnedDiagram(userId, diagramId);
-  const latest = (await getLatestState(diagramId)) ?? { number: 0, state: emptyState() };
+  const latest = (await getLatestInfraState(diagramId)) ?? { number: 0, state: emptyState() };
   const { state } = latest;
   const [knowledge, flows] = await Promise.all([getNetworkKnowledge(userId), listFlows(userId, diagramId)]);
 

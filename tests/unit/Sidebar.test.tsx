@@ -177,17 +177,17 @@ test("app layout wraps page content in a main landmark (resizer and glossary too
   expect(main).toContain("<main id={MAIN_ID} tabIndex={-1} className={styles.main}");
 });
 
-test("프로젝트 줄의 '구성도 N' 은 접혀 있을 때만 보인다(보조기기에는 늘 알린다)", () => {
+test("프로젝트 줄의 '다이어그램 N' 은 접혀 있을 때만 보인다(보조기기에는 늘 알린다)", () => {
   path = "/";
   render(<Sidebar projects={[{ id: "p", name: "프로젝트A", diagrams: [{ id: "d1", name: "첫 구성도" }, { id: "d2", name: "둘째" }] }]} userName="a" />);
-  const head = screen.getByRole("button", { name: "프로젝트A, 구성도 2개" });
+  const head = screen.getByRole("button", { name: "프로젝트A, 다이어그램 2개" });
   expect(head).toHaveAttribute("aria-expanded", "true");
-  expect(within(head).queryByText("구성도 2")).toBeNull();
-  expect(head).toHaveAccessibleName("프로젝트A, 구성도 2개");
+  expect(within(head).queryByText("다이어그램 2")).toBeNull();
+  expect(head).toHaveAccessibleName("프로젝트A, 다이어그램 2개");
   fireEvent.click(head);
   expect(head).toHaveAttribute("aria-expanded", "false");
-  expect(within(head).getByText("구성도 2")).toBeInTheDocument();
-  expect(head).toHaveAccessibleName("프로젝트A, 구성도 2개");
+  expect(within(head).getByText("다이어그램 2")).toBeInTheDocument();
+  expect(head).toHaveAccessibleName("프로젝트A, 다이어그램 2개");
 });
 
 test("학습 모드 link goes to /learn and learning diagrams show the step badge", () => {
@@ -202,8 +202,8 @@ test("학습 모드 link goes to /learn and learning diagrams show the step badg
   const link = screen.getByRole("link", { name: "학습 모드" });
   expect(link).toHaveAttribute("href", "/learn");
   expect(link).toHaveAttribute("aria-current", "page");
-  expect(screen.getByRole("button", { name: "대형 쇼핑몰, 학습 3/12" })).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "보통 구성도" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "구성도, 대형 쇼핑몰, 학습 3/12" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "구성도, 보통 구성도" })).toBeInTheDocument();
   cleanup();
   window.localStorage.setItem("infrasketch.sidebarCollapsed", "1");
   render(<ShellProvider><Sidebar projects={[]} userName="a" /></ShellProvider>);
@@ -212,4 +212,12 @@ test("학습 모드 link goes to /learn and learning diagrams show the step badg
   expect(rail).toHaveAttribute("href", "/learn");
   window.localStorage.removeItem("infrasketch.sidebarCollapsed");
   path = "/";
+});
+
+test("접힌 프로젝트의 수는 '다이어그램 N' 으로 보인다", () => {
+  path = "/";
+  render(<Sidebar projects={[{ id: "p", name: "프로젝트A", diagrams: [{ id: "d1", name: "첫", kind: "er" }, { id: "d2", name: "둘째", kind: "infra" }] }]} userName="a" />);
+  const head = screen.getByRole("button", { name: "프로젝트A, 다이어그램 2개" });
+  fireEvent.click(head);
+  expect(within(head).getByText("다이어그램 2")).toBeInTheDocument();
 });

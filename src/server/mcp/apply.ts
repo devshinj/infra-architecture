@@ -17,15 +17,21 @@ import { checkCodeWarnings } from "@/server/chat/warnings";
 import { applyFlowOps, listFlows, rewriteFlows } from "@/server/flows";
 import { getNetworkKnowledge } from "@/server/network";
 import { isLearning, LEARNING_LOCKED_MESSAGE } from "@/server/guide/runs";
+import { type DiagramKind, engineOf } from "@/domain/diagramKinds";
+import { saveDiagramText } from "@/server/diagramText";
 import { getOwnedDiagram } from "@/server/projects";
-import { createVersion, getLatestState, getVersion, StaleVersionError } from "@/server/versions";
+import { createVersion, getLatestInfraState, getLatestState, getVersion, StaleVersionError } from "@/server/versions";
 
 import { explainRejection, FLOW_REJECT_PREFIX, REJECT } from "./explain";
 import { diagramUrl } from "./url";
 
 export const MCP_BUSY_MESSAGE = "지금 다른 변경이 진행 중이에요. 잠시 뒤 다시 시도해 주세요.";
-export const staleMessage = (latest: number) => `구성도가 바뀌었어요(지금 버전 ${latest}). get_diagram 으로 다시 읽어 주세요.`;
+/** 구성도(apply_commands 등)는 「구성도가」, 글 다이어그램(set_diagram_text·restore_version)은 「다이어그램이」. */
+export const staleMessage = (latest: number, kind: DiagramKind = "infra") =>
+  `${kind === "infra" ? "구성도가" : "다이어그램이"} 바뀌었어요(지금 버전 ${latest}). get_diagram 으로 다시 읽어 주세요.`;
 const SUMMARY_MAX = 80;
+export const NOT_INFRA_MESSAGE = "이 다이어그램은 set_diagram_text 로 고치세요.";
+export const NOT_TEXT_MCP_MESSAGE = "이 다이어그램은 구성도예요. apply_commands 로 고치세요.";
 export const NOT_ARRAY_MESSAGE = "commands 는 명령 목록(배열)이어야 해요. 아무것도 저장하지 않았어요.";
 
 export { diagramUrl };
@@ -161,6 +167,8 @@ async function readFlows(diagramId: string): Promise<Flow[]> {
  */
 export async function applyMcpCommands(input: McpApplyInput): Promise<McpApplyResult> {
   const diagram = await getOwnedDiagram(input.userId, input.diagramId);
+  // 종류 확인은 저장·잠금보다 앞. 글 다이어그램에는 아무것도 저장하지 않는다.
+  if (engineOf(diagram.kind) !== "infra") return { ok: false, kind: "rejected", message: NOT_INFRA_MESSAGE };
   const url = diagramUrl(diagram.projectId, diagram.id);
   if (await isLearning(input.diagramId)) return { ok: false, kind: "locked", message: LEARNING_LOCKED_MESSAGE };
   const locked = await withDiagramLock(input.diagramId, () => lockedApply(input, url));
@@ -171,7 +179,7 @@ export async function applyMcpCommands(input: McpApplyInput): Promise<McpApplyRe
 async function lockedApply(input: McpApplyInput, url: string): Promise<McpApplyResult> {
   const { diagramId } = input;
   if (!Array.isArray(input.commands)) return { ok: false, kind: "rejected", message: NOT_ARRAY_MESSAGE };
-  const latest = await getLatestState(diagramId);
+  const latest = await getLatestInfraState(diagramId);
   const latestVersion = latest?.number ?? 0;
   const flowOnly = isFlowOnly(input.commands);
   if (!flowOnly && latestVersion !== input.baseVersion) {
@@ -265,6 +273,31 @@ async function lockedApply(input: McpApplyInput, url: string): Promise<McpApplyR
   }
 }
 
+export type McpSetTextResult =
+  | { ok: true; version: number; unchanged: boolean; url: string }
+  | { ok: false; kind: "invalid" | "stale" | "busy" | "not_text"; message: string; latestVersion?: number };
+
+/**
+ * Mermaid 글 다이어그램의 글을 통째로 바꾼다(검사를 통과해야 새 버전, 출처 mcp). 구성도면 not_text.
+ * 실패 문구는 MCP 말로 바꾼다. 남의 것이면 NotFoundError.
+ */
+export async function setMcpDiagramText(input: { userId: string; diagramId: string; text: string; expectedVersion?: number; summary?: string }): Promise<McpSetTextResult> {
+  const diagram = await getOwnedDiagram(input.userId, input.diagramId);
+  const url = diagramUrl(diagram.projectId, diagram.id);
+  const r = await saveDiagramText({ ...input, source: "mcp", via: "mcp" });
+  if (r.ok) return { ok: true, version: r.version, unchanged: r.unchanged === true, url };
+  switch (r.kind) {
+    case "invalid":
+      return { ok: false, kind: "invalid", message: r.message };
+    case "stale":
+      return { ok: false, kind: "stale", message: staleMessage(r.latestVersion, diagram.kind), latestVersion: r.latestVersion };
+    case "busy":
+      return { ok: false, kind: "busy", message: MCP_BUSY_MESSAGE };
+    case "not_text":
+      return { ok: false, kind: "not_text", message: NOT_TEXT_MCP_MESSAGE };
+  }
+}
+
 /**
  * 예전 버전으로 되돌린다(새 버전 하나, 출처 restore·via mcp). 구성도 잠금과 base_version 검사를 한다.
  * 대화 메시지는 남기지 않는다. 흐름은 되돌리지 않고, 되돌린 뒤 끊긴 흐름을 알려 준다.
@@ -280,7 +313,7 @@ export async function restoreMcpVersion(input: {
   if (await isLearning(input.diagramId)) return { ok: false, kind: "locked", message: LEARNING_LOCKED_MESSAGE };
   const locked = await withDiagramLock(input.diagramId, async (): Promise<McpRestoreResult> => {
     const latestVersion = (await getLatestState(input.diagramId))?.number ?? 0;
-    if (latestVersion !== input.baseVersion) return { ok: false, kind: "stale", message: staleMessage(latestVersion), latestVersion };
+    if (latestVersion !== input.baseVersion) return { ok: false, kind: "stale", message: staleMessage(latestVersion, diagram.kind), latestVersion };
     const state = Number.isInteger(input.number) && input.number > 0 ? await getVersion(input.diagramId, input.number) : null;
     if (!state) return { ok: false, kind: "not_found", message: `버전 ${input.number} 이(가) 없어요. list_versions 로 번호를 확인해 주세요.` };
     let v: { number: number };
@@ -288,12 +321,14 @@ export async function restoreMcpVersion(input: {
       // 저장하는 순간 번호를 잠그고 다시 확인한다(잠금 연결이 끊겨 잠금이 풀린 경우를 막는 보험).
       v = await createVersion(input.diagramId, state, { source: "restore", restoredFrom: input.number, via: "mcp", expectedLatest: input.baseVersion });
     } catch (err) {
-      if (err instanceof StaleVersionError) return { ok: false, kind: "stale", message: staleMessage(err.latest), latestVersion: err.latest };
+      if (err instanceof StaleVersionError) return { ok: false, kind: "stale", message: staleMessage(err.latest, diagram.kind), latestVersion: err.latest };
       throw err;
     }
-    const brokenFlows = (await listFlows(input.userId, input.diagramId))
-      .filter((f) => f.problems.length > 0)
-      .map((f) => ({ id: f.id, name: f.name }));
+    // 글 다이어그램에는 흐름이 없다(listFlows 는 구성도 전용).
+    const brokenFlows =
+      diagram.kind === "infra"
+        ? (await listFlows(input.userId, input.diagramId)).filter((f) => f.problems.length > 0).map((f) => ({ id: f.id, name: f.name }))
+        : [];
     return { ok: true, version: v.number, brokenFlows, url };
   });
   if (!locked.ok) return { ok: false, kind: "busy", message: MCP_BUSY_MESSAGE };

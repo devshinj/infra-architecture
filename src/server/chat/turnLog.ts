@@ -5,7 +5,7 @@ import { LEARNING_LOCKED_MESSAGE } from "@/server/guide/runs";
 import { NotFoundError, ValidationError } from "@/server/projects";
 
 export type TurnKind = "chat" | "ask";
-export type TurnRoute = "draw" | "answer" | "history" | "layout" | "clarify" | "guide" | "none";
+export type TurnRoute = "draw" | "answer" | "history" | "layout" | "clarify" | "guide" | "text" | "none";
 export type TurnStatus =
   | "complete"
   | "aborted"
@@ -76,7 +76,8 @@ export function startTurnLog(
       try {
         return await fn();
       } finally {
-        fields[key] = now() - t0;
+        // 같은 칸을 여러 번 재면 더한다(글 차례의 다시 쓰기처럼 한 차례에 모델·검사를 여러 번 부를 때).
+        fields[key] = (fields[key] ?? 0) + (now() - t0);
       }
     },
     fail(err) {
