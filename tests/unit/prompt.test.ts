@@ -188,7 +188,9 @@ describe("missing block", () => {
 
   test("missing block only for missing_info_answer", () => {
     const u = user("missing_info_answer");
-    expect(u).toContain("채워야 할 정보:\nwas-1 cpu(CPU)\ne-was-1-db-1 label(프로토콜/포트)\n\n값을 반영하는 명령은 한 줄에 JSON 하나로, 줄바꿈 없이 쓴다. 사용자가 말한 대상마다 따로 update_node 를 낸다. 연결의 전달물·방향은 update_edge 의 payload·direction 으로 낸다.\n\n요청: 4코어");
+    expect(u).toContain(
+      "채워야 할 정보:\nwas-1 cpu(CPU)\ne-was-1-db-1 label(프로토콜/포트)\n\n값을 반영하는 명령은 한 줄에 JSON 하나로, 줄바꿈 없이 쓴다. 사용자가 말한 대상마다 따로 update_node 를 낸다. 연결의 전달물·방향은 update_edge 의 payload·direction 으로 낸다. 사용자가 대상을 말하지 않고 값만 짧게 말하면 \"(방금 물음)\" 이 붙은 대상에 넣고, 목록의 다른 대상에는 넣지 않는다.\n\n요청: 4코어",
+    );
     for (const i of ["structure_change", "question", "other", "history", null] as const) {
       expect(user(i)).not.toContain("채워야 할 정보");
     }
@@ -202,6 +204,32 @@ describe("missing block", () => {
 
   test("unknown items are excluded from the block", () => {
     expect(user("missing_info_answer")).not.toContain("was-1 ram");
+  });
+
+  test("직전 AI 답이 물은 연결(두 끝 이름이 다 나옴)만 맨 앞에 「방금 물음」, 같이 이름이 나온 끝 노드의 빈칸은 그 뒤", () => {
+    const history = [{ role: "assistant" as const, content: "WAS#1 → DB 연결의 프로토콜/포트를 알려 주세요." }];
+    const u = buildMessages({ intent: "missing_info_answer", text: "3306", state: sample(), mentions: [], history, missing: items }).at(-1)!.content;
+    expect(u).toContain("채워야 할 정보:\ne-was-1-db-1 label(프로토콜/포트) (방금 물음)\nwas-1 cpu(CPU)\n\n");
+  });
+
+  test("한 끝만 나온 연결은 앞으로 오지만 「방금 물음」은 붙지 않는다", () => {
+    const history = [{ role: "assistant" as const, content: "DB 쪽 정보를 알려 주세요." }];
+    const u = buildMessages({ intent: "missing_info_answer", text: "몰라", state: sample(), mentions: [], history, missing: items }).at(-1)!.content;
+    expect(u).toContain("채워야 할 정보:\ne-was-1-db-1 label(프로토콜/포트)\nwas-1 cpu(CPU)\n\n");
+  });
+
+  test("이름이 나온 노드는 「방금 물음」, 아무것도 나오지 않으면 원래 순서 그대로", () => {
+    const asked = buildMessages({ intent: "missing_info_answer", text: "WAS#1 은 4코어", state: sample(), mentions: [], history: [], missing: items }).at(-1)!.content;
+    expect(asked).toContain("채워야 할 정보:\nwas-1 cpu(CPU) (방금 물음)\ne-was-1-db-1 label(프로토콜/포트)\n\n");
+    expect(user("missing_info_answer")).not.toContain("(방금 물음)\n");
+  });
+
+  test("system prompt: 망연계로 나눈 연결은 망을 넘는 쪽에만 전달물·방향을 쓴다는 예시", () => {
+    expect(SYSTEM_PROMPT).toContain("망을 넘는 망연계 → 외부 인증 에만 payload·direction 을 쓰고 같은 업무망 안의 WAS → 망연계 에는 쓰지 않는다");
+  });
+
+  test("system prompt: 자리를 짚은 추가는 같은 종류가 있어도 새로 넣는다", () => {
+    expect(SYSTEM_PROMPT).toContain('- 자리를 짚어 넣어 달라고 하면(예: "WAS 앞에 캐시 넣어 줘") 같은 종류가 다른 자리에 이미 있어도 말한 자리에 새로 넣고');
   });
 
   test("system prompt has the fill-only rule", () => {
