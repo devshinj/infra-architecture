@@ -98,7 +98,10 @@ test("시퀀스 다이어그램: 대화·코드·이력·오류 초안·HTML 글
     await expect(stage(page)).toContainText("주문 요청");
     // 규칙 예시의 이름·메시지가 큰따옴표 없이 그려진다(시퀀스는 따옴표를 글자로 남긴다).
     await expect(stage(page)).toContainText("사용자");
-    await expect(stage(page)).not.toContainText('"');
+    // 그림의 글(text 요소)만 본다. stage 의 글에는 SVG <style> 의 CSS 따옴표도 섞여 있다.
+    const labels = await stage(page).locator("svg text").allTextContents();
+    expect(labels.join("")).toContain("주문 요청");
+    expect(labels.filter((l) => l.includes('"'))).toEqual([]);
     await tab(page, "이력").click();
     await expect(versionRows(page, "AI")).toHaveCount(1);
   });
