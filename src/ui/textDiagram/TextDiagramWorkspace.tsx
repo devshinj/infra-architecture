@@ -388,6 +388,8 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
                 }}
                 onSaved={(version, text) => {
                   setCurrent((c) => (version > c.number ? { number: version, text } : c));
+                  // 저장하는 사이 더 고쳤다면(아직 dirty) 기준도 방금 저장한 버전으로 옮긴다: 자기 저장을 "다른 곳에서 바뀜"으로 보지 않게.
+                  setFrozen((f) => (f ? { number: version, text } : f));
                   setDraft(undefined);
                   refresh();
                 }}

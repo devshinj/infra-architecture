@@ -220,7 +220,7 @@ export function CodeTab({ diagramId, kind, saved, version, draft, readOnly, onPr
         <Button size="sm" variant="quiet" onClick={copy}>
           복사
         </Button>
-        <Button size="sm" disabled={!dirty || readOnly} onClick={revert}>
+        <Button size="sm" disabled={!dirty || readOnly || saving} onClick={revert}>
           되돌리기
         </Button>
         <Button size="sm" variant="primary" disabled={!canSave} onClick={() => void save()}>

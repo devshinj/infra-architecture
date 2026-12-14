@@ -113,6 +113,25 @@ test("저장: PUT 본문이 { text, expectedVersion: version } 이고 200 이면
   expect(saveBtn()).toBeDisabled();
 });
 
+test("저장 중에는 되돌리기가 꺼져 있다", async () => {
+  checkMermaidClient.mockResolvedValue({ ok: true, text: "sequenceDiagram\n  A->>C: 새" });
+  let resolve: (r: Response) => void = () => {};
+  vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((r) => (resolve = r))));
+  const h = setup();
+  type(h.box(), "sequenceDiagram\n  A->>C: 새");
+  await settle();
+  const revert = screen.getByRole("button", { name: "되돌리기" });
+  expect(revert).toBeEnabled();
+  await act(async () => {
+    fireEvent.click(saveBtn());
+  });
+  expect(revert).toBeDisabled();
+  await act(async () => {
+    resolve(Response.json({ version: 2, text: "sequenceDiagram\n  A->>C: 새" }));
+  });
+  expect(h.onSaved).toHaveBeenCalledWith(2, "sequenceDiagram\n  A->>C: 새");
+});
+
 test("409 stale: 서버 문구와 `최신 불러오기` 가 보이고 고치던 글은 그대로다", async () => {
   checkMermaidClient.mockResolvedValue({ ok: true, text: "x" });
   vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: STALE, latestVersion: 3 }, { status: 409 })));

@@ -180,6 +180,47 @@ describe("다른 곳에서 버전이 바뀜", () => {
   });
 });
 
+test("저장 응답을 기다리는 사이 더 고쳐도 자기 저장이라 띠가 없고, 고치던 글이 남고, 다음 저장은 새 버전 기준이다", async () => {
+  const TEXT3 = `${TEXT2}\n  B->>A: 셋`;
+  let resolvePut: (r: Response) => void = () => {};
+  const puts: RequestInit[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/head")) return Response.json(head);
+      if (String(url).endsWith("/text")) {
+        puts.push(init!);
+        return new Promise<Response>((r) => (resolvePut = r));
+      }
+      return Response.json({ qwen: "ok", clef: "ok" });
+    }),
+  );
+  render(ui({ number: 1, text: TEXT1 }));
+  await act(async () => {});
+  fireEvent.click(tab("코드"));
+  type(TEXT2);
+  await settle();
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "저장" }));
+  });
+  expect(puts).toHaveLength(1);
+  // 저장 중: 되돌리기는 꺼져 있고, 그 사이 더 고친다.
+  expect(screen.getByRole("button", { name: "되돌리기" })).toBeDisabled();
+  type(TEXT3);
+  await settle();
+  await act(async () => {
+    resolvePut(Response.json({ version: 2, text: TEXT2 }));
+  });
+  await flush();
+  expect(screen.queryByText("다른 곳에서 바뀌었어요")).not.toBeInTheDocument();
+  expect(box().value).toBe(TEXT3);
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "저장" }));
+  });
+  expect(puts).toHaveLength(2);
+  expect(JSON.parse(String(puts[1]!.body))).toEqual({ text: TEXT3, expectedVersion: 2 });
+});
+
 test("고치던 글이 있으면 beforeunload 를 걸고, 되돌리면 푼다", async () => {
   const add = vi.spyOn(window, "addEventListener");
   const remove = vi.spyOn(window, "removeEventListener");
