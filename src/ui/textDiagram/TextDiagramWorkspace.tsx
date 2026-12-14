@@ -363,6 +363,7 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
                   more: sessions.more,
                   onMore: sessions.loadMore,
                   diagramGroupLabel: "다이어그램 대화",
+                  deleteKeeps: "다이어그램과 버전 이력",
                 }}
                 {...(live ? {} : { disabledReason: VIEWING_REASON, disabledAction: { label: BACK_TO_LIVE, run: backToLive } })}
               />

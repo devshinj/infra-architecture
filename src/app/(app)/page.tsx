@@ -31,10 +31,10 @@ export default async function Home() {
   return (
     <div className={`${styles.emptyState} dot-grid`}>
       <section className={`${styles.emptySheet} ticks`}>
-        <h1>구성도가 없어요</h1>
-        <p>구성도는 프로젝트 안에 그리는 한 장의 그림이에요. 운영·개발처럼 나눠 여러 장 둘 수 있어요.</p>
+        <h1>다이어그램이 없어요</h1>
+        <p>다이어그램은 프로젝트 안에 그리는 한 장의 그림이에요. 운영·개발처럼 나눠 여러 장 둘 수 있어요.</p>
         <div className={styles.emptyActions}>
-          <CreateButton projectId={first.id}>{`‘${first.name}’에 구성도 만들기`}</CreateButton>
+          <CreateButton projectId={first.id}>{`‘${first.name}’에 다이어그램 만들기`}</CreateButton>
         </div>
       </section>
     </div>

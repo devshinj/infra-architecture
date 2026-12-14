@@ -13,7 +13,6 @@ import { createMessage, listMessages } from "./messages";
 import {
   AI_UNAVAILABLE_MESSAGE,
   HISTORY_FETCH,
-  STALE_TURN_MESSAGE,
   streamFailure,
   TIMEOUT_MESSAGE,
   turnSignals,
@@ -26,6 +25,8 @@ import { runTurnShell, type ChatSessionTarget, type ChatTurnResult } from "./tur
 /** 검사에 실패한 글을 다시 쓰게 하는 최대 횟수. 처음 요청까지 최대 1+2 번 부른다. */
 export const MAX_TEXT_RETRIES = 2;
 export const TEXT_FAILED_MESSAGE = "문법이 맞지 않아 그리지 못했어요.";
+/** 차례 도중 다른 쓰기가 끼어들어 저장을 버렸을 때. 인프라 차례의 STALE_TURN_MESSAGE 와 같은 뜻, 부르는 말만 다르다. */
+export const TEXT_STALE_TURN_MESSAGE = "다른 곳에서 다이어그램이 바뀌어 이번 변경을 저장하지 못했어요. 바뀐 다이어그램을 보고 다시 보내 주세요.";
 
 // 닫히지 않은 블록(출력 한도로 끊김)·빈 블록은 검사하지 않고 이 사유로 다시 쓰게 한다.
 const UNCLOSED: MermaidCheckFail = { ok: false, reason: "syntax", message: "```mermaid 블록이 ``` 로 닫히지 않았어요(글이 끊겼어요)" };
@@ -226,8 +227,8 @@ async function lockedTextTurn(args: TextTurnArgs, sessionId: string | null, foll
     if (!(err instanceof StaleVersionError)) throw err;
     // 트랜잭션은 통째로 되돌아갔다. 트랜잭션 밖에서 안내 메시지 하나만 남긴다.
     log.set({ status: "stale", version: null, error: errorText(err) });
-    const notice = await createMessage(diagramId, "assistant", STALE_TURN_MESSAGE, { version: null, status: "error" }, sessionId);
-    emit({ t: "error", message: STALE_TURN_MESSAGE });
+    const notice = await createMessage(diagramId, "assistant", TEXT_STALE_TURN_MESSAGE, { version: null, status: "error" }, sessionId);
+    emit({ t: "error", message: TEXT_STALE_TURN_MESSAGE });
     emit({ t: "text_done", version: null, status: "aborted", assistantMessageId: notice.id });
     return;
   }

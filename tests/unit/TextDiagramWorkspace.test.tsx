@@ -386,6 +386,18 @@ describe("내보내기", () => {
   });
 });
 
+test("대화 세션 삭제 확인은 「다이어그램과 버전 이력은 그대로예요」", async () => {
+  const session = { id: "s1", kind: "diagram" as const, nodeId: null, nodeLabel: null, title: "결제 붙이기", updatedAt: new Date().toISOString() };
+  render(
+    <TextDiagramWorkspace diagramId="d" name="주문 흐름" projectName="쇼핑몰" kind="sequence" latest={{ number: 1, text: TEXT1 }} initialChat={[]} initialSessions={[session]} initialPaging={paging} />,
+  );
+  await act(async () => {});
+  fireEvent.click(screen.getByRole("button", { name: "기본 대화" }));
+  fireEvent.click(screen.getByRole("button", { name: "결제 붙이기 메뉴" }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "삭제" }));
+  expect(screen.getByRole("alertdialog", { name: "대화 삭제" })).toHaveTextContent("이 대화의 메시지가 모두 지워져요. 다이어그램과 버전 이력은 그대로예요.");
+});
+
 test("좁은 화면 아래 탭 줄: 그림·대화·코드·이력", async () => {
   vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === NARROW_QUERY, media: q, addEventListener() {}, removeEventListener() {} }));
   render(<ShellProvider>{ui({ number: 1, text: TEXT1 })}</ShellProvider>);

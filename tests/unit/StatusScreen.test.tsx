@@ -24,9 +24,9 @@ test("없는 화면: 제목 하나와 내 구성도로 가는 길", () => {
   expect(home).toHaveAttribute("data-variant", "primary");
 });
 
-test("남의·지운 구성도: 계정마다 따로라는 것을 알려 준다", () => {
+test("남의·지운 다이어그램: 계정마다 따로라는 것을 알려 준다", () => {
   render(<DiagramNotFound />);
-  expect(screen.getByRole("heading", { level: 1, name: "없거나 볼 수 없는 구성도예요" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 1, name: "없거나 볼 수 없는 다이어그램이에요" })).toBeInTheDocument();
   expect(screen.getByText(/만든 계정만 열 수 있어요/)).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "내 구성도로" })).toHaveAttribute("href", "/");
 });

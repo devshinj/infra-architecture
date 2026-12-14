@@ -109,7 +109,7 @@ describe("MCP 다이어그램 종류", () => {
     await call(client, "set_diagram_text", { diagram_id: erId, text: ER });
     const stale = await call(client, "set_diagram_text", { diagram_id: erId, text: "erDiagram\n  A ||--o{ B : x", expected_version: 1 });
     expect(stale.isError).toBe(true);
-    expect(textOf(stale)).toBe("구성도가 바뀌었어요(지금 버전 2). get_diagram 으로 다시 읽어 주세요.");
+    expect(textOf(stale)).toBe("다이어그램이 바뀌었어요(지금 버전 2). get_diagram 으로 다시 읽어 주세요.");
     expect(await versionCount(erId)).toBe(2);
     const infra = await call(client, "set_diagram_text", { diagram_id: infraId, text: ER });
     expect(infra.isError).toBe(true);
@@ -151,6 +151,9 @@ describe("MCP 다이어그램 종류", () => {
     const r = await call(client, "restore_version", { diagram_id: erId, base_version: 2, number: 1 });
     expect(r.isError, textOf(r)).toBeFalsy();
     expect(dataOf<{ version: number; text: string }>(await call(client, "get_diagram", { diagram_id: erId }))).toMatchObject({ version: 3, text: "" });
+    const stale = await call(client, "restore_version", { diagram_id: erId, base_version: 2, number: 1 });
+    expect(stale.isError).toBe(true);
+    expect(textOf(stale)).toBe("다이어그램이 바뀌었어요(지금 버전 3). get_diagram 으로 다시 읽어 주세요.");
   });
 
   test("get_guide: kind 를 주면 그 종류 규칙만, 망 지식 절은 없다. 안 주면 끝에 안내 한 줄", async () => {

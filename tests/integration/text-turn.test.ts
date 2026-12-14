@@ -9,7 +9,7 @@ import type { ChatEvent } from "@/server/chat/events";
 import { listMessages } from "@/server/chat/messages";
 import { AI_UNAVAILABLE_MESSAGE, STALE_TURN_MESSAGE, TIMEOUT_MESSAGE } from "@/server/chat/pipeline";
 import { retryMessage, TEXT_SAVED_FALLBACK } from "@/server/chat/textPrompt";
-import { MAX_TEXT_RETRIES, runTextTurn, TEXT_FAILED_MESSAGE } from "@/server/chat/textTurn";
+import { MAX_TEXT_RETRIES, runTextTurn, TEXT_FAILED_MESSAGE, TEXT_STALE_TURN_MESSAGE } from "@/server/chat/textTurn";
 import type { ChatMessage, QwenClient } from "@/server/llm/qwen";
 import { validateMermaid } from "@/server/mermaid/validate";
 import { createDiagram, createProject } from "@/server/projects";
@@ -310,9 +310,12 @@ describe("runTextTurn", () => {
     expect(await getLatestText(ids.diagramId)).toEqual({ number: 2, text: other });
     const msgs = await listMessages(ids.diagramId);
     expect(msgs.map((m) => m.role)).toEqual(["user", "assistant"]);
-    expect(msgs[1]).toMatchObject({ content: STALE_TURN_MESSAGE, meta: { version: null, status: "error" } });
+    // 글 차례는 「다이어그램」 문구, 인프라 차례 문구(STALE_TURN_MESSAGE)는 그대로다.
+    expect(TEXT_STALE_TURN_MESSAGE).toBe("다른 곳에서 다이어그램이 바뀌어 이번 변경을 저장하지 못했어요. 바뀐 다이어그램을 보고 다시 보내 주세요.");
+    expect(STALE_TURN_MESSAGE).toBe("다른 곳에서 구성도가 바뀌어 이번 변경을 저장하지 못했어요. 바뀐 구성도를 보고 다시 보내 주세요.");
+    expect(msgs[1]).toMatchObject({ content: TEXT_STALE_TURN_MESSAGE, meta: { version: null, status: "error" } });
     expect(events.slice(-2)).toEqual([
-      { t: "error", message: STALE_TURN_MESSAGE },
+      { t: "error", message: TEXT_STALE_TURN_MESSAGE },
       { t: "text_done", version: null, status: "aborted", assistantMessageId: msgs[1]!.id },
     ]);
     const [row] = await logsOf(ids.userId);

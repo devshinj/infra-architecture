@@ -182,6 +182,16 @@ test("delete asks first (cancel is focused), deletes on confirm, and Esc cancels
   expect(onDelete).toHaveBeenCalledWith("x");
 });
 
+test("삭제 확인의 「그대로 남는 것」 은 deleteKeeps 로 바꿀 수 있다(글 다이어그램 화면은 다이어그램)", async () => {
+  picker({ sessions: [c("x", "결제 붙이기", today(9, 0))], onRename: vi.fn(), onDelete: vi.fn(async () => undefined), deleteKeeps: "다이어그램과 버전 이력" });
+  await userEvent.click(screen.getByRole("button", { name: "기본 대화" }));
+  await userEvent.click(screen.getByRole("button", { name: "결제 붙이기 메뉴" }));
+  await userEvent.click(screen.getByRole("menuitem", { name: "삭제" }));
+  expect(screen.getByRole("alertdialog", { name: "대화 삭제" })).toHaveTextContent(
+    "‘결제 붙이기’ 대화를 삭제할까요? 이 대화의 메시지가 모두 지워져요. 다이어그램과 버전 이력은 그대로예요. 되돌릴 수 없어요.",
+  );
+});
+
 test("delete is disabled while a turn runs; rename still works", async () => {
   picker({ sessions: [c("x", "결제", today(9, 0))], onRename: vi.fn(), onDelete: vi.fn(), deleteDisabled: true });
   await userEvent.click(screen.getByRole("button", { name: "기본 대화" }));
