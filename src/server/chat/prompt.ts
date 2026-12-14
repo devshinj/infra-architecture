@@ -30,7 +30,39 @@ function warningBlock(state: DiagramState, network?: NetworkKnowledge): string {
 export { ATTR_LIST } from "@/server/drawing/rules";
 
 const MISSING_FORMAT_NOTE =
-  "값을 반영하는 명령은 한 줄에 JSON 하나로, 줄바꿈 없이 쓴다. 사용자가 말한 대상마다 따로 update_node 를 낸다. 연결의 전달물·방향은 update_edge 의 payload·direction 으로 낸다.";
+  "값을 반영하는 명령은 한 줄에 JSON 하나로, 줄바꿈 없이 쓴다. 사용자가 말한 대상마다 따로 update_node 를 낸다. 연결의 전달물·방향은 update_edge 의 payload·direction 으로 낸다. 사용자가 대상을 말하지 않고 값만 짧게 말하면 \"(방금 물음)\" 이 붙은 대상에 넣고, 목록의 다른 대상에는 넣지 않는다.";
+
+/**
+ * 채워야 할 정보를 사용자 글·직전 AI 답에 이름이 나온 대상부터 둔다(Clef 문맥 clefOpenItems 와 같은 "나왔다" 기준).
+ * 순서: 두 끝 이름이 모두 나온 연결 → 이름이 나온 노드·영역 → 한 끝만 나온 연결 → 나머지(각각 원래 순서).
+ * asked(「방금 물음」)는 맨 앞 묶음에만 붙인다. "WAS → 외부 인증 연결" 을 물었으면 그 연결만이고, 이름이 같이 나온 WAS 노드의 빈칸은 아니다.
+ * 값만 짧게 답한 차례에 모델이 목록 첫 줄을 고르는 일이 있어서(GLM 실측 5번 중 4번) 물은 대상을 맨 앞에 둔다.
+ */
+export function orderMissing(
+  state: DiagramState,
+  items: MissingItem[],
+  ctx: { text: string; lastAssistant?: string; mentionIds?: string[] },
+): { item: MissingItem; asked: boolean }[] {
+  const nameOf = (id: string) => state.nodes[id]?.label ?? state.groups[id]?.label ?? id;
+  const mentioned = new Set(ctx.mentionIds ?? []);
+  const seen = (id: string) => {
+    if (mentioned.has(id)) return true;
+    const name = nameOf(id);
+    return ctx.text.includes(name) || (ctx.lastAssistant?.includes(name) ?? false);
+  };
+  const scoreOf = (m: MissingItem): number => {
+    if (m.targetKind !== "edge") return seen(m.targetId) ? 2 : 0;
+    const e = state.edges[m.targetId];
+    if (!e) return 0;
+    const ends = Number(seen(e.from)) + Number(seen(e.to));
+    return ends === 2 ? 3 : ends;
+  };
+  const scored = items.map((item, i) => ({ item, i, score: scoreOf(item) }));
+  const top = Math.max(0, ...scored.map((s) => s.score));
+  return scored
+    .sort((a, b) => b.score - a.score || a.i - b.i)
+    .map(({ item, score }) => ({ item, asked: top >= 2 && score === top }));
+}
 
 const R = DRAW_RULE_GROUPS;
 
@@ -60,6 +92,7 @@ ${R[4]}
   예: "API 서버 한 대 더" → API 서버 노드 하나와 기존 API 서버와 같은 연결만 더한다(둘을 이중화 묶음으로 묶는 것까지). 로드밸런서는 넣지 않고 기존 연결도 지우지 않는다.
   예: "앱 서버는 네 대, 캐시는 Redis 써" → 앱 서버만 네 대로 맞추고, 캐시는 sw 만 Redis 로 쓴다. 대수를 말하지 않은 캐시는 늘리거나 이중화하지 않는다.
   예: "WAF 추가해 줘" → WAF 노드 하나와 그 연결만. 함께 쓰이곤 하는 DNS·CDN·로드밸런서는 넣지 않는다.
+- 자리를 짚어 넣어 달라고 하면(예: "WAS 앞에 캐시 넣어 줘") 같은 종류가 다른 자리에 이미 있어도 말한 자리에 새로 넣고 그 자리의 앞뒤 노드와 잇는다. 이미 있던 것은 지우거나 옮기지 않고 그대로 두었다고 say 로 한 줄 알린다. "이미 있어요"라고만 답하고 끝내지 않는다.
 ${R[5]}
 - "~가 뭐야? 필요하면(쓸 만하면) 추가해 줘"처럼 질문과 요청이 함께 있으면 추가하라는 요청이다. say 로 한 문장 답하고 요청한 것을 명령으로 추가한다.
 - 사용자가 질문만 하면 구성은 건드리지 않는다. 질문이면 명령 없이 {"op":"say","text":"…"} 한두 문장으로만 답한다.
@@ -238,8 +271,18 @@ export function buildMessages(input: {
   const system = answerMode ? ANSWER_PROMPT : SYSTEM_PROMPT;
   const labelOf = (id: string, fallback: string) => input.state.nodes[id]?.label ?? input.state.groups[id]?.label ?? fallback;
   const refs = input.mentions.length ? input.mentions.map((m) => `${m.id} ${labelOf(m.id, m.label).replace(/\s+/g, " ")}`).join("\n") : "없음";
-  const open = input.intent === "missing_info_answer" ? (input.missing ?? []).filter((m) => !m.unknown).slice(0, MISSING_LINES_MAX) : [];
-  const missingBlock = open.length ? `채워야 할 정보:\n${open.map((m) => `${m.targetId} ${m.key}(${m.label})`).join("\n")}\n\n${MISSING_FORMAT_NOTE}\n\n` : "";
+  const lastAssistant = input.history.findLast((h) => h.role === "assistant")?.content;
+  const open =
+    input.intent === "missing_info_answer"
+      ? orderMissing(
+          input.state,
+          (input.missing ?? []).filter((m) => !m.unknown),
+          { text: input.text, lastAssistant, mentionIds: input.mentions.map((m) => m.id) },
+        ).slice(0, MISSING_LINES_MAX)
+      : [];
+  const missingBlock = open.length
+    ? `채워야 할 정보:\n${open.map(({ item: m, asked }) => `${m.targetId} ${m.key}(${m.label})${asked ? " (방금 물음)" : ""}`).join("\n")}\n\n${MISSING_FORMAT_NOTE}\n\n`
+    : "";
   const cont = input.continuation ? `\n\n${CONTINUE_NOTE}` : input.retry ? `\n\n${RETRY_NOTE}` : "";
   const flowBlock = input.flows?.length ? `흐름:\n${summarizeFlows(input.flows)}\n\n` : "";
   const netBlock = input.network ? `${networkBlock(input.state, input.network)}\n\n` : "";

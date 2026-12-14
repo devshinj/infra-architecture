@@ -75,6 +75,7 @@ export const DRAW_RULE_GROUPS = [
 - 사용자가 모르는 값(IP, hostname, 스펙)은 null 로 둔다. 지어내지 않는다.
 - 업무망·인터넷망처럼 분리된 망은 network_zone 영역으로 그리고 망 이름을 label 에 쓴다.
 - 서로 다른 망을 잇는 통신은 방화벽(firewall)·망연계 솔루션(network_link)·VPN 노드를 거치게 그리고, 망을 넘는 연결에는 payload(api 또는 file)와 direction(one_way 또는 two_way)을 쓴다. 단, medium 이 video·media 인 영상·음성 연결에는 payload 를 쓰지 않고 direction 만 쓴다. 같은 망 안의 연결에는 사용자가 말하지 않은 payload·direction 을 쓰지 않는다.
+  예: 업무망의 WAS → 인터넷망의 외부 인증 사이에 망연계를 넣어 둘로 나누면, 망을 넘는 망연계 → 외부 인증 에만 payload·direction 을 쓰고 같은 업무망 안의 WAS → 망연계 에는 쓰지 않는다(원래 연결에 있던 값도 옮겨 적지 않는다).
 - 방화벽·WAF·로드밸런서·API 게이트웨이·망연계·VPN 처럼 통신이 거쳐 가는 노드를 넣으면, 그 노드가 지킬 기존 연결을 remove_edge 하고 앞 노드 → 새 노드 → 뒤 노드로 다시 잇는다(예: 웹 서버 → WAS 를 웹 서버 → 방화벽 → WAS 로). 연결 없이 노드만 놓지 않는다.
 - network_zone 영역에는 set_zone_type 으로 망 종류를 붙인다. type 은 "망 종류:" 목록의 key 만 쓰고, 맞는 것이 없거나 근거가 없으면 쓰지 않는다. 요약에 type=…(확정) 이 붙은 망은 바꾸지 않는다. 종류가 없는 기존 망도 이번 요청에 근거가 있으면 붙인다.
 - 이번 요청에서 새로 그리거나 종류를 붙인 망처럼 "망 짝 규칙"에 없는 짝은 두 망 종류로 따져 "기관 규칙"을 먼저, 없으면 "기본 짝 규칙", 그것도 없으면 "등급 규칙"을 망 짝 규칙으로 쓴다.
