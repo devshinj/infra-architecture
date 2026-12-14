@@ -214,6 +214,21 @@ test("학습 모드 link goes to /learn and learning diagrams show the step badg
   path = "/";
 });
 
+test("다이어그램 줄 그림은 종류마다 다르고, 종류 글자도 함께 보인다", () => {
+  path = "/";
+  const kinds = ["infra", "sequence", "flowchart", "class", "state", "er"] as const;
+  render(<Sidebar projects={[{ id: "p", name: "프로젝트A", diagrams: kinds.map((kind) => ({ id: `d-${kind}`, name: `이름-${kind}`, kind })) }]} userName="a" />);
+  const shapes = kinds.map((kind) => {
+    const row = screen.getByText(`이름-${kind}`).closest("button")!;
+    const svg = row.querySelector("svg");
+    expect(svg).not.toBeNull();
+    expect(svg).toHaveAttribute("aria-hidden", "true");
+    return svg!.innerHTML;
+  });
+  expect(new Set(shapes).size).toBe(kinds.length);
+  expect(screen.getByRole("button", { name: /^ER, 이름-er/ })).toBeInTheDocument();
+});
+
 test("접힌 프로젝트의 수는 '다이어그램 N' 으로 보인다", () => {
   path = "/";
   render(<Sidebar projects={[{ id: "p", name: "프로젝트A", diagrams: [{ id: "d1", name: "첫", kind: "er" }, { id: "d2", name: "둘째", kind: "infra" }] }]} userName="a" />);

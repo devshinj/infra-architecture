@@ -603,7 +603,7 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
                               aria-current={current ? "page" : undefined}
                               onClick={() => goDiagram(p.id, d.id)}
                             >
-                              <IconDiagram />
+                              <IconDiagramKind kind={d.kind ?? "infra"} />
                               {/* 종류: 한 가지 색의 글자. 이름이 잘려도 남고(flex none), 보조기기에는 「시퀀스, 주문 흐름」으로 읽힌다. */}
                               <span className={styles.kindTag}>
                                 {kindDef(d.kind ?? "infra").labelKo}
@@ -672,14 +672,27 @@ const Svg = ({ children }: { children: React.ReactNode }) => (
     {children}
   </svg>
 );
-/** 트리 줄 앞 작은 그림(14px): 프로젝트는 폴더(묶음), 구성도는 상자 셋을 이은 그림(열어 볼 것). */
+/** 트리 줄 앞 작은 그림(14px): 프로젝트는 폴더(묶음), 다이어그램은 종류마다 다른 그림(KIND_ICON). */
 const RowSvg = ({ children }: { children: React.ReactNode }) => (
   <svg className={styles.rowIcon} width="14" height="14" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     {children}
   </svg>
 );
 const IconFolder = () => <RowSvg><path d="M2.5 5a1.5 1.5 0 0 1 1.5-1.5h3.2l1.6 1.75H14a1.5 1.5 0 0 1 1.5 1.5V13a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 13z" /></RowSvg>;
-const IconDiagram = () => <RowSvg><rect x="2.5" y="2.5" width="5" height="4" rx="1" /><rect x="10.5" y="2.5" width="5" height="4" rx="1" /><rect x="6.5" y="11.5" width="5" height="4" rx="1" /><path d="M5 6.5V9h8V6.5M9 9v2.5" /></RowSvg>;
+/**
+ * 다이어그램 종류별 줄 그림. 색·굵기는 모두 같고(한 가지 회색) 모양만 다르다. 종류 글자(kindTag)와 함께 보인다.
+ * 구성도: 상자 셋을 이은 그림 / 시퀀스: 두 세로선 사이를 오가는 화살표 / 플로우: 마름모에서 상자로 /
+ * 클래스: 칸을 나눈 상자 / 상태: 시작 점에서 둥근 상태로 / ER: 두 표를 잇는 까마귀발.
+ */
+const KIND_ICON: Record<DiagramKind, () => React.JSX.Element> = {
+  infra: () => <RowSvg><rect x="2.5" y="2.5" width="5" height="4" rx="1" /><rect x="10.5" y="2.5" width="5" height="4" rx="1" /><rect x="6.5" y="11.5" width="5" height="4" rx="1" /><path d="M5 6.5V9h8V6.5M9 9v2.5" /></RowSvg>,
+  sequence: () => <RowSvg><path d="M4 2.5v13M14 2.5v13M4 6.5h9M11.5 5l1.5 1.5L11.5 8M14 11.5H5M6.5 10L5 11.5 6.5 13" /></RowSvg>,
+  flowchart: () => <RowSvg><path d="M9 2l3.5 3.5L9 9 5.5 5.5z" /><rect x="5" y="12" width="8" height="4" rx="1" /><path d="M9 9v3" /></RowSvg>,
+  class: () => <RowSvg><rect x="3.5" y="2.5" width="11" height="13" rx="1" /><path d="M3.5 6.5h11M3.5 10.5h11" /></RowSvg>,
+  state: () => <RowSvg><circle cx="2.75" cy="9" r="1.25" fill="currentColor" /><rect x="7.5" y="5.5" width="9" height="7" rx="2.5" /><path d="M4.25 9H7.5M6 7.5L7.5 9 6 10.5" /></RowSvg>,
+  er: () => <RowSvg><rect x="1.75" y="4" width="5" height="10" rx="1" /><rect x="11.25" y="4" width="5" height="10" rx="1" /><path d="M1.75 7h5M11.25 7h5M6.75 10.5h4.5M9.75 10.5l1.5-1.5M9.75 10.5l1.5 1.5" /></RowSvg>,
+};
+const IconDiagramKind = ({ kind }: { kind: DiagramKind }) => KIND_ICON[kind]();
 const IconCollapse = () => <Svg><rect x="2.5" y="3" width="13" height="12" rx="2" /><path d="M6.5 3v12M11.5 7l-2 2 2 2" /></Svg>;
 const IconExpand = () => <Svg><rect x="2.5" y="3" width="13" height="12" rx="2" /><path d="M6.5 3v12M9.5 7l2 2-2 2" /></Svg>;
 const IconPlus = () => <Svg><path d="M9 4v10M4 9h10" /></Svg>;
