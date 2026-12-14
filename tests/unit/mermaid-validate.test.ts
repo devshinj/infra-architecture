@@ -11,11 +11,12 @@ const samples = {
   er: "erDiagram\n ORDER ||--o{ ITEM : contains",
 } as const;
 
+// 처음 부를 때 jsdom·mermaid 를 불러와 데우느라 혼자서도 1초 넘게 걸린다. 전체 시험과 함께 돌면 기본 5초를 넘기는 일이 있어 넉넉히 둔다.
 test("동시에 처음 불러도 둘 다 통과한다", async () => {
   const [a, b] = await Promise.all([validateMermaid("er", samples.er), validateMermaid("state", samples.state)]);
   expect(a.ok).toBe(true);
   expect(b.ok).toBe(true);
-});
+}, 30_000);
 
 test("다섯 종류 모두 통과한다", async () => {
   for (const [kind, text] of Object.entries(samples)) expect((await validateMermaid(kind as TextKind, text)).ok).toBe(true);
