@@ -1,84 +1,82 @@
 ---
 title: "getOwnedDiagram"
-sidebar_position: 5
+sidebar_position: 3
 ---
 # getOwnedDiagram
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 71 nodes · cohesion 0.09
+> 60 nodes · cohesion 0.07
 
 ## Key Concepts
 
-- **domain/types.ts** (88 connections) — `src/domain/types.ts`
-- **mcp/apply.ts** (85 connections) — `src/server/mcp/apply.ts`
-- **getOwnedDiagram()** (57 connections) — `src/server/projects.ts`
-- **withDiagramLock()** (49 connections) — `src/server/chat/lock.ts`
-- **emptyState()** (39 connections) — `src/domain/types.ts`
-- **createVersion()** (38 connections) — `src/server/versions.ts`
-- **getLatestState()** (33 connections) — `src/server/versions.ts`
-- **server/linkGuess.ts** (31 connections) — `src/server/linkGuess.ts`
-- **lock.ts** (27 connections) — `src/server/chat/lock.ts`
-- **fields.ts** (25 connections) — `src/server/fields.ts`
-- **Task 8: 학습 중 가이드 밖 변경 막기** (23 connections) — `docs/superpowers/plans/2026-11-19-learning-mode.md`
-- **getNetworkKnowledge()** (22 connections) — `src/server/network.ts`
-- **assertNotLearning()** (20 connections) — `src/server/guide/runs.ts`
-- **lockedApply()** (20 connections) — `src/server/mcp/apply.ts`
-- **domain/assumptions.ts** (19 connections) — `src/domain/assumptions.ts`
-- **server/assumptions.ts** (19 connections) — `src/server/assumptions.ts`
-- **zoneType.ts** (19 connections) — `src/server/zoneType.ts`
-- **rejectLinkGuessFor()** (18 connections) — `src/server/linkGuess.ts`
-- **ignore.ts** (17 connections) — `src/server/ignore.ts`
-- **saveFieldsFor()** (15 connections) — `src/server/fields.ts`
-- **BUSY_MESSAGE** (14 connections) — `src/server/chat/busy.ts`
+- **getOwnedDiagram()** (38 connections) — `src/server/projects.ts`
+- **TextDiagramWorkspace()** (28 connections) — `src/ui/textDiagram/TextDiagramWorkspace.tsx`
+- **diagramText.ts** (27 connections) — `src/server/diagramText.ts`
+- **File Structure** (18 connections) — `docs/superpowers/plans/2026-11-09-mcp-server.md`
+- **text/route.ts** (18 connections) — `src/app/api/diagrams/[id]/text/route.ts`
+- **restoreVersionWithMessage()** (18 connections) — `src/server/versions.ts`
+- **파일 구조** (17 connections) — `docs/superpowers/plans/2026-12-10-diagram-kinds-stage1.md`
+- **restoreVersionAction()** (17 connections) — `src/app/(app)/actions.ts`
+- **isTextState()** (15 connections) — `src/domain/diagramKinds.ts`
+- **checkMessage()** (15 connections) — `src/domain/mermaidCheck.ts`
+- **saveDiagramText()** (14 connections) — `src/server/diagramText.ts`
 - **restoreMcpVersion()** (14 connections) — `src/server/mcp/apply.ts`
-- **listFlows()** (13 connections) — `src/server/flows.ts`
-- **confirmAssumptionFor()** (12 connections) — `src/server/assumptions.ts`
-- **setWarningIgnoredFor()** (12 connections) — `src/server/ignore.ts`
-- *... and 46 more nodes in this community*
+- **Task 12: 새 작업 화면** (13 connections) — `docs/superpowers/plans/2026-12-10-diagram-kinds-stage1.md`
+- **HistoryPanel()** (13 connections) — `src/ui/HistoryPanel.tsx`
+- **getVersionAction()** (12 connections) — `src/app/(app)/actions.ts`
+- **validateMermaid()** (12 connections) — `src/server/mermaid/validate.ts`
+- **getLatestState()** (12 connections) — `src/server/versions.ts`
+- **getDiagramForMcp()** (11 connections) — `src/server/mcp/read.ts`
+- **getVersion()** (11 connections) — `src/server/versions.ts`
+- **Task 2: 저장 — 종류 칸과 상태 타입** (9 connections) — `docs/superpowers/plans/2026-12-10-diagram-kinds-stage1.md`
+- **listVersionsAction()** (9 connections) — `src/app/(app)/actions.ts`
+- **diagramUrl()** (9 connections) — `src/server/mcp/url.ts`
+- **readDiagramText()** (8 connections) — `src/server/diagramText.ts`
+- **getAnyDiagramForMcp()** (8 connections) — `src/server/mcp/read.ts`
+- **getLatestText()** (8 connections) — `src/server/versions.ts`
+- *... and 35 more nodes in this community*
 
 ## Relationships
 
-- [pipeline.ts](pipeline.ts.md) (60 shared connections)
-- [schema.ts](schema.ts.md) (57 shared connections)
-- [(app)/actions.ts](app-actions.ts.md) (41 shared connections)
-- [projects.ts](projects.ts.md) (32 shared connections)
-- [ValidationError](ValidationError.md) (23 shared connections)
-- [samples.ts](samples.ts.md) (19 shared connections)
-- [ask.ts](ask.ts.md) (18 shared connections)
-- [domain/linkGuess.ts](domain-linkGuess.ts.md) (15 shared connections)
-- [File Structure](File_Structure.md) (15 shared connections)
-- [networkRules.ts](networkRules.ts.md) (14 shared connections)
-- [domain/flows.ts](domain-flows.ts.md) (12 shared connections)
-- [server.ts](server.ts.md) (12 shared connections)
+- [ValidationError](ValidationError.md) (26 shared connections)
+- [projects.ts](projects.ts.md) (19 shared connections)
+- [mcp/apply.ts](mcp-apply.ts.md) (18 shared connections)
+- [textTurn.ts](textTurn.ts.md) (17 shared connections)
+- [(app)/actions.ts](app-actions.ts.md) (16 shared connections)
+- [server.ts](server.ts.md) (15 shared connections)
+- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (14 shared connections)
+- [schema.ts](schema.ts.md) (13 shared connections)
+- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (10 shared connections)
+- [mermaidClient.ts](mermaidClient.ts.md) (8 shared connections)
+- [\[diagramId\]/page.tsx]([diagramId]-page.tsx.md) (8 shared connections)
+- [pipeline.ts](pipeline.ts.md) (5 shared connections)
 
 ## Source Files
 
-- `docs/superpowers/plans/2026-10-30-infrasketch-phase3b-warnings.md`
-- `docs/superpowers/plans/2026-11-05-flows-and-network-boundaries.md`
-- `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
 - `docs/superpowers/plans/2026-11-09-mcp-server.md`
-- `docs/superpowers/plans/2026-11-19-learning-mode.md`
-- `src/domain/assumptions.ts`
-- `src/domain/commands.ts`
-- `src/domain/linkGuess.ts`
-- `src/domain/samples/dsl.ts`
-- `src/domain/types.ts`
-- `src/server/assumptions.ts`
-- `src/server/chat/busy.ts`
-- `src/server/chat/lock.ts`
-- `src/server/fields.ts`
-- `src/server/flows.ts`
-- `src/server/guide/runs.ts`
-- `src/server/ignore.ts`
-- `src/server/linkGuess.ts`
+- `docs/superpowers/plans/2026-12-10-diagram-kinds-stage1.md`
+- `docs/superpowers/specs/2026-11-06-mcp-server-design.md`
+- `docs/superpowers/specs/2026-12-09-diagram-kinds-design.md`
+- `src/app/(app)/actions.ts`
+- `src/app/api/diagrams/[id]/text/route.ts`
+- `src/domain/diagramKinds.ts`
+- `src/domain/infoCounts.ts`
+- `src/domain/mermaidCheck.ts`
+- `src/server/diagramText.ts`
 - `src/server/mcp/apply.ts`
 - `src/server/mcp/read.ts`
+- `src/server/mcp/url.ts`
+- `src/server/mermaid/validate.ts`
+- `src/server/projects.ts`
+- `src/server/versions.ts`
+- `src/ui/HistoryPanel.tsx`
+- `src/ui/textDiagram/TextDiagramWorkspace.tsx`
 
 ## Audit Trail
 
-- EXTRACTED: 649 (90%)
-- INFERRED: 71 (10%)
+- EXTRACTED: 292 (77%)
+- INFERRED: 85 (23%)
 - AMBIGUOUS: 0 (0%)
 
 ---

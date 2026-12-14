@@ -1,6 +1,6 @@
 ---
 title: "useRemoteChanges.ts"
-sidebar_position: 92
+sidebar_position: 112
 ---
 # useRemoteChanges.ts
 
@@ -10,9 +10,9 @@ sidebar_position: 92
 
 ## Key Concepts
 
-- **useRemoteChanges.ts** (10 connections) — `src/ui/useRemoteChanges.ts`
-- **useRemoteChanges()** (7 connections) — `src/ui/useRemoteChanges.ts`
-- **Task 9: 열어 둔 브라우저가 변경을 알아채기** (5 connections) — `docs/superpowers/plans/2026-11-09-mcp-server.md`
+- **useRemoteChanges.ts** (11 connections) — `src/ui/useRemoteChanges.ts`
+- **useRemoteChanges()** (10 connections) — `src/ui/useRemoteChanges.ts`
+- **Task 9: 열어 둔 브라우저가 변경을 알아채기** (6 connections) — `docs/superpowers/plans/2026-11-09-mcp-server.md`
 - **.pending()** (3 connections) — `src/domain/edgeCoalesce.ts`
 - **UseRemoteChangesInput** (3 connections) — `src/ui/useRemoteChanges.ts`
 - **.onFlows()** (3 connections) — `src/ui/useRemoteChanges.ts`
@@ -27,9 +27,11 @@ sidebar_position: 92
 ## Relationships
 
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (5 shared connections)
-- [File Structure](File_Structure.md) (1 shared connections)
-- [GhostLayer.tsx](GhostLayer.tsx.md) (1 shared connections)
-- [edgeCoalesce.ts](edgeCoalesce.ts.md) (1 shared connections)
+- [getOwnedDiagram](getOwnedDiagram.md) (3 shared connections)
+- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (2 shared connections)
+- [FlyLayer.tsx](FlyLayer.tsx.md) (1 shared connections)
+- [mermaidClient.ts](mermaidClient.ts.md) (1 shared connections)
+- [commands.ts](commands.ts.md) (1 shared connections)
 - [chat/warnings.ts](chat-warnings.ts.md) (1 shared connections)
 - [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (1 shared connections)
 
@@ -41,8 +43,8 @@ sidebar_position: 92
 
 ## Audit Trail
 
-- EXTRACTED: 22 (81%)
-- INFERRED: 5 (19%)
+- EXTRACTED: 25 (78%)
+- INFERRED: 7 (22%)
 - AMBIGUOUS: 0 (0%)
 
 ---

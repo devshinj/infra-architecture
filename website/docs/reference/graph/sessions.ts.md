@@ -1,6 +1,6 @@
 ---
 title: "sessions.ts"
-sidebar_position: 28
+sidebar_position: 23
 ---
 # sessions.ts
 
@@ -15,7 +15,6 @@ sidebar_position: 28
 - **sessions/route.ts** (18 connections) — `src/app/api/diagrams/[id]/sessions/route.ts`
 - **sessionPayload()** (11 connections) — `src/server/chat/events.ts`
 - **GET()** (8 connections) — `src/app/api/diagrams/[id]/sessions/route.ts`
-- **createSession()** (8 connections) — `src/server/chat/sessions.ts`
 - **guard()** (7 connections) — `src/app/api/diagrams/[id]/sessions/[sessionId]/route.ts`
 - **PATCH()** (7 connections) — `src/app/api/diagrams/[id]/sessions/[sessionId]/route.ts`
 - **DELETE()** (6 connections) — `src/app/api/diagrams/[id]/sessions/[sessionId]/route.ts`
@@ -24,6 +23,7 @@ sidebar_position: 28
 - **json()** (6 connections) — `src/app/api/diagrams/[id]/sessions/[sessionId]/route.ts`
 - **asRow()** (6 connections) — `src/server/chat/sessions.ts`
 - **listSessionPage()** (6 connections) — `src/server/chat/sessions.ts`
+- **GENERIC_ERROR_MESSAGE** (5 connections) — `src/server/chat/pipeline.ts`
 - **foldTitle()** (4 connections) — `src/server/chat/sessions.ts`
 - **isDbTimestamp()** (4 connections) — `src/server/chat/sessions.ts`
 - **parseCursor()** (4 connections) — `src/server/chat/sessions.ts`
@@ -39,18 +39,18 @@ sidebar_position: 28
 
 ## Relationships
 
-- [getOwnedDiagram](getOwnedDiagram.md) (8 shared connections)
-- [ask.ts](ask.ts.md) (8 shared connections)
-- [samples.ts](samples.ts.md) (7 shared connections)
+- [ask.ts](ask.ts.md) (17 shared connections)
+- [ask/route.ts](ask-route.ts.md) (9 shared connections)
 - [schema.ts](schema.ts.md) (7 shared connections)
-- [runChatTurn](runChatTurn.md) (6 shared connections)
-- [ask/route.ts](ask-route.ts.md) (5 shared connections)
-- [pipeline.ts](pipeline.ts.md) (5 shared connections)
+- [\[diagramId\]/page.tsx]([diagramId]-page.tsx.md) (5 shared connections)
 - [auth](auth.md) (4 shared connections)
-- [projects.ts](projects.ts.md) (4 shared connections)
-- [useChatTurn.ts](useChatTurn.ts.md) (3 shared connections)
+- [getOwnedDiagram](getOwnedDiagram.md) (4 shared connections)
+- [ValidationError](ValidationError.md) (4 shared connections)
+- [pipeline.ts](pipeline.ts.md) (3 shared connections)
 - [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (2 shared connections)
 - [auth.ts](auth.ts.md) (2 shared connections)
+- [projects.ts](projects.ts.md) (2 shared connections)
+- [textTurn.ts](textTurn.ts.md) (2 shared connections)
 
 ## Source Files
 
@@ -58,12 +58,13 @@ sidebar_position: 28
 - `src/app/api/diagrams/[id]/sessions/route.ts`
 - `src/db/schema.ts`
 - `src/server/chat/events.ts`
+- `src/server/chat/pipeline.ts`
 - `src/server/chat/sessions.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 129 (96%)
-- INFERRED: 5 (4%)
+- EXTRACTED: 128 (97%)
+- INFERRED: 4 (3%)
 - AMBIGUOUS: 0 (0%)
 
 ---

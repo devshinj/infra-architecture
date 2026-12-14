@@ -1,6 +1,6 @@
 ---
 title: "Review Focus"
-sidebar_position: 69
+sidebar_position: 86
 ---
 # Review Focus
 
@@ -35,9 +35,9 @@ sidebar_position: 69
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (1 shared connections)
 - [MissingChecklist.tsx](MissingChecklist.tsx.md) (1 shared connections)
 - [Sidebar.tsx](Sidebar.tsx.md) (1 shared connections)
-- [MentionInput.tsx](MentionInput.tsx.md) (1 shared connections)
-- [applyCommand](applyCommand.md) (1 shared connections)
 - [useChatTurn.ts](useChatTurn.ts.md) (1 shared connections)
+- [applyCommand](applyCommand.md) (1 shared connections)
+- [\[diagramId\]/page.tsx]([diagramId]-page.tsx.md) (1 shared connections)
 
 ## Source Files
 

@@ -1,23 +1,24 @@
 ---
 title: "withDiagramLock()"
-sidebar_position: 144
+sidebar_position: 161
 sidebar_label: "핵심 노드: withDiagramLock()"
 ---
 # withDiagramLock()
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> God node · 49 connections · `src/server/chat/lock.ts`
+> God node · 53 connections · `src/server/chat/lock.ts`
 
-**Community:** [getOwnedDiagram](getOwnedDiagram.md)
+**Community:** [ValidationError](ValidationError.md)
 
 ## Connections by Relation
 
 ### calls
-- runChatTurn() `EXTRACTED`
 - runAskTurn() `EXTRACTED`
+- runTurnShell() `EXTRACTED`
 - rejectLinkGuessFor() `EXTRACTED`
 - saveFieldsFor() `EXTRACTED`
+- saveDiagramText() `EXTRACTED`
 - restoreMcpVersion() `EXTRACTED`
 - confirmAssumptionFor() `EXTRACTED`
 - setWarningIgnoredFor() `EXTRACTED`
@@ -25,37 +26,37 @@ sidebar_label: "핵심 노드: withDiagramLock()"
 - setZoneTypeFor() `EXTRACTED`
 - withOwnedFlow() `EXTRACTED`
 - confirmLinkGuessFor() `EXTRACTED`
-- importSample() `EXTRACTED`
 - applyMcpCommands() `EXTRACTED`
+- importSample() `EXTRACTED`
 - quitGuide() `EXTRACTED`
 - restoreGuideVersion() `EXTRACTED`
 - DELETE() `EXTRACTED`
 - syncGuideAfterRestore() `EXTRACTED`
 - restoreVersionLocked() `EXTRACTED`
 - release() `EXTRACTED`
-- warnExhausted() `EXTRACTED`
-- *…and 2 more `calls` connection(s) not listed (lowest-degree first to go)*
+- *…and 3 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
 - lock.ts `EXTRACTED`
 
 ### imports
-- [pipeline.ts](pipeline.ts.md) `EXTRACTED`
-- mcp/apply.ts `EXTRACTED`
+- [mcp/apply.ts](mcp-apply.ts.md) `EXTRACTED`
 - [ask.ts](ask.ts.md) `EXTRACTED`
-- start.ts `EXTRACTED`
-- server/flows.ts `EXTRACTED`
+- [start.ts](start.ts.md) `EXTRACTED`
 - versions.ts `EXTRACTED`
-- [samples.ts](samples.ts.md) `EXTRACTED`
+- [server/flows.ts](server-flows.ts.md) `EXTRACTED`
+- samples.ts `EXTRACTED`
 - \[sessionId\]/route.ts `EXTRACTED`
+- turnShell.ts `EXTRACTED`
 - server/linkGuess.ts `EXTRACTED`
+- diagramText.ts `EXTRACTED`
 - fields.ts `EXTRACTED`
 - server/assumptions.ts `EXTRACTED`
 - zoneType.ts `EXTRACTED`
 - ignore.ts `EXTRACTED`
 
 ### indirect_call
-- [flowSuggest.ts](flowSuggest.ts.md) `INFERRED`
+- flowSuggest.ts `INFERRED`
 
 ### references
 - Task 6: 가이드 차례와 대화 경로 연결 `INFERRED`
@@ -64,11 +65,13 @@ sidebar_label: "핵심 노드: withDiagramLock()"
 - Task 2: 질문 차례(서버) `INFERRED`
 - Task 4: 흐름 저장소·조회·이름 바꾸기·삭제·확인 `INFERRED`
 - Task 7: 서버 액션 — 망 종류 확인·바꾸기, 망연계 맞아요·아니에요 `INFERRED`
+- Task 5: 글 저장(직접 수정) `INFERRED`
 - 5·6. 차례 저장을 한 번에, 최신 확인 `INFERRED`
 - Task 6: AI 흐름 제안(처음 그린 뒤 자동 + 버튼) `INFERRED`
 - Task 4: "의도된 구성" 저장 `INFERRED`
 - Task 8: 운영 로그 크기, 조회 예시, 옛 주석 `INFERRED`
 - 5. 기록과 동시 작업 `INFERRED`
+- 5.5 코드 탭: 직접 고치기 \[설계자 판단\] `INFERRED`
 - 구성도당 한 차례 잠금 (409) `EXTRACTED`
 
 ---

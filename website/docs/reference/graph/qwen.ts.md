@@ -1,6 +1,6 @@
 ---
 title: "qwen.ts"
-sidebar_position: 119
+sidebar_position: 139
 ---
 # qwen.ts
 
@@ -10,9 +10,9 @@ sidebar_position: 119
 
 ## Key Concepts
 
-- **qwen.ts** (13 connections) — `src/server/llm/qwen.ts`
+- **qwen.ts** (15 connections) — `src/server/llm/qwen.ts`
+- **ChatMessage** (6 connections) — `src/server/llm/qwen.ts`
 - **createQwenClient()** (6 connections) — `src/server/llm/qwen.ts`
-- **ChatMessage** (4 connections) — `src/server/llm/qwen.ts`
 - **abortError()** (3 connections) — `src/server/llm/qwen.ts`
 - **attempt()** (3 connections) — `src/server/llm/qwen.ts`
 - **isRetryable()** (2 connections) — `src/server/llm/qwen.ts`
@@ -22,12 +22,13 @@ sidebar_position: 119
 ## Relationships
 
 - [ask/route.ts](ask-route.ts.md) (3 shared connections)
+- [textTurn.ts](textTurn.ts.md) (3 shared connections)
 - [prompt.ts](prompt.ts.md) (2 shared connections)
+- [rules/index.ts](rules-index.ts.md) (2 shared connections)
 - [설명 생성과 품질 검사](설명_생성과_품질_검사.md) (2 shared connections)
-- [schema.ts](schema.ts.md) (2 shared connections)
+- [DiagramState](DiagramState.md) (2 shared connections)
 - [pipeline.ts](pipeline.ts.md) (1 shared connections)
 - [chat/warnings.ts](chat-warnings.ts.md) (1 shared connections)
-- [ClefClient](ClefClient.md) (1 shared connections)
 - [InfraSketch 설계 문서](InfraSketch_설계_문서.md) (1 shared connections)
 
 ## Source Files
@@ -36,7 +37,7 @@ sidebar_position: 119
 
 ## Audit Trail
 
-- EXTRACTED: 23 (100%)
+- EXTRACTED: 27 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

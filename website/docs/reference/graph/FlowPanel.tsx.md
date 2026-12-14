@@ -1,19 +1,26 @@
 ---
 title: "FlowPanel.tsx"
-sidebar_position: 68
+sidebar_position: 35
 ---
 # FlowPanel.tsx
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 19 nodes · cohesion 0.16
+> 34 nodes · cohesion 0.10
 
 ## Key Concepts
 
 - **FlowPanel.tsx** (31 connections) — `src/ui/flows/FlowPanel.tsx`
+- **RightPanel.tsx** (27 connections) — `src/ui/RightPanel.tsx`
 - **FlowPanel()** (18 connections) — `src/ui/flows/FlowPanel.tsx`
 - **FlowPanelProps** (14 connections) — `src/ui/flows/FlowPanel.tsx`
-- **RowMenuItem** (4 connections) — `src/ui/dialogs.tsx`
+- **RightPanelProps** (12 connections) — `src/ui/RightPanel.tsx`
+- **RightPanel()** (10 connections) — `src/ui/RightPanel.tsx`
+- **Tab** (7 connections) — `src/ui/panelTabs.ts`
+- **HistoryPanelProps** (6 connections) — `src/ui/HistoryPanel.tsx`
+- **panelTabs.ts** (4 connections) — `src/ui/panelTabs.ts`
+- **TABS** (3 connections) — `src/ui/panelTabs.ts`
+- **.onTabChange()** (3 connections) — `src/ui/RightPanel.tsx`
 - **FlowOrigin** (2 connections) — `src/domain/flows.ts`
 - **.onActivate()** (2 connections) — `src/ui/flows/FlowPanel.tsx`
 - **.onConfirm()** (2 connections) — `src/ui/flows/FlowPanel.tsx`
@@ -25,37 +32,39 @@ sidebar_position: 68
 - **menuRootId()** (2 connections) — `src/ui/flows/FlowPanel.tsx`
 - **stepMark()** (2 connections) — `src/ui/flows/FlowPanel.tsx`
 - **AI_SUGGEST_BADGE** (2 connections) — `src/ui/glossary/aiBadge.ts`
-- **Action** (1 connections) — `src/ui/flows/FlowPanel.tsx`
-- **.onSuggest()** (1 connections) — `src/ui/flows/FlowPanel.tsx`
-- **GROUPS** (1 connections) — `src/ui/flows/FlowPanel.tsx`
-- **src_ui_flows_flows_module** (1 connections)
+- **.onCompare()** (2 connections) — `src/ui/HistoryPanel.tsx`
+- **.onRestore()** (2 connections) — `src/ui/HistoryPanel.tsx`
+- **.onView()** (2 connections) — `src/ui/HistoryPanel.tsx`
+- *... and 9 more nodes in this community*
 
 ## Relationships
 
-- [Button](Button.md) (6 shared connections)
-- [RightPanel.tsx](RightPanel.tsx.md) (5 shared connections)
-- [domain/flows.ts](domain-flows.ts.md) (4 shared connections)
-- [SessionPicker.tsx](SessionPicker.tsx.md) (3 shared connections)
-- [ZoneTypePicker.tsx](ZoneTypePicker.tsx.md) (3 shared connections)
-- [schema.ts](schema.ts.md) (3 shared connections)
-- [StatusScreen.tsx](StatusScreen.tsx.md) (3 shared connections)
-- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (3 shared connections)
-- [GlossaryPage.tsx](GlossaryPage.tsx.md) (2 shared connections)
-- [MissingChecklist.tsx](MissingChecklist.tsx.md) (2 shared connections)
-- [useFlows](useFlows.md) (2 shared connections)
-- [Sidebar.tsx](Sidebar.tsx.md) (1 shared connections)
+- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (12 shared connections)
+- [Sidebar.tsx](Sidebar.tsx.md) (6 shared connections)
+- [domain/flows.ts](domain-flows.ts.md) (5 shared connections)
+- [ZoneTypePicker.tsx](ZoneTypePicker.tsx.md) (5 shared connections)
+- [Explanation.tsx](Explanation.tsx.md) (5 shared connections)
+- [getOwnedDiagram](getOwnedDiagram.md) (5 shared connections)
+- [NodeInfo.tsx](NodeInfo.tsx.md) (5 shared connections)
+- [ChatPanel.tsx](ChatPanel.tsx.md) (5 shared connections)
+- [DiagramState](DiagramState.md) (4 shared connections)
+- [server/flows.ts](server-flows.ts.md) (3 shared connections)
+- [Button](Button.md) (3 shared connections)
+- [GuideCard.tsx](GuideCard.tsx.md) (2 shared connections)
 
 ## Source Files
 
 - `src/domain/flows.ts`
-- `src/ui/dialogs.tsx`
+- `src/ui/HistoryPanel.tsx`
+- `src/ui/RightPanel.tsx`
 - `src/ui/flows/FlowPanel.tsx`
 - `src/ui/glossary/aiBadge.ts`
+- `src/ui/panelTabs.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 66 (100%)
-- INFERRED: 0 (0%)
+- EXTRACTED: 120 (99%)
+- INFERRED: 1 (1%)
 - AMBIGUOUS: 0 (0%)
 
 ---

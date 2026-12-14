@@ -1,12 +1,12 @@
 ---
 title: "index.ts"
-sidebar_position: 19
+sidebar_position: 11
 ---
 # index.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 44 nodes · cohesion 0.13
+> 45 nodes · cohesion 0.12
 
 ## Key Concepts
 
@@ -28,34 +28,35 @@ sidebar_position: 19
 - **access-control.ts** (10 connections) — `src/domain/samples/access-control.ts`
 - **llm-rag.ts** (10 connections) — `src/domain/samples/llm-rag.ts`
 - **Task 3: 대형 쇼핑몰 대본 두 벌 (초안 → 사용자 검토)** (7 connections) — `docs/superpowers/plans/2026-11-19-learning-mode.md`
+- **zoneType()** (7 connections) — `src/domain/samples/dsl.ts`
 - **대본 (`src/domain/guides/`)** (6 connections) — `docs/superpowers/specs/2026-11-19-learning-mode-design.md`
-- **zoneType()** (6 connections) — `src/domain/samples/dsl.ts`
+- **Attrs** (3 connections) — `src/domain/types.ts`
+- **redis()** (2 connections) — `src/domain/guides/delivery-cloud.ts`
 - **ACCESS_CONTROL** (2 connections) — `src/domain/samples/access-control.ts`
 - **AWS_SHOP** (2 connections) — `src/domain/samples/aws-shop.ts`
 - **EKS_MSA** (2 connections) — `src/domain/samples/eks-msa.ts`
-- **GOV_NETSEP** (2 connections) — `src/domain/samples/gov-netsep.ts`
-- **IDC_3TIER** (2 connections) — `src/domain/samples/idc-3tier.ts`
-- *... and 19 more nodes in this community*
+- *... and 20 more nodes in this community*
 
 ## Relationships
 
-- [authoring.ts](authoring.ts.md) (52 shared connections)
-- [getOwnedDiagram](getOwnedDiagram.md) (7 shared connections)
+- [authoring.ts](authoring.ts.md) (42 shared connections)
+- [relay-onprem.ts](relay-onprem.ts.md) (10 shared connections)
+- [domain/types.ts](domain-types.ts.md) (8 shared connections)
 - [delivery-cloud.ts](delivery-cloud.ts.md) (7 shared connections)
-- [relay-onprem.ts](relay-onprem.ts.md) (6 shared connections)
-- [guides/types.ts](guides-types.ts.md) (3 shared connections)
-- [samples.ts](samples.ts.md) (3 shared connections)
-- [guideView](guideView.md) (2 shared connections)
-- [catalog.ts](catalog.ts.md) (2 shared connections)
-- [commands.ts](commands.ts.md) (2 shared connections)
+- [commands.ts](commands.ts.md) (6 shared connections)
+- [messenger-cloud.ts](messenger-cloud.ts.md) (6 shared connections)
+- [ValidationError](ValidationError.md) (4 shared connections)
 - [applyCommand](applyCommand.md) (2 shared connections)
-- [domain/flows.ts](domain-flows.ts.md) (2 shared connections)
+- [Review Focus](Review_Focus.md) (1 shared connections)
 - [학습 모드](학습_모드.md) (1 shared connections)
+- [runs.ts](runs.ts.md) (1 shared connections)
+- [segments.ts](segments.ts.md) (1 shared connections)
 
 ## Source Files
 
 - `docs/superpowers/plans/2026-11-19-learning-mode.md`
 - `docs/superpowers/specs/2026-11-19-learning-mode-design.md`
+- `src/domain/guides/delivery-cloud.ts`
 - `src/domain/samples/access-control.ts`
 - `src/domain/samples/aws-shop.ts`
 - `src/domain/samples/dsl.ts`
@@ -66,11 +67,12 @@ sidebar_position: 19
 - `src/domain/samples/iot-control.ts`
 - `src/domain/samples/llm-rag.ts`
 - `src/domain/samples/serverless.ts`
+- `src/domain/types.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 204 (94%)
-- INFERRED: 12 (6%)
+- EXTRACTED: 206 (94%)
+- INFERRED: 13 (6%)
 - AMBIGUOUS: 0 (0%)
 
 ---

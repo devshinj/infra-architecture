@@ -1,6 +1,6 @@
 ---
 title: "authoring.ts"
-sidebar_position: 8
+sidebar_position: 2
 ---
 # authoring.ts
 
@@ -10,12 +10,11 @@ sidebar_position: 8
 
 ## Key Concepts
 
+- **guides/types.ts** (55 connections) — `src/domain/guides/types.ts`
 - **authoring.ts** (36 connections) — `src/domain/guides/authoring.ts`
-- **messenger-cloud.ts** (31 connections) — `src/domain/guides/messenger-cloud.ts`
 - **vms-onprem.ts** (27 connections) — `src/domain/guides/vms-onprem.ts`
 - **cctv-onprem.ts** (26 connections) — `src/domain/guides/cctv-onprem.ts`
 - **streaming-cloud.ts** (25 connections) — `src/domain/guides/streaming-cloud.ts`
-- **edgeId()** (25 connections) — `src/domain/samples/dsl.ts`
 - **sociallogin-cloud.ts** (22 connections) — `src/domain/guides/sociallogin-cloud.ts`
 - **shop-cloud.ts** (21 connections) — `src/domain/guides/shop-cloud.ts`
 - **shop-onprem.ts** (20 connections) — `src/domain/guides/shop-onprem.ts`
@@ -29,48 +28,50 @@ sidebar_position: 8
 - **nodeText()** (10 connections) — `src/domain/guides/authoring.ts`
 - **update()** (10 connections) — `src/domain/guides/authoring.ts`
 - **shop.ts** (8 connections) — `src/domain/guides/shop.ts`
-- **ec2()** (4 connections) — `src/domain/guides/messenger-cloud.ts`
-- **chat()** (3 connections) — `src/domain/guides/messenger-cloud.ts`
-- **Attrs** (3 connections) — `src/domain/types.ts`
-- **forward()** (2 connections) — `src/domain/guides/cctv-onprem.ts`
+- **guides/cctv.ts** (6 connections) — `src/domain/guides/cctv.ts`
+- **guides/sociallogin.ts** (6 connections) — `src/domain/guides/sociallogin.ts`
+- **guides/streaming.ts** (6 connections) — `src/domain/guides/streaming.ts`
+- **AuthoredEdge** (3 connections) — `src/domain/guides/types.ts`
+- **CCTV** (2 connections) — `src/domain/guides/cctv.ts`
+- **CCTV_ONPREM** (2 connections) — `src/domain/guides/cctv-onprem.ts`
 - **recorder()** (2 connections) — `src/domain/guides/cctv-onprem.ts`
-- **reverse()** (2 connections) — `src/domain/guides/cctv-onprem.ts`
 - *... and 37 more nodes in this community*
 
 ## Relationships
 
-- [index.ts](index.ts.md) (52 shared connections)
-- [guides/types.ts](guides-types.ts.md) (28 shared connections)
-- [relay-onprem.ts](relay-onprem.ts.md) (14 shared connections)
-- [delivery-cloud.ts](delivery-cloud.ts.md) (13 shared connections)
-- [commands.ts](commands.ts.md) (2 shared connections)
-- [getOwnedDiagram](getOwnedDiagram.md) (2 shared connections)
-- [domain/explain.ts](domain-explain.ts.md) (1 shared connections)
-- [MentionInput.tsx](MentionInput.tsx.md) (1 shared connections)
-- [ask.ts](ask.ts.md) (1 shared connections)
-- [schema.ts](schema.ts.md) (1 shared connections)
-- [guides/apply.ts](guides-apply.ts.md) (1 shared connections)
-- [pipeline.ts](pipeline.ts.md) (1 shared connections)
+- [index.ts](index.ts.md) (42 shared connections)
+- [guides/index.ts](guides-index.ts.md) (22 shared connections)
+- [relay-onprem.ts](relay-onprem.ts.md) (19 shared connections)
+- [messenger-cloud.ts](messenger-cloud.ts.md) (12 shared connections)
+- [delivery-cloud.ts](delivery-cloud.ts.md) (11 shared connections)
+- [commands.ts](commands.ts.md) (6 shared connections)
+- [domain/explain.ts](domain-explain.ts.md) (6 shared connections)
+- [guides/judge.ts](guides-judge.ts.md) (3 shared connections)
+- [runs.ts](runs.ts.md) (3 shared connections)
+- [start.ts](start.ts.md) (3 shared connections)
+- [GuideCard.tsx](GuideCard.tsx.md) (3 shared connections)
+- [GuidePicker.tsx](GuidePicker.tsx.md) (3 shared connections)
 
 ## Source Files
 
 - `src/domain/guides/authoring.ts`
 - `src/domain/guides/cctv-onprem.ts`
+- `src/domain/guides/cctv.ts`
 - `src/domain/guides/messenger-cloud.ts`
 - `src/domain/guides/shop-cloud.ts`
 - `src/domain/guides/shop-onprem.ts`
 - `src/domain/guides/shop.ts`
 - `src/domain/guides/sociallogin-cloud.ts`
+- `src/domain/guides/sociallogin.ts`
 - `src/domain/guides/streaming-cloud.ts`
+- `src/domain/guides/streaming.ts`
 - `src/domain/guides/types.ts`
 - `src/domain/guides/vms-onprem.ts`
-- `src/domain/samples/dsl.ts`
-- `src/domain/types.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 255 (97%)
-- INFERRED: 7 (3%)
+- EXTRACTED: 278 (100%)
+- INFERRED: 1 (0%)
 - AMBIGUOUS: 0 (0%)
 
 ---

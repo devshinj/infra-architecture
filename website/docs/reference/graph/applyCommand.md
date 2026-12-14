@@ -1,12 +1,12 @@
 ---
 title: "applyCommand"
-sidebar_position: 79
+sidebar_position: 102
 ---
 # applyCommand
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 16 nodes · cohesion 0.28
+> 14 nodes · cohesion 0.31
 
 ## Key Concepts
 
@@ -15,7 +15,6 @@ sidebar_position: 79
 - **applyCommands()** (7 connections) — `src/domain/apply.ts`
 - **freeEdgeId()** (7 connections) — `src/domain/apply.ts`
 - **has()** (7 connections) — `src/domain/apply.ts`
-- **pruneEmptyGroups()** (7 connections) — `src/domain/apply.ts`
 - **구조 변경은 applyCommand 로만** (4 connections) — `docs/superpowers/plans/2026-10-29-infrasketch-phase1-foundation-canvas.md`
 - **idTaken()** (4 connections) — `src/domain/apply.ts`
 - **removeGroups()** (4 connections) — `src/domain/apply.ts`
@@ -23,24 +22,23 @@ sidebar_position: 79
 - **fail()** (3 connections) — `src/domain/apply.ts`
 - **parentOk()** (3 connections) — `src/domain/apply.ts`
 - **full()** (2 connections) — `src/domain/apply.ts`
-- **isEmptyGroup()** (2 connections) — `src/domain/apply.ts`
 - **ApplyResult** (1 connections) — `src/domain/apply.ts`
 - **STATE_LIMITS** (1 connections) — `src/domain/apply.ts`
 
 ## Relationships
 
-- [domain/linkGuess.ts](domain-linkGuess.ts.md) (9 shared connections)
 - [guides/apply.ts](guides-apply.ts.md) (8 shared connections)
-- [edgeCoalesce.ts](edgeCoalesce.ts.md) (4 shared connections)
-- [samples.ts](samples.ts.md) (4 shared connections)
+- [settle.ts](settle.ts.md) (7 shared connections)
+- [commands.ts](commands.ts.md) (5 shared connections)
+- [ValidationError](ValidationError.md) (4 shared connections)
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (4 shared connections)
-- [getOwnedDiagram](getOwnedDiagram.md) (3 shared connections)
+- [domain/types.ts](domain-types.ts.md) (3 shared connections)
+- [domain/linkGuess.ts](domain-linkGuess.ts.md) (3 shared connections)
 - [pipeline.ts](pipeline.ts.md) (3 shared connections)
 - [InfraSketch 설계 문서](InfraSketch_설계_문서.md) (2 shared connections)
-- [Canvas.tsx](Canvas.tsx.md) (2 shared connections)
+- [DiagramState](DiagramState.md) (2 shared connections)
 - [index.ts](index.ts.md) (2 shared connections)
-- [Review Focus](Review_Focus.md) (2 shared connections)
-- [Claude Code 연동(MCP 서버) — 설계](Claude_Code_연동MCP_서버_—_설계.md) (2 shared connections)
+- [mcp/apply.ts](mcp-apply.ts.md) (2 shared connections)
 
 ## Source Files
 
@@ -49,8 +47,8 @@ sidebar_position: 79
 
 ## Audit Trail
 
-- EXTRACTED: 72 (86%)
-- INFERRED: 12 (14%)
+- EXTRACTED: 69 (86%)
+- INFERRED: 11 (14%)
 - AMBIGUOUS: 0 (0%)
 
 ---

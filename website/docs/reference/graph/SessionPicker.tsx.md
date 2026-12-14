@@ -1,6 +1,6 @@
 ---
 title: "SessionPicker.tsx"
-sidebar_position: 50
+sidebar_position: 61
 ---
 # SessionPicker.tsx
 
@@ -13,8 +13,8 @@ sidebar_position: 50
 - **SessionPicker.tsx** (31 connections) — `src/ui/chat/SessionPicker.tsx`
 - **SessionPicker()** (17 connections) — `src/ui/chat/SessionPicker.tsx`
 - **SessionPickerProps** (14 connections) — `src/ui/chat/SessionPicker.tsx`
-- **RowMenu()** (8 connections) — `src/ui/dialogs.tsx`
-- **SessionKey** (7 connections) — `src/ui/chat/useSessions.ts`
+- **SessionKey** (9 connections) — `src/ui/chat/useSessions.ts`
+- **SessionSummary** (9 connections) — `src/ui/chat/useSessions.ts`
 - **SessionKind** (4 connections) — `src/ui/chat/useSessions.ts`
 - **sessionName()** (3 connections) — `src/ui/chat/SessionPicker.tsx`
 - **.onMore()** (3 connections) — `src/ui/chat/SessionPicker.tsx`
@@ -37,29 +37,28 @@ sidebar_position: 50
 
 ## Relationships
 
-- [useChatTurn.ts](useChatTurn.ts.md) (8 shared connections)
-- [Button](Button.md) (6 shared connections)
+- [Sidebar.tsx](Sidebar.tsx.md) (6 shared connections)
+- [useSessions.ts](useSessions.ts.md) (6 shared connections)
+- [useTextTurn.ts](useTextTurn.ts.md) (5 shared connections)
 - [ChatPanel.tsx](ChatPanel.tsx.md) (5 shared connections)
-- [layoutRequest.ts](layoutRequest.ts.md) (3 shared connections)
-- [StatusScreen.tsx](StatusScreen.tsx.md) (3 shared connections)
-- [FlowPanel.tsx](FlowPanel.tsx.md) (3 shared connections)
-- [MentionInput.tsx](MentionInput.tsx.md) (2 shared connections)
-- [Sidebar.tsx](Sidebar.tsx.md) (2 shared connections)
-- [clarify.ts](clarify.ts.md) (1 shared connections)
+- [useChatTurn.ts](useChatTurn.ts.md) (4 shared connections)
+- [ArrangeMenu.tsx](ArrangeMenu.tsx.md) (3 shared connections)
+- [Button](Button.md) (3 shared connections)
+- [GuideCard.tsx](GuideCard.tsx.md) (2 shared connections)
+- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (2 shared connections)
+- [MentionInput.tsx](MentionInput.tsx.md) (1 shared connections)
 - [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (1 shared connections)
-- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (1 shared connections)
-- [domain/flows.ts](domain-flows.ts.md) (1 shared connections)
+- [projects.ts](projects.ts.md) (1 shared connections)
 
 ## Source Files
 
 - `src/ui/chat/SessionPicker.tsx`
 - `src/ui/chat/useSessions.ts`
-- `src/ui/dialogs.tsx`
 
 ## Audit Trail
 
-- EXTRACTED: 73 (96%)
-- INFERRED: 3 (4%)
+- EXTRACTED: 77 (97%)
+- INFERRED: 2 (3%)
 - AMBIGUOUS: 0 (0%)
 
 ---

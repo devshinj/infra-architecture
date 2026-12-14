@@ -1,70 +1,61 @@
 ---
 title: "Button"
-sidebar_position: 42
+sidebar_position: 83
 ---
 # Button
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 30 nodes · cohesion 0.11
+> 19 nodes · cohesion 0.16
 
 ## Key Concepts
 
-- **dialogs.tsx** (22 connections) — `src/ui/dialogs.tsx`
-- **GuideCard.tsx** (20 connections) — `src/ui/guide/GuideCard.tsx`
-- **McpKeysPage.tsx** (19 connections) — `src/ui/mcp/McpKeysPage.tsx`
-- **DialogView()** (16 connections) — `src/ui/dialogs.tsx`
-- **GuideCard()** (11 connections) — `src/ui/guide/GuideCard.tsx`
-- **McpKeysPage()** (11 connections) — `src/ui/mcp/McpKeysPage.tsx`
-- **mcp/page.tsx** (8 connections) — `src/app/(app)/mcp/page.tsx`
-- **Dialog** (7 connections) — `src/ui/dialogs.tsx`
-- **GuideCardProps** (6 connections) — `src/ui/guide/GuideCard.tsx`
-- **createMcpKeyAction()** (5 connections) — `src/app/(app)/actions.ts`
-- **listMcpKeys()** (5 connections) — `src/server/mcpKeys.ts`
-- **ref_react_dom** (4 connections)
-- **McpConnection()** (4 connections) — `src/app/(app)/mcp/page.tsx`
-- **endpointOf()** (4 connections) — `src/ui/mcp/McpKeysPage.tsx`
-- **claudeCommand()** (3 connections) — `src/ui/mcp/McpKeysPage.tsx`
-- **jsonConfig()** (3 connections) — `src/ui/mcp/McpKeysPage.tsx`
-- **McpKeyRow** (2 connections) — `src/app/(app)/actions.ts`
-- **DeleteDialog** (2 connections) — `src/ui/dialogs.tsx`
-- **focusables()** (2 connections) — `src/ui/dialogs.tsx`
-- **NameDialog** (2 connections) — `src/ui/dialogs.tsx`
-- **.fallbackFocus()** (2 connections) — `src/ui/guide/GuideCard.tsx`
-- **.onInsert()** (2 connections) — `src/ui/guide/GuideCard.tsx`
-- **.onSendEnv()** (2 connections) — `src/ui/guide/GuideCard.tsx`
-- **day()** (2 connections) — `src/ui/mcp/McpKeysPage.tsx`
-- **.onQuit()** (1 connections) — `src/ui/guide/GuideCard.tsx`
-- *... and 5 more nodes in this community*
+- **Button()** (57 connections) — `src/ui/Button.tsx`
+- **Button.tsx** (33 connections) — `src/ui/Button.tsx`
+- **GuideDone.tsx** (18 connections) — `src/ui/guide/GuideDone.tsx`
+- **ClarifyCard.tsx** (11 connections) — `src/ui/chat/ClarifyCard.tsx`
+- **GuideDone()** (8 connections) — `src/ui/guide/GuideDone.tsx`
+- **ClarifyCard()** (6 connections) — `src/ui/chat/ClarifyCard.tsx`
+- **iGa()** (5 connections) — `src/domain/josa.ts`
+- **ClarifyCardProps** (3 connections) — `src/ui/chat/ClarifyCard.tsx`
+- **GuideDoneProps** (3 connections) — `src/ui/guide/GuideDone.tsx`
+- **.onRebuild()** (3 connections) — `src/ui/guide/GuideDone.tsx`
+- **ramyeon()** (3 connections) — `src/ui/guide/GuideDone.tsx`
+- **rebuildLabel()** (3 connections) — `src/ui/guide/GuideDone.tsx`
+- **.onSubmit()** (2 connections) — `src/ui/chat/ClarifyCard.tsx`
+- **ButtonSize** (1 connections) — `src/ui/Button.tsx`
+- **ButtonVariant** (1 connections) — `src/ui/Button.tsx`
+- **Look** (1 connections) — `src/ui/Button.tsx`
+- **src_ui_button_module** (1 connections)
+- **Props** (1 connections) — `src/ui/Button.tsx`
+- **GUIDE_FREE_LINE** (1 connections) — `src/ui/guide/GuideDone.tsx`
 
 ## Relationships
 
-- [(app)/actions.ts](app-actions.ts.md) (14 shared connections)
-- [guideView](guideView.md) (11 shared connections)
-- [StatusScreen.tsx](StatusScreen.tsx.md) (9 shared connections)
-- [SessionPicker.tsx](SessionPicker.tsx.md) (6 shared connections)
-- [FlowPanel.tsx](FlowPanel.tsx.md) (6 shared connections)
-- [Sidebar.tsx](Sidebar.tsx.md) (5 shared connections)
-- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (4 shared connections)
-- [schema.ts](schema.ts.md) (3 shared connections)
-- [ChatPanel.tsx](ChatPanel.tsx.md) (3 shared connections)
-- [auth](auth.md) (2 shared connections)
-- [GuideDone.tsx](GuideDone.tsx.md) (2 shared connections)
-- [guides/types.ts](guides-types.ts.md) (2 shared connections)
+- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (10 shared connections)
+- [ChatPanel.tsx](ChatPanel.tsx.md) (9 shared connections)
+- [Sidebar.tsx](Sidebar.tsx.md) (8 shared connections)
+- [domain/flows.ts](domain-flows.ts.md) (5 shared connections)
+- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (5 shared connections)
+- [GuidePicker.tsx](GuidePicker.tsx.md) (5 shared connections)
+- [NetworkKnowledgePage.tsx](NetworkKnowledgePage.tsx.md) (5 shared connections)
+- [StatusScreen.tsx](StatusScreen.tsx.md) (5 shared connections)
+- [Explanation.tsx](Explanation.tsx.md) (4 shared connections)
+- [GuideCard.tsx](GuideCard.tsx.md) (4 shared connections)
+- [NodeInfo.tsx](NodeInfo.tsx.md) (4 shared connections)
+- [clarify.ts](clarify.ts.md) (4 shared connections)
 
 ## Source Files
 
-- `src/app/(app)/actions.ts`
-- `src/app/(app)/mcp/page.tsx`
-- `src/server/mcpKeys.ts`
-- `src/ui/dialogs.tsx`
-- `src/ui/guide/GuideCard.tsx`
-- `src/ui/mcp/McpKeysPage.tsx`
+- `src/domain/josa.ts`
+- `src/ui/Button.tsx`
+- `src/ui/chat/ClarifyCard.tsx`
+- `src/ui/guide/GuideDone.tsx`
 
 ## Audit Trail
 
-- EXTRACTED: 117 (97%)
-- INFERRED: 4 (3%)
+- EXTRACTED: 131 (98%)
+- INFERRED: 3 (2%)
 - AMBIGUOUS: 0 (0%)
 
 ---

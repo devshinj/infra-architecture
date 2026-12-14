@@ -1,6 +1,6 @@
 ---
 title: "실패 관측과 대화 저장 안전 (묶음 D) 설계"
-sidebar_position: 90
+sidebar_position: 110
 ---
 # 실패 관측과 대화 저장 안전 (묶음 D) 설계
 
@@ -26,12 +26,10 @@ sidebar_position: 90
 
 ## Relationships
 
-- [pipeline.ts](pipeline.ts.md) (2 shared connections)
-- [failReason](failReason.md) (2 shared connections)
+- [pipeline.ts](pipeline.ts.md) (3 shared connections)
+- [chat/warnings.ts](chat-warnings.ts.md) (3 shared connections)
 - [applyCommand](applyCommand.md) (1 shared connections)
-- [chat/warnings.ts](chat-warnings.ts.md) (1 shared connections)
-- [ask.ts](ask.ts.md) (1 shared connections)
-- [getOwnedDiagram](getOwnedDiagram.md) (1 shared connections)
+- [ValidationError](ValidationError.md) (1 shared connections)
 
 ## Source Files
 

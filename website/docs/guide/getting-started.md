@@ -76,7 +76,8 @@ AI 값을 모두 비워 두어도 앱은 시작됩니다. 이 경우 AI 대화 �
 
 | 변수 | 용도 |
 | --- | --- |
-| `QWEN_CODER_KEY`, `QWEN_MODEL`, `QWEN_API_URL` | 생성 모델 (OpenAI 호환 서버) |
+| `GLM_KEY`, `GLM_API_URL`, `GLM_MODEL` | 생성 모델 GLM (OpenAI 호환 서버). 키만 넣으면 `https://open-llm.cudo.co.kr:8877` 의 `glm-5.3-flash` 를 씁니다 |
+| `QWEN_CODER_KEY`, `QWEN_MODEL`, `QWEN_API_URL` | 예전 생성 모델 Qwen. `GLM_KEY` 가 있으면 쓰지 않습니다(`qwen3.8-flash-next` 는 2026-12-14 부터 쓸 수 없음) |
 | `CLEF_API_KEY`, `CLEF_API_URL`, `CLEF_MAX_CONCURRENCY` | 의도 분류 등 판정 모델 |
 
 로그인한 상태에서 `GET /api/llm/health` 로 연결 상태를 확인할 수 있습니다. 각 항목은 `ok`, `missing`, `down` 중 하나이며 결과는 60초 동안 캐시됩니다.
@@ -107,7 +108,14 @@ npm run eval:guide -- --threshold 0.5  # 다른 판정 기준으로 돌려 보�
 npm run eval:guide -- --repeat 3 --update   # 지금 결과를 기준으로 저장(나빠진 문장이 있으면 --force 도 필요)
 ```
 
-학습 모드는 `guide_runs` 테이블이 필요하므로 마이그레이션(`0011`, `0012`)을 먼저 실행해 두세요. 대화·노드 질문 차례는 끝날 때마다 `turn_logs` 표에 기록을 남기므로 `0013` 도 적용해 두어야 합니다(적용하지 않아도 차례는 돌고, 서버 로그에 `turn log insert failed` 가 남습니다).
+글 다이어그램의 작성 규칙(`server/mermaid/rules/`)이나 생성 모델을 바꾼 뒤에는 모델이 종류별 Mermaid 글을 문법에 맞게 쓰는지 잽니다. 대화 한 차례와 같은 순서(규칙 → 모델 → 블록 꺼내기 → 문법 검사, 틀리면 최대 2번 다시 쓰기)로 돌고, 통과율은 기록일 뿐 막는 문턱이 아닙니다.
+
+```bash
+npm run eval:mermaid                   # 종류마다 요청을 3번씩
+npm run eval:mermaid -- --only er,class --dump   # 고른 종류만, 실패한 답을 그대로 출력
+```
+
+학습 모드는 `guide_runs` 테이블이 필요하므로 마이그레이션(`0011`, `0012`)을 먼저 실행해 두세요. 대화·노드 질문 차례는 끝날 때마다 `turn_logs` 표에 기록을 남기므로 `0013` 도 적용해 두어야 합니다(적용하지 않아도 차례는 돌고, 서버 로그에 `turn log insert failed` 가 남습니다). `0014`(재정렬 방향)와 `0015`(다이어그램 종류)는 없으면 구성도 화면이 열리지 않으니 새 코드를 띄우기 전에 꼭 적용하세요.
 
 ## Claude Code 연결 (선택)
 

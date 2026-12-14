@@ -1,6 +1,6 @@
 ---
 title: "PageSkeleton.tsx"
-sidebar_position: 54
+sidebar_position: 70
 ---
 # PageSkeleton.tsx
 
@@ -12,13 +12,13 @@ sidebar_position: 54
 
 - **PageSkeleton.tsx** (13 connections) — `src/ui/skeleton/PageSkeleton.tsx`
 - **PageSkeleton()** (12 connections) — `src/ui/skeleton/PageSkeleton.tsx`
-- **Skeleton.tsx** (11 connections) — `src/ui/skeleton/Skeleton.tsx`
+- **Skeleton.tsx** (12 connections) — `src/ui/skeleton/Skeleton.tsx`
 - **WorkspaceSkeleton.tsx** (11 connections) — `src/ui/skeleton/WorkspaceSkeleton.tsx`
-- **SkeletonLines()** (8 connections) — `src/ui/skeleton/Skeleton.tsx`
+- **SkeletonLines()** (10 connections) — `src/ui/skeleton/Skeleton.tsx`
 - **ChatSkeleton()** (7 connections) — `src/ui/skeleton/Skeleton.tsx`
+- **Loading()** (7 connections) — `src/ui/skeleton/Skeleton.tsx`
 - **WorkspaceSkeleton()** (7 connections) — `src/ui/skeleton/WorkspaceSkeleton.tsx`
 - **SkeletonBlock()** (6 connections) — `src/ui/skeleton/Skeleton.tsx`
-- **Loading()** (5 connections) — `src/ui/skeleton/Skeleton.tsx`
 - **glossary/loading.tsx** (3 connections) — `src/app/(app)/glossary/loading.tsx`
 - **learn/loading.tsx** (3 connections) — `src/app/(app)/learn/loading.tsx`
 - **mcp/loading.tsx** (3 connections) — `src/app/(app)/mcp/loading.tsx`
@@ -35,12 +35,12 @@ sidebar_position: 54
 
 ## Relationships
 
+- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (5 shared connections)
+- [Shell.tsx](Shell.tsx.md) (4 shared connections)
 - [ChatPanel.tsx](ChatPanel.tsx.md) (3 shared connections)
 - [Explanation.tsx](Explanation.tsx.md) (3 shared connections)
-- [Shell.tsx](Shell.tsx.md) (3 shared connections)
 - [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (2 shared connections)
-- [RightPanel.tsx](RightPanel.tsx.md) (2 shared connections)
-- [src_ui_app_module](src_ui_app_module.md) (1 shared connections)
+- [FlowPanel.tsx](FlowPanel.tsx.md) (2 shared connections)
 
 ## Source Files
 
@@ -54,7 +54,7 @@ sidebar_position: 54
 
 ## Audit Trail
 
-- EXTRACTED: 60 (100%)
+- EXTRACTED: 65 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

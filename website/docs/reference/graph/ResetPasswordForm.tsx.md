@@ -10,8 +10,8 @@ sidebar_position: 36
 
 ## Key Concepts
 
-- **ref_react** (62 connections)
-- **ref_next** (35 connections)
+- **ref_react** (66 connections)
+- **ref_next** (37 connections)
 - **ResetPasswordForm.tsx** (24 connections) — `src/app/(auth)/reset/[token]/ResetPasswordForm.tsx`
 - **reset/page.tsx** (23 connections) — `src/app/(auth)/reset/page.tsx`
 - **signup/page.tsx** (22 connections) — `src/app/(auth)/signup/page.tsx`
@@ -39,18 +39,18 @@ sidebar_position: 36
 
 ## Relationships
 
-- [reset.ts](reset.ts.md) (19 shared connections)
-- [auth/actions.ts](auth-actions.ts.md) (18 shared connections)
-- [StatusScreen.tsx](StatusScreen.tsx.md) (15 shared connections)
+- [auth/actions.ts](auth-actions.ts.md) (32 shared connections)
 - [AuthStage.tsx](AuthStage.tsx.md) (10 shared connections)
-- [guideView](guideView.md) (5 shared connections)
-- [catalog.ts](catalog.ts.md) (5 shared connections)
-- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (5 shared connections)
-- [(app)/actions.ts](app-actions.ts.md) (4 shared connections)
+- [Button](Button.md) (10 shared connections)
+- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (7 shared connections)
+- [Sidebar.tsx](Sidebar.tsx.md) (7 shared connections)
+- [StatusScreen.tsx](StatusScreen.tsx.md) (6 shared connections)
+- [EdgePanels.tsx](EdgePanels.tsx.md) (5 shared connections)
+- [reset.ts](reset.ts.md) (5 shared connections)
 - [Shell.tsx](Shell.tsx.md) (4 shared connections)
-- [Button](Button.md) (4 shared connections)
-- [Sidebar.tsx](Sidebar.tsx.md) (3 shared connections)
-- [Canvas.tsx](Canvas.tsx.md) (3 shared connections)
+- [GuidePicker.tsx](GuidePicker.tsx.md) (4 shared connections)
+- [GlossaryPage.tsx](GlossaryPage.tsx.md) (3 shared connections)
+- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (3 shared connections)
 
 ## Source Files
 
@@ -68,7 +68,7 @@ sidebar_position: 36
 
 ## Audit Trail
 
-- EXTRACTED: 243 (97%)
+- EXTRACTED: 249 (97%)
 - INFERRED: 8 (3%)
 - AMBIGUOUS: 0 (0%)
 

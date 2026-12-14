@@ -1,22 +1,22 @@
 ---
 title: "NotFoundError"
-sidebar_position: 146
+sidebar_position: 164
 sidebar_label: "핵심 노드: NotFoundError"
 ---
 # NotFoundError
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> God node · 39 connections · `src/server/projects.ts`
+> God node · 40 connections · `src/server/projects.ts`
 
-**Community:** [projects.ts](projects.ts.md)
+**Community:** [ask.ts](ask.ts.md)
 
 ## Connections by Relation
 
 ### calls
-- [getOwnedDiagram()](getOwnedDiagram_2.md) `EXTRACTED`
-- runChatTurn() `EXTRACTED`
+- getOwnedDiagram() `EXTRACTED`
 - runAskTurn() `EXTRACTED`
+- runTurnShell() `EXTRACTED`
 - withOwnedFlow() `EXTRACTED`
 - updateNetworkType() `EXTRACTED`
 - assertOwnedProject() `EXTRACTED`
@@ -32,19 +32,20 @@ sidebar_label: "핵심 노드: NotFoundError"
 
 ### imports
 - [(app)/actions.ts](app-actions.ts.md) `EXTRACTED`
-- [pipeline.ts](pipeline.ts.md) `EXTRACTED`
 - [ask.ts](ask.ts.md) `EXTRACTED`
+- [server/flows.ts](server-flows.ts.md) `EXTRACTED`
 - server/network.ts `EXTRACTED`
-- server/flows.ts `EXTRACTED`
 - [glossary.ts](glossary.ts.md) `EXTRACTED`
-- \[sessionId\]/route.ts `EXTRACTED`
-- [ask/route.ts](ask-route.ts.md) `EXTRACTED`
 - chat/route.ts `EXTRACTED`
 - [server.ts](server.ts.md) `EXTRACTED`
-- \[diagramId\]/page.tsx `EXTRACTED`
+- \[sessionId\]/route.ts `EXTRACTED`
+- [ask/route.ts](ask-route.ts.md) `EXTRACTED`
+- turnShell.ts `EXTRACTED`
+- [\[diagramId\]/page.tsx]([diagramId]-page.tsx.md) `EXTRACTED`
 - turnLog.ts `EXTRACTED`
 - explain/route.ts `EXTRACTED`
 - sessions/route.ts `EXTRACTED`
+- text/route.ts `EXTRACTED`
 - mcpKeys.ts `EXTRACTED`
 - suggest/route.ts `EXTRACTED`
 - flows/route.ts `EXTRACTED`
