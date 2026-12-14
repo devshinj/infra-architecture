@@ -30,25 +30,31 @@ export function normalizeText(raw: string): string {
   return s.slice(start, end);
 }
 
-export type ParseFn = (text: string) => Promise<{ diagramType: string }>;
+/** config 는 parse 가 읽은 지시문·frontmatter 설정. 비어 있지 않으면 거절한다. */
+export type ParseFn = (text: string) => Promise<{ diagramType: string; config?: object }>;
 
-/** 순서: 정리 → 빈 글이면 ok → 길이 → 지시문(/%%\{/) → parse → 종류 대조. */
+/**
+ * 순서: 정리 → 빈 글이면 ok → 길이 → 지시문(/%%\{/)·frontmatter(맨 앞 `---`) → parse → 설정 → 종류 대조.
+ * frontmatter 는 title 만 있어도 통째로 거절한다(첫 줄은 머리말이어야 한다). 앞 공백·BOM 은 건너뛰고 본다.
+ */
 export async function checkMermaidWith(parse: ParseFn, kind: TextKind, raw: string): Promise<MermaidCheck> {
   // 정리 전 상한: CRLF 가 LF 로 줄어드는 몫(최대 2배)을 감안한다. 큰 글은 정리하지 않고 거절한다.
   if (raw.length > TEXT_MAX * 2) return { ok: false, reason: "too_long" };
   const text = normalizeText(raw);
   if (text.trim() === "") return { ok: true, text: "" };
   if (text.length > TEXT_MAX) return { ok: false, reason: "too_long" };
-  if (/%%\{/.test(text)) return { ok: false, reason: "directive" };
+  if (/%%\{/.test(text) || text.trimStart().startsWith("---")) return { ok: false, reason: "directive" };
   let diagramType: string;
+  let config: object | undefined;
   try {
-    ({ diagramType } = await parse(text));
+    ({ diagramType, config } = await parse(text));
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     const m = /Parse error on line (\d+)/.exec(msg);
     const message = (msg.split("\n")[0] ?? "").slice(0, 200);
     return m ? { ok: false, reason: "syntax", line: Number(m[1]), message } : { ok: false, reason: "syntax", message };
   }
+  if (config && Object.keys(config).length > 0) return { ok: false, reason: "directive" };
   if (!kindDef(kind).mermaidTypes.some((t) => t === diagramType)) return { ok: false, reason: "kind", found: diagramType };
   return { ok: true, text };
 }

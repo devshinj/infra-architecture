@@ -26,6 +26,17 @@ test("틀린 글과 다른 종류는 거절한다", async () => {
   expect(await validateMermaid("er", samples.sequence)).toMatchObject({ ok: false, reason: "kind" });
 });
 
+test("frontmatter 는 config 든 title 만이든 거절하고, 정상 글은 그대로 통과한다", async () => {
+  const body = "flowchart TD\n A-->B";
+  const config = "---\nconfig:\n  theme: forest\n  themeCSS: '.node rect{fill:red}'\n---\n" + body;
+  const title = "---\ntitle: 주문 흐름\n---\n" + body;
+  for (const text of [config, title, "\n\n" + config, "﻿" + config, "  " + title, "﻿" + title]) {
+    expect(await validateMermaid("flowchart", text)).toEqual({ ok: false, reason: "directive" });
+  }
+  expect(await validateMermaid("flowchart", body)).toEqual({ ok: true, text: body });
+  for (const [kind, text] of Object.entries(samples)) expect((await validateMermaid(kind as TextKind, text)).ok).toBe(true);
+});
+
 test("검사 뒤 전역이 남지 않는다", async () => {
   await validateMermaid("er", samples.er);
   expect(typeof (globalThis as { window?: unknown }).window).toBe("undefined");

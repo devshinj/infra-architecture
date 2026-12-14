@@ -1,7 +1,7 @@
-import { checkMermaidWith, type MermaidCheck } from "@/domain/mermaidCheck";
+import { checkMermaidWith, type MermaidCheck, type ParseFn } from "@/domain/mermaidCheck";
 import type { TextKind } from "@/domain/diagramKinds";
 
-type Parser = (text: string) => Promise<{ diagramType: string }>;
+type Parser = ParseFn;
 
 // mermaid 는 불러올 때 window·document 가 있어야 한다. jsdom 으로 잠깐 만들고, 준비가 끝나면 전역을 지운다.
 // 동시 첫 호출이 같은 준비를 기다리도록 Promise 하나를 모듈에 둔다.
@@ -22,7 +22,7 @@ function prepare(): Promise<Parser> {
       await mermaid.parse("flowchart TD\n A-->B"); // 데우기
       return async (t: string) => {
         const r = await mermaid.parse(t);
-        return { diagramType: (r as { diagramType: string }).diagramType };
+        return { diagramType: r.diagramType, config: r.config };
       };
     } finally {
       for (const k of ["window", "document"] as const) {

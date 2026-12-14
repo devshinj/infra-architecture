@@ -61,6 +61,14 @@ describe("saveDiagramText", () => {
     expect(await count(diagramId)).toBe(1);
   });
 
+  test("frontmatter(--- config:) 도 지시문처럼 거절하고 버전이 늘지 않는다", async () => {
+    const { userId, diagramId } = await makeEr();
+    const text = "---\nconfig:\n  theme: forest\n  themeCSS: '.er rect{fill:red}'\n---\nerDiagram\n A ||--o{ B : x";
+    const r = await saveDiagramText({ userId, diagramId, text, expectedVersion: 1, source: "form" });
+    expect(r).toMatchObject({ ok: false, kind: "invalid", fail: { reason: "directive" }, message: "설정 지시문(%%{ }%%)은 쓸 수 없어요." });
+    expect(await count(diagramId)).toBe(1);
+  });
+
   test("expectedVersion 이 없으면 비교하지 않고, summary 를 주면 그대로 쓴다", async () => {
     const { userId, diagramId } = await makeEr();
     const r = await saveDiagramText({ userId, diagramId, text: "erDiagram\n A ||--o{ B : x", source: "mcp", via: "mcp", summary: "MCP 로 고침" });

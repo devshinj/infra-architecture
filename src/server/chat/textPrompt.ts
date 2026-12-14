@@ -61,7 +61,7 @@ export function retryMessage(fail: MermaidCheckFail, kind: TextKind): ChatMessag
       why = `이 다이어그램의 종류는 ${def.labelKo}, 첫 줄은 ${def.header} 여야 하는데 ${JSON.stringify(fail.found)} 로 읽혔어요.`;
       break;
     case "directive":
-      why = "%%{ }%% 설정 지시문이 들어 있어요. 지시문을 빼 주세요.";
+      why = "%%{ }%% 설정 지시문이나 맨 앞 --- 설정(frontmatter)이 들어 있어요. 빼고 첫 줄을 머리말로 써 주세요.";
       break;
     case "too_long":
       why = "글이 너무 길어요(최대 20,000자). 더 짧게 줄여 주세요.";

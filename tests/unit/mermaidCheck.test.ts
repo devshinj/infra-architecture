@@ -25,6 +25,30 @@ test("길이·지시문·종류 대조", async () => {
   });
 });
 
+test("frontmatter(--- 머리 설정)는 parse 전에 directive 로 거절한다(앞 빈 줄·BOM·공백 무관)", async () => {
+  let called = false;
+  const spy: ParseFn = async () => {
+    called = true;
+    return { diagramType: "flowchart" };
+  };
+  for (const text of [
+    "---\ntitle: 주문\n---\nflowchart TD\n A-->B",
+    "\n\n---\ntitle: 주문\n---\nflowchart TD\n A-->B",
+    "﻿---\ntitle: 주문\n---\nflowchart TD\n A-->B",
+    "  ---\n  title: 주문\n  ---\nflowchart TD\n A-->B",
+  ]) {
+    expect(await checkMermaidWith(spy, "flowchart", text)).toEqual({ ok: false, reason: "directive" });
+  }
+  expect(called).toBe(false);
+});
+
+test("parse 가 돌려준 설정(config)이 비어 있지 않으면 directive, 비어 있으면 통과", async () => {
+  const withConfig: ParseFn = async () => ({ diagramType: "flowchart", config: { theme: "forest" } });
+  expect(await checkMermaidWith(withConfig, "flowchart", "flowchart TD\n A-->B")).toEqual({ ok: false, reason: "directive" });
+  const emptyConfig: ParseFn = async () => ({ diagramType: "flowchart", config: {} });
+  expect(await checkMermaidWith(emptyConfig, "flowchart", "flowchart TD\n A-->B")).toEqual({ ok: true, text: "flowchart TD\n A-->B" });
+});
+
 test("문법 오류는 줄 번호를 뽑는다", async () => {
   const bad: ParseFn = async () => {
     throw new Error("Parse error on line 3:\n...\nExpecting 'X'");
