@@ -13,6 +13,7 @@ const run = (diagramId: string, over: Partial<GuideRun> = {}) => ({
   stepVersions: [3, 4],
   envVersion: 2,
   marks: [],
+  stage: "infra" as const,
   status: "active" as const,
   projectId: "p",
   diagramName: diagramId,

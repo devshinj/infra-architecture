@@ -176,7 +176,7 @@ async function syncGuideRun(diagramId: string, restoredFrom: number, tx: Tx): Pr
   if (!guide) return null; // getLiveGuideRun 이 이미 quit 로 바꾼다. 타입을 좁히려고 한 번 더 본다.
 
   const found = await resolveMark(diagramId, run.marks, restoredFrom, tx);
-  const mark = found && guide.variants[found.env] ? found : null;
+  const mark = found?.env && guide.variants[found.env] ? { ...found, env: found.env } : null;
   const variant = mark ? guide.variants[mark.env] : undefined;
   const next: GuideRun = mark
     ? { ...run, env: mark.env, envVersion: mark.envVersion, stepVersions: mark.stepVersions, step: mark.stepVersions.length }

@@ -124,6 +124,7 @@ describe("startGuide", () => {
       diagramId,
       guideId: "shop",
       env: "onprem",
+      stage: "infra",
       envVersion: 2,
       step: 0,
       stepVersions: [],
