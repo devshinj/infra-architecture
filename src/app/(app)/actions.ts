@@ -6,7 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { auth, signOut } from "@/auth";
 import type { DiagramKind, VersionState } from "@/domain/diagramKinds";
 import type { TermEntry } from "@/domain/explain";
-import type { GuideEnv } from "@/domain/guides/types";
+import type { GuideEnv, GuideStageId } from "@/domain/guides/types";
 import type { GuideView } from "@/domain/guides/view";
 import type { LayoutDirection } from "@/domain/layoutRequest";
 import type { DiagramState } from "@/domain/types";
@@ -29,7 +29,7 @@ import {
 } from "@/server/projects";
 import { confirmAssumptionFor } from "@/server/assumptions";
 import { getGuideRun } from "@/server/guide/runs";
-import { quitGuide, restoreGuideVersion, startGuide } from "@/server/guide/start";
+import { quitGuide, restartTextStage, restoreGuideVersion, startGuide, startGuideStage } from "@/server/guide/start";
 import { BUSY_MESSAGE } from "@/server/chat/busy";
 import { saveFieldsFor, type SaveFieldsInput } from "@/server/fields";
 import { BusyError, confirmFlow, deleteFlow, removeFlowStep, renameFlow } from "@/server/flows";
@@ -37,7 +37,9 @@ import { ensureSeeded, listTerms, updateTerm, type TermPatch } from "@/server/gl
 import { setWarningIgnoredFor } from "@/server/ignore";
 import { confirmLinkGuessFor, rejectLinkGuessFor, removeNoLinkFor } from "@/server/linkGuess";
 import { setZoneTypeFor } from "@/server/zoneType";
+import { TEXT_SAMPLES } from "@/domain/samples/text";
 import { importSample, SAMPLES } from "@/server/samples";
+import { importTextSample } from "@/server/textSamples";
 import { listMessages } from "@/server/chat/messages";
 import { toGlossaryItem, type GlossaryItem } from "@/domain/glossary-types";
 import { GRADE_LABELS, METHOD_LABELS, type LinkMethod, type NetGrade, type NetRule } from "@/domain/network";
@@ -180,6 +182,15 @@ export async function importSampleAction(diagramId: string, sampleId: string): P
   });
 }
 
+export async function importTextSampleAction(diagramId: string, sampleId: string): Promise<ActionResult<{ number: number }>> {
+  if (!TEXT_SAMPLES.some((x) => x.id === sampleId)) notFound();
+  return runResult(async (uid) => {
+    const r = await importTextSample(uid, diagramId, sampleId);
+    refreshDiagram();
+    return r;
+  });
+}
+
 /**
  * describeChange: 안내 둘째 줄에 구성 정보 카드 숫자의 변화를 붙인다(이력의 되돌리기). text 는 남긴 안내.
  * 학습 중이면 구성도 잠금 안에서 되돌리고 그 버전의 단계로 맞춘 새 학습 상태(guide)를 함께 돌려준다.
@@ -222,6 +233,28 @@ export async function startGuideAction(
     const r = await startGuide(uid, guideId, env);
     refreshAll();
     return r;
+  });
+}
+
+/** 학습 단계를 연다. 있던 학습이 있으면 그 구성도로, 없으면 새로 만들어 그 주소에 쓸 id 를 돌려준다. */
+export async function startGuideStageAction(
+  guideId: string,
+  stage: GuideStageId,
+): Promise<ActionResult<{ projectId: string; diagramId: string }>> {
+  return runResult(async (uid) => {
+    const { projectId, diagramId } = await startGuideStage(uid, guideId, stage);
+    refreshAll();
+    return { projectId, diagramId };
+  });
+}
+
+/** 글 단계 학습을 처음부터 다시 한다. 대화 차례가 돌고 있으면 바쁨 안내를 돌려준다. */
+export async function restartGuideStageAction(diagramId: string): Promise<ActionResult> {
+  return runResult(async (uid) => {
+    await restartTextStage(uid, diagramId);
+    refreshDiagram();
+    refreshAll();
+    return {};
   });
 }
 

@@ -3,12 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import type { CourseRow } from "@/domain/guides/course";
 import { stepCount } from "@/domain/guides/progress";
 import { ENV_LABEL } from "@/domain/guides/types";
 import type { GuideView } from "@/domain/guides/view";
 
 import { Button } from "../Button";
 import { type Dialog, DialogView } from "../dialogs";
+import { CourseStrip } from "./CourseStrip";
 import styles from "./guide.module.css";
 
 export const QUIT_LABEL = "학습 그만두기";
@@ -29,6 +31,8 @@ export interface GuideCardProps {
   onSendEnv(text: string): void;
   /** 학습을 그만둔다. 실패하면 대화상자에 보일 오류 글. */
   onQuit(): Promise<string | void>;
+  /** 이 주제의 학습 과정 줄. 있으면 카드 머리에 작게 보이고 단계를 눌러 옮겨 갈 수 있다. */
+  course?: CourseRow[] | null;
   /** 그만둔 뒤 카드가 사라져 그만두기 버튼으로 돌아갈 수 없을 때 포커스를 둘 곳(대화 입력칸). */
   fallbackFocus?(): void;
 }
@@ -44,31 +48,33 @@ export function GuideCard({
   onInsert,
   onSendEnv,
   onQuit,
+  course,
   fallbackFocus,
 }: GuideCardProps) {
   const count = stepCount(view);
-  const title = `학습 · ${view.title}${view.env ? ` (${ENV_LABEL[view.env]})` : ""}`;
+  const isInfra = view.stage === "infra";
+  const title = `학습 · ${view.title}${view.env ? ` (${ENV_LABEL[view.env]})` : ""}${isInfra ? "" : ` · ${view.stageTitle}`}`;
   const quitBtn = useRef<HTMLButtonElement>(null);
   const [dialog, setDialog] = useState<Dialog | null>(null);
 
   // 다음 단계로 넘어가면(되돌리기 포함) 보조기기에 새 단계를 알린다. 처음 열 때는 알리지 않는다.
   const [announce, setAnnounce] = useState("");
-  const shown = useRef(`${view.env}:${view.step}`);
+  const shown = useRef(`${view.stage}:${view.env}:${view.step}`);
   const goal = view.current?.goal;
   useEffect(() => {
-    const key = `${view.env}:${view.step}`;
+    const key = `${view.stage}:${view.env}:${view.step}`;
     if (key === shown.current) return;
     shown.current = key;
     setAnnounce(
       goal && count
         ? `${count.n}단계: ${goal}`
-        : view.env === null
+        : isInfra && view.env === null
           ? "환경을 골라 주세요"
           : "",
     );
     // count 는 env·step 에서 나온다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view.env, view.step, goal]);
+  }, [view.stage, view.env, view.step, goal]);
 
   const closeDialog = () => {
     setDialog(null);
@@ -107,8 +113,9 @@ export function GuideCard({
           </span>
         )}
       </div>
+      {course && <CourseStrip compact guideId={view.guideId} rows={course} current={view.stage} disabled={disabled} />}
       <div className={styles.cardBody}>
-        {view.env === null ? (
+        {isInfra && view.env === null ? (
           <div>
             <p className={styles.label}>어느 환경으로 만들지 골라 주세요</p>
             <ul className={styles.envs} aria-label="환경">

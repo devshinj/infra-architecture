@@ -3,10 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { getVersionAction, listVersionsAction, restoreVersionAction } from "@/app/(app)/actions";
+import { getVersionAction, importTextSampleAction, listVersionsAction, restoreVersionAction } from "@/app/(app)/actions";
 import type { ExportBackground } from "@/canvas/exportImage";
 import { moveMenuFocus, usePopover } from "@/canvas/usePopover";
 import { isTextState, type TextKind } from "@/domain/diagramKinds";
+import type { CourseRow } from "@/domain/guides/course";
+import type { GuideView } from "@/domain/guides/view";
 import type { SessionEventPayload } from "@/server/chat/events";
 import styles from "@/ui/app.module.css";
 import { Button } from "@/ui/Button";
@@ -16,6 +18,7 @@ import type { MentionInputHandle } from "@/ui/chat/MentionInput";
 import type { ChatLine, SendOptions } from "@/ui/chat/useChatTurn";
 import { useLlmHealth } from "@/ui/chat/useLlmHealth";
 import { NEW_SESSION, type SessionPaging, useSessions } from "@/ui/chat/useSessions";
+import { useGuide } from "@/ui/guide/useGuide";
 import { HistoryPanel, type VersionRow } from "@/ui/HistoryPanel";
 import { MobileTabBar, mobileTabId } from "@/ui/MobileTabBar";
 import { PANEL_DEFAULT, PANEL_MAX, PANEL_MIN, PanelResizer } from "@/ui/PanelResizer";
@@ -27,6 +30,7 @@ import { downloadText, textExportFileName, type TextExportFormat } from "./expor
 import { renderMermaid } from "./mermaidClient";
 import { MermaidView } from "./MermaidView";
 import own from "./textDiagram.module.css";
+import { TextSamplePicker } from "./TextSamplePicker";
 import { useTextTurn } from "./useTextTurn";
 
 export const TEXT_EMPTY_MESSAGE = "어떤 그림인지 대화로 설명하거나, 코드 탭에 Mermaid 글을 붙여 넣어 시작하세요.";
@@ -40,6 +44,7 @@ const CHAT_HINT = "대화로 그림을 그리거나 고칠 수 있어요.";
 const NEW_CHAT_HINT = "새 대화예요. 다이어그램은 그대로 이어서 바꾸고, 대화 기록만 따로 쌓여요.";
 const VIEWING_REASON = "이전 버전을 보는 중에는 대화할 수 없어요.";
 const BACK_TO_LIVE = "현재로 돌아가기";
+export const LEARNING_CODE_NOTE = "학습 중에는 코드를 고칠 수 없어요. 학습을 그만두면 고칠 수 있어요.";
 
 type TextTab = "대화" | "코드" | "이력";
 const TABS: TextTab[] = ["대화", "코드", "이력"];
@@ -64,6 +69,12 @@ export interface TextDiagramWorkspaceProps {
   /** 구성도 대화 세션만(글 다이어그램에는 노드 질문이 없다). */
   initialSessions: SessionEventPayload[];
   initialPaging: SessionPaging;
+  /** 이 글 다이어그램의 학습 진행 상태(page 의 liveGuideView). 없으면 일반 글 다이어그램. */
+  guide?: GuideView | null;
+  /** 이 주제의 학습 과정 줄(단계 카드 머리·완료 판의 다음 단계). 단계가 하나뿐이면 null. */
+  course?: CourseRow[] | null;
+  /** 빈 글 다이어그램에서 고를 샘플(이 종류의 것만). 글은 서버가 id 로 넣는다. */
+  samples?: { id: string; title: string }[];
 }
 
 /**
@@ -71,7 +82,7 @@ export interface TextDiagramWorkspaceProps {
  * 그림은 지금 글(코드 탭에서 고치는 중이면 마지막으로 검사를 통과한 글, 이전 버전을 보는 중이면 그 글)을 그린다.
  * 코드 탭은 늘 붙여 두어 탭을 옮겨도 고치던 글이 남는다. 고치는 동안 받은 새 버전은 띠로 알리고, 고르면 불러온다.
  */
-export function TextDiagramWorkspace({ diagramId, name, projectName, kind, latest, initialChat, initialSessions, initialPaging }: TextDiagramWorkspaceProps) {
+export function TextDiagramWorkspace({ diagramId, name, projectName, kind, latest, initialChat, initialSessions, initialPaging, guide: initialGuide = null, course = null, samples = [] }: TextDiagramWorkspaceProps) {
   const router = useRouter();
   const { narrow, sidebarExtent, setLeaveGuard } = useShell();
   const [current, setCurrent] = useState<Saved>(latest);
@@ -112,6 +123,12 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
 
   const sessions = useSessions({ diagramId, initial: initialSessions, paging: initialPaging, toLines: textMessagesToLines });
   const mentionRef = useRef<MentionInputHandle>(null);
+  // `guide` 이벤트는 차례 훅이 받고 학습 상태는 그 훅의 busy·줄을 쓴다: 서로를 ref 로 잇는다.
+  const onGuideRef = useRef<(v: GuideView) => void>(() => {});
+  // 멈춘 차례: 서버가 그 뒤에 단계를 마쳤을 수 있다. 같은 사정으로 한 번 더 새로 그린다(인프라 작업 화면과 같다).
+  const onInterruptedRef = useRef<() => void>(() => {});
+  const interruptTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => void (interruptTimer.current && clearTimeout(interruptTimer.current)), []);
   const turn = useTextTurn(diagramId, {
     initial: initialChat,
     onSaved: (version, text) => {
@@ -120,6 +137,8 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
     },
     // 초안은 그 답 줄의 `코드 탭에서 열기`로 연다(설계 §5.6). 차례가 끝났다고 코드 탭의 글을 덮지 않는다.
     onDraft: () => {},
+    onGuide: (v) => onGuideRef.current(v),
+    onInterrupted: () => onInterruptedRef.current(),
     onSession: sessions.upsert,
     onSessionLines: sessions.setLines,
     // 차례 전에 거절된 글은 입력칸으로 돌려준다(입력칸이 없으면 말풍선을 남긴다).
@@ -130,6 +149,25 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
       return true;
     },
   });
+  const guide = useGuide({ diagramId, initial: initialGuide, serverLines: initialChat, busy: turn.busy, replaceLines: turn.replaceLines });
+  onGuideRef.current = guide.onEvent;
+  onInterruptedRef.current = () => {
+    // 학습 차례는 멈춰도 서버가 단계를 마칠 수 있다: 단계 글·해설 칩은 저장된 메시지에만 있어, 새로 그린 저장된 줄로 대화를 바꾼다(늦게 마친 것도 두 번째 새로 그리기에서).
+    const reload = () => {
+      if (guide.learning) guide.reloadChat();
+      refresh();
+    };
+    reload();
+    if (interruptTimer.current) clearTimeout(interruptTimer.current);
+    interruptTimer.current = setTimeout(reload, 1500);
+  };
+  // 처음부터 다시로 새 버전이 생긴다: 이력 탭 목록도 다시 읽는다.
+  const restartGuide = async () => {
+    const err = await guide.restart();
+    if (!err) loadVersions();
+    return err;
+  };
+  const learning = guide.learning;
   const health = useLlmHealth(turn.errors);
 
   const onDirty = useCallback((d: boolean) => {
@@ -207,9 +245,17 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
       if (r && "error" in r) return setError(r.error);
       setMode({ kind: "live" });
       loadVersions();
+      guide.onRestored(r?.guide);
       if (r?.text) turn.pushLine({ kind: "system", text: r.text });
     });
   const backToLive = () => setMode({ kind: "live" });
+  // 샘플 가져오기: 서버가 새 버전을 만들면 저장된 차례와 같이 새로 그려 받는다(latest 가 더 새로우면 current 를 바꾼다).
+  const importSample = (sampleId: string) =>
+    run(async () => {
+      const r = await importTextSampleAction(diagramId, sampleId);
+      if (!r.ok) return setError(r.error);
+      refresh();
+    });
 
   const openDraft = (line: ChatLine) => {
     const text = line.meta?.draft;
@@ -265,6 +311,8 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
   const shownPanelWidth = Math.max(PANEL_MIN, Math.min(panelWidth, PANEL_MAX));
   const insetRight = narrow ? PANEL_GAP : PANEL_GAP + shownPanelWidth + PANEL_GAP;
   const code = frozen ?? current;
+  // 샘플: 최신 버전의 글이 비어 있고(고치는 중인 글도 없고) 학습 중이 아닐 때만.
+  const showSamples = samples.length > 0 && live && !learning && !dirty && current.text.trim() === "";
 
   return (
     <div
@@ -299,7 +347,12 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
         <div className={styles.canvasWrap}>
           <div className={own.picture}>
             <MermaidView text={shownText} onSvg={setSvg}>
-              <p className={own.empty}>{TEXT_EMPTY_MESSAGE}</p>
+              <div className={own.empty}>
+                <div className={own.emptyBody}>
+                  <p>{TEXT_EMPTY_MESSAGE}</p>
+                  {showSamples && <TextSamplePicker samples={samples} onImport={importSample} disabled={turn.busy || working} />}
+                </div>
+              </div>
             </MermaidView>
             <ExportMenu disabled={!svg || shownText.trim() === ""} onExport={exportAs} />
           </div>
@@ -349,6 +402,7 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
                 placeholder={PLACEHOLDER}
                 emptyHint={activeSummary?.kind === "diagram" ? NEW_CHAT_HINT : CHAT_HINT}
                 lineExtra={lineExtra}
+                guide={{ view: guide.view, onQuit: guide.quit, onRestart: restartGuide, ...(course ? { course } : {}) }}
                 picker={{
                   sessions: sessions.sessions,
                   active: sessions.active,
@@ -356,7 +410,7 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
                   onSelect: sessions.select,
                   pending: sessions.pending,
                   onNew: newChat,
-                  newDisabled: !live || turn.runningKey === NEW_SESSION,
+                  newDisabled: !live || learning || turn.runningKey === NEW_SESSION,
                   onRename: sessions.rename,
                   onDelete: sessions.remove,
                   deleteDisabled: turn.busy,
@@ -375,7 +429,12 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
               </div>
             )}
             {/* 고치던 글이 탭을 옮겨도 남게 코드 탭은 늘 붙여 두고 숨긴다. */}
-            <div className={own.panelPart} hidden={tab !== "코드" || !live}>
+            <div className={`${own.panelPart} ${learning ? own.learningPart : ""}`} hidden={tab !== "코드" || !live}>
+              {learning && (
+                <p className={own.learningNote} role="note">
+                  {LEARNING_CODE_NOTE}
+                </p>
+              )}
               <CodeTab
                 key={codeKey}
                 diagramId={diagramId}
@@ -383,7 +442,7 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
                 saved={code.text}
                 version={code.number}
                 {...(draft ? { draft } : {})}
-                readOnly={turn.busy}
+                readOnly={turn.busy || learning}
                 onPreview={(t) => {
                   if (t !== null && dirtyRef.current) setPreview(t);
                 }}

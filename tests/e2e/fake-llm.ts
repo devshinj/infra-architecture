@@ -321,7 +321,11 @@ function intentFor(state: unknown): string {
 function guideAnswers(state: unknown): Record<string, unknown> | null {
   if (!state || typeof state !== "object" || !("사용자_말" in state) || !("이번_단계_목표" in state)) return null;
   const { 사용자_말: text, 이번_단계_목표: goal } = state as { 사용자_말: string; 이번_단계_목표: string };
-  const steps = GUIDE_LIST.flatMap((g) => Object.values(g.variants).flatMap((v) => v?.steps ?? []));
+  // 구성도 걸음을 먼저, 글 단계 걸음을 뒤에 찾는다(goal 이 겹치면 앞의 것이 이긴다).
+  const steps = GUIDE_LIST.flatMap((g) => [
+    ...Object.values(g.variants).flatMap((v) => v?.steps ?? []),
+    ...Object.values(g.textStages ?? {}).flatMap((s) => s?.steps ?? []),
+  ]);
   const example = steps.find((s) => s.goal === goal)?.example;
   const match = example !== undefined && normalizeUtterance(text).includes(normalizeUtterance(example));
   const question = /[?？]\s*$/.test(text.trim());

@@ -1,0 +1,1 @@
+ALTER TABLE "guide_runs" ADD COLUMN "stage" text DEFAULT 'infra' NOT NULL;

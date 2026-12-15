@@ -10,6 +10,7 @@ import { listMessages } from "@/server/chat/messages";
 import { AI_UNAVAILABLE_MESSAGE, STALE_TURN_MESSAGE, TIMEOUT_MESSAGE } from "@/server/chat/pipeline";
 import { retryMessage, TEXT_SAVED_FALLBACK } from "@/server/chat/textPrompt";
 import { MAX_TEXT_RETRIES, runTextTurn, TEXT_FAILED_MESSAGE, TEXT_STALE_TURN_MESSAGE } from "@/server/chat/textTurn";
+import type { ClefClient } from "@/server/llm/clef";
 import type { ChatMessage, QwenClient } from "@/server/llm/qwen";
 import { validateMermaid } from "@/server/mermaid/validate";
 import { createDiagram, createProject } from "@/server/projects";
@@ -61,6 +62,16 @@ function scriptedQwen(
   };
 }
 
+/** 학습 중이 아닌 글 차례는 Clef 를 부르지 않는다. */
+const unusedClef: ClefClient = {
+  async decide() {
+    throw new Error("clef must not be called");
+  },
+  async classifyIntent() {
+    throw new Error("clef must not be called");
+  },
+};
+
 async function makeText(kind: TextKind) {
   const { userId } = await makeOwnedDiagram();
   const p = await createProject(userId, "text-turn-p");
@@ -86,7 +97,7 @@ async function turn(
         opts.onEvent?.(e);
       },
     },
-    { qwen, ...(opts.turnTimeoutMs !== undefined ? { turnTimeoutMs: opts.turnTimeoutMs } : {}) },
+    { qwen, clef: unusedClef, ...(opts.turnTimeoutMs !== undefined ? { turnTimeoutMs: opts.turnTimeoutMs } : {}) },
   );
   return { events, result };
 }

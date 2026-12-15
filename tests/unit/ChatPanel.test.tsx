@@ -4,6 +4,10 @@ import { createRef, useState } from "react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
 
+// 완료 판·단계 줄이 서버 action 을 import 한다: 서버 모듈을 끌어오지 않게 막는다.
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
+vi.mock("@/app/(app)/actions", () => ({ startGuideStageAction: vi.fn() }));
+
 import { NODE_GONE_MESSAGE } from "@/server/chat/events";
 import { ChatPanel, type ChatPanelProps } from "@/ui/chat/ChatPanel";
 import type { MentionInputHandle } from "@/ui/chat/MentionInput";
@@ -450,7 +454,7 @@ test("comparing another version keeps 바뀐 곳 보기 for this turn", () => {
 });
 
 test("ChatPanel hides new session while learning", () => {
-  const view = { guideId: "shop", title: "대형 쇼핑몰", env: "onprem" as const, envChoices: ["onprem" as const, "cloud" as const], step: 0, total: 12, status: "active" as const, current: { goal: "입구 만들기", example: "방화벽 넣어 줘" } };
+  const view = { guideId: "shop", title: "대형 쇼핑몰", stage: "infra" as const, stageTitle: "시스템 구성", env: "onprem" as const, envChoices: ["onprem" as const, "cloud" as const], step: 0, total: 12, status: "active" as const, current: { goal: "입구 만들기", example: "방화벽 넣어 줘" } };
   const onNew = vi.fn();
   const guide = (status: "active" | "done" | "quit") => ({ view: { ...view, status }, onQuit: vi.fn(async () => undefined) });
   const { rerender } = render(<ChatPanel {...base({ picker: { ...picker("main"), onNew }, guide: guide("active") })} />);
@@ -466,4 +470,17 @@ test("ChatPanel hides new session while learning", () => {
   // 노드 질문 세션에서는 학습 카드를 보이지 않는다.
   rerender(<ChatPanel {...base({ ask: ASK, picker: { ...picker("s1"), onNew }, guide: guide("active") })} />);
   expect(screen.queryByRole("region", { name: "학습 단계" })).not.toBeInTheDocument();
+});
+
+test("글 단계 완료 판이 둘이면 끝난 학습에서도 가장 나중 판에만 「처음부터 다시」가 있다", () => {
+  const view = { guideId: "shop", title: "대형 쇼핑몰", stage: "sequence" as const, stageTitle: "주고받는 순서", env: null, envChoices: [], step: 3, total: 3, status: "done" as const, current: null };
+  const done = (id: string, outro: string): ChatLine => ({ id, kind: "guide", text: "", guide: { kind: "done", outro }, ...T });
+  const lines: ChatLine[] = [done("a-guide", "첫 번째 맺음"), { ...done("b-guide", "두 번째 맺음"), turn: "t2" }];
+  const guide = (status: "active" | "done") => ({ view: { ...view, status }, onQuit: vi.fn(async () => undefined), onRestart: vi.fn(async () => undefined) });
+  const { rerender } = render(<ChatPanel {...base({ lines, guide: guide("active") })} />);
+  expect(screen.queryByRole("button", { name: "처음부터 다시" })).not.toBeInTheDocument();
+  rerender(<ChatPanel {...base({ lines, guide: guide("done") })} />);
+  expect(screen.getAllByRole("button", { name: "처음부터 다시" })).toHaveLength(1);
+  expect(screen.getByText("첫 번째 맺음")).toBeInTheDocument();
+  expect(screen.getByText("두 번째 맺음")).toBeInTheDocument();
 });

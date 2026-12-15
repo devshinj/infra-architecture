@@ -62,12 +62,12 @@ export interface MessageMeta {
   /** handoff 일 때 구성도 대화로 넘긴 사용자 글(다시 불러와도 버튼에 쓴다). */
   handoffText?: string;
   /**
-   * 학습(가이드) 차례의 글. step 은 1 부터 센 단계 번호. env 는 환경을 다시 물은 글(envChoices),
+   * 학습(가이드) 차례의 글. step 은 1 부터 센 단계 번호. env 는 환경을 다시 물은 글(envChoices), stage 는 글 단계를 열거나 처음부터 다시 연 첫 글,
    * step 은 단계를 그린 글(notes), miss 는 안 맞은 글, done 은 완료 글(outro·otherEnv·rebuild), quit 은 대본이 깨져 그만둔 글.
    * rebuild 는 완료 때 다시 만들 수 있는 다른 환경.
    */
   guide?: {
-    kind: "env" | "step" | "miss" | "done" | "quit";
+    kind: "env" | "stage" | "step" | "miss" | "done" | "quit";
     step?: number;
     notes?: GuideNote[];
     envChoices?: GuideEnv[];

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { keepsCard, messagesToLines, summaryText, warningsChip } from "@/ui/chat/lines";
+import { keepsCard, messagesToLines, summaryText, textMessagesToLines, warningsChip } from "@/ui/chat/lines";
 
 test("reload has no missing-info line (the canvas card shows it)", () => {
   const lines = messagesToLines([
@@ -280,4 +280,34 @@ test("messagesToLines keeps meta.guide", () => {
   expect(step).toMatchObject({ id: "a1-guide", turn: "a1", guide: { kind: "step", step: 1, notes } });
   expect(done).toMatchObject({ id: "a2-guide", turn: "a2", guide: { kind: "done", outro: "다 만들었어요.", otherEnv: [{ from: "NAS", to: "S3" }], rebuild: ["cloud"] } });
   expect(new Set(lines.map((l) => l.id)).size).toBe(lines.length);
+});
+
+test("textMessagesToLines: 학습 단계 글은 답 줄 뒤에 해설 칩 줄, 완료 글은 완료 판 줄만 둔다", () => {
+  const notes = [{ kind: "flow" as const, text: "대화에 나오는 쪽이에요." }];
+  const lines = textMessagesToLines([
+    { id: "u1", role: "user", content: "고객이 주문해", meta: {} },
+    { id: "a1", role: "assistant", content: "주문 흐름을 그렸어요.", meta: { guide: { kind: "step", step: 1, notes }, says: ["주문 흐름을 그렸어요."], version: 2 } },
+    { id: "a2", role: "assistant", content: "수고했어요.", meta: { guide: { kind: "done", outro: "수고했어요." }, says: ["수고했어요."] } },
+  ]);
+  expect(lines.map((l) => [l.kind, l.text])).toEqual([
+    ["user", "고객이 주문해"],
+    ["assistant", "주문 흐름을 그렸어요."],
+    ["guide", ""],
+    ["guide", ""],
+  ]);
+  expect(lines[2]?.guide).toMatchObject({ kind: "step", notes });
+  expect(lines[3]?.guide).toMatchObject({ kind: "done", outro: "수고했어요." });
+});
+
+test("textMessagesToLines: 단계 열기(stage)·안 맞음(miss)·그만둠(quit) 글은 보통 답 줄이다", () => {
+  const lines = textMessagesToLines([
+    { id: "a1", role: "assistant", content: "시작해 볼까요.", meta: { guide: { kind: "stage" }, says: ["시작해 볼까요."] } },
+    { id: "a2", role: "assistant", content: "조금 달라요.", meta: { guide: { kind: "miss", step: 1 }, says: ["조금 달라요."] } },
+    { id: "a3", role: "assistant", content: "그만뒀어요.", meta: { guide: { kind: "quit", step: 2 } } },
+  ]);
+  expect(lines.map((l) => [l.kind, l.text])).toEqual([
+    ["assistant", "시작해 볼까요."],
+    ["assistant", "조금 달라요."],
+    ["assistant", "그만뒀어요."],
+  ]);
 });

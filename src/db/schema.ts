@@ -18,7 +18,7 @@ import type { LinkMethod, NetGrade } from "@/domain/network";
 import type { AnyExplanation, ExplainTargetKind } from "@/domain/explain";
 import type { Flow } from "@/domain/flows";
 import type { LayoutDirection, LayoutRequest } from "@/domain/layoutRequest";
-import type { GuideEnv } from "@/domain/guides/types";
+import type { GuideEnv, GuideStageId } from "@/domain/guides/types";
 import type { DiagramKind, VersionState } from "@/domain/diagramKinds";
 import type { MessageMeta } from "@/server/chat/events";
 import type { RejectReason, TurnKind, TurnRoute, TurnStatus } from "@/server/chat/turnLog";
@@ -288,7 +288,8 @@ export type GuideRunStatus = "active" | "done" | "quit";
  */
 export interface GuideMark {
   version: number;
-  env: GuideEnv;
+  /** 글 단계(환경 없음)에서 만든 버전이면 null. */
+  env: GuideEnv | null;
   /** 그 갈래의 환경 확정 버전. 학습 시작 전에 env 를 넣어 만든 run 은 null 일 수 있다. */
   envVersion: number | null;
   stepVersions: number[];
@@ -300,6 +301,8 @@ export const guideRuns = pgTable("guide_runs", {
   diagramId: uuid("diagram_id").notNull().unique().references(() => diagrams.id, { onDelete: "cascade" }),
   guideId: text("guide_id").notNull(),
   env: text("env").$type<GuideEnv>(),
+  // 학습 단계(infra 는 지금까지의 구성도 단계). 옛 행은 기본값 infra 로 읽힌다.
+  stage: text("stage").$type<GuideStageId>().notNull().default("infra"),
   step: integer("step").notNull().default(0),
   stepVersions: jsonb("step_versions").$type<number[]>().notNull().default(sql`'[]'::jsonb`),
   envVersion: integer("env_version"),

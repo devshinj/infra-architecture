@@ -275,7 +275,7 @@ async function lockedApply(input: McpApplyInput, url: string): Promise<McpApplyR
 
 export type McpSetTextResult =
   | { ok: true; version: number; unchanged: boolean; url: string }
-  | { ok: false; kind: "invalid" | "stale" | "busy" | "not_text"; message: string; latestVersion?: number };
+  | { ok: false; kind: "invalid" | "stale" | "busy" | "not_text" | "learning"; message: string; latestVersion?: number };
 
 /**
  * Mermaid 글 다이어그램의 글을 통째로 바꾼다(검사를 통과해야 새 버전, 출처 mcp). 구성도면 not_text.
@@ -295,6 +295,8 @@ export async function setMcpDiagramText(input: { userId: string; diagramId: stri
       return { ok: false, kind: "busy", message: MCP_BUSY_MESSAGE };
     case "not_text":
       return { ok: false, kind: "not_text", message: NOT_TEXT_MCP_MESSAGE };
+    case "learning":
+      return { ok: false, kind: "learning", message: r.message };
   }
 }
 

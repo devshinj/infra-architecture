@@ -15,14 +15,16 @@ import {
   liveGuideView,
   quitGuide,
   restoreGuideVersion,
+  restartTextStage,
   startGuide,
+  startGuideStage,
   syncGuideAfterRestore,
 } from "@/server/guide/start";
 import type { ClefClient } from "@/server/llm/clef";
 import type { QwenClient } from "@/server/llm/qwen";
 import { NotFoundError, ValidationError } from "@/server/projects";
 import { withDiagramLock } from "@/server/chat/lock";
-import { getLatestInfraState, listVersions, restoreVersionWithMessage } from "@/server/versions";
+import { getLatestInfraState, getLatestState, listVersions, restoreVersionWithMessage } from "@/server/versions";
 
 import { makeOwnedDiagram } from "./helpers";
 
@@ -124,6 +126,7 @@ describe("startGuide", () => {
       diagramId,
       guideId: "shop",
       env: "onprem",
+      stage: "infra",
       envVersion: 2,
       step: 0,
       stepVersions: [],
@@ -365,5 +368,111 @@ describe("syncGuideAfterRestore", () => {
     // 다음 차례는 거절 없이 3단계를 그린다.
     await doSteps(userId, diagramId, 1, ONPREM, 2);
     expect(await getGuideRun(diagramId)).toMatchObject({ step: 3, stepVersions: [3, 4, 5], status: "active" });
+  });
+});
+
+describe("startGuideStage·restartTextStage", () => {
+  const SEQ_NAME = "대형 쇼핑몰 · 주고받는 순서";
+
+  test("글 단계를 시작하면 학습 프로젝트에 그 종류의 구성도와 첫 메시지가 생긴다", async () => {
+    const userId = await makeUser();
+    const r = await startGuideStage(userId, "shop", "sequence");
+    expect(r.created).toBe(true);
+    const [d] = await db.select().from(diagrams).where(eq(diagrams.id, r.diagramId));
+    expect(d).toMatchObject({ kind: "sequence", name: SEQ_NAME, projectId: r.projectId });
+    expect(await getGuideRun(r.diagramId)).toMatchObject({ stage: "sequence", env: null, step: 0, status: "active" });
+    const text = SHOP.textStages!.sequence!;
+    const first = (await listMessages(r.diagramId))[0];
+    expect(first.role).toBe("assistant");
+    expect(first.content).toContain(text.intro);
+    if (text.recap) expect(first.content).toContain(text.recap);
+    expect(first.content).toContain("값은 예시입니다.");
+    expect(first.meta).toMatchObject({ guide: { kind: "stage" } });
+  });
+
+  test("같은 단계를 다시 시작하면 있던 것을 돌려주고, 그만둔 뒤엔 새로 만든다", async () => {
+    const userId = await makeUser();
+    const a = await startGuideStage(userId, "shop", "sequence");
+    const b = await startGuideStage(userId, "shop", "sequence");
+    expect(b).toEqual({ projectId: a.projectId, diagramId: a.diagramId, created: false });
+    await quitGuide(userId, a.diagramId);
+    const c = await startGuideStage(userId, "shop", "sequence");
+    expect(c.created).toBe(true);
+    expect(c.diagramId).not.toBe(a.diagramId);
+    const [d] = await db.select({ name: diagrams.name }).from(diagrams).where(eq(diagrams.id, c.diagramId));
+    expect(d.name).toBe(`${SEQ_NAME} 사본`);
+  });
+
+  test("시스템 구성 단계는 있던 것을 돌려주고, 없으면 startGuide 처럼 환경을 묻는다", async () => {
+    const userId = await makeUser();
+    const a = await startGuideStage(userId, "shop", "infra");
+    expect(a.created).toBe(true);
+    expect((await listMessages(a.diagramId))[0].meta).toMatchObject({ guide: { kind: "env" } });
+    expect(await getGuideRun(a.diagramId)).toMatchObject({ stage: "infra", env: null });
+    const b = await startGuideStage(userId, "shop", "infra");
+    expect(b).toEqual({ projectId: a.projectId, diagramId: a.diagramId, created: false });
+  });
+
+  test("없는 주제나 그 주제에 없는 단계는 거절한다", async () => {
+    const userId = await makeUser();
+    await expect(startGuideStage(userId, "nope", "flow")).rejects.toThrow("없는 학습 주제예요.");
+    await expect(startGuideStage(userId, "messenger", "sequence")).rejects.toThrow("이 주제에는 그 단계가 없어요.");
+    expect(await learningProjects(userId)).toHaveLength(0);
+  });
+
+  test("처음부터 다시: 빈 글·첫 걸음·학습 중으로 돌아가고 메시지가 더해진다", async () => {
+    const userId = await makeUser();
+    const { diagramId } = await startGuideStage(userId, "shop", "sequence");
+    const run = (await getGuideRun(diagramId))!;
+    await saveGuideRun({ ...run, step: 2, stepVersions: [2, 3], marks: [{ version: 2, env: null, envVersion: null, stepVersions: [2] }], status: "done" });
+    const before = (await listMessages(diagramId)).length;
+    await restartTextStage(userId, diagramId);
+    expect(await getGuideRun(diagramId)).toMatchObject({ stage: "sequence", step: 0, stepVersions: [], marks: [], status: "active" });
+    expect((await getLatestState(diagramId))?.state).toEqual({ format: "mermaid", text: "" });
+    const msgs = await listMessages(diagramId);
+    expect(msgs).toHaveLength(before + 1);
+    expect(msgs.at(-1)!.content).toContain(SHOP.textStages!.sequence!.intro);
+    expect((await listVersions(diagramId))[0]).toMatchObject({ source: "ai", summary: "학습: 처음부터 다시" });
+  });
+
+  test("끝나지 않은 글 학습은 처음부터 다시로 지우지 않는다", async () => {
+    const userId = await makeUser();
+    const { diagramId } = await startGuideStage(userId, "shop", "sequence");
+    const run = (await getGuideRun(diagramId))!;
+    await saveGuideRun({ ...run, step: 1, stepVersions: [2], status: "active" });
+    const versions = (await listVersions(diagramId)).length;
+    const msgs = (await listMessages(diagramId)).length;
+    await expect(restartTextStage(userId, diagramId)).rejects.toThrow("학습을 마친 뒤에 처음부터 다시 할 수 있어요.");
+    expect(await getGuideRun(diagramId)).toMatchObject({ step: 1, stepVersions: [2], status: "active" });
+    expect(await listVersions(diagramId)).toHaveLength(versions);
+    expect(await listMessages(diagramId)).toHaveLength(msgs);
+  });
+
+  test("처음부터 다시는 구성도 학습 다이어그램과 남의 구성도를 거절한다", async () => {
+    const userId = await makeUser();
+    const infra = await startGuide(userId, "shop", "onprem");
+    await expect(restartTextStage(userId, infra.diagramId)).rejects.toBeInstanceOf(ValidationError);
+    const { diagramId } = await startGuideStage(userId, "shop", "flow");
+    await expect(restartTextStage(await makeUser(), diagramId)).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  test("그만둔 글 학습은 처음부터 다시로 되살리지 않는다", async () => {
+    const userId = await makeUser();
+    const { diagramId } = await startGuideStage(userId, "shop", "sequence");
+    await quitGuide(userId, diagramId);
+    const versions = (await listVersions(diagramId)).length;
+    const msgs = (await listMessages(diagramId)).length;
+    await expect(restartTextStage(userId, diagramId)).rejects.toThrow("이미 그만둔 학습이에요.");
+    expect(await getGuideRun(diagramId)).toMatchObject({ status: "quit" });
+    expect(await listVersions(diagramId)).toHaveLength(versions);
+    expect(await listMessages(diagramId)).toHaveLength(msgs);
+  });
+
+  test("quitGuide 는 글 단계도 그만두게 한다", async () => {
+    const userId = await makeUser();
+    const { diagramId } = await startGuideStage(userId, "shop", "state");
+    await quitGuide(userId, diagramId);
+    expect(await getGuideRun(diagramId)).toMatchObject({ status: "quit" });
+    expect((await listMessages(diagramId)).at(-1)).toMatchObject({ role: "system", content: GUIDE_QUIT_MESSAGE });
   });
 });

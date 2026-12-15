@@ -534,7 +534,7 @@ test("an interrupted guide turn reloads the chat lines", () => {
   chatExtra.replaceLines.mockClear();
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   try {
-    const view = { guideId: "shop", title: "대형 쇼핑몰", env: "onprem" as const, envChoices: ["onprem" as const, "cloud" as const], step: 0, total: 12, status: "active" as const, current: { goal: "입구", example: "방화벽 넣어 줘" } };
+    const view = { guideId: "shop", title: "대형 쇼핑몰", stage: "infra" as const, stageTitle: "시스템 구성", env: "onprem" as const, envChoices: ["onprem" as const, "cloud" as const], step: 0, total: 12, status: "active" as const, current: { goal: "입구", example: "방화벽 넣어 줘" } };
     const L0 = [{ id: "u0", kind: "user" as const, text: "방화벽 넣어 줘" }];
     const L1 = [...L0, { id: "a1-say-0", kind: "progress" as const, text: "방화벽을 뒀어요.", turn: "a1" }];
     const L2 = [...L1, { id: "a1-guide", kind: "guide" as const, text: "", turn: "a1", guide: { kind: "step" as const, step: 1 } }];

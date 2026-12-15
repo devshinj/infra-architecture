@@ -8,6 +8,7 @@ const hookState = vi.hoisted(() => ({
   send: vi.fn(),
   pushLine: vi.fn(),
   refresh: vi.fn(),
+  replaceLines: vi.fn(),
   opts: null as null | { onSaved(version: number, text: string): void; onDraft(draft: string, error?: { line?: number; message: string }): void },
 }));
 const mermaid = vi.hoisted(() => ({ renderMermaid: vi.fn(), checkMermaidClient: vi.fn() }));
@@ -18,17 +19,23 @@ vi.mock("@/app/(app)/actions", () => ({
   getVersionAction: vi.fn(),
   restoreVersionAction: vi.fn(),
   listVersionsAction: vi.fn(async () => []),
+  quitGuideAction: vi.fn(),
+  startGuideAction: vi.fn(),
+  startGuideStageAction: vi.fn(),
+  restartGuideStageAction: vi.fn(),
+  importTextSampleAction: vi.fn(),
 }));
 vi.mock("@/ui/textDiagram/mermaidClient", () => mermaid);
 vi.mock("@/ui/textDiagram/exportText", async (orig) => ({ ...(await orig<typeof import("@/ui/textDiagram/exportText")>()), downloadText: download.downloadText }));
 vi.mock("@/ui/textDiagram/useTextTurn", () => ({
   useTextTurn: (_id: string, opts: NonNullable<typeof hookState.opts>) => {
     hookState.opts = opts;
-    return { lines: hookState.lines, busy: hookState.busy, send: hookState.send, stop: vi.fn(), pushLine: hookState.pushLine, runningKey: null, errors: 0 };
+    return { lines: hookState.lines, busy: hookState.busy, send: hookState.send, stop: vi.fn(), pushLine: hookState.pushLine, replaceLines: hookState.replaceLines, runningKey: null, errors: 0 };
   },
 }));
 
-import { getVersionAction, listVersionsAction, restoreVersionAction } from "@/app/(app)/actions";
+import { getVersionAction, importTextSampleAction, listVersionsAction, restoreVersionAction } from "@/app/(app)/actions";
+import type { GuideView } from "@/domain/guides/view";
 import { textMessagesToLines } from "@/ui/chat/lines";
 import type { ChatLine } from "@/ui/chat/useChatTurn";
 import { NARROW_QUERY, ShellProvider, useShell } from "@/ui/Shell";
@@ -407,4 +414,148 @@ test("좁은 화면 아래 탭 줄: 그림·대화·코드·이력", async () =>
   fireEvent.click(within(bar).getByRole("tab", { name: "코드" }));
   expect(within(bar).getByRole("tab", { name: "코드" })).toHaveAttribute("aria-selected", "true");
   expect(box()).toBeVisible();
+});
+
+describe("학습 중인 글 다이어그램", () => {
+  const GUIDE: GuideView = {
+    guideId: "shop",
+    title: "대형 쇼핑몰",
+    stage: "sequence",
+    stageTitle: "시퀀스 다이어그램",
+    env: null,
+    envChoices: [],
+    step: 1,
+    total: 4,
+    status: "active",
+    current: { goal: "주문 요청 흐름 그리기", example: "고객이 주문해" },
+  };
+  const withGuide = (guide?: GuideView | null) => (
+    <TextDiagramWorkspace diagramId="d" name="주문 흐름" projectName="쇼핑몰" kind="sequence" latest={{ number: 1, text: TEXT1 }} initialChat={[]} initialSessions={[]} initialPaging={paging} {...(guide !== undefined ? { guide } : {})} />
+  );
+
+  test("학습 중이면 진행 카드가 보이고 코드 탭은 읽기 전용이며 안내 줄이 있다", async () => {
+    render(withGuide(GUIDE));
+    expect(screen.getByRole("region", { name: "학습 단계" })).toBeInTheDocument();
+    expect(screen.getByText("주문 요청 흐름 그리기")).toBeInTheDocument();
+    fireEvent.click(tab("코드"));
+    expect(box()).toHaveAttribute("readonly");
+    expect(screen.getByText("학습 중에는 코드를 고칠 수 없어요. 학습을 그만두면 고칠 수 있어요.")).toBeInTheDocument();
+  });
+
+  test("학습이 아니면 지금처럼: 진행 카드·안내 없고 코드 탭을 고칠 수 있다", async () => {
+    render(withGuide(null));
+    expect(screen.queryByRole("region", { name: "학습 단계" })).not.toBeInTheDocument();
+    fireEvent.click(tab("코드"));
+    expect(box()).not.toHaveAttribute("readonly");
+    expect(screen.queryByText(/학습 중에는 코드를 고칠 수 없어요/)).not.toBeInTheDocument();
+  });
+
+  test("끝난 학습(done)은 카드를 그리지 않고 코드 탭도 열려 있다", async () => {
+    render(withGuide({ ...GUIDE, status: "done", current: null }));
+    expect(screen.queryByRole("region", { name: "학습 단계" })).not.toBeInTheDocument();
+    fireEvent.click(tab("코드"));
+    expect(box()).not.toHaveAttribute("readonly");
+  });
+
+  test("학습 차례를 멈추면 지금과 1.5초 뒤 두 번 새로 그리고 저장된 줄로 대화를 바꾼다", () => {
+    const { rerender } = render(withGuide(GUIDE));
+    hookState.refresh.mockClear();
+    hookState.replaceLines.mockClear();
+    act(() => (hookState.opts as unknown as { onInterrupted(): void }).onInterrupted());
+    expect(hookState.refresh).toHaveBeenCalledTimes(1);
+    // 서버가 새로 그린 저장된 줄(단계 글·해설 칩)이 오면 대화를 그것으로 바꾼다.
+    const saved: ChatLine[] = [{ id: "saved", kind: "assistant", text: "단계를 마쳤어요" }];
+    rerender(
+      <TextDiagramWorkspace diagramId="d" name="주문 흐름" projectName="쇼핑몰" kind="sequence" latest={{ number: 1, text: TEXT1 }} initialChat={saved} initialSessions={[]} initialPaging={paging} guide={GUIDE} />,
+    );
+    expect(hookState.replaceLines).toHaveBeenCalledWith(saved);
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+    expect(hookState.refresh).toHaveBeenCalledTimes(2);
+  });
+
+  test("학습이 아닌 글 다이어그램은 멈춰도 대화를 바꾸지 않고 화면만 새로 그린다", () => {
+    render(withGuide(null));
+    hookState.replaceLines.mockClear();
+    hookState.refresh.mockClear();
+    act(() => (hookState.opts as unknown as { onInterrupted(): void }).onInterrupted());
+    expect(hookState.refresh).toHaveBeenCalledTimes(1);
+    expect(hookState.replaceLines).not.toHaveBeenCalled();
+  });
+
+  test("차례의 guide 이벤트가 카드를 다음 단계로 옮긴다", async () => {
+    render(withGuide(GUIDE));
+    act(() => (hookState.opts as unknown as { onGuide(v: GuideView): void }).onGuide({ ...GUIDE, step: 2, current: { goal: "응답 흐름 그리기", example: "서버가 답해" } }));
+    expect(screen.getByText("응답 흐름 그리기")).toBeInTheDocument();
+  });
+});
+
+describe("샘플 불러오기", () => {
+  const LEARNING: GuideView = {
+    guideId: "shop",
+    title: "대형 쇼핑몰",
+    stage: "sequence",
+    stageTitle: "시퀀스 다이어그램",
+    env: null,
+    envChoices: [],
+    step: 1,
+    total: 4,
+    status: "active",
+    current: { goal: "주문 요청 흐름 그리기", example: "고객이 주문해" },
+  };
+  const SAMPLES = [{ id: "shop-sequence", title: "쇼핑몰 결제 주고받는 순서" }];
+  const sampleUi = (text: string, extra: { guide?: GuideView | null; samples?: typeof SAMPLES } = {}) => (
+    <TextDiagramWorkspace
+      diagramId="d"
+      name="주문 흐름"
+      projectName="쇼핑몰"
+      kind="sequence"
+      latest={{ number: 1, text }}
+      initialChat={[]}
+      initialSessions={[]}
+      initialPaging={paging}
+      samples={extra.samples ?? SAMPLES}
+      {...(extra.guide !== undefined ? { guide: extra.guide } : {})}
+    />
+  );
+
+  test("글이 비어 있으면 단추가 보이고 고르면 가져온 뒤 서버 글을 새로 받는다", async () => {
+    vi.mocked(importTextSampleAction).mockResolvedValue({ ok: true, number: 2 });
+    render(sampleUi(""));
+    await flush();
+    fireEvent.click(screen.getByRole("button", { name: "샘플 불러오기" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "쇼핑몰 결제 주고받는 순서" }));
+    await flush();
+    expect(importTextSampleAction).toHaveBeenCalledWith("d", "shop-sequence");
+    expect(hookState.refresh).toHaveBeenCalled();
+  });
+
+  test("가져오기에 실패하면 안내를 띄운다", async () => {
+    vi.mocked(importTextSampleAction).mockResolvedValue({ ok: false, error: "대화 중이라 넣지 못했어요" });
+    render(sampleUi(""));
+    await flush();
+    fireEvent.click(screen.getByRole("button", { name: "샘플 불러오기" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "쇼핑몰 결제 주고받는 순서" }));
+    await flush();
+    expect(screen.getByRole("alert")).toHaveTextContent("대화 중이라 넣지 못했어요");
+  });
+
+  test("글이 있으면 단추가 없다", async () => {
+    render(sampleUi(TEXT1));
+    await flush();
+    expect(screen.queryByRole("button", { name: "샘플 불러오기" })).toBeNull();
+  });
+
+  test("학습 중이면 비어 있어도 단추가 없다", async () => {
+    render(sampleUi("", { guide: LEARNING }));
+    await flush();
+    expect(screen.queryByRole("button", { name: "샘플 불러오기" })).toBeNull();
+  });
+
+  test("샘플이 없으면 단추가 없다", async () => {
+    render(sampleUi("", { samples: [] }));
+    await flush();
+    expect(screen.queryByRole("button", { name: "샘플 불러오기" })).toBeNull();
+  });
 });

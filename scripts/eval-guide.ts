@@ -26,13 +26,17 @@ type Kind = "match" | "miss" | "question" | "conflict";
 interface Case {
   id: string;
   guide: string;
-  env: "onprem" | "cloud";
+  /** 인프라 단계 사례에만 있다. 글 단계는 환경이 없다. */
+  env?: "onprem" | "cloud";
+  /** 없으면 infra. */
+  stage?: string;
   step: string;
   text: string;
   expect: Kind;
 }
 interface Result {
   id: string;
+  stage?: string;
   expect: Kind;
   got: Kind;
   ok: boolean;
@@ -41,6 +45,9 @@ interface Result {
   match: number | null;
   question: number | null;
 }
+
+/** 기준 파일 비교 키. infra 는 예전처럼 id 만, 글 단계는 stage 를 앞에 붙인다. */
+const keyOf = (r: { id: string; stage?: string }) => (r.stage && r.stage !== "infra" ? `${r.stage}:${r.id}` : r.id);
 
 const args = process.argv.slice(2);
 const update = args.includes("--update");
@@ -55,8 +62,9 @@ async function main(): Promise<number> {
   const { createClefClient } = await import("../src/server/llm/clef");
   const { askClef } = await import("../src/server/guide/judge");
   const { decideStep, findConflict } = await import("../src/domain/guides/judge");
-  const { getGuide } = await import("../src/domain/guides");
+  const { getGuide, textStageOf } = await import("../src/domain/guides");
   const { GUIDE_MIN_CONFIDENCE } = await import("../src/domain/guides/types");
+  type GuideStageId = import("../src/domain/guides/types").GuideStageId;
 
   const threshold = thresholdArg !== undefined && Number.isFinite(Number(thresholdArg)) ? Number(thresholdArg) : GUIDE_MIN_CONFIDENCE;
   const cfg = llmConfig();
@@ -67,7 +75,7 @@ async function main(): Promise<number> {
   const clef = createClefClient(cfg.clef);
   // cases.json(쇼핑몰)과 주제별 cases-<주제>.json 을 모두 읽는다.
   const cases: Case[] = readdirSync(DIR)
-    .filter((f) => /^cases(-[a-z]+)?\.json$/.test(f))
+    .filter((f) => /^cases(-[a-z-]+)?\.json$/.test(f))
     .sort()
     .flatMap((f) => JSON.parse(readFileSync(join(DIR, f), "utf8")).cases as Case[])
     .filter((c) => !only || only.has(c.id));
@@ -76,9 +84,15 @@ async function main(): Promise<number> {
   const rows: string[][] = [];
   let clefFailures = 0;
   for (const c of cases) {
-    const variant = getGuide(c.guide)?.variants[c.env];
-    const step = variant?.steps.find((s) => s.id === c.step);
-    if (!step) throw new Error(`대본에 없는 단계: ${c.id} (${c.guide}/${c.env}/${c.step})`);
+    const guide = getGuide(c.guide);
+    const stage = (c.stage ?? "infra") as GuideStageId;
+    const step =
+      stage === "infra"
+        ? c.env
+          ? guide?.variants[c.env]?.steps.find((s) => s.id === c.step)
+          : undefined
+        : guide && textStageOf(guide, stage)?.steps.find((s) => s.id === c.step);
+    if (!step) throw new Error(`대본에 없는 단계: ${c.id} (${c.guide}/${c.env ?? stage}/${c.step})`);
     const verdicts: Kind[] = [];
     let lastMatch: number | null = null;
     let lastQuestion: number | null = null;
@@ -94,7 +108,7 @@ async function main(): Promise<number> {
     const passes = verdicts.filter((v) => v === c.expect).length;
     const ok = passes === repeat;
     const got = verdicts.find((v) => v !== c.expect) ?? verdicts[0]!;
-    results.push({ id: c.id, expect: c.expect, got, ok, passes, runs: repeat, match: lastMatch, question: lastQuestion });
+    results.push({ id: c.id, ...(stage === "infra" ? {} : { stage }), expect: c.expect, got, ok, passes, runs: repeat, match: lastMatch, question: lastQuestion });
     const f = (x: number | null) => (x === null ? "-" : x.toFixed(2));
     rows.push([c.id, ok ? "O" : "X", c.expect, repeat > 1 ? `${got} ${passes}/${repeat}` : got, f(lastMatch), f(lastQuestion), c.text]);
     process.stdout.write(".");
@@ -122,19 +136,19 @@ async function main(): Promise<number> {
   let code = 0;
   let worseCount = 0;
   if (existsSync(BASELINE)) {
-    const base = new Map((JSON.parse(readFileSync(BASELINE, "utf8")).results as Result[]).map((r) => [r.id, r]));
-    const worse = results.filter((r) => base.get(r.id)?.ok && !r.ok);
+    const base = new Map((JSON.parse(readFileSync(BASELINE, "utf8")).results as Result[]).map((r) => [keyOf(r), r]));
+    const worse = results.filter((r) => base.get(keyOf(r))?.ok && !r.ok);
     worseCount = worse.length;
-    const fresh = results.filter((r) => !base.has(r.id));
+    const fresh = results.filter((r) => !base.has(keyOf(r)));
     if (fresh.length) {
       console.log(`\n기준 없음 ${fresh.length}건`);
       for (const r of fresh) console.log(`  ${r.id} ${r.ok ? "O" : "X"} 기대 ${r.expect} → ${r.got}`);
     }
-    const better = results.filter((r) => base.get(r.id) && !base.get(r.id)!.ok && r.ok);
+    const better = results.filter((r) => base.get(keyOf(r)) && !base.get(keyOf(r))!.ok && r.ok);
     const show = (title: string, xs: Result[]) => {
       if (!xs.length) return;
       console.log(`\n${title}`);
-      for (const r of xs) console.log(`  ${r.id} ${base.get(r.id)!.got} → ${r.got}`);
+      for (const r of xs) console.log(`  ${r.id} ${base.get(keyOf(r))!.got} → ${r.got}`);
     };
     show("기준보다 나빠짐", worse);
     show("기준보다 나아짐", better);

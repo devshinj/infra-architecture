@@ -1,5 +1,8 @@
 import { GUIDE_MIN_CONFIDENCE, GUIDE_QUESTION_WINS, type GuideEnv, type GuideStep } from "./types";
 
+/** 판정에는 충돌 규칙과 키워드만 쓴다. 인프라 단계와 글 단계가 같이 쓴다. */
+type StepJudgeable = Pick<GuideStep, "conflicts" | "keywords">;
+
 /** 소문자로 바꾸고 공백·문장부호를 없앤다. "두 대" → "두대". */
 export function normalizeUtterance(text: string): string {
   return text.toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, "");
@@ -13,7 +16,7 @@ export function keywordMatch(text: string, keywords: string[][]): boolean {
 }
 
 /** pattern 의 모든 조각이 들어 있는 첫 항목의 reply. */
-export function findConflict(text: string, step: GuideStep): string | null {
+export function findConflict(text: string, step: StepJudgeable): string | null {
   const t = normalizeUtterance(text);
   const hit = step.conflicts?.find(
     (c) => c.pattern.length > 0 && c.pattern.every((p) => t.includes(normalizeUtterance(p))),
@@ -54,7 +57,7 @@ export type StepVerdict =
 
 export function decideStep(
   text: string,
-  step: GuideStep,
+  step: StepJudgeable,
   clef: { match: number | null; question: number | null },
   threshold = GUIDE_MIN_CONFIDENCE,
 ): StepVerdict {
