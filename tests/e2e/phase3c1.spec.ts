@@ -64,6 +64,8 @@ test("explanations and glossary", async ({ page }) => {
   await expect(page.getByText("가짜 요청과 응답")).toBeVisible({ timeout: 30_000 });
 
   // 용어 사전에서 검수 완료(기본 제공 항목도 검수 버튼은 그대로)
+  // 용어 사전은 사이드바 「고급 설정」 아래에 접혀 있다.
+  await page.getByRole("button", { name: "고급 설정" }).click();
   await page.getByRole("link", { name: "용어 사전" }).click();
   await page.waitForURL(/\/glossary/);
   await page.getByLabel("용어 검색").fill("Redis");
@@ -99,9 +101,10 @@ test("no page-level scroll", async ({ page }) => {
   await expect(page.getByRole("button", { name: "구성 정보 접기" })).toBeVisible();
   expect((await overflow()).doc).toBeLessThanOrEqual(0);
   expect((await overflow()).wide).toBeLessThanOrEqual(0);
+  await page.getByRole("button", { name: "고급 설정" }).click();
   await page.getByRole("link", { name: "용어 사전" }).first().click();
   await page.waitForURL(/\/glossary/);
-  const g = await overflow();
+  const g =await overflow();
   expect(g.doc).toBeLessThanOrEqual(0);
   // 용어 목록은 끝까지 스크롤된다: 마지막 용어의 아래 끝이 화면 안에 들어온다.
   const last = page.getByRole("heading", { name: "용어 사전", level: 1 }).locator("xpath=..").locator("ul > li").last();

@@ -90,7 +90,8 @@ test("기관 규칙이 다른 프로젝트에도: 망 지식에 넣은 규칙의
   await signup(page);
   await newProject(page, "첫 프로젝트");
 
-  // 망 지식 화면에서 기관 규칙을 더한다.
+  // 망 지식 화면(사이드바 「고급 설정」 아래)에서 기관 규칙을 더한다.
+  await page.getByRole("button", { name: "고급 설정" }).click();
   await page.getByRole("link", { name: "망 지식" }).first().click();
   await page.waitForURL(/\/network$/);
   await expect(page.getByRole("heading", { name: "망 지식", level: 1 })).toBeVisible();
