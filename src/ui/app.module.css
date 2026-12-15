@@ -135,8 +135,14 @@
 .sideFoot { padding: 8px; border-top: 1px solid var(--glass-line); display: flex; flex-direction: column; gap: 8px; }
 .user { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--text-secondary); padding: 0 4px; }
 .user span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* 펼친 사이드바 바닥: 새 프로젝트, 그 아래 화면 링크 셋(용어 사전·망 지식·MCP 연결)을 한 묶음으로, 계정 줄은 제 이음매 아래. */
+/* 펼친 사이드바 바닥: 새 프로젝트, 그 아래 화면 링크(학습 모드·MCP 연결·「고급 설정」 접기)를 한 묶음으로, 계정 줄은 제 이음매 아래. */
 .pageLinks { display: flex; flex-direction: column; gap: 4px; }
+/* 「고급 설정」: 링크와 같은 글자·여백의 접기 단추. 펼친 아래 링크(용어 사전·망 지식)는 한 단 들여 쓴다. */
+.advToggle { display: flex; align-items: center; gap: 4px; width: 100%; margin: 0; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; }
+.advLinks { display: flex; flex-direction: column; gap: 4px; padding-left: 12px; }
+/* 접힌 레일의 계정 창: 「고급 설정」 묶음은 가는 선 아래 한 줄 전체를 차지하고, 작은 머리말 밑에 링크가 촘촘히 온다. */
+.accountGroup { flex: 1 0 100%; display: flex; flex-direction: column; gap: 2px; padding-top: 8px; border-top: 1px solid var(--line-node); }
+.accountHead { margin: 0 0 2px; padding: 0 4px; font-size: 12px; color: var(--text-secondary); }
 .userSeam { flex: none; padding: 8px 12px; border-top: 1px solid var(--glass-line); }
 /* 버튼 모양은 공용 Button(button.module.css)이 정한다. */
 .sideLink { font-size: 13px; color: var(--text-secondary); text-decoration: none; padding: 4px; border-radius: var(--radius-control); }

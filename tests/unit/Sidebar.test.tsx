@@ -25,29 +25,53 @@ import { Sidebar } from "@/ui/Sidebar";
 
 afterEach(cleanup);
 
-test("용어 사전 link is current only on /glossary", () => {
-  path = "/glossary";
-  render(<Sidebar projects={[]} userName="a" />);
-  expect(screen.getByRole("link", { name: "용어 사전" })).toHaveAttribute("aria-current", "page");
-  cleanup();
+test("용어 사전·망 지식은 「고급 설정」 아래에 접혀 있고, 누르면 펼쳐진다", () => {
   path = "/";
   render(<Sidebar projects={[]} userName="a" />);
+  const toggle = screen.getByRole("button", { name: "고급 설정" });
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  expect(screen.queryByRole("link", { name: "용어 사전" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "망 지식" })).toBeNull();
+  // 학습 모드·MCP 연결은 그대로 바로 보인다.
+  expect(screen.getByRole("link", { name: "학습 모드" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "MCP 연결" })).toBeInTheDocument();
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
+  const group = document.getElementById(toggle.getAttribute("aria-controls")!)!;
+  expect(within(group).getByRole("link", { name: "용어 사전" })).toHaveAttribute("href", "/glossary");
+  expect(within(group).getByRole("link", { name: "망 지식" })).toHaveAttribute("href", "/network");
   expect(screen.getByRole("link", { name: "용어 사전" })).not.toHaveAttribute("aria-current");
+  fireEvent.click(toggle);
+  expect(screen.queryByRole("link", { name: "용어 사전" })).toBeNull();
 });
 
-test("망 지식 link is current only on /network, in expanded and rail forms", () => {
+test("용어 사전·망 지식 화면에서는 「고급 설정」이 펼쳐져 있고 그 링크가 현재 화면이다", () => {
+  path = "/glossary";
+  render(<Sidebar projects={[]} userName="a" />);
+  expect(screen.getByRole("button", { name: "고급 설정" })).toHaveAttribute("aria-expanded", "true");
+  expect(screen.getByRole("link", { name: "용어 사전" })).toHaveAttribute("aria-current", "page");
+  expect(screen.getByRole("link", { name: "망 지식" })).not.toHaveAttribute("aria-current");
+  cleanup();
   path = "/network";
   render(<Sidebar projects={[]} userName="a" />);
-  const link = screen.getByRole("link", { name: "망 지식" });
-  expect(link).toHaveAttribute("href", "/network");
-  expect(link).toHaveAttribute("aria-current", "page");
-  expect(screen.getByRole("link", { name: "용어 사전" })).not.toHaveAttribute("aria-current");
-  cleanup();
+  expect(screen.getByRole("link", { name: "망 지식" })).toHaveAttribute("aria-current", "page");
+  path = "/";
+});
+
+test("접힌 레일: 용어 사전·망 지식 아이콘은 없고 계정 창의 「고급 설정」 아래에 있다", () => {
   window.localStorage.setItem("infrasketch.sidebarCollapsed", "1");
+  path = "/network";
   render(<ShellProvider><Sidebar projects={[]} userName="a" /></ShellProvider>);
-  const rail = screen.getByRole("link", { name: "망 지식" });
-  expect(rail).toHaveAttribute("title", "망 지식");
+  expect(screen.queryByRole("link", { name: "용어 사전" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "망 지식" })).toBeNull();
+  const btn = screen.getByRole("button", { name: "계정" });
+  fireEvent.click(btn);
+  const pop = document.getElementById(btn.getAttribute("aria-controls")!)!;
+  expect(within(pop).getByText("고급 설정")).toBeInTheDocument();
+  expect(within(pop).getByRole("link", { name: "용어 사전" })).toHaveAttribute("href", "/glossary");
+  expect(within(pop).getByRole("link", { name: "망 지식" })).toHaveAttribute("aria-current", "page");
   window.localStorage.removeItem("infrasketch.sidebarCollapsed");
+  path = "/";
 });
 
 test("MCP 연결 link is current only on /mcp", () => {
@@ -106,9 +130,6 @@ test("rail buttons have labels", () => {
     expect(b).toHaveAttribute("aria-label", name);
     expect(b).toHaveAttribute("title", name);
   }
-  const link = within(nav).getByRole("link", { name: "용어 사전" });
-  expect(link).toHaveAttribute("title", "용어 사전");
-  expect(link).toHaveAttribute("aria-current", "page");
   // 레일의 새 프로젝트는 펼친 때와 같은 대화상자를 연다.
   fireEvent.click(within(nav).getByRole("button", { name: "새 프로젝트" }));
   expect(screen.getByRole("dialog", { name: "새 프로젝트" })).toBeInTheDocument();

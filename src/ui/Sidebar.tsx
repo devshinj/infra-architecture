@@ -24,6 +24,7 @@ import { LinkPending } from "./LinkPending";
 import { useShell } from "./Shell";
 
 const ACCOUNT_POP_ID = "sidebar-account";
+const ADVANCED_ID = "sidebar-advanced";
 const DRAWER_ID = "sidebar-drawer";
 
 export { GENERIC_ERROR };
@@ -72,6 +73,12 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
   const glossaryCurrent = pathname === "/glossary";
   const networkCurrent = pathname === "/network";
   const mcpCurrent = pathname === "/mcp";
+  // 「고급 설정」 묶음: 처음엔 접혀 있고, 그 아래 화면(용어 사전·망 지식)을 보는 동안은 펼친다.
+  const advancedCurrent = glossaryCurrent || networkCurrent;
+  const [advancedOpen, setAdvancedOpen] = useState(advancedCurrent);
+  useEffect(() => {
+    if (advancedCurrent) setAdvancedOpen(true);
+  }, [advancedCurrent]);
   const { narrow } = shell;
 
   // 좁은 화면: 사이드바는 위 막대의 ☰ 로 여는 서랍이다. 다른 화면으로 가거나 넓은 화면이 되면 닫는다.
@@ -388,31 +395,26 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
       <LinkPending />
     </Link>
   );
-  const glossaryLink = (rail: boolean) => (
+  // 고급 설정(용어 사전·망 지식): 계정마다 AI 동작을 바꾸는 설정이라 바로 보이지 않게 한 단계 아래에 둔다.
+  // inAccount: 접힌 레일의 계정 팝오버 안(한 줄 전체를 차지한다). 아니면 펼친 사이드바의 「고급 설정」 묶음 안.
+  const advancedLink = (href: "/glossary" | "/network", label: string, current: boolean, inAccount: boolean) => (
     <Link
-      href="/glossary"
-      className={rail ? `${styles.railBtn} ${glossaryCurrent ? styles.railBtnActive : ""}` : `${styles.sideLink} ${glossaryCurrent ? styles.sideLinkActive : ""}`}
-      aria-current={glossaryCurrent ? "page" : undefined}
-      onClick={(e) => leaveOr(e) && setDrawer(false)}
-      {...(rail ? { "aria-label": "용어 사전", title: "용어 사전" } : {})}
+      href={href}
+      className={`${styles.sideLink} ${inAccount ? styles.accountLink : ""} ${current ? styles.sideLinkActive : ""}`}
+      aria-current={current ? "page" : undefined}
+      onClick={(e) => {
+        if (!leaveOr(e)) return;
+        setAccount(false);
+        setDrawer(false);
+      }}
     >
-      {rail ? <IconBook /> : "용어 사전"}
+      {label}
       <LinkPending />
     </Link>
   );
-  const networkLink = (rail: boolean) => (
-    <Link
-      href="/network"
-      className={rail ? `${styles.railBtn} ${networkCurrent ? styles.railBtnActive : ""}` : `${styles.sideLink} ${networkCurrent ? styles.sideLinkActive : ""}`}
-      aria-current={networkCurrent ? "page" : undefined}
-      onClick={(e) => leaveOr(e) && setDrawer(false)}
-      {...(rail ? { "aria-label": "망 지식", title: "망 지식" } : {})}
-    >
-      {rail ? <IconNetwork /> : "망 지식"}
-      <LinkPending />
-    </Link>
-  );
-  // inAccount: 접힌 레일의 계정 팝오버 안(한 줄 전체를 차지한다). 펼친 사이드바에서는 용어 사전·망 지식과 한 묶음이다.
+  const glossaryLink = (inAccount: boolean) => advancedLink("/glossary", "용어 사전", glossaryCurrent, inAccount);
+  const networkLink = (inAccount: boolean) => advancedLink("/network", "망 지식", networkCurrent, inAccount);
+  // inAccount: 접힌 레일의 계정 팝오버 안(한 줄 전체를 차지한다). 펼친 사이드바에서는 학습 모드와 한 묶음이다.
   const mcpLink = (inAccount: boolean) => (
     <Link
       href="/mcp"
@@ -439,6 +441,11 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
   const accountRow = (
     <>
       {mcpLink(true)}
+      <div className={styles.accountGroup}>
+        <p className={styles.accountHead}>고급 설정</p>
+        {glossaryLink(true)}
+        {networkLink(true)}
+      </div>
       {userRow}
     </>
   );
@@ -504,8 +511,6 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
           <RailButton label="프로젝트 영역 펼치기" expanded={false} buttonRef={toggleRef} onClick={() => setShellCollapsed(false)}><IconExpand /></RailButton>
           <RailButton label="새 프로젝트" buttonRef={newProjectBtn} onClick={newProject}><IconPlus /></RailButton>
           {learnLink(true)}
-          {glossaryLink(true)}
-          {networkLink(true)}
           <div className={styles.railFoot} ref={accountWrap}>
             <RailButton
               label="계정"
@@ -631,9 +636,23 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
           <Button ref={newProjectBtn} onClick={newProject}>새 프로젝트</Button>
           <div className={styles.pageLinks}>
             {learnLink(false)}
-            {glossaryLink(false)}
-            {networkLink(false)}
             {mcpLink(false)}
+            <button
+              type="button"
+              className={`${styles.sideLink} ${styles.advToggle}`}
+              aria-expanded={advancedOpen}
+              aria-controls={advancedOpen ? ADVANCED_ID : undefined}
+              onClick={() => setAdvancedOpen((v) => !v)}
+            >
+              고급 설정
+              <span className={styles.caret} aria-hidden="true">{advancedOpen ? "▾" : "▸"}</span>
+            </button>
+            {advancedOpen && (
+              <div id={ADVANCED_ID} className={styles.advLinks}>
+                {glossaryLink(false)}
+                {networkLink(false)}
+              </div>
+            )}
           </div>
         </div>
         <div className={`${styles.user} ${styles.userSeam}`}>{userRow}</div>
@@ -696,10 +715,8 @@ const IconDiagramKind = ({ kind }: { kind: DiagramKind }) => KIND_ICON[kind]();
 const IconCollapse = () => <Svg><rect x="2.5" y="3" width="13" height="12" rx="2" /><path d="M6.5 3v12M11.5 7l-2 2 2 2" /></Svg>;
 const IconExpand = () => <Svg><rect x="2.5" y="3" width="13" height="12" rx="2" /><path d="M6.5 3v12M9.5 7l2 2-2 2" /></Svg>;
 const IconPlus = () => <Svg><path d="M9 4v10M4 9h10" /></Svg>;
-const IconBook = () => <Svg><path d="M3.5 3.5h4a1.5 1.5 0 0 1 1.5 1.5v9a1.2 1.2 0 0 0-1.2-1.2H3.5zM14.5 3.5h-4A1.5 1.5 0 0 0 9 5v9a1.2 1.2 0 0 1 1.2-1.2h4.3z" /></Svg>;
 /** 학습 모드: 점에서 점으로 이어 가는 꺾인 길(한 단계씩 따라가기). */
 const IconLearn = () => <Svg><circle cx="4" cy="14" r="1.75" /><circle cx="14" cy="4" r="1.75" /><path d="M5.75 14H9a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 1 12 4h.25" /></Svg>;
-const IconNetwork = () => <Svg><circle cx="9" cy="4.5" r="1.75" /><circle cx="4.5" cy="13.5" r="1.75" /><circle cx="13.5" cy="13.5" r="1.75" /><path d="M8.2 6.1L5.3 11.9M9.8 6.1l2.9 5.8M6.25 13.5h5.5" /></Svg>;
 const IconMenu = () => <Svg><path d="M3 5h12M3 9h12M3 13h12" /></Svg>;
 const IconClose = () => <Svg><path d="M4.5 4.5l9 9M13.5 4.5l-9 9" /></Svg>;
 const IconUser = () => <Svg><circle cx="9" cy="6.5" r="2.75" /><path d="M3.75 15a5.25 5.25 0 0 1 10.5 0" /></Svg>;

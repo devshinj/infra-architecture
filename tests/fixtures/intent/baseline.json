@@ -1,20 +1,21 @@
 {
-  "savedAt": "2026-11-19",
+  "savedAt": "2026-12-14",
   "results": [
     {
       "id": "flow-create-signup",
       "intent": "structure_change",
-      "confidence": 0.9164735401783828,
+      "confidence": 0.998711731196726,
       "routed": "structure_change",
       "intentOk": true,
-      "qwenOk": true,
-      "qwenPasses": 3,
+      "qwenOk": false,
+      "qwenNote": "흐름 명령 없음(명령 없음)",
+      "qwenPasses": 2,
       "qwenRuns": 3
     },
     {
       "id": "flow-draw-login",
       "intent": "structure_change",
-      "confidence": 0.8487125835686051,
+      "confidence": 0.9963151588202667,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -24,7 +25,7 @@
     {
       "id": "flow-add-pwreset",
       "intent": "structure_change",
-      "confidence": 0.9430709528712906,
+      "confidence": 0.9981420450379214,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -34,7 +35,7 @@
     {
       "id": "flow-edit-sms",
       "intent": "structure_change",
-      "confidence": 0.9248851736092073,
+      "confidence": 0.9983010904346378,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -44,7 +45,7 @@
     {
       "id": "flow-resync",
       "intent": "structure_change",
-      "confidence": 0.9534094780181933,
+      "confidence": 0.9984042706262556,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -54,7 +55,7 @@
     {
       "id": "flow-remove-pay",
       "intent": "structure_change",
-      "confidence": 0.9547087580360843,
+      "confidence": 0.9996822704455895,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -64,7 +65,7 @@
     {
       "id": "flow-show-was",
       "intent": "structure_change",
-      "confidence": 0.7444840298872464,
+      "confidence": 0.6803873351036894,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": null,
@@ -74,7 +75,7 @@
     {
       "id": "flow-add-batch",
       "intent": "structure_change",
-      "confidence": 0.9422217574524148,
+      "confidence": 0.9828754226392282,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -84,7 +85,7 @@
     {
       "id": "flow-add-cross",
       "intent": "structure_change",
-      "confidence": 0.8720778445134656,
+      "confidence": 0.976286370874026,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -94,7 +95,7 @@
     {
       "id": "flow-rename",
       "intent": "structure_change",
-      "confidence": 0.9399942321627426,
+      "confidence": 0.997542614146469,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -104,7 +105,7 @@
     {
       "id": "flow-draw-browse",
       "intent": "structure_change",
-      "confidence": 0.8288485692656078,
+      "confidence": 0.9921614043022234,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -114,7 +115,7 @@
     {
       "id": "flow-add-cache",
       "intent": "structure_change",
-      "confidence": 0.9581122406747159,
+      "confidence": 0.9983653354631521,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -124,7 +125,7 @@
     {
       "id": "q-flow-why-db",
       "intent": "question",
-      "confidence": 0.8932514872829991,
+      "confidence": 0.9996717565395637,
       "routed": "question",
       "intentOk": true,
       "qwenOk": true
@@ -132,17 +133,15 @@
     {
       "id": "q-flow-what",
       "intent": "question",
-      "confidence": 0.4125090865647669,
-      "routed": "null",
-      "intentOk": false,
-      "qwenOk": true,
-      "qwenPasses": 3,
-      "qwenRuns": 3
+      "confidence": 0.8710892548137427,
+      "routed": "question",
+      "intentOk": true,
+      "qwenOk": true
     },
     {
       "id": "q-link-why",
       "intent": "question",
-      "confidence": 0.9091804500834234,
+      "confidence": 0.9972211128391174,
       "routed": "question",
       "intentOk": true,
       "qwenOk": true
@@ -150,7 +149,7 @@
     {
       "id": "q-flow-fw",
       "intent": "question",
-      "confidence": 0.9124662859928238,
+      "confidence": 0.9996378518773805,
       "routed": "question",
       "intentOk": true,
       "qwenOk": true
@@ -158,7 +157,7 @@
     {
       "id": "q-flow-broken",
       "intent": "question",
-      "confidence": 0.8728477329208696,
+      "confidence": 0.9907846774774943,
       "routed": "question",
       "intentOk": true,
       "qwenOk": true
@@ -166,7 +165,7 @@
     {
       "id": "q-zone-diff",
       "intent": "question",
-      "confidence": 0.9433224898882966,
+      "confidence": 0.9989828662518849,
       "routed": "question",
       "intentOk": true,
       "qwenOk": true
@@ -174,7 +173,7 @@
     {
       "id": "q-oneway-safe",
       "intent": "question",
-      "confidence": 0.8248065858842992,
+      "confidence": 0.9990014862643514,
       "routed": "question",
       "intentOk": true,
       "qwenOk": true
@@ -182,7 +181,7 @@
     {
       "id": "q-need-browser",
       "intent": "question",
-      "confidence": 0.6597421129586085,
+      "confidence": 0.941229240650533,
       "routed": "question",
       "intentOk": true,
       "qwenOk": true
@@ -190,7 +189,7 @@
     {
       "id": "q-need-cache",
       "intent": "question",
-      "confidence": 0.8978437918334482,
+      "confidence": 0.9952881738870061,
       "routed": "question",
       "intentOk": true,
       "qwenOk": true
@@ -198,25 +197,23 @@
     {
       "id": "q-need-ha",
       "intent": "question",
-      "confidence": 0.8729115272931265,
+      "confidence": 0.9836894447715502,
       "routed": "question",
       "intentOk": true,
       "qwenOk": true
     },
     {
       "id": "q-how-was",
-      "intent": "missing_info_answer",
-      "confidence": 0.33388133445086743,
-      "routed": "null",
-      "intentOk": false,
-      "qwenOk": true,
-      "qwenPasses": 3,
-      "qwenRuns": 3
+      "intent": "question",
+      "confidence": 0.7280926164764423,
+      "routed": "question",
+      "intentOk": true,
+      "qwenOk": true
     },
     {
       "id": "s-add-browser",
       "intent": "structure_change",
-      "confidence": 0.979536934047901,
+      "confidence": 0.9990699241853396,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -226,18 +223,18 @@
     {
       "id": "s-can-draw",
       "intent": "structure_change",
-      "confidence": 0.9088134111266706,
+      "confidence": 0.9755477276866551,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": false,
-      "qwenNote": "망을 안 넘는 연결에 전달물·방향을 지어냄: e-was-link-auth, e-link-was",
+      "qwenNote": "구성 명령 없음(명령 없음)",
       "qwenPasses": 1,
       "qwenRuns": 3
     },
     {
       "id": "s-need-add",
       "intent": "structure_change",
-      "confidence": 0.9700657190969814,
+      "confidence": 0.9767229634287928,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -247,7 +244,7 @@
     {
       "id": "s-zone-split",
       "intent": "structure_change",
-      "confidence": 0.8609726891138326,
+      "confidence": 0.9891386615600408,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -257,7 +254,7 @@
     {
       "id": "s-add-was",
       "intent": "structure_change",
-      "confidence": 0.9674773456934334,
+      "confidence": 0.9975919680529862,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -267,18 +264,17 @@
     {
       "id": "s-add-web",
       "intent": "structure_change",
-      "confidence": 0.9533540795209753,
+      "confidence": 0.9962378452857469,
       "routed": "structure_change",
       "intentOk": true,
-      "qwenOk": false,
-      "qwenNote": "나오면 안 되는 명령: remove_node, update_flow",
-      "qwenPasses": 2,
+      "qwenOk": true,
+      "qwenPasses": 3,
       "qwenRuns": 3
     },
     {
       "id": "s-db-ha",
       "intent": "structure_change",
-      "confidence": 0.6728731569370332,
+      "confidence": 0.9153244106330554,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -288,7 +284,7 @@
     {
       "id": "s-edge-info",
       "intent": "structure_change",
-      "confidence": 0.6963889729019233,
+      "confidence": 0.7789681806206024,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -298,7 +294,7 @@
     {
       "id": "s-add-link",
       "intent": "structure_change",
-      "confidence": 0.9771531930141194,
+      "confidence": 0.99941861870842,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -308,9 +304,9 @@
     {
       "id": "m-edge-file-oneway",
       "intent": "missing_info_answer",
-      "confidence": 0.5953655366881593,
-      "routed": "null",
-      "intentOk": false,
+      "confidence": 0.9980892330824283,
+      "routed": "missing_info_answer",
+      "intentOk": true,
       "qwenOk": true,
       "qwenPasses": 3,
       "qwenRuns": 3
@@ -318,7 +314,7 @@
     {
       "id": "m-edge-api-two",
       "intent": "missing_info_answer",
-      "confidence": 0.7142596638670146,
+      "confidence": 0.9997763970039434,
       "routed": "missing_info_answer",
       "intentOk": true,
       "qwenOk": true,
@@ -328,7 +324,7 @@
     {
       "id": "m-edge-file-short",
       "intent": "missing_info_answer",
-      "confidence": 0.7335881222748796,
+      "confidence": 0.9992636613274855,
       "routed": "missing_info_answer",
       "intentOk": true,
       "qwenOk": true,
@@ -338,19 +334,19 @@
     {
       "id": "m-node-spec",
       "intent": "missing_info_answer",
-      "confidence": 0.5296117889851091,
-      "routed": "null",
-      "intentOk": false,
+      "confidence": 0.9989205396856274,
+      "routed": "missing_info_answer",
+      "intentOk": true,
       "qwenOk": true,
       "qwenPasses": 3,
       "qwenRuns": 3
     },
     {
       "id": "b-all-os",
-      "intent": "structure_change",
-      "confidence": 0.7300569428292146,
-      "routed": "structure_change",
-      "intentOk": true,
+      "intent": "missing_info_answer",
+      "confidence": 0.6341910946564729,
+      "routed": "missing_info_answer",
+      "intentOk": false,
       "qwenOk": true,
       "qwenPasses": 3,
       "qwenRuns": 3
@@ -358,7 +354,7 @@
     {
       "id": "b-was-ram",
       "intent": "structure_change",
-      "confidence": 0.7192114115420882,
+      "confidence": 0.7406956413894659,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -367,10 +363,10 @@
     },
     {
       "id": "b-biz-cpu",
-      "intent": "structure_change",
-      "confidence": 0.8766844775243927,
-      "routed": "structure_change",
-      "intentOk": true,
+      "intent": "missing_info_answer",
+      "confidence": 0.7368103274269376,
+      "routed": "missing_info_answer",
+      "intentOk": false,
       "qwenOk": true,
       "qwenPasses": 3,
       "qwenRuns": 3
@@ -378,7 +374,7 @@
     {
       "id": "b-web-sw",
       "intent": "structure_change",
-      "confidence": 0.878670537652026,
+      "confidence": 0.997680587163652,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -388,7 +384,7 @@
     {
       "id": "b-db-ha",
       "intent": "structure_change",
-      "confidence": 0.8585229906609003,
+      "confidence": 0.9882481998782378,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": null,
@@ -398,7 +394,7 @@
     {
       "id": "r-lb",
       "intent": "structure_change",
-      "confidence": 0.9599523796295847,
+      "confidence": 0.9995285867848481,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -410,7 +406,7 @@
     {
       "id": "r-lb-mixed",
       "intent": "structure_change",
-      "confidence": 0.8992869488487617,
+      "confidence": 0.9169993526176391,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -422,7 +418,7 @@
     {
       "id": "r-mq",
       "intent": "structure_change",
-      "confidence": 0.9706912846907751,
+      "confidence": 0.9989348192469437,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -434,20 +430,19 @@
     {
       "id": "r-mq-mixed",
       "intent": "structure_change",
-      "confidence": 0.6302728470101291,
+      "confidence": 0.6077929529078242,
       "routed": "structure_change",
       "intentOk": true,
-      "qwenOk": false,
-      "qwenNote": "범위 넘침 — 기존 대상: e-batch-db 바뀜",
-      "qwenPasses": 2,
+      "qwenOk": true,
+      "qwenPasses": 3,
       "qwenRuns": 3,
-      "scopeOver": 1,
+      "scopeOver": 0,
       "scopeRuns": 3
     },
     {
       "id": "r-cdn-mixed",
       "intent": "structure_change",
-      "confidence": 0.710939243643786,
+      "confidence": 0.6460339038749181,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -459,20 +454,19 @@
     {
       "id": "r-describe",
       "intent": "structure_change",
-      "confidence": 0.4098421932309503,
-      "routed": "null",
-      "intentOk": false,
-      "qwenOk": false,
-      "qwenNote": "범위 넘침 — 새 노드: 4개(허용 3): web-2, was-2, was-3, db-2 / 새 영역: 3개(허용 2): rg-web, rg-was, rg-db / 속성값: db-2.sw=Oracle",
-      "qwenPasses": 0,
+      "confidence": 0.6274936636479118,
+      "routed": "structure_change",
+      "intentOk": true,
+      "qwenOk": true,
+      "qwenPasses": 3,
       "qwenRuns": 3,
-      "scopeOver": 3,
+      "scopeOver": 0,
       "scopeRuns": 3
     },
     {
       "id": "r-monitor",
       "intent": "structure_change",
-      "confidence": 0.6014226893976709,
+      "confidence": 0.9613123981941725,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -484,7 +478,7 @@
     {
       "id": "r-was-add",
       "intent": "structure_change",
-      "confidence": 0.9674773456934334,
+      "confidence": 0.9975919680529862,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -496,7 +490,7 @@
     {
       "id": "r-db-ha",
       "intent": "structure_change",
-      "confidence": 0.6728731569370332,
+      "confidence": 0.9153244106330554,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -508,7 +502,7 @@
     {
       "id": "r-rename",
       "intent": "structure_change",
-      "confidence": 0.9259706277827672,
+      "confidence": 0.950550874537539,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -520,7 +514,7 @@
     {
       "id": "r-remove-batch",
       "intent": "structure_change",
-      "confidence": 0.9646225819158257,
+      "confidence": 0.9982143857791473,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -532,7 +526,7 @@
     {
       "id": "r-link-insert",
       "intent": "structure_change",
-      "confidence": 0.9771531930141194,
+      "confidence": 0.99941861870842,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -544,7 +538,7 @@
     {
       "id": "r-db-engine",
       "intent": "structure_change",
-      "confidence": 0.8651384639026535,
+      "confidence": 0.9505159397161782,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -556,7 +550,7 @@
     {
       "id": "r-edge-add",
       "intent": "structure_change",
-      "confidence": 0.960474718110785,
+      "confidence": 0.9984864061087743,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -568,9 +562,9 @@
     {
       "id": "r-os",
       "intent": "missing_info_answer",
-      "confidence": 0.2771127098792275,
-      "routed": "null",
-      "intentOk": false,
+      "confidence": 0.9989300160551242,
+      "routed": "missing_info_answer",
+      "intentOk": true,
       "qwenOk": true,
       "qwenPasses": 3,
       "qwenRuns": 3,
@@ -580,7 +574,7 @@
     {
       "id": "k-warn-fix",
       "intent": "structure_change",
-      "confidence": 0.7606335684362874,
+      "confidence": 0.883254265899547,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -590,9 +584,9 @@
     {
       "id": "k-warn-all",
       "intent": "structure_change",
-      "confidence": 0.5318752244322378,
-      "routed": "null",
-      "intentOk": false,
+      "confidence": 0.6733137568716611,
+      "routed": "structure_change",
+      "intentOk": true,
       "qwenOk": true,
       "qwenPasses": 3,
       "qwenRuns": 3
@@ -600,7 +594,7 @@
     {
       "id": "k-was-lb",
       "intent": "structure_change",
-      "confidence": 0.9684588198299219,
+      "confidence": 0.999415966094653,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -610,7 +604,7 @@
     {
       "id": "k-cdn-dns",
       "intent": "structure_change",
-      "confidence": 0.9723061793410066,
+      "confidence": 0.9990465988792088,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -620,7 +614,7 @@
     {
       "id": "k-web-sw",
       "intent": "structure_change",
-      "confidence": 0.9397825096881934,
+      "confidence": 0.9792816199874623,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -630,7 +624,7 @@
     {
       "id": "k-new-3tier",
       "intent": "structure_change",
-      "confidence": 0.8700421818541972,
+      "confidence": 0.9719507706420965,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": true,
@@ -640,7 +634,7 @@
     {
       "id": "c-f-yes-do",
       "intent": "structure_change",
-      "confidence": 0.9320258676537089,
+      "confidence": 0.9335405235607073,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": null
@@ -648,31 +642,31 @@
     {
       "id": "c-f-yes",
       "intent": "structure_change",
-      "confidence": 0.5945909810708375,
-      "routed": "null",
-      "intentOk": false,
-      "qwenOk": null
-    },
-    {
-      "id": "c-f-no",
-      "intent": "structure_change",
-      "confidence": 0.5857262038187044,
-      "routed": "null",
-      "intentOk": false,
-      "qwenOk": null
-    },
-    {
-      "id": "c-f-not-that",
-      "intent": "structure_change",
-      "confidence": 0.8717783949147748,
+      "confidence": 0.8507715467463911,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": null
     },
     {
+      "id": "c-f-no",
+      "intent": "other",
+      "confidence": 0.9936107885057459,
+      "routed": "other",
+      "intentOk": true,
+      "qwenOk": null
+    },
+    {
+      "id": "c-f-not-that",
+      "intent": "history",
+      "confidence": 0.6005258778610353,
+      "routed": "history",
+      "intentOk": false,
+      "qwenOk": null
+    },
+    {
       "id": "c-f-same-db",
       "intent": "structure_change",
-      "confidence": 0.7063092530255176,
+      "confidence": 0.9676503659012131,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": null
@@ -680,7 +674,7 @@
     {
       "id": "c-f-one-more",
       "intent": "structure_change",
-      "confidence": 0.7988555352511229,
+      "confidence": 0.8755524680759746,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": null
@@ -688,7 +682,7 @@
     {
       "id": "c-f-why",
       "intent": "question",
-      "confidence": 0.8598032872189633,
+      "confidence": 0.9771444612799413,
       "routed": "question",
       "intentOk": true,
       "qwenOk": null
@@ -696,7 +690,7 @@
     {
       "id": "c-f-undo",
       "intent": "history",
-      "confidence": 0.9084707957944473,
+      "confidence": 0.9989294043106693,
       "routed": "history",
       "intentOk": true,
       "qwenOk": null
@@ -704,7 +698,7 @@
     {
       "id": "c-f-thanks",
       "intent": "other",
-      "confidence": 0.8036434495374939,
+      "confidence": 0.9995344460194714,
       "routed": "other",
       "intentOk": true,
       "qwenOk": null
@@ -712,39 +706,39 @@
     {
       "id": "c-f-after-answer",
       "intent": "structure_change",
-      "confidence": 0.2851862063690883,
-      "routed": "null",
-      "intentOk": false,
+      "confidence": 0.8809130942066162,
+      "routed": "structure_change",
+      "intentOk": true,
       "qwenOk": null
     },
     {
       "id": "c-x-explain-and-add",
-      "intent": "question",
-      "confidence": 0.37984127377508886,
-      "routed": "null",
-      "intentOk": false,
+      "intent": "structure_change",
+      "confidence": 0.818540419629318,
+      "routed": "structure_change",
+      "intentOk": true,
       "qwenOk": null
     },
     {
       "id": "c-x-spec-and-add",
       "intent": "structure_change",
-      "confidence": 0.935614255190656,
+      "confidence": 0.7806103055110356,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": null
     },
     {
       "id": "c-x-benefit-do",
-      "intent": "question",
-      "confidence": 0.46274957160288166,
-      "routed": "null",
-      "intentOk": false,
+      "intent": "structure_change",
+      "confidence": 0.8631003802580706,
+      "routed": "structure_change",
+      "intentOk": true,
       "qwenOk": null
     },
     {
       "id": "c-q-remove-what-if",
       "intent": "question",
-      "confidence": 0.7178407706973019,
+      "confidence": 0.7419844188651032,
       "routed": "question",
       "intentOk": true,
       "qwenOk": null
@@ -752,7 +746,7 @@
     {
       "id": "c-q-scale-diff",
       "intent": "question",
-      "confidence": 0.874568267065188,
+      "confidence": 0.9117480486913193,
       "routed": "question",
       "intentOk": true,
       "qwenOk": null
@@ -760,7 +754,7 @@
     {
       "id": "c-q-batch-needed",
       "intent": "question",
-      "confidence": 0.6053532966801377,
+      "confidence": 0.625038909546175,
       "routed": "question",
       "intentOk": true,
       "qwenOk": null
@@ -768,7 +762,7 @@
     {
       "id": "c-q-pg-link",
       "intent": "question",
-      "confidence": 0.7125746594156812,
+      "confidence": 0.7878797993178372,
       "routed": "question",
       "intentOk": true,
       "qwenOk": null
@@ -776,7 +770,7 @@
     {
       "id": "c-q-summary",
       "intent": "question",
-      "confidence": 0.6544491743146548,
+      "confidence": 0.9693080880591312,
       "routed": "question",
       "intentOk": true,
       "qwenOk": null
@@ -784,15 +778,15 @@
     {
       "id": "c-q-what-missing",
       "intent": "question",
-      "confidence": 0.18250085673195135,
-      "routed": "null",
-      "intentOk": false,
+      "confidence": 0.9058564882113507,
+      "routed": "question",
+      "intentOk": true,
       "qwenOk": null
     },
     {
       "id": "c-s-del-short",
       "intent": "structure_change",
-      "confidence": 0.8200456154495104,
+      "confidence": 0.994920856566844,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": null
@@ -800,7 +794,7 @@
     {
       "id": "c-s-remove-batch",
       "intent": "structure_change",
-      "confidence": 0.9568434638763847,
+      "confidence": 0.9895087793771355,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": null
@@ -808,7 +802,7 @@
     {
       "id": "c-s-rename",
       "intent": "structure_change",
-      "confidence": 0.8155926870757559,
+      "confidence": 0.6063909297803303,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": null
@@ -816,15 +810,15 @@
     {
       "id": "c-s-db-engine",
       "intent": "structure_change",
-      "confidence": 0.8629190446666637,
+      "confidence": 0.9335272846428527,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": null
     },
     {
       "id": "c-o-was-2",
-      "intent": "missing_info_answer",
-      "confidence": 0.4007761542576823,
+      "intent": "structure_change",
+      "confidence": 0.5976794802659025,
       "routed": "null",
       "intentOk": false,
       "qwenOk": null
@@ -832,7 +826,7 @@
     {
       "id": "c-s-cleanup",
       "intent": "structure_change",
-      "confidence": 0.9849848283507324,
+      "confidence": 0.9948985354106715,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": null
@@ -840,7 +834,7 @@
     {
       "id": "c-d-shop",
       "intent": "structure_change",
-      "confidence": 0.9041669367189014,
+      "confidence": 0.9881160790570034,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": null
@@ -848,7 +842,7 @@
     {
       "id": "c-d-path",
       "intent": "structure_change",
-      "confidence": 0.9004981890559552,
+      "confidence": 0.8561734957243903,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": null
@@ -856,7 +850,7 @@
     {
       "id": "c-d-dr",
       "intent": "structure_change",
-      "confidence": 0.9301046826755737,
+      "confidence": 0.8936229570115142,
       "routed": "structure_change",
       "intentOk": true,
       "qwenOk": null
@@ -864,15 +858,15 @@
     {
       "id": "c-m-short-cpu",
       "intent": "missing_info_answer",
-      "confidence": 0.5849937960045113,
-      "routed": "null",
-      "intentOk": false,
+      "confidence": 0.9963853655453898,
+      "routed": "missing_info_answer",
+      "intentOk": true,
       "qwenOk": null
     },
     {
       "id": "c-m-ip",
       "intent": "missing_info_answer",
-      "confidence": 0.7223180224655433,
+      "confidence": 0.9991649538668188,
       "routed": "missing_info_answer",
       "intentOk": true,
       "qwenOk": null
@@ -880,31 +874,31 @@
     {
       "id": "c-m-auth-api",
       "intent": "missing_info_answer",
-      "confidence": 0.7782235574562106,
+      "confidence": 0.9835468350621234,
       "routed": "missing_info_answer",
       "intentOk": true,
       "qwenOk": null
     },
     {
       "id": "c-o-dont-know",
-      "intent": "missing_info_answer",
-      "confidence": 0.45711199642171413,
-      "routed": "null",
-      "intentOk": false,
+      "intent": "other",
+      "confidence": 0.773285208449664,
+      "routed": "other",
+      "intentOk": true,
       "qwenOk": null
     },
     {
       "id": "c-o-later",
-      "intent": "missing_info_answer",
-      "confidence": 0.39906738655918444,
-      "routed": "null",
-      "intentOk": false,
+      "intent": "other",
+      "confidence": 0.9490570847601657,
+      "routed": "other",
+      "intentOk": true,
       "qwenOk": null
     },
     {
       "id": "c-h-revert",
       "intent": "history",
-      "confidence": 0.9577115380782587,
+      "confidence": 0.9998325723868912,
       "routed": "history",
       "intentOk": true,
       "qwenOk": null
@@ -912,7 +906,7 @@
     {
       "id": "c-h-log",
       "intent": "history",
-      "confidence": 0.8618043528883442,
+      "confidence": 0.9996542000222913,
       "routed": "history",
       "intentOk": true,
       "qwenOk": null
@@ -920,7 +914,7 @@
     {
       "id": "c-h-diff",
       "intent": "history",
-      "confidence": 0.8314377607236209,
+      "confidence": 0.9837494358868624,
       "routed": "history",
       "intentOk": true,
       "qwenOk": null
@@ -928,7 +922,7 @@
     {
       "id": "c-l-auto",
       "intent": "layout",
-      "confidence": 0.9625041375013662,
+      "confidence": 0.9998684384539798,
       "routed": "layout",
       "intentOk": true,
       "qwenOk": null
@@ -936,7 +930,7 @@
     {
       "id": "c-l-tangled",
       "intent": "layout",
-      "confidence": 0.8923321081905307,
+      "confidence": 0.9918081945552333,
       "routed": "layout",
       "intentOk": true,
       "qwenOk": null
@@ -944,7 +938,7 @@
     {
       "id": "c-e-hello",
       "intent": "other",
-      "confidence": 0.8097935462410879,
+      "confidence": 0.9962016048268925,
       "routed": "other",
       "intentOk": true,
       "qwenOk": null
@@ -952,23 +946,47 @@
     {
       "id": "c-e-lunch",
       "intent": "other",
-      "confidence": 0.4311718410875919,
-      "routed": "null",
-      "intentOk": false,
+      "confidence": 0.9981975591851087,
+      "routed": "other",
+      "intentOk": true,
       "qwenOk": null
     },
     {
       "id": "c-o-export",
-      "intent": "structure_change",
-      "confidence": 0.3270279431566534,
-      "routed": "null",
-      "intentOk": false,
+      "intent": "question",
+      "confidence": 0.6717223437822712,
+      "routed": "question",
+      "intentOk": true,
       "qwenOk": null
     },
     {
       "id": "l-relayout",
       "intent": "layout",
-      "confidence": 0.9788151387556251,
+      "confidence": 0.9998959416076073,
+      "routed": "layout",
+      "intentOk": true,
+      "qwenOk": null
+    },
+    {
+      "id": "l-horizontal",
+      "intent": "layout",
+      "confidence": 0.9998571548768574,
+      "routed": "layout",
+      "intentOk": true,
+      "qwenOk": null
+    },
+    {
+      "id": "l-too-long",
+      "intent": "layout",
+      "confidence": 0.9998641859169689,
+      "routed": "layout",
+      "intentOk": true,
+      "qwenOk": null
+    },
+    {
+      "id": "l-by-kind",
+      "intent": "layout",
+      "confidence": 0.9442605434750238,
       "routed": "layout",
       "intentOk": true,
       "qwenOk": null
