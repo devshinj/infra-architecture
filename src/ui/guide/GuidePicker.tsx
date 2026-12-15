@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, useTransition } from "react";
 
+import type { CourseRow } from "@/domain/guides/course";
+
 import { startGuideAction } from "@/app/(app)/actions";
 import { ENV_LABEL } from "@/domain/guides/types";
 import type { GuideSummary } from "@/domain/guides/view";
@@ -11,6 +13,7 @@ import type { GuideSummary } from "@/domain/guides/view";
 import { Button } from "../Button";
 import { GENERIC_ERROR } from "../dialogs";
 import { useShell } from "../Shell";
+import { CourseStrip } from "./CourseStrip";
 import styles from "./guide.module.css";
 
 export const LEARN_TITLE = "학습 모드";
@@ -27,7 +30,7 @@ export interface GuideRunRow {
 }
 
 /** 주제 고르기(/learn): 위 문구 두 줄, 주제 카드, 진행 중·끝낸 학습 목록. */
-export function GuidePicker({ guides, runs }: { guides: GuideSummary[]; runs: GuideRunRow[] }) {
+export function GuidePicker({ guides, runs, courses = {} }: { guides: GuideSummary[]; runs: GuideRunRow[]; courses?: Record<string, CourseRow[] | null> }) {
   const router = useRouter();
   const [starting, setStarting] = useState<string | null>(null);
   const [error, setError] = useState<{ id: string; text: string } | null>(null);
@@ -70,7 +73,7 @@ export function GuidePicker({ guides, runs }: { guides: GuideSummary[]; runs: Gu
       <ul className={styles.topics}>
         {guides.map((g) => (
           <li key={g.id}>
-            <Topic guide={g} starting={starting} error={error?.id === g.id ? error.text : null} onStart={() => void start(g.id)} />
+            <Topic guide={g} course={courses[g.id] ?? null} starting={starting} error={error?.id === g.id ? error.text : null} onStart={() => void start(g.id)} />
           </li>
         ))}
       </ul>
@@ -80,7 +83,7 @@ export function GuidePicker({ guides, runs }: { guides: GuideSummary[]; runs: Gu
   );
 }
 
-function Topic({ guide: g, starting, error, onStart }: { guide: GuideSummary; starting: string | null; error: string | null; onStart(): void }) {
+function Topic({ guide: g, course, starting, error, onStart }: { guide: GuideSummary; course: CourseRow[] | null; starting: string | null; error: string | null; onStart(): void }) {
   const id = useId();
   const titleId = `${id}-title`;
   return (
@@ -99,24 +102,30 @@ function Topic({ guide: g, starting, error, onStart }: { guide: GuideSummary; st
           ))}
         </ul>
       </div>
-      <ul className={styles.envList} aria-label="준비된 환경">
-        {g.envs.map((e) => (
-          <li key={e.env} className={styles.envBadge}>
-            {`${ENV_LABEL[e.env]} · ${e.steps}단계`}
-          </li>
-        ))}
-      </ul>
-      <div className={styles.topicFoot}>
-        {/* 칠한 연두 버튼은 화면에 하나뿐이라 주제가 여럿이어도 같은 모양의 보조 버튼을 쓴다. */}
-        <Button disabled={starting !== null} aria-describedby={titleId} onClick={onStart}>
-          {starting === g.id ? "만드는 중…" : "시작"}
-        </Button>
-        {error && (
-          <p className={styles.error} role="alert">
-            {error}
-          </p>
-        )}
-      </div>
+      {course ? (
+        <CourseStrip guideId={g.id} rows={course} />
+      ) : (
+        <>
+        <ul className={styles.envList} aria-label="준비된 환경">
+          {g.envs.map((e) => (
+            <li key={e.env} className={styles.envBadge}>
+              {`${ENV_LABEL[e.env]} · ${e.steps}단계`}
+            </li>
+          ))}
+        </ul>
+        <div className={styles.topicFoot}>
+          {/* 칠한 연두 버튼은 화면에 하나뿐이라 주제가 여럿이어도 같은 모양의 보조 버튼을 쓴다. */}
+          <Button disabled={starting !== null} aria-describedby={titleId} onClick={onStart}>
+            {starting === g.id ? "만드는 중…" : "시작"}
+          </Button>
+          {error && (
+            <p className={styles.error} role="alert">
+              {error}
+            </p>
+          )}
+        </div>
+        </>
+      )}
     </article>
   );
 }

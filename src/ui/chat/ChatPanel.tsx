@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Fragment, type ReactNode, type RefObject, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
+import type { CourseRow } from "@/domain/guides/course";
 import type { GuideEnv } from "@/domain/guides/types";
 import type { GuideView } from "@/domain/guides/view";
 import { NODE_GONE_MESSAGE } from "@/server/chat/events";
@@ -79,6 +80,10 @@ export interface ChatGuide {
   onQuit(): Promise<string | void>;
   /** 완료 판의 「<환경>으로 다시 만들기」. 없으면 버튼을 그리지 않는다. */
   onRebuild?(env: GuideEnv): Promise<string | void>;
+  /** 이 주제의 학습 과정 줄(단계 카드 머리·완료 판의 다음 단계). 단계가 하나뿐인 주제는 없다. */
+  course?: CourseRow[] | null;
+  /** 글 단계 완료 판의 「처음부터 다시」. 없으면 버튼을 그리지 않는다. */
+  onRestart?(): Promise<string | void>;
 }
 
 export interface TurnActions {
@@ -415,6 +420,9 @@ export function ChatPanel({
           {...(g.otherEnv ? { otherEnv: g.otherEnv } : {})}
           {...(g.rebuild ? { rebuild: g.rebuild } : {})}
           {...(rebuild && guide?.view ? { onRebuild: rebuild } : {})}
+          {...(guide?.view ? { guideId: guide.view.guideId, stage: guide.view.stage } : {})}
+          {...(guide?.course ? { course: guide.course } : {})}
+          {...(guide?.onRestart ? { onRestart: guide.onRestart } : {})}
         />
       );
     }
@@ -568,6 +576,7 @@ export function ChatPanel({
             refocus.current = true;
           }}
           onQuit={guide.onQuit}
+          {...(guide.course ? { course: guide.course } : {})}
           fallbackFocus={() => mentionRef.current?.focus()}
         />
       )}

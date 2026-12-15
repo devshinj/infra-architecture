@@ -3,12 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import type { CourseRow } from "@/domain/guides/course";
 import { stepCount } from "@/domain/guides/progress";
 import { ENV_LABEL } from "@/domain/guides/types";
 import type { GuideView } from "@/domain/guides/view";
 
 import { Button } from "../Button";
 import { type Dialog, DialogView } from "../dialogs";
+import { CourseStrip } from "./CourseStrip";
 import styles from "./guide.module.css";
 
 export const QUIT_LABEL = "학습 그만두기";
@@ -29,6 +31,8 @@ export interface GuideCardProps {
   onSendEnv(text: string): void;
   /** 학습을 그만둔다. 실패하면 대화상자에 보일 오류 글. */
   onQuit(): Promise<string | void>;
+  /** 이 주제의 학습 과정 줄. 있으면 카드 머리에 작게 보이고 단계를 눌러 옮겨 갈 수 있다. */
+  course?: CourseRow[] | null;
   /** 그만둔 뒤 카드가 사라져 그만두기 버튼으로 돌아갈 수 없을 때 포커스를 둘 곳(대화 입력칸). */
   fallbackFocus?(): void;
 }
@@ -44,6 +48,7 @@ export function GuideCard({
   onInsert,
   onSendEnv,
   onQuit,
+  course,
   fallbackFocus,
 }: GuideCardProps) {
   const count = stepCount(view);
@@ -108,6 +113,7 @@ export function GuideCard({
           </span>
         )}
       </div>
+      {course && <CourseStrip compact guideId={view.guideId} rows={course} current={view.stage} disabled={disabled} />}
       <div className={styles.cardBody}>
         {isInfra && view.env === null ? (
           <div>

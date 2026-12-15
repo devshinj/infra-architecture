@@ -85,3 +85,26 @@
   .topics { grid-template-columns: minmax(0, 1fr); }
   .chip { font-size: 14px; padding: 8px 12px; }
 }
+
+/* ---- 학습 과정 줄(주제 카드·단계 카드 머리) ---- */
+.course { display: flex; flex-direction: column; gap: 8px; }
+.courseList { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; border: 1px solid var(--line-node); border-radius: var(--radius-surface); }
+.courseRow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 6px 12px; font-size: 13px; color: var(--text-primary); }
+.courseRow + .courseRow { border-top: 1px solid var(--line-shell); }
+.courseRow[aria-current="step"] { background: color-mix(in srgb, var(--accent) 12%, var(--bg-canvas)); }
+.courseRow[data-status="done"] .courseTitle, .courseRow[data-status="done"] .courseStage { color: var(--text-secondary); }
+.courseTitle { flex: 1 1 8em; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+.courseMeta { flex: none; font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.courseRow > button:last-child { margin-left: auto; }
+/* 작은 모양: 대화 카드 머리. 단계 이름이 단추다. */
+.courseCompact { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--line-shell); background: var(--color-paper-2); }
+.courseCompact .courseList { flex-direction: row; flex-wrap: wrap; border: 0; border-radius: 0; gap: 4px 8px; }
+.courseCompact .courseRow { padding: 0; gap: 4px; border: 0; background: none; }
+.courseCompact .courseRow + .courseRow { border-top: 0; }
+.courseCompact .courseMeta { display: none; }
+.courseStage { font: inherit; font-size: 12px; line-height: 1.5; padding: 2px 8px; color: var(--text-primary); background: none; border: 1px solid var(--line-node); border-radius: var(--radius-pill); cursor: pointer; }
+.courseStage:hover:not(:disabled) { border-color: var(--text-secondary); }
+.courseStage:disabled { cursor: default; opacity: 0.6; }
+.courseRow[aria-current="step"] .courseStage { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+.courseCompact .courseRow[aria-current="step"] { background: none; }
+.courseStage:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }

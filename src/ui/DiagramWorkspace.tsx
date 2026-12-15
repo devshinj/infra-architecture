@@ -27,6 +27,7 @@ import { isTextState } from "@/domain/diagramKinds";
 import { gwaWa } from "@/domain/josa";
 import { diffStates } from "@/domain/diff";
 import { checkFlow } from "@/domain/flows";
+import type { CourseRow } from "@/domain/guides/course";
 import type { GuideView } from "@/domain/guides/view";
 import type { ArrangeChoice, LayoutDirection } from "@/domain/layoutRequest";
 import type { NetworkKnowledge } from "@/domain/network";
@@ -101,6 +102,8 @@ export interface DiagramWorkspaceProps {
   knowledge?: NetworkKnowledge | null;
   /** 이 구성도의 학습 상태(학습한 적 없으면 null). status 가 active 일 때 학습 중이고 대화 탭 위에 단계 카드가 붙는다(useGuide). */
   guide?: GuideView | null;
+  /** 이 주제의 학습 과정 줄(단계가 둘 이상인 주제만). 단계 카드 머리와 완료 판의 다음 단계가 쓴다. */
+  course?: CourseRow[] | null;
 }
 
 /** Compare view draws current ∪ old so removed nodes appear as ghosts beside the live ones. */
@@ -156,7 +159,7 @@ function escapeBelongsElsewhere(e: KeyboardEvent): boolean {
 
 const sameSet = (a: ReadonlySet<string>, b: ReadonlySet<string>) => a.size === b.size && [...a].every((x) => b.has(x));
 
-export function DiagramWorkspace({ diagramId, name, projectName, latest, initialPinned, initialDirection = "down", samples, initialChat = NO_LINES, initialSessions = NO_SESSIONS, initialPaging, knowledge = null, guide: guideProp = null }: DiagramWorkspaceProps) {
+export function DiagramWorkspace({ diagramId, name, projectName, latest, initialPinned, initialDirection = "down", samples, initialChat = NO_LINES, initialSessions = NO_SESSIONS, initialPaging, knowledge = null, guide: guideProp = null, course = null }: DiagramWorkspaceProps) {
   const router = useRouter();
   const [current, setCurrent] = useState(latest);
   const [pinned, setPinned] = useState<Pinned>(initialPinned);
@@ -1367,7 +1370,7 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
                 onUndo: undoTurn,
               },
               undone,
-              guide: { view: guide.view, onQuit: guide.quit, onRebuild: guide.rebuild },
+              guide: { view: guide.view, onQuit: guide.quit, onRebuild: guide.rebuild, ...(course ? { course } : {}) },
               health,
               mentionRef,
               ...(live ? {} : { disabledReason: "이전 버전을 보는 중에는 대화할 수 없어요.", disabledAction: { label: "현재로 돌아가기", run: backToLive } }),

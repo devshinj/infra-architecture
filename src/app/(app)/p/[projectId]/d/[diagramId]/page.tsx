@@ -5,6 +5,7 @@ import { engineOf, isTextState, type TextKind } from "@/domain/diagramKinds";
 import { sessionPayload } from "@/server/chat/events";
 import { listMessages } from "@/server/chat/messages";
 import { listSessionPage } from "@/server/chat/sessions";
+import { courseFor } from "@/server/guide/runs";
 import { liveGuideView } from "@/server/guide/start";
 import { getNetworkKnowledge } from "@/server/network";
 import { NotFoundError, getDiagram } from "@/server/projects";
@@ -29,6 +30,7 @@ export default async function DiagramPage({ params }: { params: Promise<{ projec
   if (engineOf(d.kind) === "mermaid") {
     if (!isTextState(d.latest.state)) throw new Error(`diagram ${d.id}: ${d.kind} 종류인데 최신 버전이 글 상태가 아님`);
     const [messages, diagramPage, guide] = await Promise.all([listMessages(d.id, 100), listSessionPage(d.id, "diagram"), liveGuideView(d.id)]);
+    const course = guide ? await courseFor(session.user.id, guide.guideId) : null;
     return (
       <TextDiagramWorkspace
         key={d.id}
@@ -39,6 +41,7 @@ export default async function DiagramPage({ params }: { params: Promise<{ projec
         latest={{ number: d.latest.number, text: d.latest.state.text }}
         initialChat={textMessagesToLines(messages)}
         guide={guide}
+        course={course}
         initialSessions={diagramPage.items.map(sessionPayload)}
         initialPaging={{
           diagram: { cursor: diagramPage.nextCursor, syncedAt: diagramPage.syncedAt },
@@ -63,6 +66,7 @@ export default async function DiagramPage({ params }: { params: Promise<{ projec
     }),
     liveGuideView(d.id),
   ]);
+  const course = guide ? await courseFor(userId, guide.guideId) : null;
   const initialSessions = [...diagramPage.items, ...nodePage.items].map(sessionPayload);
   const initialPaging = {
     diagram: { cursor: diagramPage.nextCursor, syncedAt: diagramPage.syncedAt },
@@ -83,6 +87,7 @@ export default async function DiagramPage({ params }: { params: Promise<{ projec
       initialPaging={initialPaging}
       knowledge={knowledge}
       guide={guide}
+      course={course}
     />
   );
 }

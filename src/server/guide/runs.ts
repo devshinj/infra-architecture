@@ -3,6 +3,7 @@ import { and, desc, eq, ne } from "drizzle-orm";
 import { db, type Tx } from "@/db/client";
 import type { DiagramKind } from "@/domain/diagramKinds";
 import { diagrams, guideRuns, projects, type GuideMark } from "@/db/schema";
+import { courseRows, type CourseRow } from "@/domain/guides/course";
 import { getGuide, textStageOf } from "@/domain/guides";
 import { learnBadge } from "@/domain/guides/progress";
 import type { Guide, GuideEnv, GuideStageId } from "@/domain/guides/types";
@@ -154,4 +155,31 @@ export async function learnBadges(userId: string, load: (userId: string) => Prom
     if (guide) badges.set(r.diagramId, learnBadge(guideView(r, guide)));
   }
   return badges;
+}
+
+type ListedRun = Awaited<ReturnType<typeof listGuideRuns>>[number];
+
+/** 한 주제의 학습 과정 줄. 이미 읽은 run 목록에서 그 주제 것만 골라 만든다(단계가 둘 미만이거나 주제를 모르면 null). */
+export function courseFromRuns(guideId: string, runs: ListedRun[]): CourseRow[] | null {
+  const guide = getGuide(guideId);
+  if (!guide) return null;
+  return courseRows(
+    guide,
+    runs
+      .filter((r) => r.guideId === guideId)
+      .map((r) => ({ stage: r.stage, status: r.status, diagramId: r.diagramId, href: `/p/${r.projectId}/d/${r.diagramId}`, updatedAt: r.updatedAt, view: guideView(r, guide) })),
+  );
+}
+
+/**
+ * 구성도 화면의 학습 과정 줄. 학습 배지처럼 읽지 못해도(마이그레이션 전 등) 화면을 막지 않는다: 오류를 남기고 null(줄 없이) 로 돌려준다.
+ * load 는 테스트에서만 바꾼다.
+ */
+export async function courseFor(userId: string, guideId: string, load: (userId: string) => Promise<ListedRun[]> = listGuideRuns): Promise<CourseRow[] | null> {
+  try {
+    return courseFromRuns(guideId, await load(userId));
+  } catch (err) {
+    console.error("[guide] course failed", err);
+    return null;
+  }
 }

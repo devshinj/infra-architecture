@@ -11,6 +11,11 @@ import { GuideCard } from "@/ui/guide/GuideCard";
 import { GuideDone } from "@/ui/guide/GuideDone";
 import { GuideNotes } from "@/ui/guide/GuideNotes";
 
+// GuideDone·GuideCard 의 단계 줄이 서버 action 을 import 한다: 서버 모듈을 끌어오지 않게 막는다.
+const nav = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => nav }));
+vi.mock("@/app/(app)/actions", () => ({ startGuideStageAction: vi.fn() }));
+
 afterEach(cleanup);
 
 const VIEW: GuideView = {
@@ -272,4 +277,18 @@ test("글 단계 view(환경 없음)는 환경 단추 없이 목표·예시·n /
   expect(within(region).getByText("고객이 주문 서버에 요청하는 흐름을 그려 줘")).toBeInTheDocument();
   expect(region.textContent).toContain("2 / 4");
   expect(within(region).getByText("학습 · 대형 쇼핑몰 · 시퀀스 다이어그램")).toBeInTheDocument();
+});
+
+test("course 가 있으면 카드 머리에 단계 줄이 작게 붙고 지금 단계가 표시된다", () => {
+  const row = (stage: "flow" | "infra", title: string, kind: "flowchart" | "infra") => ({ stage, title, kind, status: "active" as const, progress: "3 / 12", diagramId: "d", href: "/p/p/d/d" });
+  render(<GuideCard {...card({ course: [row("flow", "업무 흐름", "flowchart"), row("infra", "시스템 구성", "infra")] })} />);
+  const items = within(screen.getByRole("list", { name: "학습 단계" })).getAllByRole("listitem");
+  expect(items).toHaveLength(2);
+  expect(items[1]).toHaveAttribute("aria-current", "step");
+  expect(within(items[0]!).getByRole("button", { name: "① 업무 흐름" })).toBeInTheDocument();
+});
+
+test("course 가 없으면 단계 줄이 없다", () => {
+  render(<GuideCard {...card()} />);
+  expect(screen.queryByRole("list", { name: "학습 단계" })).not.toBeInTheDocument();
 });

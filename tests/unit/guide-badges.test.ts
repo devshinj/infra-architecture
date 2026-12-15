@@ -5,7 +5,7 @@ import { learnBadges, type GuideRun } from "@/server/guide/runs";
 
 // 앱 셸(layout)이 페이지마다 부르는 사이드바 학습 배지. DB 없이 읽는 함수만 바꿔 본다.
 const SHOP = getGuide("shop")!;
-const run = (diagramId: string, over: Partial<GuideRun> = {}) => ({
+const run = (diagramId: string, over: Partial<GuideRun> & { updatedAt?: Date } = {}) => ({
   diagramId,
   guideId: "shop",
   env: "onprem" as const,
@@ -17,6 +17,8 @@ const run = (diagramId: string, over: Partial<GuideRun> = {}) => ({
   status: "active" as const,
   projectId: "p",
   diagramName: diagramId,
+  kind: "infra" as const,
+  updatedAt: new Date("2026-12-01"),
   ...over,
 });
 
@@ -42,4 +44,34 @@ test("the shell renders without learning badges when guide runs cannot be read",
 test("글 단계 view(환경 없음)의 배지는 학습 n/N", async () => {
   const { learnBadge } = await import("@/domain/guides/progress");
   expect(learnBadge({ env: null, stage: "sequence", step: 1, total: 5, status: "active" })).toBe("학습 2/5");
+});
+
+// 학습 과정 줄(courseFor): 구성도 화면이 부른다. 못 읽어도 화면을 막지 않는다.
+test("courseFor builds the stage rows of one topic from that user's runs", async () => {
+  const { courseFor } = await import("@/server/guide/runs");
+  const rows = await courseFor("u", "shop", async () => [
+    run("a", { updatedAt: new Date("2026-12-01") }),
+    run("f", { stage: "flow", env: null, step: 0, stepVersions: [], status: "done", updatedAt: new Date("2026-12-02") }),
+    run("x", { guideId: "messenger" }),
+  ]);
+  expect(rows?.map((r) => [r.stage, r.status, r.diagramId, r.href])).toEqual([
+    ["flow", "done", "f", "/p/p/d/f"],
+    ["infra", "active", "a", "/p/p/d/a"],
+    ["sequence", "todo", null, null],
+    ["state", "todo", null, null],
+    ["er", "todo", null, null],
+  ]);
+});
+
+test("courseFor is null for one-stage topics, unknown topics and unreadable runs", async () => {
+  const { courseFor } = await import("@/server/guide/runs");
+  expect(await courseFor("u", "messenger", async () => [])).toBeNull();
+  expect(await courseFor("u", "nope", async () => [])).toBeNull();
+  const err = vi.spyOn(console, "error").mockImplementation(() => {});
+  expect(
+    await courseFor("u", "shop", async () => {
+      throw new Error("boom");
+    }),
+  ).toBeNull();
+  expect(err).toHaveBeenCalledTimes(1);
 });

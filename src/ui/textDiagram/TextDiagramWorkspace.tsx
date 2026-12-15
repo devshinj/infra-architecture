@@ -70,7 +70,7 @@ export interface TextDiagramWorkspaceProps {
   initialPaging: SessionPaging;
   /** 이 글 다이어그램의 학습 진행 상태(page 의 liveGuideView). 없으면 일반 글 다이어그램. */
   guide?: GuideView | null;
-  /** 학습 과정 줄(CourseStrip, Task 9). 아직 쓰지 않는다. */
+  /** 이 주제의 학습 과정 줄(단계 카드 머리·완료 판의 다음 단계). 단계가 하나뿐이면 null. */
   course?: CourseRow[] | null;
 }
 
@@ -79,7 +79,7 @@ export interface TextDiagramWorkspaceProps {
  * 그림은 지금 글(코드 탭에서 고치는 중이면 마지막으로 검사를 통과한 글, 이전 버전을 보는 중이면 그 글)을 그린다.
  * 코드 탭은 늘 붙여 두어 탭을 옮겨도 고치던 글이 남는다. 고치는 동안 받은 새 버전은 띠로 알리고, 고르면 불러온다.
  */
-export function TextDiagramWorkspace({ diagramId, name, projectName, kind, latest, initialChat, initialSessions, initialPaging, guide: initialGuide = null }: TextDiagramWorkspaceProps) {
+export function TextDiagramWorkspace({ diagramId, name, projectName, kind, latest, initialChat, initialSessions, initialPaging, guide: initialGuide = null, course = null }: TextDiagramWorkspaceProps) {
   const router = useRouter();
   const { narrow, sidebarExtent, setLeaveGuard } = useShell();
   const [current, setCurrent] = useState<Saved>(latest);
@@ -122,6 +122,10 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
   const mentionRef = useRef<MentionInputHandle>(null);
   // `guide` 이벤트는 차례 훅이 받고 학습 상태는 그 훅의 busy·줄을 쓴다: 서로를 ref 로 잇는다.
   const onGuideRef = useRef<(v: GuideView) => void>(() => {});
+  // 멈춘 차례: 서버가 그 뒤에 단계를 마쳤을 수 있다. 같은 사정으로 한 번 더 새로 그린다(인프라 작업 화면과 같다).
+  const onInterruptedRef = useRef<() => void>(() => {});
+  const interruptTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => void (interruptTimer.current && clearTimeout(interruptTimer.current)), []);
   const turn = useTextTurn(diagramId, {
     initial: initialChat,
     onSaved: (version, text) => {
@@ -131,6 +135,7 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
     // 초안은 그 답 줄의 `코드 탭에서 열기`로 연다(설계 §5.6). 차례가 끝났다고 코드 탭의 글을 덮지 않는다.
     onDraft: () => {},
     onGuide: (v) => onGuideRef.current(v),
+    onInterrupted: () => onInterruptedRef.current(),
     onSession: sessions.upsert,
     onSessionLines: sessions.setLines,
     // 차례 전에 거절된 글은 입력칸으로 돌려준다(입력칸이 없으면 말풍선을 남긴다).
@@ -143,6 +148,16 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
   });
   const guide = useGuide({ diagramId, initial: initialGuide, serverLines: initialChat, busy: turn.busy, replaceLines: turn.replaceLines });
   onGuideRef.current = guide.onEvent;
+  onInterruptedRef.current = () => {
+    // 학습 차례는 멈춰도 서버가 단계를 마칠 수 있다: 단계 글·해설 칩은 저장된 메시지에만 있어, 새로 그린 저장된 줄로 대화를 바꾼다(늦게 마친 것도 두 번째 새로 그리기에서).
+    const reload = () => {
+      if (guide.learning) guide.reloadChat();
+      refresh();
+    };
+    reload();
+    if (interruptTimer.current) clearTimeout(interruptTimer.current);
+    interruptTimer.current = setTimeout(reload, 1500);
+  };
   const learning = guide.learning;
   const health = useLlmHealth(turn.errors);
 
@@ -364,7 +379,7 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
                 placeholder={PLACEHOLDER}
                 emptyHint={activeSummary?.kind === "diagram" ? NEW_CHAT_HINT : CHAT_HINT}
                 lineExtra={lineExtra}
-                guide={{ view: guide.view, onQuit: guide.quit }}
+                guide={{ view: guide.view, onQuit: guide.quit, onRestart: guide.restart, ...(course ? { course } : {}) }}
                 picker={{
                   sessions: sessions.sessions,
                   active: sessions.active,

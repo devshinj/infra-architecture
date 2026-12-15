@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { quitGuideAction, startGuideAction } from "@/app/(app)/actions";
+import { quitGuideAction, restartGuideStageAction, startGuideAction } from "@/app/(app)/actions";
 import type { GuideEnv } from "@/domain/guides/types";
 import type { GuideView } from "@/domain/guides/view";
 
@@ -127,5 +127,21 @@ export function useGuide({ diagramId, initial, serverLines, busy, replaceLines }
     [guideId, router],
   );
 
-  return { view, learning: view?.status === "active", onEvent, onRestored, quit, rebuild, reloadChat };
+  /** 글 단계 완료 판의 「처음부터 다시」: 서버가 학습·글·대화를 처음으로 돌린다. 성공하면 새로 그린 상태·저장된 줄로 맞춘다. */
+  const restart = useCallback(async (): Promise<string | void> => {
+    reloadChat();
+    try {
+      const r = await restartGuideStageAction(diagramId);
+      if (!r.ok) {
+        reloadFrom.current = null;
+        return r.error;
+      }
+    } catch {
+      reloadFrom.current = null;
+      return GENERIC_ERROR;
+    }
+    router.refresh();
+  }, [diagramId, reloadChat, router]);
+
+  return { view, learning: view?.status === "active", onEvent, onRestored, quit, rebuild, restart, reloadChat };
 }

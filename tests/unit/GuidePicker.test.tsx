@@ -5,9 +5,11 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 const nav = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => nav }));
-vi.mock("@/app/(app)/actions", () => ({ startGuideAction: vi.fn() }));
+vi.mock("@/app/(app)/actions", () => ({ startGuideAction: vi.fn(), startGuideStageAction: vi.fn() }));
 
-import { startGuideAction } from "@/app/(app)/actions";
+import { startGuideAction, startGuideStageAction } from "@/app/(app)/actions";
+import type { CourseRow } from "@/domain/guides/course";
+import { MESSENGER } from "@/domain/guides/messenger";
 import { SHOP } from "@/domain/guides/shop";
 import { guideSummary } from "@/domain/guides/view";
 import { GuidePicker, LEARN_DISCLAIMER, LEARN_EXAMPLE_NOTE } from "@/ui/guide/GuidePicker";
@@ -84,4 +86,28 @@ test("GuidePicker shows the start error in the topic card", async () => {
   expect(await within(topic).findByRole("alert")).toHaveTextContent("없는 학습 주제예요.");
   expect(nav.push).not.toHaveBeenCalled();
   expect(within(topic).getByRole("button", { name: "시작" })).toBeEnabled();
+});
+
+const shopRow = (stage: CourseRow["stage"], title: string, kind: CourseRow["kind"]): CourseRow => ({ stage, title, kind, status: "todo", progress: "시작 전", diagramId: null, href: null });
+const SHOP_COURSE: CourseRow[] = [shopRow("flow", "업무 흐름", "flowchart"), shopRow("infra", "시스템 구성", "infra"), shopRow("sequence", "주고받는 순서", "sequence"), shopRow("state", "상태 변화", "state"), shopRow("er", "저장할 데이터", "er")];
+
+test("GuidePicker: 단계가 여럿인 주제는 환경 배지·시작 대신 단계 줄, 단계가 하나인 주제는 지금 카드 그대로", () => {
+  render(<GuidePicker guides={[guideSummary(SHOP), guideSummary(MESSENGER)]} runs={[]} courses={{ shop: SHOP_COURSE, messenger: null }} />);
+  const shop = screen.getByRole("article", { name: "대형 쇼핑몰" });
+  expect(within(shop).getByRole("list", { name: "학습 단계" })).toBeInTheDocument();
+  expect(within(shop).queryByRole("list", { name: "준비된 환경" })).not.toBeInTheDocument();
+  expect(within(shop).getAllByRole("button", { name: "시작" })).toHaveLength(5);
+  const messenger = screen.getByRole("article", { name: MESSENGER.title });
+  expect(within(messenger).queryByRole("list", { name: "학습 단계" })).not.toBeInTheDocument();
+  expect(within(messenger).getByRole("list", { name: "준비된 환경" })).toBeInTheDocument();
+  expect(within(messenger).getByRole("button", { name: "시작" })).toBeInTheDocument();
+});
+
+test("GuidePicker: 단계 줄에서 시작하면 단계 시작 action 을 부르고 이동한다", async () => {
+  vi.mocked(startGuideStageAction).mockResolvedValue({ ok: true, projectId: "p3", diagramId: "d3" });
+  render(<GuidePicker guides={topics} runs={[]} courses={{ shop: SHOP_COURSE }} />);
+  const infra = within(screen.getByRole("list", { name: "학습 단계" })).getAllByRole("listitem").find((li) => li.textContent?.includes("② 시스템 구성"))!;
+  await userEvent.click(within(infra).getByRole("button", { name: "시작" }));
+  expect(startGuideStageAction).toHaveBeenCalledWith("shop", "infra");
+  await vi.waitFor(() => expect(nav.push).toHaveBeenCalledWith("/p/p3/d/d3"));
 });

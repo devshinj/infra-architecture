@@ -21,6 +21,8 @@ vi.mock("@/app/(app)/actions", () => ({
   listVersionsAction: vi.fn(async () => []),
   quitGuideAction: vi.fn(),
   startGuideAction: vi.fn(),
+  startGuideStageAction: vi.fn(),
+  restartGuideStageAction: vi.fn(),
 }));
 vi.mock("@/ui/textDiagram/mermaidClient", () => mermaid);
 vi.mock("@/ui/textDiagram/exportText", async (orig) => ({ ...(await orig<typeof import("@/ui/textDiagram/exportText")>()), downloadText: download.downloadText }));
@@ -452,6 +454,33 @@ describe("학습 중인 글 다이어그램", () => {
     expect(screen.queryByRole("region", { name: "학습 단계" })).not.toBeInTheDocument();
     fireEvent.click(tab("코드"));
     expect(box()).not.toHaveAttribute("readonly");
+  });
+
+  test("학습 차례를 멈추면 지금과 1.5초 뒤 두 번 새로 그리고 저장된 줄로 대화를 바꾼다", () => {
+    const { rerender } = render(withGuide(GUIDE));
+    hookState.refresh.mockClear();
+    hookState.replaceLines.mockClear();
+    act(() => (hookState.opts as unknown as { onInterrupted(): void }).onInterrupted());
+    expect(hookState.refresh).toHaveBeenCalledTimes(1);
+    // 서버가 새로 그린 저장된 줄(단계 글·해설 칩)이 오면 대화를 그것으로 바꾼다.
+    const saved: ChatLine[] = [{ id: "saved", kind: "assistant", text: "단계를 마쳤어요" }];
+    rerender(
+      <TextDiagramWorkspace diagramId="d" name="주문 흐름" projectName="쇼핑몰" kind="sequence" latest={{ number: 1, text: TEXT1 }} initialChat={saved} initialSessions={[]} initialPaging={paging} guide={GUIDE} />,
+    );
+    expect(hookState.replaceLines).toHaveBeenCalledWith(saved);
+    act(() => {
+      vi.advanceTimersByTime(1500);
+    });
+    expect(hookState.refresh).toHaveBeenCalledTimes(2);
+  });
+
+  test("학습이 아닌 글 다이어그램은 멈춰도 대화를 바꾸지 않고 화면만 새로 그린다", () => {
+    render(withGuide(null));
+    hookState.replaceLines.mockClear();
+    hookState.refresh.mockClear();
+    act(() => (hookState.opts as unknown as { onInterrupted(): void }).onInterrupted());
+    expect(hookState.refresh).toHaveBeenCalledTimes(1);
+    expect(hookState.replaceLines).not.toHaveBeenCalled();
   });
 
   test("차례의 guide 이벤트가 카드를 다음 단계로 옮긴다", async () => {

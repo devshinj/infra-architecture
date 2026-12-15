@@ -4,9 +4,9 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 const nav = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => nav }));
-vi.mock("@/app/(app)/actions", () => ({ startGuideAction: vi.fn(), quitGuideAction: vi.fn() }));
+vi.mock("@/app/(app)/actions", () => ({ startGuideAction: vi.fn(), quitGuideAction: vi.fn(), restartGuideStageAction: vi.fn() }));
 
-import { quitGuideAction, startGuideAction } from "@/app/(app)/actions";
+import { quitGuideAction, restartGuideStageAction, startGuideAction } from "@/app/(app)/actions";
 import type { GuideView } from "@/domain/guides/view";
 import type { ChatLine } from "@/ui/chat/useChatTurn";
 import { useGuide, type UseGuideArgs } from "@/ui/guide/useGuide";
@@ -16,6 +16,8 @@ beforeEach(() => {
   nav.push.mockReset();
   vi.mocked(startGuideAction).mockReset();
   vi.mocked(quitGuideAction).mockReset();
+  vi.mocked(restartGuideStageAction).mockReset();
+  nav.refresh.mockReset();
 });
 
 const VIEW: GuideView = { guideId: "shop", title: "대형 쇼핑몰", stage: "infra" as const, stageTitle: "시스템 구성", env: "onprem", envChoices: ["onprem", "cloud"], step: 0, total: 12, status: "active", current: { goal: "입구", example: "방화벽 넣어 줘" } };
@@ -125,4 +127,29 @@ test("rebuild starts the same guide with the other env and opens it", async () =
     err = await result.current.rebuild("cloud");
   });
   expect(err!).toBe("이 주제에는 그 환경이 없어요.");
+});
+
+test("restart runs the stage restart action, reloads the chat and refreshes", async () => {
+  vi.mocked(restartGuideStageAction).mockResolvedValue({ ok: true });
+  const { result, rerender, replaceLines, props } = setup();
+  let r: string | void = "x";
+  await act(async () => {
+    r = await result.current.restart();
+  });
+  expect(r).toBeUndefined();
+  expect(restartGuideStageAction).toHaveBeenCalledWith("d");
+  expect(nav.refresh).toHaveBeenCalled();
+  rerender({ ...props, serverLines: L1 });
+  expect(replaceLines).toHaveBeenCalledWith(L1);
+});
+
+test("a failed restart returns the error and does not refresh", async () => {
+  vi.mocked(restartGuideStageAction).mockResolvedValue({ ok: false, error: "대화가 돌고 있어요." });
+  const { result } = setup();
+  let r: string | void;
+  await act(async () => {
+    r = await result.current.restart();
+  });
+  expect(r!).toBe("대화가 돌고 있어요.");
+  expect(nav.refresh).not.toHaveBeenCalled();
 });

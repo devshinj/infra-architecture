@@ -37,7 +37,8 @@ test("학습 모드 한 바퀴: 주제 고르기 → 환경 → 1단계 → 안 
   await page.getByRole("link", { name: "학습 모드" }).first().click();
   await page.waitForURL(/\/learn$/);
   await expect(page.getByRole("heading", { name: "학습 모드", level: 1 })).toBeVisible();
-  await page.getByRole("article", { name: "대형 쇼핑몰" }).getByRole("button", { name: "시작" }).click();
+  // 쇼핑몰 카드는 단계 줄이다: 「② 시스템 구성」 줄의 시작으로 구성도 학습을 연다.
+  await page.getByRole("article", { name: "대형 쇼핑몰" }).getByRole("listitem").filter({ hasText: "② 시스템 구성" }).getByRole("button", { name: "시작" }).click();
   await page.waitForURL(/\/p\/[^/]+\/d\/[^/]+/, { timeout: 30_000 });
   await page.getByRole("tab", { name: "대화" }).click();
 

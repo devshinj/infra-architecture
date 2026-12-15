@@ -4,6 +4,10 @@ import { createRef, useState } from "react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
 
+// 완료 판·단계 줄이 서버 action 을 import 한다: 서버 모듈을 끌어오지 않게 막는다.
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
+vi.mock("@/app/(app)/actions", () => ({ startGuideStageAction: vi.fn() }));
+
 import { NODE_GONE_MESSAGE } from "@/server/chat/events";
 import { ChatPanel, type ChatPanelProps } from "@/ui/chat/ChatPanel";
 import type { MentionInputHandle } from "@/ui/chat/MentionInput";

@@ -184,6 +184,33 @@ test("stop 하면 중단 안내가 남는다", async () => {
   expect(h.result.current.busy).toBe(false);
 });
 
+test("stop 으로 text_done 없이 끝나면 onInterrupted 를 부른다", async () => {
+  vi.stubGlobal("fetch", vi.fn(async (_u: string, init: RequestInit) => streamOf([nd([{ t: "start", messageId: "u", intent: null }])], init.signal ?? undefined, true)));
+  const onInterrupted = vi.fn();
+  const h = renderHook(() => useTextTurn("d1", { onSaved: vi.fn(), onDraft: vi.fn(), onInterrupted }));
+  let p!: Promise<void>;
+  act(() => {
+    p = h.result.current.send("그려 줘");
+  });
+  await act(async () => {
+    await new Promise((r) => setTimeout(r, 0));
+  });
+  expect(onInterrupted).not.toHaveBeenCalled();
+  act(() => h.result.current.stop());
+  await act(() => p);
+  expect(onInterrupted).toHaveBeenCalledTimes(1);
+});
+
+test("text_done 까지 받은 차례와 요청 전에 거절된 차례는 onInterrupted 를 부르지 않는다", async () => {
+  const onInterrupted = vi.fn();
+  const h = renderHook(() => useTextTurn("d1", { onSaved: vi.fn(), onDraft: vi.fn(), onInterrupted }));
+  vi.stubGlobal("fetch", vi.fn(async () => streamOf([nd([{ t: "start", messageId: "u", intent: null }, { t: "text_done", version: null, status: "complete", assistantMessageId: "m" }])])));
+  await act(() => h.result.current.send("그려 줘"));
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "바빠요" }), { status: 409 })));
+  await act(() => h.result.current.send("또 그려 줘"));
+  expect(onInterrupted).not.toHaveBeenCalled();
+});
+
 test("세션 차례: 새 세션은 newSession 으로 보내고 session 이벤트를 넘긴다", async () => {
   const fetchMock = vi.fn(async () =>
     streamOf([

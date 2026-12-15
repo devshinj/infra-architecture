@@ -27,6 +27,8 @@ export interface UseTextTurnOptions {
   onRejected?(text: string): boolean;
   /** 학습 차례가 끝난 뒤의 진행 상태(`guide` 이벤트, text_done 앞). 기본 대화·대화 세션 차례 모두. */
   onGuide?(view: GuideView): void;
+  /** 차례가 `text_done` 없이 끝났다(사용자 중단·끊김). 서버가 그 뒤에 저장했을 수 있어 화면을 다시 맞춘다. 요청 전 거절은 부르지 않는다. */
+  onInterrupted?(): void;
 }
 
 const GENERIC_ERROR = "응답을 받지 못했어요. 다시 시도해 주세요.";
@@ -87,6 +89,7 @@ export function useTextTurn(diagramId: string, opts: UseTextTurnOptions) {
       let answerId: string | null = null;
       let gotDone = false;
       let errored = false;
+      let interrupted = false;
 
       const handle = (ev: ChatEvent) => {
         const o = optsRef.current;
@@ -201,11 +204,13 @@ export function useTextTurn(diagramId: string, opts: UseTextTurnOptions) {
         buf += dec.decode();
         feed(buf);
         if (!gotDone) {
+          interrupted = true;
           removeCard();
           if (!errored) add({ kind: "error", text: GENERIC_ERROR });
         }
       } catch (e) {
         if (ctrl.signal.aborted || isAbort(e)) {
+          interrupted = !gotDone;
           if (!gotDone) patchCard((c) => ({ ...c, end: "aborted" }));
           add({ kind: "system", text: "중단했어요." });
         } else {
@@ -217,6 +222,7 @@ export function useTextTurn(diagramId: string, opts: UseTextTurnOptions) {
         abortRef.current = null;
         setBusy(false);
         setRunningKey(null);
+        if (interrupted) optsRef.current.onInterrupted?.();
       }
     },
     [diagramId],
