@@ -47,28 +47,29 @@ export function GuideCard({
   fallbackFocus,
 }: GuideCardProps) {
   const count = stepCount(view);
-  const title = `학습 · ${view.title}${view.env ? ` (${ENV_LABEL[view.env]})` : ""}`;
+  const isInfra = view.stage === "infra";
+  const title = `학습 · ${view.title}${view.env ? ` (${ENV_LABEL[view.env]})` : ""}${isInfra ? "" : ` · ${view.stageTitle}`}`;
   const quitBtn = useRef<HTMLButtonElement>(null);
   const [dialog, setDialog] = useState<Dialog | null>(null);
 
   // 다음 단계로 넘어가면(되돌리기 포함) 보조기기에 새 단계를 알린다. 처음 열 때는 알리지 않는다.
   const [announce, setAnnounce] = useState("");
-  const shown = useRef(`${view.env}:${view.step}`);
+  const shown = useRef(`${view.stage}:${view.env}:${view.step}`);
   const goal = view.current?.goal;
   useEffect(() => {
-    const key = `${view.env}:${view.step}`;
+    const key = `${view.stage}:${view.env}:${view.step}`;
     if (key === shown.current) return;
     shown.current = key;
     setAnnounce(
       goal && count
         ? `${count.n}단계: ${goal}`
-        : view.env === null
+        : isInfra && view.env === null
           ? "환경을 골라 주세요"
           : "",
     );
     // count 는 env·step 에서 나온다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view.env, view.step, goal]);
+  }, [view.stage, view.env, view.step, goal]);
 
   const closeDialog = () => {
     setDialog(null);
@@ -108,7 +109,7 @@ export function GuideCard({
         )}
       </div>
       <div className={styles.cardBody}>
-        {view.env === null ? (
+        {isInfra && view.env === null ? (
           <div>
             <p className={styles.label}>어느 환경으로 만들지 골라 주세요</p>
             <ul className={styles.envs} aria-label="환경">

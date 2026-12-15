@@ -252,3 +252,24 @@ test("chat shows note chips and the done panel from guide lines", async () => {
   await userEvent.click(screen.getByRole("button", { name: "클라우드로 다시 만들기" }));
   expect(onRebuild).toHaveBeenCalledWith("cloud");
 });
+
+test("글 단계 view(환경 없음)는 환경 단추 없이 목표·예시·n / N 을 보인다", () => {
+  const TEXT_VIEW: GuideView = {
+    ...VIEW,
+    stage: "sequence",
+    stageTitle: "시퀀스 다이어그램",
+    env: null,
+    envChoices: [],
+    step: 1,
+    total: 4,
+    current: { goal: "주문 요청 흐름 그리기", example: "고객이 주문 서버에 요청하는 흐름을 그려 줘" },
+  };
+  render(<GuideCard {...card({ view: TEXT_VIEW })} />);
+  const region = screen.getByRole("region", { name: "학습 단계" });
+  expect(within(region).queryByText("어느 환경으로 만들지 골라 주세요")).not.toBeInTheDocument();
+  expect(within(region).queryByRole("list", { name: "환경" })).not.toBeInTheDocument();
+  expect(within(region).getByText("주문 요청 흐름 그리기")).toBeInTheDocument();
+  expect(within(region).getByText("고객이 주문 서버에 요청하는 흐름을 그려 줘")).toBeInTheDocument();
+  expect(region.textContent).toContain("2 / 4");
+  expect(within(region).getByText("학습 · 대형 쇼핑몰 · 시퀀스 다이어그램")).toBeInTheDocument();
+});

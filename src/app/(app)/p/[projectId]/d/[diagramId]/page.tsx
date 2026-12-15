@@ -25,10 +25,10 @@ export default async function DiagramPage({ params }: { params: Promise<{ projec
     throw e;
   }
   if (d.projectId !== projectId) notFound();
-  // 글 종류(Mermaid): 망 지식·학습 상태·노드 질문 세션은 쓰지 않는다. 종류와 저장된 모양이 어긋나면 숨기지 않고 오류로 드러낸다.
+  // 글 종류(Mermaid): 망 지식·노드 질문 세션은 쓰지 않는다(학습 상태는 읽는다). 종류와 저장된 모양이 어긋나면 숨기지 않고 오류로 드러낸다.
   if (engineOf(d.kind) === "mermaid") {
     if (!isTextState(d.latest.state)) throw new Error(`diagram ${d.id}: ${d.kind} 종류인데 최신 버전이 글 상태가 아님`);
-    const [messages, diagramPage] = await Promise.all([listMessages(d.id, 100), listSessionPage(d.id, "diagram")]);
+    const [messages, diagramPage, guide] = await Promise.all([listMessages(d.id, 100), listSessionPage(d.id, "diagram"), liveGuideView(d.id)]);
     return (
       <TextDiagramWorkspace
         key={d.id}
@@ -38,6 +38,7 @@ export default async function DiagramPage({ params }: { params: Promise<{ projec
         kind={d.kind as TextKind}
         latest={{ number: d.latest.number, text: d.latest.state.text }}
         initialChat={textMessagesToLines(messages)}
+        guide={guide}
         initialSessions={diagramPage.items.map(sessionPayload)}
         initialPaging={{
           diagram: { cursor: diagramPage.nextCursor, syncedAt: diagramPage.syncedAt },

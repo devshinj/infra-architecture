@@ -89,7 +89,7 @@ const timeOf = (v: Row["createdAt"]): number | undefined => {
 };
 
 /**
- * 글(Mermaid) 다이어그램의 저장된 메시지를 화면 줄로 바꾼다. 진행 카드·요약·주의 칩은 없고 답 글만 둔다.
+ * 글(Mermaid) 다이어그램의 저장된 메시지를 화면 줄로 바꾼다. 진행 카드·요약·주의 칩은 없고 답 글만 둔다(학습 차례의 해설 칩·완료 판은 둔다).
  * 답 줄의 meta 에 초안(draft·draftError)이 실려 있으면 그 줄 아래 `코드 탭에서 열기` 를 둔다(새로고침 뒤에도).
  * 실패·대신 문구는 서버가 답 글에 이미 넣었으므로 여기서 덧붙이지 않는다.
  */
@@ -103,7 +103,11 @@ export function textMessagesToLines(rows: Row[]): ChatLine[] {
       out.push({ id: m.id, kind: m.role, text, meta: m.meta, ...time });
       continue;
     }
-    if (m.content.trim() || m.meta.draft !== undefined) out.push({ id: m.id, kind: "assistant", text: m.content, meta: m.meta, turn: m.id, ...time });
+    // 학습 완료 글(outro)은 완료 판(GuideDone)이 보이므로 답 줄로 따로 두지 않는다.
+    const guide = m.meta.guide;
+    if (guide?.kind !== "done" && (m.content.trim() || m.meta.draft !== undefined)) out.push({ id: m.id, kind: "assistant", text: m.content, meta: m.meta, turn: m.id, ...time });
+    // 학습 차례: 단계 글 아래 접힌 해설 칩, 완료 글은 완료 판. 단계 열기(stage)·안 맞음(miss)·그만둠(quit)은 보통 답 줄이다.
+    if ((guide?.kind === "step" && guide.notes?.length) || guide?.kind === "done") out.push({ id: `${m.id}-guide`, kind: "guide", text: "", guide, turn: m.id, ...time });
   }
   return out;
 }

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import type { GuideView } from "@/domain/guides/view";
 import type { ChatEvent } from "@/server/chat/events";
 import type { ChatLine, ProgressCard } from "@/ui/chat/useChatTurn";
 import { NEW_SESSION, type SessionKey, type SessionSummary } from "@/ui/chat/useSessions";
@@ -24,6 +25,8 @@ export interface UseTextTurnOptions {
   onSessionLines?(key: SessionKey, update: (lines: ChatLine[]) => ChatLine[]): void;
   /** 차례 전에 거절됐다(400·401·404·409). 입력칸에 되돌렸으면 true(내 말풍선을 지운다). */
   onRejected?(text: string): boolean;
+  /** 학습 차례가 끝난 뒤의 진행 상태(`guide` 이벤트, text_done 앞). 기본 대화·대화 세션 차례 모두. */
+  onGuide?(view: GuideView): void;
 }
 
 const GENERIC_ERROR = "응답을 받지 못했어요. 다시 시도해 주세요.";
@@ -101,6 +104,13 @@ export function useTextTurn(diagramId: string, opts: UseTextTurnOptions) {
             patchCard((c) => ({ mode: c.mode, changes: c.changes, step, ...(retry ? { retry: true } : {}) }));
             break;
           }
+          case "say":
+            // 학습 차례의 안내 글: 답 글처럼 보인다(저장된 메시지도 content 가 그 글이다).
+            if (ev.text.trim()) add({ kind: "assistant", text: ev.text });
+            break;
+          case "guide":
+            o.onGuide?.(ev.view);
+            break;
           case "answer": {
             if (answerId === null) {
               answerId = nextId("a");
@@ -213,6 +223,8 @@ export function useTextTurn(diagramId: string, opts: UseTextTurnOptions) {
   );
 
   const stop = useCallback(() => abortRef.current?.abort(), []);
+  /** 기본 대화 줄을 통째로 바꾼다(학습 차례가 끝난 뒤 저장된 줄로, useGuide). */
+  const replaceLines = useCallback((next: ChatLine[]) => setLines(next), []);
 
-  return { send, busy, lines, stop, runningKey, pushLine, errors };
+  return { send, busy, lines, stop, runningKey, pushLine, replaceLines, errors };
 }

@@ -57,6 +57,10 @@
 }
 .panelPart { height: 100%; }
 .panelPart[hidden] { display: none; }
+/* 학습 중: 코드 탭 위 한 줄 안내 아래로 코드 탭이 남은 높이를 채운다. */
+.learningPart { display: flex; flex-direction: column; }
+.learningPart > :last-child { flex: 1; min-height: 0; height: auto; }
+.learningNote { margin: 0; padding: 8px 12px 0; font-size: 12px; line-height: 1.5; color: var(--text-secondary); word-break: keep-all; }
 .draftAction { align-self: flex-start; }
 
 /* 내보내기: 그림 오른쪽 위. 색·모서리는 그림 도구 단추와 같다. */

@@ -7,6 +7,8 @@ import { getVersionAction, listVersionsAction, restoreVersionAction } from "@/ap
 import type { ExportBackground } from "@/canvas/exportImage";
 import { moveMenuFocus, usePopover } from "@/canvas/usePopover";
 import { isTextState, type TextKind } from "@/domain/diagramKinds";
+import type { CourseRow } from "@/domain/guides/course";
+import type { GuideView } from "@/domain/guides/view";
 import type { SessionEventPayload } from "@/server/chat/events";
 import styles from "@/ui/app.module.css";
 import { Button } from "@/ui/Button";
@@ -16,6 +18,7 @@ import type { MentionInputHandle } from "@/ui/chat/MentionInput";
 import type { ChatLine, SendOptions } from "@/ui/chat/useChatTurn";
 import { useLlmHealth } from "@/ui/chat/useLlmHealth";
 import { NEW_SESSION, type SessionPaging, useSessions } from "@/ui/chat/useSessions";
+import { useGuide } from "@/ui/guide/useGuide";
 import { HistoryPanel, type VersionRow } from "@/ui/HistoryPanel";
 import { MobileTabBar, mobileTabId } from "@/ui/MobileTabBar";
 import { PANEL_DEFAULT, PANEL_MAX, PANEL_MIN, PanelResizer } from "@/ui/PanelResizer";
@@ -40,6 +43,7 @@ const CHAT_HINT = "대화로 그림을 그리거나 고칠 수 있어요.";
 const NEW_CHAT_HINT = "새 대화예요. 다이어그램은 그대로 이어서 바꾸고, 대화 기록만 따로 쌓여요.";
 const VIEWING_REASON = "이전 버전을 보는 중에는 대화할 수 없어요.";
 const BACK_TO_LIVE = "현재로 돌아가기";
+export const LEARNING_CODE_NOTE = "학습 중에는 코드를 고칠 수 없어요. 학습을 그만두면 고칠 수 있어요.";
 
 type TextTab = "대화" | "코드" | "이력";
 const TABS: TextTab[] = ["대화", "코드", "이력"];
@@ -64,6 +68,10 @@ export interface TextDiagramWorkspaceProps {
   /** 구성도 대화 세션만(글 다이어그램에는 노드 질문이 없다). */
   initialSessions: SessionEventPayload[];
   initialPaging: SessionPaging;
+  /** 이 글 다이어그램의 학습 진행 상태(page 의 liveGuideView). 없으면 일반 글 다이어그램. */
+  guide?: GuideView | null;
+  /** 학습 과정 줄(CourseStrip, Task 9). 아직 쓰지 않는다. */
+  course?: CourseRow[] | null;
 }
 
 /**
@@ -71,7 +79,7 @@ export interface TextDiagramWorkspaceProps {
  * 그림은 지금 글(코드 탭에서 고치는 중이면 마지막으로 검사를 통과한 글, 이전 버전을 보는 중이면 그 글)을 그린다.
  * 코드 탭은 늘 붙여 두어 탭을 옮겨도 고치던 글이 남는다. 고치는 동안 받은 새 버전은 띠로 알리고, 고르면 불러온다.
  */
-export function TextDiagramWorkspace({ diagramId, name, projectName, kind, latest, initialChat, initialSessions, initialPaging }: TextDiagramWorkspaceProps) {
+export function TextDiagramWorkspace({ diagramId, name, projectName, kind, latest, initialChat, initialSessions, initialPaging, guide: initialGuide = null }: TextDiagramWorkspaceProps) {
   const router = useRouter();
   const { narrow, sidebarExtent, setLeaveGuard } = useShell();
   const [current, setCurrent] = useState<Saved>(latest);
@@ -112,6 +120,8 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
 
   const sessions = useSessions({ diagramId, initial: initialSessions, paging: initialPaging, toLines: textMessagesToLines });
   const mentionRef = useRef<MentionInputHandle>(null);
+  // `guide` 이벤트는 차례 훅이 받고 학습 상태는 그 훅의 busy·줄을 쓴다: 서로를 ref 로 잇는다.
+  const onGuideRef = useRef<(v: GuideView) => void>(() => {});
   const turn = useTextTurn(diagramId, {
     initial: initialChat,
     onSaved: (version, text) => {
@@ -120,6 +130,7 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
     },
     // 초안은 그 답 줄의 `코드 탭에서 열기`로 연다(설계 §5.6). 차례가 끝났다고 코드 탭의 글을 덮지 않는다.
     onDraft: () => {},
+    onGuide: (v) => onGuideRef.current(v),
     onSession: sessions.upsert,
     onSessionLines: sessions.setLines,
     // 차례 전에 거절된 글은 입력칸으로 돌려준다(입력칸이 없으면 말풍선을 남긴다).
@@ -130,6 +141,9 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
       return true;
     },
   });
+  const guide = useGuide({ diagramId, initial: initialGuide, serverLines: initialChat, busy: turn.busy, replaceLines: turn.replaceLines });
+  onGuideRef.current = guide.onEvent;
+  const learning = guide.learning;
   const health = useLlmHealth(turn.errors);
 
   const onDirty = useCallback((d: boolean) => {
@@ -207,6 +221,7 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
       if (r && "error" in r) return setError(r.error);
       setMode({ kind: "live" });
       loadVersions();
+      guide.onRestored(r?.guide);
       if (r?.text) turn.pushLine({ kind: "system", text: r.text });
     });
   const backToLive = () => setMode({ kind: "live" });
@@ -349,6 +364,7 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
                 placeholder={PLACEHOLDER}
                 emptyHint={activeSummary?.kind === "diagram" ? NEW_CHAT_HINT : CHAT_HINT}
                 lineExtra={lineExtra}
+                guide={{ view: guide.view, onQuit: guide.quit }}
                 picker={{
                   sessions: sessions.sessions,
                   active: sessions.active,
@@ -356,7 +372,7 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
                   onSelect: sessions.select,
                   pending: sessions.pending,
                   onNew: newChat,
-                  newDisabled: !live || turn.runningKey === NEW_SESSION,
+                  newDisabled: !live || learning || turn.runningKey === NEW_SESSION,
                   onRename: sessions.rename,
                   onDelete: sessions.remove,
                   deleteDisabled: turn.busy,
@@ -375,7 +391,12 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
               </div>
             )}
             {/* 고치던 글이 탭을 옮겨도 남게 코드 탭은 늘 붙여 두고 숨긴다. */}
-            <div className={own.panelPart} hidden={tab !== "코드" || !live}>
+            <div className={`${own.panelPart} ${learning ? own.learningPart : ""}`} hidden={tab !== "코드" || !live}>
+              {learning && (
+                <p className={own.learningNote} role="note">
+                  {LEARNING_CODE_NOTE}
+                </p>
+              )}
               <CodeTab
                 key={codeKey}
                 diagramId={diagramId}
@@ -383,7 +404,7 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
                 saved={code.text}
                 version={code.number}
                 {...(draft ? { draft } : {})}
-                readOnly={turn.busy}
+                readOnly={turn.busy || learning}
                 onPreview={(t) => {
                   if (t !== null && dirtyRef.current) setPreview(t);
                 }}

@@ -234,3 +234,36 @@ test("textMessagesToLines: 글 차례 메시지는 카드·요약 없이 답 글
   expect(lines[1]!.meta).toMatchObject({ draft: "bad", draftError });
   expect(lines[1]!.turn).toBe("a1");
 });
+
+test("학습 차례: say 는 답 글 줄이 되고 guide 이벤트는 onGuide 로 간다", async () => {
+  const view = { guideId: "shop", title: "쇼핑몰", stage: "sequence", stageTitle: "시퀀스", env: null, envChoices: [], step: 1, total: 4, status: "active", current: null };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () =>
+      streamOf([
+        nd([
+          { t: "start", messageId: "u", intent: null },
+          { t: "say", text: "주문 흐름을 그렸어요." },
+          { t: "guide", view },
+          { t: "text_done", version: 2, status: "complete", text: TEXT, assistantMessageId: "m" },
+        ] as ChatEvent[]),
+      ]),
+    ),
+  );
+  const onSaved = vi.fn();
+  const onGuide = vi.fn();
+  const hook = renderHook(() => useTextTurn("d1", { onSaved, onDraft: vi.fn(), onGuide }));
+  await act(() => hook.result.current.send("고객이 주문해"));
+  expect(hook.result.current.lines.map((l) => [l.kind, l.text])).toEqual([
+    ["user", "고객이 주문해"],
+    ["assistant", "주문 흐름을 그렸어요."],
+  ]);
+  expect(onGuide).toHaveBeenCalledWith(view);
+  expect(onSaved).toHaveBeenCalledWith(2, TEXT);
+});
+
+test("replaceLines 는 기본 대화 줄을 통째로 바꾼다", async () => {
+  const hook = renderHook(() => useTextTurn("d1", { onSaved: vi.fn(), onDraft: vi.fn() }));
+  act(() => hook.result.current.replaceLines([{ id: "x", kind: "assistant", text: "저장된 줄" }]));
+  expect(hook.result.current.lines.map((l) => l.text)).toEqual(["저장된 줄"]);
+});
