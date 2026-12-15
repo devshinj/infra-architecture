@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { auth } from "@/auth";
 import { engineOf, isTextState, type TextKind } from "@/domain/diagramKinds";
+import { textSamplesFor } from "@/domain/samples/text";
 import { sessionPayload } from "@/server/chat/events";
 import { listMessages } from "@/server/chat/messages";
 import { listSessionPage } from "@/server/chat/sessions";
@@ -42,6 +43,7 @@ export default async function DiagramPage({ params }: { params: Promise<{ projec
         initialChat={textMessagesToLines(messages)}
         guide={guide}
         course={course}
+        samples={textSamplesFor(d.kind as TextKind).map(({ id, title }) => ({ id, title }))}
         initialSessions={diagramPage.items.map(sessionPayload)}
         initialPaging={{
           diagram: { cursor: diagramPage.nextCursor, syncedAt: diagramPage.syncedAt },

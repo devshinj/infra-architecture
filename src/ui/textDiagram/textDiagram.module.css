@@ -55,6 +55,21 @@
   position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
   font-size: 14px; line-height: 1.6; color: var(--text-secondary); text-align: center; word-break: keep-all; text-wrap: pretty;
 }
+.emptyBody { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 100%; }
+.emptyBody > p { margin: 0; }
+.samples { position: relative; display: inline-block; }
+.sampleBtn {
+  font: inherit; font-size: 13px; color: var(--text-secondary); background: transparent; border: 0; padding: 2px 4px;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.sampleBtn:hover:not(:disabled) { color: var(--text-primary); }
+.sampleBtn:disabled { opacity: 0.4; cursor: not-allowed; }
+.sampleBtn:focus-visible { outline: 1.5px solid var(--focus-ring); outline-offset: 2px; }
+.sampleList {
+  position: absolute; z-index: 30; top: 100%; left: 50%; transform: translateX(-50%); margin: 6px 0 0; padding: 4px; list-style: none; min-width: 220px; text-align: left;
+  background: var(--glass-bg); backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-line); border-radius: var(--radius-surface);
+}
 .panelPart { height: 100%; }
 .panelPart[hidden] { display: none; }
 /* 학습 중: 코드 탭 위 한 줄 안내 아래로 코드 탭이 남은 높이를 채운다. */

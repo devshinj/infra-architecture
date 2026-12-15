@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { getVersionAction, listVersionsAction, restoreVersionAction } from "@/app/(app)/actions";
+import { getVersionAction, importTextSampleAction, listVersionsAction, restoreVersionAction } from "@/app/(app)/actions";
 import type { ExportBackground } from "@/canvas/exportImage";
 import { moveMenuFocus, usePopover } from "@/canvas/usePopover";
 import { isTextState, type TextKind } from "@/domain/diagramKinds";
@@ -30,6 +30,7 @@ import { downloadText, textExportFileName, type TextExportFormat } from "./expor
 import { renderMermaid } from "./mermaidClient";
 import { MermaidView } from "./MermaidView";
 import own from "./textDiagram.module.css";
+import { TextSamplePicker } from "./TextSamplePicker";
 import { useTextTurn } from "./useTextTurn";
 
 export const TEXT_EMPTY_MESSAGE = "어떤 그림인지 대화로 설명하거나, 코드 탭에 Mermaid 글을 붙여 넣어 시작하세요.";
@@ -72,6 +73,8 @@ export interface TextDiagramWorkspaceProps {
   guide?: GuideView | null;
   /** 이 주제의 학습 과정 줄(단계 카드 머리·완료 판의 다음 단계). 단계가 하나뿐이면 null. */
   course?: CourseRow[] | null;
+  /** 빈 글 다이어그램에서 고를 샘플(이 종류의 것만). 글은 서버가 id 로 넣는다. */
+  samples?: { id: string; title: string }[];
 }
 
 /**
@@ -79,7 +82,7 @@ export interface TextDiagramWorkspaceProps {
  * 그림은 지금 글(코드 탭에서 고치는 중이면 마지막으로 검사를 통과한 글, 이전 버전을 보는 중이면 그 글)을 그린다.
  * 코드 탭은 늘 붙여 두어 탭을 옮겨도 고치던 글이 남는다. 고치는 동안 받은 새 버전은 띠로 알리고, 고르면 불러온다.
  */
-export function TextDiagramWorkspace({ diagramId, name, projectName, kind, latest, initialChat, initialSessions, initialPaging, guide: initialGuide = null, course = null }: TextDiagramWorkspaceProps) {
+export function TextDiagramWorkspace({ diagramId, name, projectName, kind, latest, initialChat, initialSessions, initialPaging, guide: initialGuide = null, course = null, samples = [] }: TextDiagramWorkspaceProps) {
   const router = useRouter();
   const { narrow, sidebarExtent, setLeaveGuard } = useShell();
   const [current, setCurrent] = useState<Saved>(latest);
@@ -240,6 +243,13 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
       if (r?.text) turn.pushLine({ kind: "system", text: r.text });
     });
   const backToLive = () => setMode({ kind: "live" });
+  // 샘플 가져오기: 서버가 새 버전을 만들면 저장된 차례와 같이 새로 그려 받는다(latest 가 더 새로우면 current 를 바꾼다).
+  const importSample = (sampleId: string) =>
+    run(async () => {
+      const r = await importTextSampleAction(diagramId, sampleId);
+      if (!r.ok) return setError(r.error);
+      refresh();
+    });
 
   const openDraft = (line: ChatLine) => {
     const text = line.meta?.draft;
@@ -295,6 +305,8 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
   const shownPanelWidth = Math.max(PANEL_MIN, Math.min(panelWidth, PANEL_MAX));
   const insetRight = narrow ? PANEL_GAP : PANEL_GAP + shownPanelWidth + PANEL_GAP;
   const code = frozen ?? current;
+  // 샘플: 최신 버전의 글이 비어 있고(고치는 중인 글도 없고) 학습 중이 아닐 때만.
+  const showSamples = samples.length > 0 && live && !learning && !dirty && current.text.trim() === "";
 
   return (
     <div
@@ -329,7 +341,12 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
         <div className={styles.canvasWrap}>
           <div className={own.picture}>
             <MermaidView text={shownText} onSvg={setSvg}>
-              <p className={own.empty}>{TEXT_EMPTY_MESSAGE}</p>
+              <div className={own.empty}>
+                <div className={own.emptyBody}>
+                  <p>{TEXT_EMPTY_MESSAGE}</p>
+                  {showSamples && <TextSamplePicker samples={samples} onImport={importSample} disabled={turn.busy || working} />}
+                </div>
+              </div>
             </MermaidView>
             <ExportMenu disabled={!svg || shownText.trim() === ""} onExport={exportAs} />
           </div>

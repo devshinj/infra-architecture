@@ -37,7 +37,9 @@ import { ensureSeeded, listTerms, updateTerm, type TermPatch } from "@/server/gl
 import { setWarningIgnoredFor } from "@/server/ignore";
 import { confirmLinkGuessFor, rejectLinkGuessFor, removeNoLinkFor } from "@/server/linkGuess";
 import { setZoneTypeFor } from "@/server/zoneType";
+import { TEXT_SAMPLES } from "@/domain/samples/text";
 import { importSample, SAMPLES } from "@/server/samples";
+import { importTextSample } from "@/server/textSamples";
 import { listMessages } from "@/server/chat/messages";
 import { toGlossaryItem, type GlossaryItem } from "@/domain/glossary-types";
 import { GRADE_LABELS, METHOD_LABELS, type LinkMethod, type NetGrade, type NetRule } from "@/domain/network";
@@ -175,6 +177,15 @@ export async function importSampleAction(diagramId: string, sampleId: string): P
   if (!SAMPLES.some((x) => x.id === sampleId)) notFound();
   return runResult(async (uid) => {
     const r = await importSample(uid, diagramId, sampleId);
+    refreshDiagram();
+    return r;
+  });
+}
+
+export async function importTextSampleAction(diagramId: string, sampleId: string): Promise<ActionResult<{ number: number }>> {
+  if (!TEXT_SAMPLES.some((x) => x.id === sampleId)) notFound();
+  return runResult(async (uid) => {
+    const r = await importTextSample(uid, diagramId, sampleId);
     refreshDiagram();
     return r;
   });

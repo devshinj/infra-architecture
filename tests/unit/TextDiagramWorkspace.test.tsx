@@ -23,6 +23,7 @@ vi.mock("@/app/(app)/actions", () => ({
   startGuideAction: vi.fn(),
   startGuideStageAction: vi.fn(),
   restartGuideStageAction: vi.fn(),
+  importTextSampleAction: vi.fn(),
 }));
 vi.mock("@/ui/textDiagram/mermaidClient", () => mermaid);
 vi.mock("@/ui/textDiagram/exportText", async (orig) => ({ ...(await orig<typeof import("@/ui/textDiagram/exportText")>()), downloadText: download.downloadText }));
@@ -33,7 +34,7 @@ vi.mock("@/ui/textDiagram/useTextTurn", () => ({
   },
 }));
 
-import { getVersionAction, listVersionsAction, restoreVersionAction } from "@/app/(app)/actions";
+import { getVersionAction, importTextSampleAction, listVersionsAction, restoreVersionAction } from "@/app/(app)/actions";
 import type { GuideView } from "@/domain/guides/view";
 import { textMessagesToLines } from "@/ui/chat/lines";
 import type { ChatLine } from "@/ui/chat/useChatTurn";
@@ -487,5 +488,74 @@ describe("학습 중인 글 다이어그램", () => {
     render(withGuide(GUIDE));
     act(() => (hookState.opts as unknown as { onGuide(v: GuideView): void }).onGuide({ ...GUIDE, step: 2, current: { goal: "응답 흐름 그리기", example: "서버가 답해" } }));
     expect(screen.getByText("응답 흐름 그리기")).toBeInTheDocument();
+  });
+});
+
+describe("샘플 불러오기", () => {
+  const LEARNING: GuideView = {
+    guideId: "shop",
+    title: "대형 쇼핑몰",
+    stage: "sequence",
+    stageTitle: "시퀀스 다이어그램",
+    env: null,
+    envChoices: [],
+    step: 1,
+    total: 4,
+    status: "active",
+    current: { goal: "주문 요청 흐름 그리기", example: "고객이 주문해" },
+  };
+  const SAMPLES = [{ id: "shop-sequence", title: "쇼핑몰 결제 주고받는 순서" }];
+  const sampleUi = (text: string, extra: { guide?: GuideView | null; samples?: typeof SAMPLES } = {}) => (
+    <TextDiagramWorkspace
+      diagramId="d"
+      name="주문 흐름"
+      projectName="쇼핑몰"
+      kind="sequence"
+      latest={{ number: 1, text }}
+      initialChat={[]}
+      initialSessions={[]}
+      initialPaging={paging}
+      samples={extra.samples ?? SAMPLES}
+      {...(extra.guide !== undefined ? { guide: extra.guide } : {})}
+    />
+  );
+
+  test("글이 비어 있으면 단추가 보이고 고르면 가져온 뒤 서버 글을 새로 받는다", async () => {
+    vi.mocked(importTextSampleAction).mockResolvedValue({ ok: true, number: 2 });
+    render(sampleUi(""));
+    await flush();
+    fireEvent.click(screen.getByRole("button", { name: "샘플 불러오기" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "쇼핑몰 결제 주고받는 순서" }));
+    await flush();
+    expect(importTextSampleAction).toHaveBeenCalledWith("d", "shop-sequence");
+    expect(hookState.refresh).toHaveBeenCalled();
+  });
+
+  test("가져오기에 실패하면 안내를 띄운다", async () => {
+    vi.mocked(importTextSampleAction).mockResolvedValue({ ok: false, error: "대화 중이라 넣지 못했어요" });
+    render(sampleUi(""));
+    await flush();
+    fireEvent.click(screen.getByRole("button", { name: "샘플 불러오기" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "쇼핑몰 결제 주고받는 순서" }));
+    await flush();
+    expect(screen.getByRole("alert")).toHaveTextContent("대화 중이라 넣지 못했어요");
+  });
+
+  test("글이 있으면 단추가 없다", async () => {
+    render(sampleUi(TEXT1));
+    await flush();
+    expect(screen.queryByRole("button", { name: "샘플 불러오기" })).toBeNull();
+  });
+
+  test("학습 중이면 비어 있어도 단추가 없다", async () => {
+    render(sampleUi("", { guide: LEARNING }));
+    await flush();
+    expect(screen.queryByRole("button", { name: "샘플 불러오기" })).toBeNull();
+  });
+
+  test("샘플이 없으면 단추가 없다", async () => {
+    render(sampleUi("", { samples: [] }));
+    await flush();
+    expect(screen.queryByRole("button", { name: "샘플 불러오기" })).toBeNull();
   });
 });
