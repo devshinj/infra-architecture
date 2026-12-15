@@ -120,9 +120,17 @@ describe("단계끼리 이름이 같다", () => {
     expect(lastText("er")).toContain(SHOP_ER_ENTITY.order);
   });
 
-  test("주고받는 순서에 결제 대행사·재고가 있다", () => {
-    expect(lastText("sequence")).toContain("결제 대행사");
-    expect(lastText("sequence")).toContain("재고");
+  test("주고받는 순서에 구성도 쇼핑몰 대본과 같은 이름이 있다", () => {
+    for (const w of ["고객 브라우저", "주문·회원 DB", "재고", "PG사", "주문 대기열", "주문 처리기"]) expect(lastText("sequence")).toContain(w);
+  });
+
+  test("구성도 쇼핑몰 대본에 없는 옛 이름을 쓰지 않는다", () => {
+    for (const id of TEXT_STAGES) {
+      const stage = stageOf(id);
+      const texts = [stage.intro, stage.recap ?? "", stage.outro];
+      for (const s of stage.steps) texts.push(s.text, s.say, s.goal, s.example, s.miss, ...(s.notes ?? []).map((n) => n.text));
+      for (const t of texts) expect(t, id).not.toMatch(/결제 대행사|메시지 ?큐|주문 DB/);
+    }
   });
 
   test("상태 변화에 결제·배송·취소가 있다", () => {
