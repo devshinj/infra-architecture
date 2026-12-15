@@ -17,6 +17,8 @@ const VIEW: GuideView = {
   guideId: "shop",
   title: "대형 쇼핑몰",
   env: "onprem",
+  stage: "infra",
+  stageTitle: "시스템 구성",
   envChoices: ["onprem", "cloud"],
   step: 2,
   total: 12,

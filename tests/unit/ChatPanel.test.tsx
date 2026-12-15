@@ -450,7 +450,7 @@ test("comparing another version keeps 바뀐 곳 보기 for this turn", () => {
 });
 
 test("ChatPanel hides new session while learning", () => {
-  const view = { guideId: "shop", title: "대형 쇼핑몰", env: "onprem" as const, envChoices: ["onprem" as const, "cloud" as const], step: 0, total: 12, status: "active" as const, current: { goal: "입구 만들기", example: "방화벽 넣어 줘" } };
+  const view = { guideId: "shop", title: "대형 쇼핑몰", stage: "infra" as const, stageTitle: "시스템 구성", env: "onprem" as const, envChoices: ["onprem" as const, "cloud" as const], step: 0, total: 12, status: "active" as const, current: { goal: "입구 만들기", example: "방화벽 넣어 줘" } };
   const onNew = vi.fn();
   const guide = (status: "active" | "done" | "quit") => ({ view: { ...view, status }, onQuit: vi.fn(async () => undefined) });
   const { rerender } = render(<ChatPanel {...base({ picker: { ...picker("main"), onNew }, guide: guide("active") })} />);

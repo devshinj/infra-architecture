@@ -38,3 +38,8 @@ test("the shell renders without learning badges when guide runs cannot be read",
   expect(badges).toEqual(new Map());
   expect(err).toHaveBeenCalledTimes(1);
 });
+
+test("글 단계 view(환경 없음)의 배지는 학습 n/N", async () => {
+  const { learnBadge } = await import("@/domain/guides/progress");
+  expect(learnBadge({ env: null, stage: "sequence", step: 1, total: 5, status: "active" })).toBe("학습 2/5");
+});

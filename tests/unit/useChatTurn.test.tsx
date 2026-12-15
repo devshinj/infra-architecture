@@ -512,7 +512,7 @@ test("an existing diagram chat posts its sessionId; errors are counted", async (
 });
 
 test("guide event is passed to onGuide before done; replaceLines swaps the main lines", async () => {
-  const view = { guideId: "shop", title: "대형 쇼핑몰", env: "onprem" as const, envChoices: ["onprem" as const, "cloud" as const], step: 1, total: 12, status: "active" as const, current: { goal: "L4", example: "L4 두 대" } };
+  const view = { guideId: "shop", title: "대형 쇼핑몰", stage: "infra" as const, stageTitle: "시스템 구성", env: "onprem" as const, envChoices: ["onprem" as const, "cloud" as const], step: 1, total: 12, status: "active" as const, current: { goal: "L4", example: "L4 두 대" } };
   vi.stubGlobal("fetch", vi.fn(async () => streamOf([nd([
     { t: "start", messageId: "m", intent: null }, { t: "cmd", cmd: add("a") }, { t: "say", text: "방화벽을 넣었어요." },
     { t: "guide", view }, done({ applied: 1, changed: 1 }),

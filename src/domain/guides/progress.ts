@@ -3,14 +3,14 @@
  */
 import type { GuideView } from "./view";
 
-type Progress = Pick<GuideView, "env" | "step" | "total" | "status">;
+type Progress = Pick<GuideView, "env" | "stage" | "step" | "total" | "status">;
 
 /**
  * 진행 표시(n / 전체). n 은 지금 하는 단계(1 부터, R1). 끝났으면 전체 / 전체.
- * 환경을 고르기 전(단계 수를 모름)이면 null.
+ * 구성도에서 환경을 고르기 전(단계 수를 모름)이면 null. 글 단계는 환경이 없어도 센다.
  */
 export function stepCount(v: Progress): { n: number; total: number } | null {
-  if (v.env === null || v.total === 0) return null;
+  if ((v.stage === "infra" && v.env === null) || v.total === 0) return null;
   return { n: v.status === "done" ? v.total : Math.min(v.step + 1, v.total), total: v.total };
 }
 

@@ -18,7 +18,7 @@ beforeEach(() => {
   vi.mocked(quitGuideAction).mockReset();
 });
 
-const VIEW: GuideView = { guideId: "shop", title: "대형 쇼핑몰", env: "onprem", envChoices: ["onprem", "cloud"], step: 0, total: 12, status: "active", current: { goal: "입구", example: "방화벽 넣어 줘" } };
+const VIEW: GuideView = { guideId: "shop", title: "대형 쇼핑몰", stage: "infra" as const, stageTitle: "시스템 구성", env: "onprem", envChoices: ["onprem", "cloud"], step: 0, total: 12, status: "active", current: { goal: "입구", example: "방화벽 넣어 줘" } };
 const L0: ChatLine[] = [{ id: "u0", kind: "user", text: "시작" }];
 const L1: ChatLine[] = [...L0, { id: "a1-guide", kind: "guide", text: "", guide: { kind: "step", step: 1 }, turn: "a1" }];
 const L2: ChatLine[] = [...L1, { id: "u2", kind: "user", text: "다음" }];
