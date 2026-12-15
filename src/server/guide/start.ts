@@ -2,9 +2,10 @@ import { eq } from "drizzle-orm";
 
 import { db, type Tx } from "@/db/client";
 import { diagramVersions, diagrams, type GuideMark } from "@/db/schema";
-import { getGuide, guideEnvs } from "@/domain/guides";
+import { emptyTextState } from "@/domain/diagramKinds";
+import { getGuide, guideEnvs, guideStages, stageDef, textStageOf } from "@/domain/guides";
 import { stepFlowIds } from "@/domain/guides/apply";
-import { ENV_LABEL, type AuthoredExplains, type Guide, type GuideEnv, type GuideVariant } from "@/domain/guides/types";
+import { ENV_LABEL, type AuthoredExplains, type Guide, type GuideEnv, type GuideStageId, type GuideVariant } from "@/domain/guides/types";
 import { guideView, type GuideView } from "@/domain/guides/view";
 import { emptyState } from "@/domain/types";
 import { BUSY_MESSAGE } from "@/server/chat/busy";
@@ -12,10 +13,10 @@ import { USER_TURN_LOCK_WAIT_MS, withDiagramLock } from "@/server/chat/lock";
 import { createMessage } from "@/server/chat/messages";
 import { saveAuthoredExplanations } from "@/server/explain";
 import { deleteGuideFlows } from "@/server/flows";
-import { createDiagramWithFreeName, createProject, findProjectByName, getOwnedInfraDiagram, ValidationError } from "@/server/projects";
-import { getLatestInfraState, restoreVersionWithMessage, type RestoreMessageOpts } from "@/server/versions";
+import { createDiagramWithFreeName, createProject, findProjectByName, getOwnedDiagram, ValidationError } from "@/server/projects";
+import { createVersion, getLatestInfraState, restoreVersionWithMessage, type RestoreMessageOpts } from "@/server/versions";
 
-import { createGuideRun, getLiveGuideRun, saveGuideRun, type GuideRun } from "./runs";
+import { createGuideRun, findStageRun, getGuideRun, getLiveGuideRun, saveGuideRun, type GuideRun } from "./runs";
 import { confirmGuideEnv, quietMeta } from "./turn";
 
 /** 학습 구성도를 모아 두는 프로젝트 이름. 없으면 만든다(대소문자 무시로 찾는다). */
@@ -24,6 +25,8 @@ export const GUIDE_QUIT_MESSAGE = "학습을 그만뒀어요. 이제 자유롭�
 /** 첫 대화에 붙이는 가상 값 안내. */
 const EXAMPLE_NOTE = "값은 예시입니다.";
 const UNKNOWN_GUIDE_MESSAGE = "없는 학습 주제예요.";
+const UNKNOWN_STAGE_MESSAGE = "이 주제에는 그 단계가 없어요.";
+const NOT_TEXT_STAGE_MESSAGE = "글로 하는 학습 단계가 아니에요.";
 const UNKNOWN_ENV_MESSAGE = "이 주제에는 그 환경이 없어요.";
 
 /** "학습" 프로젝트를 찾거나 만든다. 동시에 만든 요청에 이름을 빼앗기면 다시 찾는다. */
@@ -75,9 +78,75 @@ export async function startGuide(userId: string, guideId: string, env: GuideEnv 
   return { projectId, diagramId: diagram.id };
 }
 
+/** 글 단계의 첫 글: 소개 + (이어받는 글) + 값 안내. */
+function stageOpening(text: { intro: string; recap?: string }): string {
+  return `${text.intro}${text.recap ? `\n\n${text.recap}` : ""}\n${EXAMPLE_NOTE}`;
+}
+
+/**
+ * 학습 단계를 연다. 그 주제·단계로 그만두지 않은 학습이 있으면 그 구성도를 돌려주고(created false),
+ * 없으면 새로 만든다. 시스템 구성은 startGuide(환경 묻기)와 같고, 글 단계는 「학습」 프로젝트에
+ * 그 종류의 빈 다이어그램을 만들어 첫 글을 남긴다. 없는 주제·단계면 아무것도 만들지 않고 ValidationError.
+ */
+export async function startGuideStage(
+  userId: string,
+  guideId: string,
+  stage: GuideStageId,
+): Promise<{ projectId: string; diagramId: string; created: boolean }> {
+  const guide = typeof guideId === "string" ? getGuide(guideId) : undefined;
+  if (!guide) throw new ValidationError(UNKNOWN_GUIDE_MESSAGE);
+  if (!guideStages(guide).includes(stage)) throw new ValidationError(UNKNOWN_STAGE_MESSAGE);
+
+  const existing = await findStageRun(userId, guide.id, stage);
+  if (existing) return { ...existing, created: false };
+  if (stage === "infra") return { ...(await startGuide(userId, guide.id, null)), created: true };
+
+  const text = textStageOf(guide, stage)!;
+  const def = stageDef(stage);
+  const projectId = await learningProjectId(userId);
+  const diagram = await createDiagramWithFreeName(userId, projectId, `${guide.title} · ${def.title}`, def.kind);
+  try {
+    await createGuideRun({ diagramId: diagram.id, guideId: guide.id, env: null, stage });
+    const content = stageOpening(text);
+    await createMessage(diagram.id, "assistant", content, { guide: { kind: "stage" }, says: [content], ...quietMeta(emptyState()) });
+  } catch (e) {
+    try {
+      await db.delete(diagrams).where(eq(diagrams.id, diagram.id));
+    } catch (cleanup) {
+      console.error("[guide] stage start cleanup failed", diagram.id, cleanup);
+    }
+    throw e;
+  }
+  return { projectId, diagramId: diagram.id, created: true };
+}
+
+/**
+ * 글 단계를 처음부터 다시 한다: 구성도 잠금 안에서 한 트랜잭션으로 빈 글 새 버전 + 진행 상태 되돌리기(기록부 비움) + 첫 글.
+ * 글 단계 학습 구성도가 아니면 ValidationError. 대화 차례가 돌고 있으면 바쁨 안내.
+ */
+export async function restartTextStage(userId: string, diagramId: string): Promise<void> {
+  await getOwnedDiagram(userId, diagramId);
+  const run = await getGuideRun(diagramId);
+  const guide = run ? getGuide(run.guideId) : undefined;
+  const text = run && guide ? textStageOf(guide, run.stage) : undefined;
+  if (!run || !text) throw new ValidationError(NOT_TEXT_STAGE_MESSAGE);
+  const locked = await withDiagramLock(
+    diagramId,
+    () =>
+      db.transaction(async (tx) => {
+        await createVersion(diagramId, emptyTextState(), { source: "ai", summary: "학습: 처음부터 다시", tx });
+        await createGuideRun({ diagramId, guideId: run.guideId, env: null, stage: run.stage }, tx);
+        const content = stageOpening(text);
+        await createMessage(diagramId, "assistant", content, { guide: { kind: "stage" }, says: [content], ...quietMeta(emptyState()) }, null, tx);
+      }),
+    { waitMs: USER_TURN_LOCK_WAIT_MS },
+  );
+  if (!locked.ok) throw new ValidationError(BUSY_MESSAGE);
+}
+
 /** 학습을 그만둔다. 대화 차례와 겹치지 않게 구성도 잠금 안에서 한다. 이미 끝났거나 그만둔 학습이면 아무것도 하지 않는다. */
 export async function quitGuide(userId: string, diagramId: string): Promise<void> {
-  await getOwnedInfraDiagram(userId, diagramId);
+  await getOwnedDiagram(userId, diagramId);
   const locked = await withDiagramLock(
     diagramId,
     async () => {

@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, desc, eq, ne } from "drizzle-orm";
 
 import { db, type Tx } from "@/db/client";
 import type { DiagramKind } from "@/domain/diagramKinds";
@@ -111,6 +111,19 @@ export async function isLearning(diagramId: string): Promise<boolean> {
 /** 학습 중이면 ValidationError(LEARNING_LOCKED_MESSAGE). */
 export async function assertNotLearning(diagramId: string): Promise<void> {
   if (await isLearning(diagramId)) throw new ValidationError(LEARNING_LOCKED_MESSAGE);
+}
+
+/** 이 사용자의 그 주제·단계 학습 중 그만두지 않은 것 가운데 가장 최근에 움직인 구성도. 없으면 null. */
+export async function findStageRun(userId: string, guideId: string, stage: GuideStageId): Promise<{ diagramId: string; projectId: string } | null> {
+  const [row] = await db
+    .select({ diagramId: guideRuns.diagramId, projectId: projects.id })
+    .from(guideRuns)
+    .innerJoin(diagrams, eq(diagrams.id, guideRuns.diagramId))
+    .innerJoin(projects, eq(projects.id, diagrams.projectId))
+    .where(and(eq(projects.ownerId, userId), eq(guideRuns.guideId, guideId), eq(guideRuns.stage, stage), ne(guideRuns.status, "quit")))
+    .orderBy(desc(guideRuns.updatedAt))
+    .limit(1);
+  return row ?? null;
 }
 
 export async function listGuideRuns(userId: string): Promise<(GuideRun & { projectId: string; diagramName: string; kind: DiagramKind; updatedAt: Date })[]> {
