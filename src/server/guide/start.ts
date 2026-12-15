@@ -249,6 +249,14 @@ async function syncGuideRun(diagramId: string, restoredFrom: number, tx: Tx): Pr
   if (!guide) return null; // getLiveGuideRun 이 이미 quit 로 바꾼다. 타입을 좁히려고 한 번 더 본다.
 
   const found = await resolveMark(diagramId, run.marks, restoredFrom, tx);
+  if (run.stage !== "infra") {
+    // 글 단계: 환경 묻기가 없어 mark.env 는 null 이다. 버전 사슬로 찾은 기록에 맞추고, 못 찾으면 0걸음. 흐름·설명은 없다.
+    const next: GuideRun = found
+      ? { ...run, env: null, envVersion: null, stepVersions: found.stepVersions, step: found.stepVersions.length }
+      : { ...run, env: null, envVersion: null, step: 0, stepVersions: [] };
+    await saveGuideRun(next, tx);
+    return { run: next, guide, variant: undefined };
+  }
   const mark = found?.env && guide.variants[found.env] ? { ...found, env: found.env } : null;
   const variant = mark ? guide.variants[mark.env] : undefined;
   const next: GuideRun = mark

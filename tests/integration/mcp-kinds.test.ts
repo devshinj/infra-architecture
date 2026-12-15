@@ -10,7 +10,9 @@ import { DELETE, GET, POST } from "@/app/api/mcp/route";
 import { db } from "@/db/client";
 import { diagramVersions, users } from "@/db/schema";
 import { rulesText } from "@/server/mermaid/rules";
+import { startGuideStage } from "@/server/guide/start";
 import { createMcpKey } from "@/server/mcpKeys";
+import { LEARNING_LOCKED_MESSAGE } from "@/server/guide/runs";
 
 const URL_MCP = "http://localhost/api/mcp";
 
@@ -94,6 +96,16 @@ describe("MCP 다이어그램 종류", () => {
     const same = await call(client, "set_diagram_text", { diagram_id: erId, text: ER });
     expect(same.isError).toBeFalsy();
     expect(await versionCount(erId)).toBe(2);
+  });
+
+  test("set_diagram_text: 학습 중인 글 다이어그램은 학습 잠금 문구로 거절한다", async () => {
+    const { userId, key } = await makeUserKey();
+    const client = await connect(key);
+    const { diagramId } = await startGuideStage(userId, "shop", "sequence");
+    const r = await call(client, "set_diagram_text", { diagram_id: diagramId, text: "sequenceDiagram\n  A->>B: hi" });
+    expect(r.isError).toBe(true);
+    expect(textOf(r)).toContain(LEARNING_LOCKED_MESSAGE);
+    expect(await versionCount(diagramId)).toBe(1);
   });
 
   test("set_diagram_text: 문법 오류는 줄 번호와 함께 거절하고 버전을 만들지 않는다", async () => {

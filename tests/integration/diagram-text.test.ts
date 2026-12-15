@@ -4,6 +4,8 @@ import { PUT as textPut } from "@/app/api/diagrams/[id]/text/route";
 import { BUSY_MESSAGE } from "@/server/chat/busy";
 import { createDiagram, createProject } from "@/server/projects";
 import { NOT_TEXT_MESSAGE, readDiagramText, saveDiagramText, TEXT_STALE_MESSAGE } from "@/server/diagramText";
+import { LEARNING_LOCKED_MESSAGE } from "@/server/guide/runs";
+import { quitGuide, startGuideStage } from "@/server/guide/start";
 import { getLatestState, listVersions } from "@/server/versions";
 
 import { holdDiagramLock, makeOwnedDiagram } from "./helpers";
@@ -178,6 +180,25 @@ describe("PUT /api/diagrams/[id]/text", () => {
 
     expect((await put(diagramId, { text: "", expectedVersion: 1 })).status).toBe(404);
     expect((await put("not-a-uuid", { text: "", expectedVersion: 1 })).status).toBe(404);
+    expect(await count(diagramId)).toBe(2);
+  });
+});
+
+
+describe("PUT 글 저장: 학습 잠금", () => {
+  test("학습 중인 글 다이어그램은 409 로 거절하고, 그만두면 저장한다", async () => {
+    const { userId } = await makeOwnedDiagram();
+    const { diagramId } = await startGuideStage(userId, "shop", "sequence");
+    authMock.mockResolvedValue({ user: { id: userId } });
+    const body = { text: "sequenceDiagram\n  A->>B: hi", expectedVersion: 1 };
+    const res = await put(diagramId, body);
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: LEARNING_LOCKED_MESSAGE });
+    expect(await count(diagramId)).toBe(1);
+
+    await quitGuide(userId, diagramId);
+    const ok = await put(diagramId, body);
+    expect(ok.status).toBe(200);
     expect(await count(diagramId)).toBe(2);
   });
 });

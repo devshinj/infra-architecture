@@ -8,12 +8,15 @@ import { confirmAssumptionFor } from "@/server/assumptions";
 import { saveFieldsFor } from "@/server/fields";
 import { suggestFlows } from "@/server/flowSuggest";
 import { confirmFlow, deleteFlow, listFlows, removeFlowStep, renameFlow } from "@/server/flows";
-import { createGuideRun, getGuideRun, isLearning, LEARNING_LOCKED_MESSAGE } from "@/server/guide/runs";
-import { quitGuide, restoreGuideVersion } from "@/server/guide/start";
+import { getGuide } from "@/domain/guides";
+import { saveDiagramText } from "@/server/diagramText";
+import { createGuideRun, getGuideRun, isLearning, LEARNING_LOCKED_MESSAGE, saveGuideRun } from "@/server/guide/runs";
+import { quitGuide, restoreGuideVersion, startGuideStage } from "@/server/guide/start";
+import { runTextTurn } from "@/server/chat/textTurn";
 import { setWarningIgnoredFor } from "@/server/ignore";
 import type { QwenClient } from "@/server/llm/qwen";
 import { confirmLinkGuessFor, rejectLinkGuessFor, removeNoLinkFor } from "@/server/linkGuess";
-import { applyMcpCommands, restoreMcpVersion } from "@/server/mcp/apply";
+import { applyMcpCommands, restoreMcpVersion, setMcpDiagramText } from "@/server/mcp/apply";
 import {
   clearPinnedPositions,
   deleteDiagram,
@@ -43,6 +46,12 @@ async function learning() {
   await createVersion(ids.diagramId, sample(), { source: "import" });
   await createGuideRun({ diagramId: ids.diagramId, guideId: "shop", env: "onprem" });
   return ids;
+}
+
+async function startTextLearning() {
+  const { userId } = await makeOwnedDiagram();
+  const { diagramId } = await startGuideStage(userId, "shop", "sequence");
+  return { userId, diagramId };
 }
 
 const versionCount = async (diagramId: string) => (await getLatestState(diagramId))?.number ?? 0;
@@ -202,5 +211,72 @@ describe("learning lock", () => {
     expect(back.ok).toBe(true);
     const manual = await suggestFlows(userId, diagramId, { auto: false }, { qwen: null });
     expect(manual).not.toEqual({ ok: false, message: LEARNING_LOCKED_MESSAGE });
+  });
+});
+
+const SEQUENCE = getGuide("shop")!.textStages!.sequence!;
+const TEXT = "sequenceDiagram\n  A->>B: hi";
+
+/** 글 단계 학습 구성도에 대본 두 걸음을 마친 상태를 직접 만든다(버전 2·3). */
+async function textLearningTwoSteps() {
+  const { userId } = await makeOwnedDiagram();
+  const { diagramId } = await startGuideStage(userId, "shop", "sequence");
+  const v2 = (await createVersion(diagramId, { format: "mermaid", text: SEQUENCE.steps[0]!.text }, { source: "ai", summary: "s1" })).number;
+  const v3 = (await createVersion(diagramId, { format: "mermaid", text: SEQUENCE.steps[1]!.text }, { source: "ai", summary: "s2" })).number;
+  const run = (await getGuideRun(diagramId))!;
+  await saveGuideRun({
+    ...run,
+    step: 2,
+    stepVersions: [v2, v3],
+    marks: [
+      { version: v2, env: null, envVersion: null, stepVersions: [v2] },
+      { version: v3, env: null, envVersion: null, stepVersions: [v2, v3] },
+    ],
+  });
+  return { userId, diagramId, v2, v3 };
+}
+
+describe("글 다이어그램 학습 잠금과 되돌리기", () => {
+  test("학습 중에는 글 저장(form·mcp)이 learning 으로 거절되고 버전이 그대로다", async () => {
+    const { userId, diagramId } = await startTextLearning();
+    expect(await saveDiagramText({ userId, diagramId, text: TEXT, source: "form" })).toEqual({ ok: false, kind: "learning", message: LEARNING_LOCKED_MESSAGE });
+    expect(await setMcpDiagramText({ userId, diagramId, text: TEXT })).toEqual({ ok: false, kind: "learning", message: LEARNING_LOCKED_MESSAGE });
+    expect(await versionCount(diagramId)).toBe(1);
+  });
+
+  test("그만두면 글 저장이 된다", async () => {
+    const { userId, diagramId } = await startTextLearning();
+    await quitGuide(userId, diagramId);
+    expect(await saveDiagramText({ userId, diagramId, text: TEXT, source: "form" })).toMatchObject({ ok: true, version: 2 });
+  });
+
+  test("1걸음 버전으로 되돌리면 진행이 1걸음으로 맞는다", async () => {
+    const { diagramId, v2 } = await textLearningTwoSteps();
+    const r = await restoreGuideVersion(diagramId, v2);
+    expect(r).toMatchObject({ ok: true, guide: { stage: "sequence", step: 1, status: "active" } });
+    expect(await getGuideRun(diagramId)).toMatchObject({ step: 1, stepVersions: [v2], env: null, status: "active" });
+    expect((await getLatestState(diagramId))!.state).toEqual({ format: "mermaid", text: SEQUENCE.steps[0]!.text });
+  });
+
+  test("빈 글 버전 1로 되돌리면 0걸음·active 로 맞고, 이어서 1걸음 답이 맞는다", { timeout: 30_000 }, async () => {
+    const { userId, diagramId } = await textLearningTwoSteps();
+    const r = await restoreGuideVersion(diagramId, 1);
+    expect(r).toMatchObject({ ok: true, guide: { stage: "sequence", step: 0, status: "active" } });
+    expect(await getGuideRun(diagramId)).toMatchObject({ step: 0, stepVersions: [], env: null, envVersion: null, status: "active" });
+
+    const events: { t: string }[] = [];
+    const clef = {
+      async decide() {
+        return { match: { noul: 0.95 }, question: { noul: 0.05 } };
+      },
+      async classifyIntent(): Promise<never> {
+        throw new Error("no");
+      },
+    };
+    await runTextTurn(
+      { userId, diagramId, kind: "sequence", text: SEQUENCE.steps[0]!.example, signal: new AbortController().signal, emit: (e) => void events.push(e) },
+      { qwen: null, clef },
+    );
+    expect(await getGuideRun(diagramId)).toMatchObject({ step: 1, status: "active" });
   });
 });

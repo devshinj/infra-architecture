@@ -1,5 +1,6 @@
 import { isTextState, lineSummary, type TextKind } from "@/domain/diagramKinds";
 import { checkMessage, type MermaidCheckFail } from "@/domain/mermaidCheck";
+import { isLearning, LEARNING_LOCKED_MESSAGE } from "@/server/guide/runs";
 import { USER_TURN_LOCK_WAIT_MS, withDiagramLock } from "@/server/chat/lock";
 import { validateMermaid } from "@/server/mermaid/validate";
 import { getOwnedDiagram, ValidationError } from "@/server/projects";
@@ -10,7 +11,8 @@ export type SaveTextResult =
   | { ok: false; kind: "invalid"; fail: MermaidCheckFail; message: string }
   | { ok: false; kind: "stale"; latestVersion: number }
   | { ok: false; kind: "busy" }
-  | { ok: false; kind: "not_text" };
+  | { ok: false; kind: "not_text" }
+  | { ok: false; kind: "learning"; message: string };
 
 export const TEXT_STALE_MESSAGE = "다른 곳에서 바뀌었어요. 바뀐 내용을 불러온 뒤 다시 고쳐 주세요.";
 export const NOT_TEXT_MESSAGE = "이 다이어그램은 글로 고칠 수 없어요.";
@@ -45,6 +47,8 @@ export async function saveDiagramText(input: {
       const latest = await getLatestState(diagramId);
       if (!latest) throw new Error("버전이 없는 다이어그램입니다");
       if (!isTextState(latest.state)) return { ok: false, kind: "not_text" };
+      // 학습 중인 글 다이어그램은 사람·MCP 가 글을 바꾸지 못한다(진행 기록과 어긋난다).
+      if (await isLearning(diagramId)) return { ok: false, kind: "learning", message: LEARNING_LOCKED_MESSAGE };
       if (expectedVersion !== undefined && latest.number !== expectedVersion) {
         return { ok: false, kind: "stale", latestVersion: latest.number };
       }

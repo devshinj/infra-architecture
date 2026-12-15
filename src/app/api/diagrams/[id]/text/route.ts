@@ -50,6 +50,8 @@ export async function PUT(request: Request, ctx: { params: Promise<{ id: string 
         return json({ error: TEXT_STALE_MESSAGE, latestVersion: r.latestVersion }, 409);
       case "busy":
         return json({ error: BUSY_MESSAGE }, 409);
+      case "learning":
+        return json({ error: r.message }, 409);
     }
   } catch (err) {
     if (err instanceof NotFoundError) return json({ error: NOT_FOUND }, 404);
