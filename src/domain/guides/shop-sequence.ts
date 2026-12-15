@@ -29,7 +29,7 @@ export const SHOP_SEQUENCE: TextGuideStage = {
       id: "actors",
       goal: "주문 한 건에 참여하는 쪽",
       example: "참여자로 고객 브라우저, 웹 서버, 주문 API, 주문·회원 DB, 재고 서비스, PG사를 세워 줘",
-      keywords: [["참여", "등장", "participant", "세워", "출연"]],
+      keywords: [["참여", "등장", "participant", "세워", "출연", "고객 브라우저"]],
       text: lines(...ACTORS),
       say: "주고받는 순서는 누가 나오는지부터 정해요. 시스템 구성에 놓은 것 중 주문 한 건에 실제로 관여하는 쪽만 세워요. PG사는 우리 시스템 밖에 있어요.",
       miss: "주문 한 건을 처리하려면 누가 필요할까요? 고객부터 시작해 관여하는 쪽을 차례로 말해 보세요.",
