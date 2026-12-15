@@ -108,3 +108,5 @@
 .courseRow[aria-current="step"] .courseStage { color: var(--accent); border-color: var(--accent); font-weight: 600; }
 .courseCompact .courseRow[aria-current="step"] { background: none; }
 .courseStage:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+/* 작은 모양에서 지금 단계는 단추가 아니라 표시만 한다. */
+.courseCompact .courseRow[aria-current="step"] .courseTitle { flex: none; font-size: 12px; line-height: 1.5; padding: 2px 8px; color: var(--accent); border: 1px solid var(--accent); border-radius: var(--radius-pill); font-weight: 600; }

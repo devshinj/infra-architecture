@@ -52,3 +52,11 @@ test("onRestart 가 없으면 「처음부터 다시」가 없다", () => {
   render(<GuideDone env={null} guideId="shop" stage="er" course={COURSE} />);
   expect(screen.queryByRole("button", { name: "처음부터 다시" })).not.toBeInTheDocument();
 });
+
+test("「처음부터 다시」가 성공하면 다시 누를 수 없고, 실패하면 풀린다", async () => {
+  const onRestart = vi.fn<() => Promise<string | void>>().mockResolvedValueOnce(undefined);
+  render(<GuideDone env={null} guideId="shop" stage="er" course={COURSE} onRestart={onRestart} />);
+  await userEvent.click(screen.getByRole("button", { name: "처음부터 다시" }));
+  expect(onRestart).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole("button", { name: "다시 시작하는 중…" })).toBeDisabled();
+});

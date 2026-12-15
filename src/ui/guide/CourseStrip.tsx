@@ -44,7 +44,7 @@ export function CourseStrip({ guideId, rows, current, disabled = false, compact 
           const here = r.stage === current;
           return (
             <li key={r.stage} className={styles.courseRow} data-status={r.status} {...(here ? { "aria-current": "step" as const } : {})}>
-              {compact ? (
+              {compact && !here ? (
                 <button
                   type="button"
                   className={styles.courseStage}

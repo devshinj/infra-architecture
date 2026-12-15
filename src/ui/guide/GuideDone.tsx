@@ -94,11 +94,14 @@ export function GuideDone({ env, outro, otherEnv = [], rebuild = [], onRebuild, 
     try {
       const err = await onRestart();
       // 성공하면 대화·단계가 처음으로 돌아와 이 판이 사라진다. 실패했을 때만 다시 누를 수 있게 푼다.
-      if (err) setError(err);
+      if (err) {
+        setError(err);
+        setRestarting(false);
+      }
     } catch {
       setError(GENERIC_ERROR);
+      setRestarting(false);
     }
-    setRestarting(false);
   };
   return (
     <div className={styles.done}>

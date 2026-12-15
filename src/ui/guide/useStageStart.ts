@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 
 import { startGuideStageAction } from "@/app/(app)/actions";
 import type { GuideStageId } from "@/domain/guides/types";
@@ -20,6 +20,12 @@ export function useStageStart(guideId: string) {
   const [navPending, startNav] = useTransition();
   const { setNavigating } = useShell();
   useEffect(() => setNavigating(navPending), [navPending, setNavigating]);
+  // 같은 주소로 가는 이동은 화면이 사라지지 않는다: 전환이 끝나면 막아 둔 단추를 푼다(다른 화면으로 갔다면 이미 사라진 뒤라 무해하다).
+  const wasPending = useRef(false);
+  useEffect(() => {
+    if (wasPending.current && !navPending) setStarting(null);
+    wasPending.current = navPending;
+  }, [navPending]);
   // 전환이 끝나는 커밋에서 이 화면은 이미 사라져 위 effect 가 false 로 다시 돌지 않는다: 사라질 때 직접 푼다.
   useEffect(() => () => setNavigating(false), [setNavigating]);
 

@@ -93,3 +93,20 @@ test("compact 에서는 단계 이름 자체가 단추다", async () => {
   expect(startGuideStageAction).toHaveBeenCalledWith("shop", "state");
   expect(screen.getAllByRole("listitem")[1]).toHaveAttribute("aria-current", "step");
 });
+
+test("compact 에서 지금 단계는 단추가 아니다(눌러서 줄이 잠기지 않는다)", () => {
+  render(strip({ compact: true, current: "infra" }));
+  expect(screen.queryByRole("button", { name: /② 시스템 구성/ })).not.toBeInTheDocument();
+  expect(screen.getAllByRole("listitem")[1]).toHaveTextContent("② 시스템 구성");
+  expect(screen.getByRole("button", { name: /① 업무 흐름/ })).toBeEnabled();
+});
+
+test("같은 주소로 가는 이동이 끝나면 막았던 단추가 풀린다", async () => {
+  vi.mocked(startGuideStageAction).mockResolvedValue({ ok: true, projectId: "p1", diagramId: "d2" });
+  // push 가 화면을 바꾸지 않아도(같은 주소) 전환은 끝난다.
+  render(strip());
+  const row = () => within(screen.getAllByRole("listitem")[1]!).getByRole("button", { name: "이어 하기" });
+  await userEvent.click(row());
+  await vi.waitFor(() => expect(nav.push).toHaveBeenCalledWith("/p/p1/d/d2"));
+  await vi.waitFor(() => expect(row()).toBeEnabled());
+});
