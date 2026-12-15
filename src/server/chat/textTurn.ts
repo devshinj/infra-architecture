@@ -5,6 +5,9 @@ import { failReason } from "@/server/llm/failReason";
 import type { ChatMessage, QwenClient } from "@/server/llm/qwen";
 import { createThinkStripper } from "@/server/llm/think";
 import { validateMermaid } from "@/server/mermaid/validate";
+import { getLiveGuideRun, isLearning, LEARNING_LOCKED_MESSAGE } from "@/server/guide/runs";
+import { runTextGuideTurn, textGuideContext } from "@/server/guide/textTurn";
+import { ValidationError } from "@/server/projects";
 import { createVersion, getLatestText, lockLatestNumber, StaleVersionError } from "@/server/versions";
 
 import type { ChatEvent, MessageMeta } from "./events";
@@ -18,15 +21,14 @@ import {
   turnSignals,
   type ChatDeps,
 } from "./pipeline";
-import { buildTextMessages, retryMessage, TEXT_SAVED_FALLBACK } from "./textPrompt";
+import { buildGuideAnswerMessages, buildTextMessages, retryMessage, TEXT_SAVED_FALLBACK, TEXT_STALE_TURN_MESSAGE } from "./textPrompt";
 import { endStatus, errorText, type TurnRecorder } from "./turnLog";
 import { runTurnShell, type ChatSessionTarget, type ChatTurnResult } from "./turnShell";
 
 /** 검사에 실패한 글을 다시 쓰게 하는 최대 횟수. 처음 요청까지 최대 1+2 번 부른다. */
 export const MAX_TEXT_RETRIES = 2;
 export const TEXT_FAILED_MESSAGE = "문법이 맞지 않아 그리지 못했어요.";
-/** 차례 도중 다른 쓰기가 끼어들어 저장을 버렸을 때. 인프라 차례의 STALE_TURN_MESSAGE 와 같은 뜻, 부르는 말만 다르다. */
-export const TEXT_STALE_TURN_MESSAGE = "다른 곳에서 다이어그램이 바뀌어 이번 변경을 저장하지 못했어요. 바뀐 다이어그램을 보고 다시 보내 주세요.";
+export { TEXT_STALE_TURN_MESSAGE };
 
 // 닫히지 않은 블록(출력 한도로 끊김)·빈 블록은 검사하지 않고 이 사유로 다시 쓰게 한다.
 const UNCLOSED: MermaidCheckFail = { ok: false, reason: "syntax", message: "```mermaid 블록이 ``` 로 닫히지 않았어요(글이 끊겼어요)" };
@@ -42,14 +44,18 @@ interface TextTurnArgs {
   emit(e: ChatEvent): void;
 }
 
-type TextDeps = Pick<ChatDeps, "qwen" | "turnTimeoutMs">;
+type TextDeps = Pick<ChatDeps, "qwen" | "clef" | "turnTimeoutMs">;
 
 /**
  * 글(Mermaid) 다이어그램 대화 한 차례. 모델에게 글 전체를 받아 문법 검사를 통과했을 때만 새 버전으로 저장한다.
- * 겉부분(소유·세션·자리·잠금·기록)은 인프라 차례와 같은 runTurnShell 을 쓴다.
+ * 학습 중(기본 대화)이면 학습 차례가 먼저 판정한다. 겉부분(소유·세션·자리·잠금·기록)은 인프라 차례와 같은 runTurnShell 을 쓴다.
  */
 export function runTextTurn(args: TextTurnArgs, deps: TextDeps): Promise<ChatTurnResult> {
   return runTurnShell(args, {
+    async precheck(target) {
+      // 학습 대화는 기본 대화에만 쌓는다. 학습 중에는 대화 세션을 쓰지 않는다(구성도와 같다).
+      if (target !== undefined && (await isLearning(args.diagramId))) throw new ValidationError(LEARNING_LOCKED_MESSAGE);
+    },
     locked: (c) => lockedTextTurn({ ...args, emit: c.emit }, c.sessionId, c.followUp, deps, c.log),
   });
 }
@@ -84,6 +90,22 @@ async function lockedTextTurn(args: TextTurnArgs, sessionId: string | null, foll
   const userMsg = await createMessage(diagramId, "user", args.text, {}, sessionId);
   emit({ t: "start", messageId: userMsg.id, intent: null });
 
+  // 학습 중(기본 대화만): 진행 상태를 잠금 안에서 읽어 학습 차례가 먼저 판정한다. 질문만 돌려받아 아래에서 답만 한다.
+  const guideRun = sessionId === null ? await getLiveGuideRun(diagramId) : null;
+  let asking: ReturnType<typeof textGuideContext> | null = null;
+  if (guideRun?.status === "active") {
+    const guided = await runTextGuideTurn(
+      { diagramId, kind, text: args.text, userMessageId: userMsg.id, current: { number: startNumber, text: current }, run: guideRun, signal, emit },
+      { clef: deps.clef },
+    );
+    if (guided.handled) {
+      log.set({ route: "guide", status: "complete" });
+      return;
+    }
+    asking = textGuideContext(guideRun);
+    log.set({ route: "answer" });
+  }
+
   if (!deps.qwen) {
     log.set({ route: "none", status: "ai_unavailable" });
     emit({ t: "error", message: AI_UNAVAILABLE_MESSAGE });
@@ -92,7 +114,8 @@ async function lockedTextTurn(args: TextTurnArgs, sessionId: string | null, foll
     return;
   }
   const qwen: QwenClient = deps.qwen;
-  emit({ t: "status", phase: "thinking" });
+  // 학습 차례가 넘긴 질문이면 판정 전에 이미 thinking 을 보냈다(한 번만 보낸다).
+  if (!asking) emit({ t: "status", phase: "thinking" });
 
   // 흘려 보인 설명 글(첫 답의 블록 앞 글만). 중단돼도 보인 만큼 저장한다.
   let shown = "";
@@ -119,7 +142,7 @@ async function lockedTextTurn(args: TextTurnArgs, sessionId: string | null, foll
       () => {
         if (!first) return;
         flush();
-        emit({ t: "status", phase: "drawing" });
+        if (!asking) emit({ t: "status", phase: "drawing" });
       },
     );
     const stripper = createThinkStripper((t) => {
@@ -144,10 +167,14 @@ async function lockedTextTurn(args: TextTurnArgs, sessionId: string | null, foll
   };
 
   try {
-    const base = buildTextMessages({ kind, current, history, text: args.text });
+    const base = asking
+      ? buildGuideAnswerMessages({ kind, ...asking, current, history, text: args.text })
+      : buildTextMessages({ kind, current, history, text: args.text });
     let messages = base;
     for (let attempt = 0; ; attempt++) {
       const ans = await callModel(messages, attempt === 0);
+      // 학습 중 질문은 답만 한다: 블록이 섞여 와도 버리고 버전을 만들지 않는다.
+      if (asking) break;
       if (ans.block === null) {
         // 첫 답에 블록이 없으면 질문에 답한 것이다. 다시 쓰라는데 블록이 없으면 앞선 실패를 그대로 둔다.
         if (attempt === 0) break;
