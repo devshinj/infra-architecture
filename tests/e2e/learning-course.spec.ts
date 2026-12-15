@@ -1,11 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { getGuide } from "../../src/domain/guides";
+import { textSamplesFor } from "../../src/domain/samples/text";
 
 const uid = () => Math.random().toString(36).slice(2, 8);
 const SEQ_STEPS = getGuide("shop")!.textStages!.sequence!.steps;
 const STEP1_EXAMPLE = SEQ_STEPS[0]!.example;
 const N = SEQ_STEPS.length;
+const STATE_N = getGuide("shop")!.textStages!.state!.steps.length;
+const ER_SAMPLE = textSamplesFor("er")[0]!.title;
 const CODE_NOTE = "학습 중에는 코드를 고칠 수 없어요. 학습을 그만두면 고칠 수 있어요.";
 
 const card = (page: Page) => page.getByRole("region", { name: "학습 단계" });
@@ -47,12 +50,15 @@ test("학습 과정: 글 단계(주고받는 순서) 시작 → 걸음 답하기
   await tab(page, "대화").click();
 
   // 단계 줄에서 ④ 상태 변화를 눌러 옮겨 간다.
+  const before = page.url();
   await card(page).getByRole("button", { name: /④ 상태 변화/ }).click();
-  await page.waitForURL(/\/p\/[^/]+\/d\/[^/]+/, { timeout: 30_000 });
+  await page.waitForURL((u) => u.toString() !== before && /\/p\/[^/]+\/d\/[^/]+/.test(u.toString()), { timeout: 30_000 });
   await tab(page, "대화").click();
-  await expect(card(page)).toContainText("상태 변화", { timeout: 15_000 });
-  await expect(card(page)).toContainText("1 /");
+  // 지금 단계는 ④(글자, aria-current), ③ 은 이제 누르는 단추. 카드는 상태 변화 1 / N.
+  await expect(card(page).locator('li[aria-current="step"]')).toContainText("④ 상태 변화", { timeout: 15_000 });
+  await expect(card(page).getByRole("button", { name: /④ 상태 변화/ })).toHaveCount(0);
   await expect(card(page).getByRole("button", { name: /③ 주고받는 순서/ })).toBeVisible();
+  await expect(card(page)).toContainText(`1 / ${STATE_N}`);
 });
 
 test("글 샘플: 새 ER 다이어그램에서 샘플 불러오기 → 쇼핑몰 샘플이 그려진다", async ({ page }) => {
@@ -71,7 +77,7 @@ test("글 샘플: 새 ER 다이어그램에서 샘플 불러오기 → 쇼핑몰
   await page.waitForURL((u) => u.toString() !== before && /\/p\/[^/]+\/d\/[^/]+/.test(u.toString()));
 
   await page.getByRole("button", { name: "샘플 불러오기" }).click();
-  await page.getByRole("menuitem", { name: "쇼핑몰 주문 데이터" }).click();
+  await page.getByRole("menuitem", { name: ER_SAMPLE }).click();
   await expect(stage(page).locator("svg")).toBeVisible({ timeout: 30_000 });
   await tab(page, "코드").click();
   await expect(page.getByLabel("Mermaid 글")).toHaveValue(/^erDiagram/);
