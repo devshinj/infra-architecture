@@ -1,22 +1,20 @@
 ---
 title: "MissingChecklist.tsx"
-sidebar_position: 58
+sidebar_position: 64
 ---
 # MissingChecklist.tsx
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 25 nodes · cohesion 0.12
+> 21 nodes · cohesion 0.13
 
 ## Key Concepts
 
 - **MissingChecklist.tsx** (38 connections) — `src/ui/chat/MissingChecklist.tsx`
 - **MissingChecklist()** (21 connections) — `src/ui/chat/MissingChecklist.tsx`
-- **CategoryIcon()** (9 connections) — `src/canvas/icons.tsx`
-- **icons.tsx** (8 connections) — `src/canvas/icons.tsx`
+- **NODE_KINDS** (11 connections) — `src/domain/catalog.ts`
 - **MissingChecklistProps** (8 connections) — `src/ui/chat/MissingChecklist.tsx`
-- **Category** (6 connections) — `src/domain/catalog.ts`
-- **ZoneTypeSave** (4 connections) — `src/ui/chat/MissingChecklist.tsx`
+- **MissingItem** (6 connections) — `src/domain/missing.ts`
 - **blocksOf()** (2 connections) — `src/ui/chat/MissingChecklist.tsx`
 - **ChecklistDrafts** (2 connections) — `src/ui/chat/MissingChecklist.tsx`
 - **ChecklistExpanded** (2 connections) — `src/ui/chat/MissingChecklist.tsx`
@@ -27,8 +25,6 @@ sidebar_position: 58
 - **.onSave()** (2 connections) — `src/ui/chat/MissingChecklist.tsx`
 - **without()** (2 connections) — `src/ui/chat/MissingChecklist.tsx`
 - **ZoneIcon()** (2 connections) — `src/ui/chat/MissingChecklist.tsx`
-- **.onSaved()** (2 connections) — `src/ui/chat/MissingChecklist.tsx`
-- **PATHS** (1 connections) — `src/canvas/icons.tsx`
 - **Block** (1 connections) — `src/ui/chat/MissingChecklist.tsx`
 - **ChecklistDraft** (1 connections) — `src/ui/chat/MissingChecklist.tsx`
 - **CHOICES** (1 connections) — `src/ui/chat/MissingChecklist.tsx`
@@ -38,28 +34,28 @@ sidebar_position: 58
 
 ## Relationships
 
-- [InfoCard.tsx](InfoCard.tsx.md) (13 shared connections)
-- [domain/types.ts](domain-types.ts.md) (6 shared connections)
-- [EdgePanels.tsx](EdgePanels.tsx.md) (5 shared connections)
+- [InfoCard.tsx](InfoCard.tsx.md) (9 shared connections)
+- [EdgePanels.tsx](EdgePanels.tsx.md) (6 shared connections)
+- [domain/types.ts](domain-types.ts.md) (5 shared connections)
+- [NodeInfo.tsx](NodeInfo.tsx.md) (5 shared connections)
+- [ref_react](ref_react.md) (4 shared connections)
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (4 shared connections)
-- [AuthStage.tsx](AuthStage.tsx.md) (3 shared connections)
-- [catalog.ts](catalog.ts.md) (3 shared connections)
-- [NodeInfo.tsx](NodeInfo.tsx.md) (3 shared connections)
-- [domain/assumptions.ts](domain-assumptions.ts.md) (3 shared connections)
-- [Button](Button.md) (3 shared connections)
-- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (2 shared connections)
+- [prompt.ts](prompt.ts.md) (2 shared connections)
 - [InfraSketch 설계 문서](InfraSketch_설계_문서.md) (2 shared connections)
-- [ask.ts](ask.ts.md) (1 shared connections)
+- [turn.ts](turn.ts.md) (2 shared connections)
+- [FlowPanel.tsx](FlowPanel.tsx.md) (2 shared connections)
+- [commands.ts](commands.ts.md) (1 shared connections)
+- [domain/explain.ts](domain-explain.ts.md) (1 shared connections)
 
 ## Source Files
 
-- `src/canvas/icons.tsx`
 - `src/domain/catalog.ts`
+- `src/domain/missing.ts`
 - `src/ui/chat/MissingChecklist.tsx`
 
 ## Audit Trail
 
-- EXTRACTED: 85 (98%)
+- EXTRACTED: 80 (98%)
 - INFERRED: 2 (2%)
 - AMBIGUOUS: 0 (0%)
 

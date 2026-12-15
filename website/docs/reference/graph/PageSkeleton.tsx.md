@@ -1,12 +1,12 @@
 ---
 title: "PageSkeleton.tsx"
-sidebar_position: 46
+sidebar_position: 50
 ---
 # PageSkeleton.tsx
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 31 nodes · cohesion 0.13
+> 30 nodes · cohesion 0.14
 
 ## Key Concepts
 
@@ -25,7 +25,6 @@ sidebar_position: 46
 - **learn/loading.tsx** (3 connections) — `src/app/(app)/learn/loading.tsx`
 - **mcp/loading.tsx** (3 connections) — `src/app/(app)/mcp/loading.tsx`
 - **network/loading.tsx** (3 connections) — `src/app/(app)/network/loading.tsx`
-- **src_ui_textdiagram_textdiagram_module** (3 connections)
 - **Loading()** (2 connections) — `src/app/(app)/glossary/loading.tsx`
 - **Loading()** (2 connections) — `src/app/(app)/learn/loading.tsx`
 - **Loading()** (2 connections) — `src/app/(app)/mcp/loading.tsx`
@@ -35,17 +34,18 @@ sidebar_position: 46
 - **sizeOf()** (2 connections) — `src/ui/textDiagram/MermaidView.tsx`
 - **CELL_WIDTHS** (1 connections) — `src/ui/skeleton/PageSkeleton.tsx`
 - **PageSkeletonProps** (1 connections) — `src/ui/skeleton/PageSkeleton.tsx`
-- *... and 6 more nodes in this community*
+- **src_ui_skeleton_skeleton_module** (1 connections)
+- *... and 5 more nodes in this community*
 
 ## Relationships
 
-- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (5 shared connections)
-- [Shell.tsx](Shell.tsx.md) (4 shared connections)
 - [mermaidClient.ts](mermaidClient.ts.md) (4 shared connections)
-- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (3 shared connections)
+- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (4 shared connections)
+- [ref_react](ref_react.md) (3 shared connections)
 - [ChatPanel.tsx](ChatPanel.tsx.md) (3 shared connections)
 - [Explanation.tsx](Explanation.tsx.md) (3 shared connections)
-- [RightPanel.tsx](RightPanel.tsx.md) (2 shared connections)
+- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (3 shared connections)
+- [Shell.tsx](Shell.tsx.md) (3 shared connections)
 
 ## Source Files
 
@@ -60,7 +60,7 @@ sidebar_position: 46
 
 ## Audit Trail
 
-- EXTRACTED: 84 (99%)
+- EXTRACTED: 82 (99%)
 - INFERRED: 1 (1%)
 - AMBIGUOUS: 0 (0%)
 

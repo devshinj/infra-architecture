@@ -1,6 +1,6 @@
 ---
 title: "applyCommand"
-sidebar_position: 89
+sidebar_position: 77
 ---
 # applyCommand
 
@@ -29,18 +29,18 @@ sidebar_position: 89
 
 ## Relationships
 
-- [pipeline.ts](pipeline.ts.md) (12 shared connections)
+- [pipeline.ts](pipeline.ts.md) (14 shared connections)
 - [domain/linkGuess.ts](domain-linkGuess.ts.md) (9 shared connections)
-- [domain/types.ts](domain-types.ts.md) (7 shared connections)
-- [ValidationError](ValidationError.md) (4 shared connections)
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (4 shared connections)
-- [InfraSketch 설계 문서](InfraSketch_설계_문서.md) (2 shared connections)
+- [display.ts](display.ts.md) (3 shared connections)
+- [commands.ts](commands.ts.md) (3 shared connections)
+- [schema.ts](schema.ts.md) (3 shared connections)
+- [domain/types.ts](domain-types.ts.md) (2 shared connections)
 - [index.ts](index.ts.md) (2 shared connections)
+- [mcp/apply.ts](mcp-apply.ts.md) (2 shared connections)
 - [Review Focus](Review_Focus.md) (2 shared connections)
 - [Claude Code 연동(MCP 서버) — 설계](Claude_Code_연동MCP_서버_—_설계.md) (2 shared connections)
-- [guides/types.ts](guides-types.ts.md) (1 shared connections)
-- [domain/warnings.ts](domain-warnings.ts.md) (1 shared connections)
-- [domain/assumptions.ts](domain-assumptions.ts.md) (1 shared connections)
+- [2단계 계획: AI 대화](2단계_계획-_AI_대화.md) (1 shared connections)
 
 ## Source Files
 

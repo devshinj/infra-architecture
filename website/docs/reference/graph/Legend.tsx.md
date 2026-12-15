@@ -1,6 +1,6 @@
 ---
 title: "Legend.tsx"
-sidebar_position: 88
+sidebar_position: 76
 ---
 # Legend.tsx
 
@@ -32,8 +32,9 @@ sidebar_position: 88
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (7 shared connections)
 - [display.ts](display.ts.md) (4 shared connections)
 - [EdgeLayer.tsx](EdgeLayer.tsx.md) (3 shared connections)
-- [catalog.ts](catalog.ts.md) (2 shared connections)
-- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (1 shared connections)
+- [catalog.ts](catalog.ts.md) (1 shared connections)
+- [ref_react](ref_react.md) (1 shared connections)
+- [EdgePanels.tsx](EdgePanels.tsx.md) (1 shared connections)
 
 ## Source Files
 

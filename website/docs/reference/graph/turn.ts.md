@@ -1,84 +1,80 @@
 ---
 title: "turn.ts"
-sidebar_position: 4
+sidebar_position: 6
 ---
 # turn.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 88 nodes · cohesion 0.07
+> 72 nodes · cohesion 0.07
 
 ## Key Concepts
 
-- **turn.ts** (73 connections) — `src/server/guide/turn.ts`
-- **start.ts** (68 connections) — `src/server/guide/start.ts`
-- **runs.ts** (51 connections) — `src/server/guide/runs.ts`
-- **guideView** (30 connections) — `src/domain/guides/view.ts`
-- **GuideEnv** (23 connections) — `src/domain/guides/types.ts`
-- **createMessage()** (22 connections) — `src/server/chat/messages.ts`
+- **turn.ts** (74 connections) — `src/server/guide/turn.ts`
+- **guide/textTurn.ts** (50 connections) — `src/server/guide/textTurn.ts`
+- **computeMissing()** (32 connections) — `src/domain/missing.ts`
+- **createMessage()** (30 connections) — `src/server/chat/messages.ts`
 - **Task 6: 가이드 차례와 대화 경로 연결** (21 connections) — `docs/superpowers/plans/2026-11-19-learning-mode.md`
-- **view.ts** (20 connections) — `src/domain/guides/view.ts`
 - **stepTurn()** (19 connections) — `src/server/guide/turn.ts`
-- **learn/page.tsx** (18 connections) — `src/app/(app)/learn/page.tsx`
-- **useGuide.ts** (16 connections) — `src/ui/guide/useGuide.ts`
-- **guides/judge.ts** (15 connections) — `src/domain/guides/judge.ts`
+- **guides/judge.ts** (17 connections) — `src/domain/guides/judge.ts`
+- **Task 6: 글 단계 학습 차례** (15 connections) — `docs/superpowers/plans/2026-12-15-learning-course.md`
+- **decideStep()** (15 connections) — `src/domain/guides/judge.ts`
+- **runTextGuideTurn()** (15 connections) — `src/server/guide/textTurn.ts`
+- **runGuideTurn()** (15 connections) — `src/server/guide/turn.ts`
 - **Review Focus** (14 connections) — `docs/superpowers/plans/2026-11-19-learning-mode.md`
-- **getGuide()** (14 connections) — `src/domain/guides/index.ts`
-- **runGuideTurn()** (14 connections) — `src/server/guide/turn.ts`
-- **guideEnvs()** (13 connections) — `src/domain/guides/index.ts`
-- **startGuide()** (13 connections) — `src/server/guide/start.ts`
+- **findConflict()** (13 connections) — `src/domain/guides/judge.ts`
+- **askClef()** (13 connections) — `src/server/guide/judge.ts`
+- **saveGuideRun()** (13 connections) — `src/server/guide/runs.ts`
 - **confirmGuideEnv()** (13 connections) — `src/server/guide/turn.ts`
-- **getLiveGuideRun()** (12 connections) — `src/server/guide/runs.ts`
-- **syncGuideRun()** (10 connections) — `src/server/guide/start.ts`
+- **quietMeta()** (12 connections) — `src/server/guide/turn.ts`
+- **ClefClient** (12 connections) — `src/server/llm/clef.ts`
+- **학습 과정(한 서비스를 여러 다이어그램 단계로) Implementation Plan** (11 connections) — `docs/superpowers/plans/2026-12-15-learning-course.md`
+- **lockLatestNumber()** (11 connections) — `src/server/versions.ts`
+- **stepTurn()** (10 connections) — `src/server/guide/textTurn.ts`
 - **envTurn()** (10 connections) — `src/server/guide/turn.ts`
-- **startGuideAction()** (9 connections) — `src/app/(app)/actions.ts`
 - **saveAuthoredExplanations()** (9 connections) — `src/server/explain.ts`
-- **saveGuideRun()** (9 connections) — `src/server/guide/runs.ts`
-- **quietMeta()** (9 connections) — `src/server/guide/turn.ts`
-- *... and 63 more nodes in this community*
+- **quitTurn()** (9 connections) — `src/server/guide/turn.ts`
+- **guide/judge.ts** (8 connections) — `src/server/guide/judge.ts`
+- *... and 47 more nodes in this community*
 
 ## Relationships
 
-- [ValidationError](ValidationError.md) (53 shared connections)
-- [schema.ts](schema.ts.md) (28 shared connections)
-- [guides/types.ts](guides-types.ts.md) (25 shared connections)
-- [pipeline.ts](pipeline.ts.md) (21 shared connections)
-- [domain/types.ts](domain-types.ts.md) (16 shared connections)
-- [versions.ts](versions.ts.md) (14 shared connections)
-- [projects.ts](projects.ts.md) (11 shared connections)
-- [Button](Button.md) (10 shared connections)
-- [Task 6: 가이드 차례와 대화 경로 연결](Task_6-_가이드_차례와_대화_경로_연결.md) (8 shared connections)
-- [FlowPanel.tsx](FlowPanel.tsx.md) (8 shared connections)
-- [GuideDone.tsx](GuideDone.tsx.md) (7 shared connections)
-- [events.ts](events.ts.md) (7 shared connections)
+- [start.ts](start.ts.md) (68 shared connections)
+- [chat/textTurn.ts](chat-textTurn.ts.md) (26 shared connections)
+- [pipeline.ts](pipeline.ts.md) (24 shared connections)
+- [ValidationError](ValidationError.md) (18 shared connections)
+- [chat/warnings.ts](chat-warnings.ts.md) (14 shared connections)
+- [ask.ts](ask.ts.md) (13 shared connections)
+- [domain/types.ts](domain-types.ts.md) (9 shared connections)
+- [sessions.ts](sessions.ts.md) (8 shared connections)
+- [설명 생성과 품질 검사](설명_생성과_품질_검사.md) (6 shared connections)
+- [guides/types.ts](guides-types.ts.md) (6 shared connections)
+- [mcp/apply.ts](mcp-apply.ts.md) (6 shared connections)
+- [authoring.ts](authoring.ts.md) (4 shared connections)
 
 ## Source Files
 
 - `docs/superpowers/plans/2026-11-19-learning-mode.md`
-- `src/app/(app)/actions.ts`
-- `src/app/(app)/learn/page.tsx`
-- `src/db/schema.ts`
-- `src/domain/guides/apply.ts`
-- `src/domain/guides/index.ts`
+- `docs/superpowers/plans/2026-12-15-learning-course.md`
+- `docs/superpowers/specs/2026-12-15-learning-course-design.md`
 - `src/domain/guides/judge.ts`
-- `src/domain/guides/progress.ts`
-- `src/domain/guides/types.ts`
-- `src/domain/guides/view.ts`
-- `src/domain/warnings.ts`
+- `src/domain/missing.ts`
 - `src/server/chat/events.ts`
 - `src/server/chat/messages.ts`
+- `src/server/chat/textPrompt.ts`
 - `src/server/explain.ts`
 - `src/server/flows.ts`
 - `src/server/guide/judge.ts`
 - `src/server/guide/runs.ts`
-- `src/server/guide/start.ts`
+- `src/server/guide/textTurn.ts`
 - `src/server/guide/turn.ts`
-- `src/ui/guide/GuidePicker.tsx`
+- `src/server/llm/clef.ts`
+- `src/server/versions.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 497 (92%)
-- INFERRED: 43 (8%)
+- EXTRACTED: 357 (82%)
+- INFERRED: 77 (18%)
 - AMBIGUOUS: 0 (0%)
 
 ---

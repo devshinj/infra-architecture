@@ -1,6 +1,6 @@
 ---
 title: "Review Focus"
-sidebar_position: 155
+sidebar_position: 146
 ---
 # Review Focus
 
@@ -21,10 +21,9 @@ sidebar_position: 155
 
 ## Relationships
 
-- [ask.ts](ask.ts.md) (1 shared connections)
-- [ChatPanelProps](ChatPanelProps.md) (1 shared connections)
-- [turnShell.ts](turnShell.ts.md) (1 shared connections)
-- [projects.ts](projects.ts.md) (1 shared connections)
+- [ask.ts](ask.ts.md) (2 shared connections)
+- [SessionPicker.tsx](SessionPicker.tsx.md) (1 shared connections)
+- [sessions.ts](sessions.ts.md) (1 shared connections)
 - [NodeInfo.tsx](NodeInfo.tsx.md) (1 shared connections)
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (1 shared connections)
 - [Canvas.tsx](Canvas.tsx.md) (1 shared connections)

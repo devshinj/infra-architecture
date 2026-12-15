@@ -1,72 +1,80 @@
 ---
 title: "ValidationError"
-sidebar_position: 157
+sidebar_position: 148
 ---
 # ValidationError
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 51 nodes · cohesion 0.09
+> God node · 85 connections · `src/server/projects.ts`
 
-## Key Concepts
+**Community:** [ValidationError](ValidationError.md)
 
-- **(app)/actions.ts** (175 connections) — `src/app/(app)/actions.ts`
-- **server/network.ts** (59 connections) — `src/server/network.ts`
-- **domain/network.ts** (35 connections) — `src/domain/network.ts`
-- **refreshDiagram()** (14 connections) — `src/app/(app)/actions.ts`
-- **network-seed.ts** (12 connections) — `src/domain/network-seed.ts`
-- **addNetworkType()** (12 connections) — `src/server/network.ts`
-- **updateNetworkType()** (11 connections) — `src/server/network.ts`
-- **GRADE_LABELS** (9 connections) — `src/domain/network.ts`
-- **Task 8: 구성도 화면 — 지식 전달, 안내 카드, 빠진 정보 줄, 망연계 노드 표시** (8 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
-- **countNetworkTypeUsageAction()** (8 connections) — `src/app/(app)/actions.ts`
-- **NetGrade** (8 connections) — `src/domain/network.ts`
-- **savePinnedPositions()** (8 connections) — `src/server/projects.ts`
-- **saveFieldsAction()** (7 connections) — `src/app/(app)/actions.ts`
-- **setWarningIgnoredAction()** (7 connections) — `src/app/(app)/actions.ts`
-- **ensureNetworkSeeded()** (7 connections) — `src/server/network.ts`
-- **listNetworkTypes()** (7 connections) — `src/server/network.ts`
-- **confirmAssumptionAction()** (6 connections) — `src/app/(app)/actions.ts`
-- **removeNoLinkAction()** (6 connections) — `src/app/(app)/actions.ts`
-- **savePinnedAction()** (6 connections) — `src/app/(app)/actions.ts`
-- **setZoneTypeAction()** (6 connections) — `src/app/(app)/actions.ts`
-- **LinkMethod** (6 connections) — `src/domain/network.ts`
-- **METHOD_LABELS** (6 connections) — `src/domain/network.ts`
-- **getOwnedType()** (6 connections) — `src/server/network.ts`
-- **resetNetworkType()** (6 connections) — `src/server/network.ts`
-- **setNetworkTypeHidden()** (6 connections) — `src/server/network.ts`
-- *... and 26 more nodes in this community*
+## Connections by Relation
 
-## Relationships
+### calls
+- getOwnedInfraDiagram() `EXTRACTED`
+- explainTarget() `EXTRACTED`
+- assertNotLearning() `EXTRACTED`
+- runAskTurn() `EXTRACTED`
+- runTurnShell() `EXTRACTED`
+- startGuideStage() `EXTRACTED`
+- restartTextStage() `EXTRACTED`
+- rejectLinkGuessFor() `EXTRACTED`
+- startGuide() `EXTRACTED`
+- saveFieldsFor() `EXTRACTED`
+- confirmAssumptionFor() `EXTRACTED`
+- quitGuide() `EXTRACTED`
+- setWarningIgnoredFor() `EXTRACTED`
+- removeNoLinkFor() `EXTRACTED`
+- addNetworkType() `EXTRACTED`
+- setZoneTypeFor() `EXTRACTED`
+- confirmLinkGuessFor() `EXTRACTED`
+- importSample() `EXTRACTED`
+- setLayoutDirection() `EXTRACTED`
+- importTextSample() `EXTRACTED`
+- *…and 24 more `calls` connection(s) not listed (lowest-degree first to go)*
 
-- [ValidationError](ValidationError.md) (43 shared connections)
-- [NetworkKnowledgePage.tsx](NetworkKnowledgePage.tsx.md) (42 shared connections)
-- [projects.ts](projects.ts.md) (26 shared connections)
-- [schema.ts](schema.ts.md) (22 shared connections)
-- [runResult](runResult.md) (19 shared connections)
-- [turn.ts](turn.ts.md) (13 shared connections)
-- [versions.ts](versions.ts.md) (13 shared connections)
-- [domain/types.ts](domain-types.ts.md) (12 shared connections)
-- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (12 shared connections)
-- [GlossaryPage.tsx](GlossaryPage.tsx.md) (11 shared connections)
-- [drawing/rules.ts](drawing-rules.ts.md) (11 shared connections)
-- [layoutRequest.ts](layoutRequest.ts.md) (10 shared connections)
+### contains
+- projects.ts `EXTRACTED`
 
-## Source Files
+### imports
+- [(app)/actions.ts](app-actions.ts.md) `EXTRACTED`
+- [pipeline.ts](pipeline.ts.md) `EXTRACTED`
+- server/explain.ts `EXTRACTED`
+- [start.ts](start.ts.md) `EXTRACTED`
+- [chat/textTurn.ts](chat-textTurn.ts.md) `EXTRACTED`
+- [ask.ts](ask.ts.md) `EXTRACTED`
+- runs.ts `EXTRACTED`
+- server/flows.ts `EXTRACTED`
+- [server/network.ts](server-network.ts.md) `EXTRACTED`
+- samples.ts `EXTRACTED`
+- [glossary.ts](glossary.ts.md) `EXTRACTED`
+- [chat/route.ts](chat-route.ts.md) `EXTRACTED`
+- server.ts `EXTRACTED`
+- ask/route.ts `EXTRACTED`
+- turnShell.ts `EXTRACTED`
+- server/linkGuess.ts `EXTRACTED`
+- diagramText.ts `EXTRACTED`
+- fields.ts `EXTRACTED`
+- turnLog.ts `EXTRACTED`
+- textSamples.ts `EXTRACTED`
+- *…and 9 more `imports` connection(s) not listed (lowest-degree first to go)*
 
-- `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
-- `src/app/(app)/actions.ts`
-- `src/domain/network-seed.ts`
-- `src/domain/network.ts`
-- `src/server/fields.ts`
-- `src/server/network.ts`
-- `src/server/projects.ts`
+### method
+- .constructor() `EXTRACTED`
 
-## Audit Trail
-
-- EXTRACTED: 395 (97%)
-- INFERRED: 14 (3%)
-- AMBIGUOUS: 0 (0%)
+### references
+- Task 8: 학습 중 가이드 밖 변경 막기 `INFERRED`
+- Task 4: 방향 저장 `INFERRED`
+- Task 7: 시작·그만두기·되돌리기 맞추기 `INFERRED`
+- Task 5: 단계 시작·처음부터 다시·그만두기 `INFERRED`
+- Task 6: 노드 질문 차례 기록 `INFERRED`
+- Task 2: 용어 사전 시드와 서버 함수 `INFERRED`
+- Task 5: DB와 서버 — 망 지식 테이블, 기본 제공 채우기, 읽기·고치기 `INFERRED`
+- Task 5: 설명 API `INFERRED`
+- Task 4: 인프라 전용 기능을 서버에서 막는다 `INFERRED`
+- [Review Focus](Review_Focus.md) `INFERRED`
 
 ---
 

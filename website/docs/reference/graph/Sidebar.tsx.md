@@ -1,6 +1,6 @@
 ---
 title: "Sidebar.tsx"
-sidebar_position: 38
+sidebar_position: 44
 ---
 # Sidebar.tsx
 
@@ -14,12 +14,11 @@ sidebar_position: 38
 - **Sidebar()** (32 connections) — `src/ui/Sidebar.tsx`
 - **expandedNav()** (8 connections) — `src/ui/Sidebar.tsx`
 - **Svg()** (8 connections) — `src/ui/Sidebar.tsx`
+- **LogoMark()** (7 connections) — `src/ui/brand/Logo.tsx`
 - **ShellValue** (6 connections) — `src/ui/Shell.tsx`
+- **freeDiagramName()** (4 connections) — `src/domain/diagramKinds.ts`
 - **LinkPending.tsx** (4 connections) — `src/ui/LinkPending.tsx`
-- **logoutAction()** (3 connections) — `src/app/(app)/actions.ts`
-- **signOut** (3 connections) — `src/auth.ts`
 - **LinkPending()** (3 connections) — `src/ui/LinkPending.tsx`
-- **.setNavigating()** (3 connections) — `src/ui/Shell.tsx`
 - **IconClose()** (3 connections) — `src/ui/Sidebar.tsx`
 - **IconCollapse()** (3 connections) — `src/ui/Sidebar.tsx`
 - **IconExpand()** (3 connections) — `src/ui/Sidebar.tsx`
@@ -28,6 +27,7 @@ sidebar_position: 38
 - **IconMenu()** (3 connections) — `src/ui/Sidebar.tsx`
 - **IconPlus()** (3 connections) — `src/ui/Sidebar.tsx`
 - **IconUser()** (3 connections) — `src/ui/Sidebar.tsx`
+- **NameDialog** (2 connections) — `src/ui/dialogs.tsx`
 - **.setCollapsed()** (2 connections) — `src/ui/Shell.tsx`
 - **.setCreateHandler()** (2 connections) — `src/ui/Shell.tsx`
 - **.setLeaveGuard()** (2 connections) — `src/ui/Shell.tsx`
@@ -39,30 +39,31 @@ sidebar_position: 38
 
 ## Relationships
 
-- [runResult](runResult.md) (14 shared connections)
-- [Shell.tsx](Shell.tsx.md) (9 shared connections)
-- [FlowPanel.tsx](FlowPanel.tsx.md) (8 shared connections)
-- [Button](Button.md) (5 shared connections)
-- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (4 shared connections)
-- [ValidationError](ValidationError.md) (3 shared connections)
-- [diagramText.ts](diagramText.ts.md) (3 shared connections)
-- [StatusScreen.tsx](StatusScreen.tsx.md) (3 shared connections)
-- [schema.ts](schema.ts.md) (2 shared connections)
+- [(app)/actions.ts](app-actions.ts.md) (15 shared connections)
+- [ref_react](ref_react.md) (14 shared connections)
+- [Shell.tsx](Shell.tsx.md) (7 shared connections)
+- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (5 shared connections)
+- [chat/textTurn.ts](chat-textTurn.ts.md) (3 shared connections)
+- [read.ts](read.ts.md) (2 shared connections)
+- [StatusScreen.tsx](StatusScreen.tsx.md) (2 shared connections)
+- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (2 shared connections)
+- [start.ts](start.ts.md) (2 shared connections)
 - [SessionPicker.tsx](SessionPicker.tsx.md) (2 shared connections)
-- [auth.ts](auth.ts.md) (1 shared connections)
 - [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (1 shared connections)
+- [FlowPanel.tsx](FlowPanel.tsx.md) (1 shared connections)
 
 ## Source Files
 
-- `src/app/(app)/actions.ts`
-- `src/auth.ts`
+- `src/domain/diagramKinds.ts`
 - `src/ui/LinkPending.tsx`
 - `src/ui/Shell.tsx`
 - `src/ui/Sidebar.tsx`
+- `src/ui/brand/Logo.tsx`
+- `src/ui/dialogs.tsx`
 
 ## Audit Trail
 
-- EXTRACTED: 114 (99%)
+- EXTRACTED: 116 (99%)
 - INFERRED: 1 (1%)
 - AMBIGUOUS: 0 (0%)
 

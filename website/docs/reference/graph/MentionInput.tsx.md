@@ -1,17 +1,19 @@
 ---
 title: "MentionInput.tsx"
-sidebar_position: 68
+sidebar_position: 57
 ---
 # MentionInput.tsx
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 22 nodes · cohesion 0.09
+> 25 nodes · cohesion 0.09
 
 ## Key Concepts
 
+- **MentionInputHandle** (10 connections) — `src/ui/chat/MentionInput.tsx`
 - **Review Focus** (8 connections) — `docs/superpowers/plans/2026-12-01-small-frictions.md`
 - **작은 불편 세 가지 (묶음 E1) 구현 계획** (8 connections) — `docs/superpowers/plans/2026-12-01-small-frictions.md`
+- **.restore()** (7 connections) — `src/ui/chat/MentionInput.tsx`
 - **작은 불편 세 가지 (묶음 E1) 설계** (6 connections) — `docs/superpowers/specs/2026-12-01-small-frictions-design.md`
 - **Task 3: 거절되면 말풍선을 지우고 입력칸에 되돌린다** (5 connections) — `docs/superpowers/plans/2026-12-01-small-frictions.md`
 - **사용자가 고른 것 (2026-12-01, 모두 추천안)** (4 connections) — `docs/superpowers/specs/2026-12-01-small-frictions-design.md`
@@ -32,19 +34,19 @@ sidebar_position: 68
 - **목표 / 하지 않는 것** (1 connections) — `docs/superpowers/specs/2026-12-01-small-frictions-design.md`
 - **왜** (1 connections) — `docs/superpowers/specs/2026-12-01-small-frictions-design.md`
 - **접근 (검토한 것)** (1 connections) — `docs/superpowers/specs/2026-12-01-small-frictions-design.md`
+- **.insertMention()** (1 connections) — `src/ui/chat/MentionInput.tsx`
 
 ## Relationships
 
-- [versions.ts](versions.ts.md) (3 shared connections)
+- [ChatPanel.tsx](ChatPanel.tsx.md) (6 shared connections)
+- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (4 shared connections)
 - [useChatTurn.ts](useChatTurn.ts.md) (3 shared connections)
-- [ExportMenu.tsx](ExportMenu.tsx.md) (2 shared connections)
-- [MentionInput.tsx](MentionInput.tsx.md) (2 shared connections)
-- [ChatPanelProps](ChatPanelProps.md) (2 shared connections)
-- [turnShell.ts](turnShell.ts.md) (1 shared connections)
-- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (1 shared connections)
+- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (2 shared connections)
+- [restoreVersionWithMessage](restoreVersionWithMessage.md) (2 shared connections)
+- [ask.ts](ask.ts.md) (1 shared connections)
 - [authoring.ts](authoring.ts.md) (1 shared connections)
-- [ChatPanel.tsx](ChatPanel.tsx.md) (1 shared connections)
-- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (1 shared connections)
+- [SessionPicker.tsx](SessionPicker.tsx.md) (1 shared connections)
+- [pipeline.ts](pipeline.ts.md) (1 shared connections)
 
 ## Source Files
 
@@ -54,8 +56,8 @@ sidebar_position: 68
 
 ## Audit Trail
 
-- EXTRACTED: 23 (61%)
-- INFERRED: 15 (39%)
+- EXTRACTED: 31 (63%)
+- INFERRED: 18 (37%)
 - AMBIGUOUS: 0 (0%)
 
 ---

@@ -1,6 +1,6 @@
 ---
 title: "DiagramState"
-sidebar_position: 141
+sidebar_position: 134
 sidebar_label: "핵심 노드: DiagramState"
 ---
 # DiagramState
@@ -17,26 +17,26 @@ sidebar_label: "핵심 노드: DiagramState"
 - [domain/types.ts](domain-types.ts.md) `EXTRACTED`
 
 ### imports
-- (app)/actions.ts `EXTRACTED`
+- [(app)/actions.ts](app-actions.ts.md) `EXTRACTED`
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) `EXTRACTED`
 - [pipeline.ts](pipeline.ts.md) `EXTRACTED`
 - [Canvas.tsx](Canvas.tsx.md) `EXTRACTED`
-- [projects.ts](projects.ts.md) `EXTRACTED`
-- mcp/apply.ts `EXTRACTED`
+- projects.ts `EXTRACTED`
+- [mcp/apply.ts](mcp-apply.ts.md) `EXTRACTED`
 - server/explain.ts `EXTRACTED`
 - [prompt.ts](prompt.ts.md) `EXTRACTED`
 - [NodeInfo.tsx](NodeInfo.tsx.md) `EXTRACTED`
-- read.ts `EXTRACTED`
-- [ask.ts](ask.ts.md) `EXTRACTED`
+- [read.ts](read.ts.md) `EXTRACTED`
 - [turn.ts](turn.ts.md) `EXTRACTED`
-- flowSuggest.ts `EXTRACTED`
+- [ask.ts](ask.ts.md) `EXTRACTED`
+- versions.ts `EXTRACTED`
+- [flowSuggest.ts](flowSuggest.ts.md) `EXTRACTED`
 - [domain/warnings.ts](domain-warnings.ts.md) `EXTRACTED`
-- [versions.ts](versions.ts.md) `EXTRACTED`
 - server/flows.ts `EXTRACTED`
-- server/network.ts `EXTRACTED`
+- [server/network.ts](server-network.ts.md) `EXTRACTED`
 - samples.ts `EXTRACTED`
 - [domain/explain.ts](domain-explain.ts.md) `EXTRACTED`
-- domain/flows.ts `EXTRACTED`
+- diagramKinds.ts `EXTRACTED`
 - *…and 31 more `imports` connection(s) not listed (lowest-degree first to go)*
 
 ### references
@@ -46,11 +46,11 @@ sidebar_label: "핵심 노드: DiagramState"
 - Task 3: DB 노출 판정 지문 `INFERRED`
 - InfoCardProps `EXTRACTED`
 - NodeInfoProps `EXTRACTED`
-- MissingChecklistProps `EXTRACTED`
 - DiagramWorkspaceProps `EXTRACTED`
+- MissingChecklistProps `EXTRACTED`
 - GuideTurnArgs `EXTRACTED`
 - .applyFlowOps() `EXTRACTED`
-- [흐름 보기와 망 경계 표시 Implementation Plan](흐름_보기와_망_경계_표시_Implementation_Plan.md) `INFERRED`
+- 흐름 보기와 망 경계 표시 Implementation Plan `INFERRED`
 - 3. DB 노출 판정 `INFERRED`
 - Fork `EXTRACTED`
 - .flush() `EXTRACTED`

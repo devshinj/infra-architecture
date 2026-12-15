@@ -1,6 +1,6 @@
 ---
 title: "Review Focus"
-sidebar_position: 156
+sidebar_position: 147
 ---
 # Review Focus
 
@@ -20,15 +20,16 @@ sidebar_position: 156
 
 ## Relationships
 
-- [ValidationError](ValidationError.md) (3 shared connections)
+- [ValidationError](ValidationError.md) (2 shared connections)
 - [pipeline.ts](pipeline.ts.md) (2 shared connections)
-- [domain/warnings.ts](domain-warnings.ts.md) (2 shared connections)
-- [domain/types.ts](domain-types.ts.md) (2 shared connections)
+- [domain/linkGuess.ts](domain-linkGuess.ts.md) (2 shared connections)
+- [server/network.ts](server-network.ts.md) (2 shared connections)
 - [applyCommand](applyCommand.md) (1 shared connections)
 - [normalize.ts](normalize.ts.md) (1 shared connections)
-- [domain/linkGuess.ts](domain-linkGuess.ts.md) (1 shared connections)
-- [prompt.ts](prompt.ts.md) (1 shared connections)
+- [networkRules.ts](networkRules.ts.md) (1 shared connections)
 - [NetworkKnowledgePage.tsx](NetworkKnowledgePage.tsx.md) (1 shared connections)
+- [turn.ts](turn.ts.md) (1 shared connections)
+- [domain/warnings.ts](domain-warnings.ts.md) (1 shared connections)
 
 ## Source Files
 

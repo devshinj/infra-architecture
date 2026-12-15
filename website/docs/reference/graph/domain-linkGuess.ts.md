@@ -1,25 +1,28 @@
 ---
 title: "domain/linkGuess.ts"
-sidebar_position: 85
+sidebar_position: 66
 ---
 # domain/linkGuess.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 17 nodes · cohesion 0.28
+> 20 nodes · cohesion 0.23
 
 ## Key Concepts
 
 - **domain/linkGuess.ts** (25 connections) — `src/domain/linkGuess.ts`
 - **settle.ts** (15 connections) — `src/server/chat/settle.ts`
 - **settleTurn()** (13 connections) — `src/server/chat/settle.ts`
+- **Task 6: 대화 차례 — 프롬프트, 종류 검사, 망연계 추정 기록, 흐름 나누기, 경고 점검** (11 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
 - **Task 4: 차례 끝 정리 공용화와 코드 경고 점검** (9 connections) — `docs/superpowers/plans/2026-11-09-mcp-server.md`
 - **recordReplaced()** (9 connections) — `src/domain/linkGuess.ts`
 - **revertLinkGuess()** (9 connections) — `src/domain/linkGuess.ts`
 - **Task 4: 되돌리기 도메인 — 대신한 연결 기록, 되돌리기, 흐름 단계 나누기·합치기** (7 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
 - **splitsFor()** (7 connections) — `src/domain/linkGuess.ts`
 - **has()** (6 connections) — `src/domain/linkGuess.ts`
+- **splitFlowSteps()** (6 connections) — `src/domain/linkGuess.ts`
 - **incident()** (5 connections) — `src/domain/linkGuess.ts`
+- **StepSplit** (4 connections) — `src/domain/linkGuess.ts`
 - **ReplacedEdge** (4 connections) — `src/domain/types.ts`
 - **FlowStep** (3 connections) — `src/domain/flows.ts`
 - **sameSet()** (3 connections) — `src/domain/linkGuess.ts`
@@ -30,18 +33,18 @@ sidebar_position: 85
 
 ## Relationships
 
-- [pipeline.ts](pipeline.ts.md) (13 shared connections)
+- [mcp/apply.ts](mcp-apply.ts.md) (9 shared connections)
 - [applyCommand](applyCommand.md) (9 shared connections)
-- [domain/types.ts](domain-types.ts.md) (9 shared connections)
+- [pipeline.ts](pipeline.ts.md) (7 shared connections)
+- [domain/types.ts](domain-types.ts.md) (5 shared connections)
 - [ValidationError](ValidationError.md) (5 shared connections)
-- [chat/warnings.ts](chat-warnings.ts.md) (2 shared connections)
+- [chat/warnings.ts](chat-warnings.ts.md) (4 shared connections)
+- [display.ts](display.ts.md) (4 shared connections)
+- [Review Focus](Review_Focus.md) (2 shared connections)
 - [prompt.ts](prompt.ts.md) (2 shared connections)
-- [Review Focus](Review_Focus.md) (1 shared connections)
 - [index.ts](index.ts.md) (1 shared connections)
-- [domain/explain.ts](domain-explain.ts.md) (1 shared connections)
-- [schema.ts](schema.ts.md) (1 shared connections)
-- [catalog.ts](catalog.ts.md) (1 shared connections)
-- [guides/types.ts](guides-types.ts.md) (1 shared connections)
+- [server/network.ts](server-network.ts.md) (1 shared connections)
+- [drawing/rules.ts](drawing-rules.ts.md) (1 shared connections)
 
 ## Source Files
 
@@ -54,8 +57,8 @@ sidebar_position: 85
 
 ## Audit Trail
 
-- EXTRACTED: 67 (78%)
-- INFERRED: 19 (22%)
+- EXTRACTED: 74 (73%)
+- INFERRED: 27 (27%)
 - AMBIGUOUS: 0 (0%)
 
 ---
