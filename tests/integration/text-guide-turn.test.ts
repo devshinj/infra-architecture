@@ -171,6 +171,18 @@ describe("글 단계 학습 차례", () => {
     expect(row).toMatchObject({ route: "answer", status: "complete", version: null });
   });
 
+  test("질문에 블록으로만 답하면 짧은 대체 답을 보이고 저장하며 버전은 만들지 않는다", async () => {
+    const ids = await startSequence();
+    const qwen = textQwen("```mermaid\nsequenceDiagram\n  a->>b: 엉뚱한 글\n```");
+    const { events } = await turn(ids, "왜 결제 대행사가 따로 있어?", { qwen, clef: judgeClef(0.1, 0.95) });
+
+    const fallback = "답을 만들지 못했어요. 다시 물어봐 주세요.";
+    expect(answerText(events)).toBe(fallback);
+    expect(events.at(-1)).toEqual({ t: "text_done", version: null, status: "complete", assistantMessageId: expect.any(String) });
+    expect(await listVersions(ids.diagramId)).toHaveLength(1);
+    expect((await listMessages(ids.diagramId)).at(-1)).toMatchObject({ content: fallback, meta: { status: "complete", version: null } });
+  });
+
   test("질문인데 생성 모델이 없으면 평소처럼 AI 없음 안내로 끝낸다", async () => {
     const ids = await startSequence();
     const { events } = await turn(ids, "왜 결제 대행사가 따로 있어?", { qwen: null, clef: judgeClef(0.1, 0.95) });

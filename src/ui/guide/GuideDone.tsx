@@ -93,7 +93,7 @@ export function GuideDone({ env, outro, otherEnv = [], rebuild = [], onRebuild, 
     setError(null);
     try {
       const err = await onRestart();
-      // 성공하면 대화·단계가 처음으로 돌아와 이 판이 사라진다. 실패했을 때만 다시 누를 수 있게 푼다.
+      // 성공하면 학습이 다시 진행 중이 되어 이 판의 동작 버튼은 그려지지 않는다(ChatPanel). 실패했을 때만 다시 누를 수 있게 푼다.
       if (err) {
         setError(err);
         setRestarting(false);

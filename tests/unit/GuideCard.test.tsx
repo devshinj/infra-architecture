@@ -282,7 +282,7 @@ test("글 단계 view(환경 없음)는 환경 단추 없이 목표·예시·n /
 test("course 가 있으면 카드 머리에 단계 줄이 작게 붙고 지금 단계가 표시된다", () => {
   const row = (stage: "flow" | "infra", title: string, kind: "flowchart" | "infra") => ({ stage, title, kind, status: "active" as const, progress: "3 / 12", diagramId: "d", href: "/p/p/d/d" });
   render(<GuideCard {...card({ course: [row("flow", "업무 흐름", "flowchart"), row("infra", "시스템 구성", "infra")] })} />);
-  const items = within(screen.getByRole("list", { name: "학습 단계" })).getAllByRole("listitem");
+  const items = within(screen.getByRole("list", { name: "단계 목록" })).getAllByRole("listitem");
   expect(items).toHaveLength(2);
   expect(items[1]).toHaveAttribute("aria-current", "step");
   expect(within(items[0]!).getByRole("button", { name: "① 업무 흐름" })).toBeInTheDocument();
@@ -290,5 +290,5 @@ test("course 가 있으면 카드 머리에 단계 줄이 작게 붙고 지금 �
 
 test("course 가 없으면 단계 줄이 없다", () => {
   render(<GuideCard {...card()} />);
-  expect(screen.queryByRole("list", { name: "학습 단계" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("list", { name: "단계 목록" })).not.toBeInTheDocument();
 });

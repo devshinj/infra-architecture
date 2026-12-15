@@ -28,7 +28,7 @@ const strip = (o: Partial<Parameters<typeof CourseStrip>[0]> = {}) => <CourseStr
 
 test("다섯 줄이 순서 번호·제목·종류·진행으로 나온다", () => {
   render(strip());
-  const items = within(screen.getByRole("list", { name: "학습 단계" })).getAllByRole("listitem");
+  const items = within(screen.getByRole("list", { name: "단계 목록" })).getAllByRole("listitem");
   expect(items).toHaveLength(5);
   expect(items[0]).toHaveTextContent("① 업무 흐름");
   expect(items[0]).toHaveTextContent("플로우");

@@ -30,6 +30,9 @@ export const MAX_TEXT_RETRIES = 2;
 export const TEXT_FAILED_MESSAGE = "문법이 맞지 않아 그리지 못했어요.";
 export { TEXT_STALE_TURN_MESSAGE };
 
+/** 학습 중 질문에 글 없이 블록으로만 답했을 때 대신 보여 줄 답. */
+const ASK_EMPTY_ANSWER = "답을 만들지 못했어요. 다시 물어봐 주세요.";
+
 // 닫히지 않은 블록(출력 한도로 끊김)·빈 블록은 검사하지 않고 이 사유로 다시 쓰게 한다.
 const UNCLOSED: MermaidCheckFail = { ok: false, reason: "syntax", message: "```mermaid 블록이 ``` 로 닫히지 않았어요(글이 끊겼어요)" };
 const EMPTY: MermaidCheckFail = { ok: false, reason: "syntax", message: "```mermaid 블록이 비어 있어요" };
@@ -235,7 +238,10 @@ async function lockedTextTurn(args: TextTurnArgs, sessionId: string | null, foll
 
   // 블록이 없거나 지금 글과 같다: 버전을 만들지 않는다.
   if (outcome.kind === "none" || outcome.text === current) {
-    const msg = await save(prose, { version: null, status: "complete" });
+    // 학습 중 질문에 글 없이 블록으로만 답했다면 빈 말풍선이 남지 않게 짧은 답을 채운다.
+    const empty = asking && prose === "";
+    const msg = await save(empty ? ASK_EMPTY_ANSWER : prose, { version: null, status: "complete" });
+    if (empty) emit({ t: "answer", delta: ASK_EMPTY_ANSWER });
     log.set({ status: "complete", version: null });
     emit({ t: "text_done", version: null, status: "complete", assistantMessageId: msg.id });
     return;

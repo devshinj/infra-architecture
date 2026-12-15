@@ -34,3 +34,8 @@ export function textStageOf(g: Guide, stage: GuideStageId): TextGuideStage | und
 export function stageDef(stage: GuideStageId): (typeof GUIDE_STAGES)[number] {
   return GUIDE_STAGES.find((s) => s.id === stage)!;
 }
+
+/** DB 의 단계 글자가 모르는 값이어도 터지지 않게, 이름을 못 찾으면 글자 그대로 돌려준다. */
+export function stageTitleOf(stage: string): string {
+  return GUIDE_STAGES.find((s) => s.id === stage)?.title ?? stage;
+}

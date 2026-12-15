@@ -27,6 +27,7 @@ const EXAMPLE_NOTE = "값은 예시입니다.";
 const UNKNOWN_GUIDE_MESSAGE = "없는 학습 주제예요.";
 const UNKNOWN_STAGE_MESSAGE = "이 주제에는 그 단계가 없어요.";
 const QUIT_ALREADY_MESSAGE = "이미 그만둔 학습이에요.";
+const RESTART_NOT_DONE_MESSAGE = "학습을 마친 뒤에 처음부터 다시 할 수 있어요.";
 const NOT_TEXT_STAGE_MESSAGE = "글로 하는 학습 단계가 아니에요.";
 const UNKNOWN_ENV_MESSAGE = "이 주제에는 그 환경이 없어요.";
 
@@ -138,6 +139,7 @@ export async function restartTextStage(userId: string, diagramId: string): Promi
         const text = run && guide ? textStageOf(guide, run.stage) : undefined;
         if (!run || !text) throw new ValidationError(NOT_TEXT_STAGE_MESSAGE);
         if (run.status === "quit") throw new ValidationError(QUIT_ALREADY_MESSAGE);
+        if (run.status !== "done") throw new ValidationError(RESTART_NOT_DONE_MESSAGE);
         await createVersion(diagramId, emptyTextState(), { source: "ai", summary: "학습: 처음부터 다시", tx });
         await createGuideRun({ diagramId, guideId: run.guideId, env: null, stage: run.stage }, tx);
         const content = stageOpening(text);

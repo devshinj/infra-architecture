@@ -327,6 +327,8 @@ export function ChatPanel({
   const canSubmit = !blocked && hasContent;
   // 되묻기 카드는 대화의 마지막 줄일 때만 고를 수 있다(뒤에 다른 말이 이어졌으면 지난 질문이다).
   const openClarifyId = lines.at(-1)?.kind === "clarify" ? lines.at(-1)!.id : null;
+  /** 글 단계의 완료 판은 가장 나중 것만 동작을 가진다(지난 판의 다시 시작·다음 단계가 새 시도를 지우지 않게). */
+  const latestDoneId = lines.findLast((l) => l.kind === "guide" && l.guide?.kind === "done")?.id ?? null;
   const lastCard = lines.findLast((l) => l.kind === "card" && l.card)?.card;
   const down = health !== null && health.qwen !== "ok";
   // 학습 중: 단계 카드(노드 질문 세션은 제외)와 `새 대화` 숨김. 학습 대화는 기본 대화에만 쌓는다.
@@ -412,15 +414,20 @@ export function ChatPanel({
       if (g.kind === "step") return g.notes?.length ? <GuideNotes key={l.id} notes={g.notes} /> : null;
       if (g.kind !== "done") return null;
       const rebuild = guide?.onRebuild;
+      const view = guide?.view ?? null;
+      // 글 단계: 가장 나중 완료 판이고 지금도 끝난 상태일 때만 동작(다음 단계·처음부터 다시)을 둔다. 지난 판은 맺음 글만 보인다.
+      if (view && view.stage !== "infra" && (l.id !== latestDoneId || view.status !== "done")) {
+        return <GuideDone key={l.id} env={view.env} {...(g.outro ? { outro: g.outro } : {})} />;
+      }
       return (
         <GuideDone
           key={l.id}
-          env={guide?.view?.env ?? null}
+          env={view?.env ?? null}
           {...(g.outro ? { outro: g.outro } : {})}
           {...(g.otherEnv ? { otherEnv: g.otherEnv } : {})}
           {...(g.rebuild ? { rebuild: g.rebuild } : {})}
-          {...(rebuild && guide?.view ? { onRebuild: rebuild } : {})}
-          {...(guide?.view ? { guideId: guide.view.guideId, stage: guide.view.stage } : {})}
+          {...(rebuild && view ? { onRebuild: rebuild } : {})}
+          {...(view ? { guideId: view.guideId, stage: view.stage } : {})}
           {...(guide?.course ? { course: guide.course } : {})}
           {...(guide?.onRestart ? { onRestart: guide.onRestart } : {})}
         />

@@ -1,6 +1,6 @@
 import type { DiagramKind } from "../diagramKinds";
 import type { Guide, GuideEnv, GuideStageId } from "./types";
-import { guideEnvs, guideStages, stageDef, textStageOf } from "./index";
+import { guideEnvs, guideStages, stageDef, stageTitleOf, textStageOf } from "./index";
 
 export interface GuideView {
   guideId: string;
@@ -30,7 +30,7 @@ export function guideView(
     guideId: run.guideId,
     title: guide.title,
     stage,
-    stageTitle: stageDef(stage).title,
+    stageTitle: stageTitleOf(stage),
     env: run.env,
     envChoices: text ? [] : guideEnvs(guide),
     step: run.step,

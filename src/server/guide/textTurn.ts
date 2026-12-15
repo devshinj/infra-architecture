@@ -1,6 +1,6 @@
 import { db } from "@/db/client";
 import type { TextKind } from "@/domain/diagramKinds";
-import { getGuide, stageDef, textStageOf } from "@/domain/guides";
+import { getGuide, stageTitleOf, textStageOf } from "@/domain/guides";
 import { decideStep, findConflict, type StepVerdict } from "@/domain/guides/judge";
 import type { Guide, TextGuideStage, TextGuideStep } from "@/domain/guides/types";
 import { guideView } from "@/domain/guides/view";
@@ -38,7 +38,7 @@ export function textGuideContext(
 ): { guideTitle: string; stageTitle: string; goal: string | null } {
   const guide = guides(run.guideId);
   const stage = guide ? textStageOf(guide, run.stage) : undefined;
-  return { guideTitle: guide?.title ?? run.guideId, stageTitle: stageDef(run.stage).title, goal: stage?.steps[run.step]?.goal ?? null };
+  return { guideTitle: guide?.title ?? run.guideId, stageTitle: stageTitleOf(run.stage), goal: stage?.steps[run.step]?.goal ?? null };
 }
 
 /**

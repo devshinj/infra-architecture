@@ -53,10 +53,26 @@ test("onRestart 가 없으면 「처음부터 다시」가 없다", () => {
   expect(screen.queryByRole("button", { name: "처음부터 다시" })).not.toBeInTheDocument();
 });
 
-test("「처음부터 다시」가 성공하면 다시 누를 수 없고, 실패하면 풀린다", async () => {
+test("「처음부터 다시」가 성공하면 다시 누를 수 없다", async () => {
   const onRestart = vi.fn<() => Promise<string | void>>().mockResolvedValueOnce(undefined);
   render(<GuideDone env={null} guideId="shop" stage="er" course={COURSE} onRestart={onRestart} />);
   await userEvent.click(screen.getByRole("button", { name: "처음부터 다시" }));
   expect(onRestart).toHaveBeenCalledTimes(1);
   expect(screen.getByRole("button", { name: "다시 시작하는 중…" })).toBeDisabled();
+});
+
+test("「처음부터 다시」가 실패하면 단추가 풀리고 오류 글을 보인다", async () => {
+  const onRestart = vi.fn<() => Promise<string | void>>().mockResolvedValueOnce("지금은 다시 시작할 수 없어요.");
+  render(<GuideDone env={null} guideId="shop" stage="er" course={COURSE} onRestart={onRestart} />);
+  await userEvent.click(screen.getByRole("button", { name: "처음부터 다시" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("지금은 다시 시작할 수 없어요.");
+  expect(screen.getByRole("button", { name: "처음부터 다시" })).toBeEnabled();
+});
+
+test("「처음부터 다시」가 실패하면 단추가 풀리고 오류 글을 보인다", async () => {
+  const onRestart = vi.fn<() => Promise<string | void>>().mockResolvedValueOnce("지금은 다시 시작할 수 없어요.");
+  render(<GuideDone env={null} guideId="shop" stage="er" course={COURSE} onRestart={onRestart} />);
+  await userEvent.click(screen.getByRole("button", { name: "처음부터 다시" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("지금은 다시 시작할 수 없어요.");
+  expect(screen.getByRole("button", { name: "처음부터 다시" })).toBeEnabled();
 });

@@ -61,3 +61,8 @@ test("글 단계 step 2 는 3 / 5, 끝나면 끝", () => {
   expect(rows[2]).toMatchObject({ status: "active", progress: "3 / 5", href: "/p/x/d/sequence-d" });
   expect(rows[0]).toMatchObject({ status: "done", progress: "끝" });
 });
+
+test("DB 에 모르는 단계 글자가 있어도 guideView 는 터지지 않고 글자를 그대로 제목으로 쓴다", () => {
+  const view = guideView({ guideId: "fake", env: null, step: 0, status: "active", stage: "weird" as never }, COURSE);
+  expect(view).toMatchObject({ stage: "weird", stageTitle: "weird", total: 0, current: null });
+});

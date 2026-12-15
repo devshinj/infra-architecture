@@ -161,6 +161,12 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
     if (interruptTimer.current) clearTimeout(interruptTimer.current);
     interruptTimer.current = setTimeout(reload, 1500);
   };
+  // 처음부터 다시로 새 버전이 생긴다: 이력 탭 목록도 다시 읽는다.
+  const restartGuide = async () => {
+    const err = await guide.restart();
+    if (!err) loadVersions();
+    return err;
+  };
   const learning = guide.learning;
   const health = useLlmHealth(turn.errors);
 
@@ -396,7 +402,7 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
                 placeholder={PLACEHOLDER}
                 emptyHint={activeSummary?.kind === "diagram" ? NEW_CHAT_HINT : CHAT_HINT}
                 lineExtra={lineExtra}
-                guide={{ view: guide.view, onQuit: guide.quit, onRestart: guide.restart, ...(course ? { course } : {}) }}
+                guide={{ view: guide.view, onQuit: guide.quit, onRestart: restartGuide, ...(course ? { course } : {}) }}
                 picker={{
                   sessions: sessions.sessions,
                   active: sessions.active,

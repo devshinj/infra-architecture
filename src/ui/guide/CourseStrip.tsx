@@ -37,7 +37,7 @@ export function CourseStrip({ guideId, rows, current, disabled = false, compact 
   const blocked = disabled || starting !== null;
   return (
     <div className={compact ? styles.courseCompact : styles.course}>
-      <ol className={styles.courseList} aria-label="학습 단계">
+      <ol className={styles.courseList} aria-label="단계 목록">
         {rows.map((r, i) => {
           const titleId = `${id}-${r.stage}`;
           const label = `${ordinal(i)} ${r.title}`;
