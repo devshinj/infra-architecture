@@ -1,6 +1,6 @@
 ---
 title: "PageSkeleton.tsx"
-sidebar_position: 44
+sidebar_position: 46
 ---
 # PageSkeleton.tsx
 
@@ -41,12 +41,11 @@ sidebar_position: 44
 
 - [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (5 shared connections)
 - [Shell.tsx](Shell.tsx.md) (4 shared connections)
+- [mermaidClient.ts](mermaidClient.ts.md) (4 shared connections)
 - [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (3 shared connections)
 - [ChatPanel.tsx](ChatPanel.tsx.md) (3 shared connections)
 - [Explanation.tsx](Explanation.tsx.md) (3 shared connections)
-- [mermaidClient.ts](mermaidClient.ts.md) (3 shared connections)
 - [RightPanel.tsx](RightPanel.tsx.md) (2 shared connections)
-- [CodeTab.tsx](CodeTab.tsx.md) (1 shared connections)
 
 ## Source Files
 

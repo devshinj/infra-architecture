@@ -1,6 +1,6 @@
 ---
 title: "DiagramWorkspace()"
-sidebar_position: 147
+sidebar_position: 142
 sidebar_label: "핵심 노드: DiagramWorkspace()"
 ---
 # DiagramWorkspace()
@@ -14,7 +14,7 @@ sidebar_label: "핵심 노드: DiagramWorkspace()"
 ## Connections by Relation
 
 ### calls
-- [Button()](Button.md) `EXTRACTED`
+- [Button()](Button_2.md) `EXTRACTED`
 - applyCommand() `EXTRACTED`
 - Canvas() `EXTRACTED`
 - useChatTurn() `EXTRACTED`

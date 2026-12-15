@@ -1,18 +1,20 @@
 ---
 title: "auth"
-sidebar_position: 101
+sidebar_position: 78
 ---
 # auth
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 12 nodes · cohesion 0.30
+> 14 nodes · cohesion 0.26
 
 ## Key Concepts
 
 - **McpKeysPage.tsx** (19 connections) — `src/ui/mcp/McpKeysPage.tsx`
 - **McpKeysPage()** (11 connections) — `src/ui/mcp/McpKeysPage.tsx`
 - **mcp/page.tsx** (8 connections) — `src/app/(app)/mcp/page.tsx`
+- **deleteMcpKeyAction()** (6 connections) — `src/app/(app)/actions.ts`
+- **createMcpKeyAction()** (5 connections) — `src/app/(app)/actions.ts`
 - **listMcpKeys()** (5 connections) — `src/server/mcpKeys.ts`
 - **McpConnection()** (4 connections) — `src/app/(app)/mcp/page.tsx`
 - **endpointOf()** (4 connections) — `src/ui/mcp/McpKeysPage.tsx`
@@ -25,14 +27,17 @@ sidebar_position: 101
 
 ## Relationships
 
-- [(app)/actions.ts](app-actions.ts.md) (6 shared connections)
-- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (4 shared connections)
-- [schema.ts](schema.ts.md) (4 shared connections)
-- [diagramKinds.ts](diagramKinds.ts.md) (4 shared connections)
-- [ask/route.ts](ask-route.ts.md) (2 shared connections)
+- [ValidationError](ValidationError.md) (5 shared connections)
+- [FlowPanel.tsx](FlowPanel.tsx.md) (4 shared connections)
+- [runResult](runResult.md) (3 shared connections)
+- [schema.ts](schema.ts.md) (3 shared connections)
+- [Button](Button.md) (3 shared connections)
+- [auth](auth.md) (2 shared connections)
+- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (2 shared connections)
+- [NetworkKnowledgePage.tsx](NetworkKnowledgePage.tsx.md) (1 shared connections)
+- [projects.ts](projects.ts.md) (1 shared connections)
 - [auth.ts](auth.ts.md) (1 shared connections)
-- [GuidePicker.tsx](GuidePicker.tsx.md) (1 shared connections)
-- [CodeTab.tsx](CodeTab.tsx.md) (1 shared connections)
+- [GuideDone.tsx](GuideDone.tsx.md) (1 shared connections)
 
 ## Source Files
 
@@ -43,7 +48,7 @@ sidebar_position: 101
 
 ## Audit Trail
 
-- EXTRACTED: 43 (100%)
+- EXTRACTED: 50 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

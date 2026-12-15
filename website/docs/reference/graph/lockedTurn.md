@@ -1,6 +1,6 @@
 ---
 title: "lockedTurn()"
-sidebar_position: 148
+sidebar_position: 143
 sidebar_label: "핵심 노드: lockedTurn()"
 ---
 # lockedTurn()

@@ -1,6 +1,6 @@
 ---
 title: "auth.ts"
-sidebar_position: 56
+sidebar_position: 63
 ---
 # auth.ts
 
@@ -37,17 +37,17 @@ sidebar_position: 56
 ## Relationships
 
 - [auth/actions.ts](auth-actions.ts.md) (5 shared connections)
-- [ask/route.ts](ask-route.ts.md) (5 shared connections)
 - [reset.ts](reset.ts.md) (4 shared connections)
-- [(app)/actions.ts](app-actions.ts.md) (3 shared connections)
-- [mcp/apply.ts](mcp-apply.ts.md) (2 shared connections)
+- [auth](auth.md) (4 shared connections)
+- [chat/route.ts](chat-route.ts.md) (2 shared connections)
+- [projects.ts](projects.ts.md) (2 shared connections)
 - [sessions.ts](sessions.ts.md) (2 shared connections)
 - [Shell.tsx](Shell.tsx.md) (2 shared connections)
-- [DiagramState](DiagramState.md) (1 shared connections)
-- [useFlows](useFlows.md) (1 shared connections)
+- [suggestFlows](suggestFlows.md) (1 shared connections)
+- [diagramText.ts](diagramText.ts.md) (1 shared connections)
+- [qwen.ts](qwen.ts.md) (1 shared connections)
+- [ValidationError](ValidationError.md) (1 shared connections)
 - [GlossaryPage.tsx](GlossaryPage.tsx.md) (1 shared connections)
-- [runs.ts](runs.ts.md) (1 shared connections)
-- [auth](auth.md) (1 shared connections)
 
 ## Source Files
 

@@ -1,6 +1,6 @@
 ---
 title: "groupInfo.ts"
-sidebar_position: 128
+sidebar_position: 129
 ---
 # groupInfo.ts
 
@@ -24,8 +24,7 @@ sidebar_position: 128
 - [domain/explain.ts](domain-explain.ts.md) (5 shared connections)
 - [prompt.ts](prompt.ts.md) (5 shared connections)
 - [NodeInfo.tsx](NodeInfo.tsx.md) (5 shared connections)
-- [chat/warnings.ts](chat-warnings.ts.md) (1 shared connections)
-- [domain/types.ts](domain-types.ts.md) (1 shared connections)
+- [domain/types.ts](domain-types.ts.md) (2 shared connections)
 - [Canvas.tsx](Canvas.tsx.md) (1 shared connections)
 
 ## Source Files

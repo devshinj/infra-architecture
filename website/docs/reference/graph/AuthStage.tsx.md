@@ -1,6 +1,6 @@
 ---
 title: "AuthStage.tsx"
-sidebar_position: 83
+sidebar_position: 84
 ---
 # AuthStage.tsx
 
@@ -32,7 +32,7 @@ sidebar_position: 83
 
 - [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (10 shared connections)
 - [MissingChecklist.tsx](MissingChecklist.tsx.md) (3 shared connections)
-- [EdgePanels.tsx](EdgePanels.tsx.md) (1 shared connections)
+- [catalog.ts](catalog.ts.md) (1 shared connections)
 - [EdgeLayer.tsx](EdgeLayer.tsx.md) (1 shared connections)
 
 ## Source Files

@@ -1,12 +1,12 @@
 ---
 title: "layoutMetrics.ts"
-sidebar_position: 7
+sidebar_position: 6
 ---
 # layoutMetrics.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 70 nodes · cohesion 0.07
+> 73 nodes · cohesion 0.06
 
 ## Key Concepts
 
@@ -26,6 +26,7 @@ sidebar_position: 7
 - **fits()** (8 connections) — `src/canvas/restingLabels.ts`
 - **obstaclesOf()** (7 connections) — `src/canvas/restingLabels.ts`
 - **orient()** (7 connections) — `src/canvas/separate.ts`
+- **구성도 배치 조화 1단계 — 선택 강조와 선 간격 Implementation Plan** (6 connections) — `docs/superpowers/plans/2026-11-04-layout-harmony-stage1.md`
 - **countCrossings()** (6 connections) — `src/canvas/geometry.ts`
 - **isHorizontal()** (6 connections) — `src/canvas/geometry.ts`
 - **isVertical()** (6 connections) — `src/canvas/geometry.ts`
@@ -34,26 +35,25 @@ sidebar_position: 7
 - **restingLabelGroups()** (6 connections) — `src/canvas/restingLabels.ts`
 - **pathSegments()** (5 connections) — `src/canvas/geometry.ts`
 - **trimmedRange()** (5 connections) — `src/canvas/geometry.ts`
-- **MeasuredView** (5 connections) — `src/canvas/layoutMetrics.ts`
-- *... and 45 more nodes in this community*
+- *... and 48 more nodes in this community*
 
 ## Relationships
 
-- [layout.ts](layout.ts.md) (33 shared connections)
-- [edgeLabels.ts](edgeLabels.ts.md) (16 shared connections)
-- [EdgeLayer.tsx](EdgeLayer.tsx.md) (6 shared connections)
+- [layout.ts](layout.ts.md) (26 shared connections)
+- [EdgeLayer.tsx](EdgeLayer.tsx.md) (25 shared connections)
+- [display.ts](display.ts.md) (7 shared connections)
+- [Canvas.tsx](Canvas.tsx.md) (6 shared connections)
 - [layoutRequest.ts](layoutRequest.ts.md) (6 shared connections)
-- [Canvas.tsx](Canvas.tsx.md) (5 shared connections)
 - [useCamera.ts](useCamera.ts.md) (4 shared connections)
-- [domain/types.ts](domain-types.ts.md) (3 shared connections)
+- [catalog.ts](catalog.ts.md) (3 shared connections)
 - [EdgePanels.tsx](EdgePanels.tsx.md) (2 shared connections)
-- [Review Focus](Review_Focus.md) (2 shared connections)
-- [Legend.tsx](Legend.tsx.md) (1 shared connections)
+- [domain/types.ts](domain-types.ts.md) (2 shared connections)
+- [배치 가독성 3·4단계 — 처음 접기, 묶음 접기 단추, 엇갈림 줄이기](배치_가독성_3·4단계_—_처음_접기,_묶음_접기_단추,_엇갈림_줄이기.md) (2 shared connections)
 - [exportImage.ts](exportImage.ts.md) (1 shared connections)
-- [chat/warnings.ts](chat-warnings.ts.md) (1 shared connections)
 
 ## Source Files
 
+- `docs/superpowers/plans/2026-11-04-layout-harmony-stage1.md`
 - `docs/superpowers/plans/2026-11-16-edge-routing-readability.md`
 - `src/canvas/edgeLabels.ts`
 - `src/canvas/geometry.ts`
@@ -64,8 +64,8 @@ sidebar_position: 7
 
 ## Audit Trail
 
-- EXTRACTED: 214 (87%)
-- INFERRED: 31 (13%)
+- EXTRACTED: 217 (87%)
+- INFERRED: 33 (13%)
 - AMBIGUOUS: 0 (0%)
 
 ---

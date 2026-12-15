@@ -1,74 +1,69 @@
 ---
 title: "ask.ts"
-sidebar_position: 36
+sidebar_position: 65
 ---
 # ask.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 35 nodes · cohesion 0.15
+> 23 nodes · cohesion 0.12
 
 ## Key Concepts
 
 - **ask.ts** (73 connections) — `src/server/chat/ask.ts`
-- **turnShell.ts** (33 connections) — `src/server/chat/turnShell.ts`
 - **runAskTurn()** (23 connections) — `src/server/chat/ask.ts`
-- **runTurnShell()** (21 connections) — `src/server/chat/turnShell.ts`
-- **ChatEvent** (20 connections) — `src/server/chat/events.ts`
-- **getSession()** (14 connections) — `src/server/chat/sessions.ts`
-- **TurnRecorder** (14 connections) — `src/server/chat/turnLog.ts`
+- **intent.ts** (13 connections) — `src/server/chat/intent.ts`
 - **lockedAsk()** (11 connections) — `src/server/chat/ask.ts`
-- **sessionPayload()** (11 connections) — `src/server/chat/events.ts`
-- **sessionTurn()** (11 connections) — `src/server/chat/turnShell.ts`
-- **writeTurnLog()** (11 connections) — `src/server/turnLogs.ts`
-- **Task 2: 질문 차례(서버)** (9 connections) — `docs/superpowers/plans/2026-11-01-infrasketch-phase3c2-ask-node.md`
-- **createSession()** (8 connections) — `src/server/chat/sessions.ts`
-- **buildAskMessages()** (7 connections) — `src/server/chat/prompt.ts`
-- **startTurnLog()** (7 connections) — `src/server/chat/turnLog.ts`
-- **guardEmit()** (7 connections) — `src/server/chat/turnShell.ts`
-- **withUserTurnSlot()** (7 connections) — `src/server/chat/userTurns.ts`
-- **touchSession()** (6 connections) — `src/server/chat/sessions.ts`
-- **Task 4: `turn_logs` 표와 기록 객체** (5 connections) — `docs/superpowers/plans/2026-11-30-turn-observability.md`
+- **matchUserTerms()** (11 connections) — `src/server/glossary.ts`
+- **MissingItem** (6 connections) — `src/domain/missing.ts`
+- **resolveIntent()** (6 connections) — `src/server/chat/intent.ts`
 - **.emit()** (5 connections) — `src/server/chat/ask.ts`
-- **SESSION_GONE_MESSAGE** (5 connections) — `src/server/chat/events.ts`
-- **.time()** (5 connections) — `src/server/chat/turnLog.ts`
-- **.emit()** (5 connections) — `src/server/chat/turnShell.ts`
-- **.reject()** (4 connections) — `src/server/chat/turnLog.ts`
-- **.locked()** (4 connections) — `src/server/chat/turnShell.ts`
-- *... and 10 more nodes in this community*
+- **Intent** (5 connections) — `src/server/llm/clef.ts`
+- **MCP 그리기를 앱 대화와 맞추기 — 설계** (4 connections) — `docs/superpowers/specs/2026-11-12-mcp-parity-design.md`
+- **isAssumptionChangeMessage()** (3 connections) — `src/domain/assumptions.ts`
+- **hasNode()** (3 connections) — `src/server/chat/ask.ts`
+- **AI_UNAVAILABLE_MESSAGE** (3 connections) — `src/server/chat/pipeline.ts`
+- **HISTORY_FETCH** (3 connections) — `src/server/chat/pipeline.ts`
+- **사용자가 정한 것 (바꾸지 않는다)** (2 connections) — `docs/superpowers/specs/2026-11-12-mcp-parity-design.md`
+- **AskArgs** (2 connections) — `src/server/chat/ask.ts`
+- **labelOf()** (2 connections) — `src/server/chat/ask.ts`
+- **INTENT_MIN_CONFIDENCE** (2 connections) — `src/server/llm/clef.ts`
+- **2026-11-12-mcp-parity-design.md** (1 connections) — `docs/superpowers/specs/2026-11-12-mcp-parity-design.md`
+- **배경** (1 connections) — `docs/superpowers/specs/2026-11-12-mcp-parity-design.md`
+- **범위 밖** (1 connections) — `docs/superpowers/specs/2026-11-12-mcp-parity-design.md`
+- **HANDOFF_REPLY** (1 connections) — `src/server/chat/ask.ts`
+- **src_server_chat_pipeline_guardemit** (1 connections)
 
 ## Relationships
 
-- [pipeline.ts](pipeline.ts.md) (39 shared connections)
-- [sessions.ts](sessions.ts.md) (25 shared connections)
-- [ValidationError](ValidationError.md) (22 shared connections)
-- [runChatTurn](runChatTurn.md) (14 shared connections)
-- [ask/route.ts](ask-route.ts.md) (14 shared connections)
-- [textTurn.ts](textTurn.ts.md) (11 shared connections)
-- [prompt.ts](prompt.ts.md) (6 shared connections)
-- [mcp/apply.ts](mcp-apply.ts.md) (6 shared connections)
-- [chat/warnings.ts](chat-warnings.ts.md) (5 shared connections)
-- [DiagramState](DiagramState.md) (4 shared connections)
-- [createJsonlParser](createJsonlParser.md) (3 shared connections)
-- [useChatTurn.ts](useChatTurn.ts.md) (3 shared connections)
+- [ValidationError](ValidationError.md) (13 shared connections)
+- [textTurn.ts](textTurn.ts.md) (13 shared connections)
+- [pipeline.ts](pipeline.ts.md) (12 shared connections)
+- [runChatTurn](runChatTurn.md) (12 shared connections)
+- [chat/route.ts](chat-route.ts.md) (11 shared connections)
+- [turnShell.ts](turnShell.ts.md) (10 shared connections)
+- [domain/types.ts](domain-types.ts.md) (8 shared connections)
+- [chat/warnings.ts](chat-warnings.ts.md) (7 shared connections)
+- [prompt.ts](prompt.ts.md) (5 shared connections)
+- [sessions.ts](sessions.ts.md) (4 shared connections)
+- [projects.ts](projects.ts.md) (4 shared connections)
+- [domain/assumptions.ts](domain-assumptions.ts.md) (2 shared connections)
 
 ## Source Files
 
-- `docs/superpowers/plans/2026-11-01-infrasketch-phase3c2-ask-node.md`
-- `docs/superpowers/plans/2026-11-30-turn-observability.md`
+- `docs/superpowers/specs/2026-11-12-mcp-parity-design.md`
+- `src/domain/assumptions.ts`
+- `src/domain/missing.ts`
 - `src/server/chat/ask.ts`
-- `src/server/chat/events.ts`
-- `src/server/chat/prompt.ts`
-- `src/server/chat/sessions.ts`
-- `src/server/chat/turnLog.ts`
-- `src/server/chat/turnShell.ts`
-- `src/server/chat/userTurns.ts`
-- `src/server/turnLogs.ts`
+- `src/server/chat/intent.ts`
+- `src/server/chat/pipeline.ts`
+- `src/server/glossary.ts`
+- `src/server/llm/clef.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 214 (82%)
-- INFERRED: 46 (18%)
+- EXTRACTED: 142 (94%)
+- INFERRED: 9 (6%)
 - AMBIGUOUS: 0 (0%)
 
 ---

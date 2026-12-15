@@ -1,17 +1,16 @@
 ---
 title: "ResetPasswordForm.tsx"
-sidebar_position: 37
+sidebar_position: 40
 ---
 # ResetPasswordForm.tsx
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 35 nodes · cohesion 0.18
+> 33 nodes · cohesion 0.20
 
 ## Key Concepts
 
 - **ref_react** (66 connections)
-- **Button()** (57 connections) — `src/ui/Button.tsx`
 - **ref_next** (37 connections)
 - **ResetPasswordForm.tsx** (24 connections) — `src/app/(auth)/reset/[token]/ResetPasswordForm.tsx`
 - **reset/page.tsx** (23 connections) — `src/app/(auth)/reset/page.tsx`
@@ -31,26 +30,27 @@ sidebar_position: 37
 - **Logo.tsx** (9 connections) — `src/ui/brand/Logo.tsx`
 - **FormAlert()** (7 connections) — `src/app/(auth)/_components/AuthField.tsx`
 - **src_app_auth_auth_module** (6 connections)
-- **buttonClassName()** (6 connections) — `src/ui/Button.tsx`
 - **FieldErrors** (5 connections) — `src/app/(auth)/_components/useAuthForm.ts`
 - **login/page.tsx** (4 connections) — `src/app/(auth)/login/page.tsx`
 - **validate()** (3 connections) — `src/app/(auth)/login/LoginForm.tsx`
-- *... and 10 more nodes in this community*
+- **validate()** (3 connections) — `src/app/(auth)/reset/page.tsx`
+- **validate()** (3 connections) — `src/app/(auth)/reset/[token]/ResetPasswordForm.tsx`
+- *... and 8 more nodes in this community*
 
 ## Relationships
 
-- [auth/actions.ts](auth-actions.ts.md) (32 shared connections)
-- [StatusScreen.tsx](StatusScreen.tsx.md) (10 shared connections)
+- [auth/actions.ts](auth-actions.ts.md) (21 shared connections)
+- [reset.ts](reset.ts.md) (16 shared connections)
+- [Button](Button.md) (11 shared connections)
 - [AuthStage.tsx](AuthStage.tsx.md) (10 shared connections)
-- [CodeTab.tsx](CodeTab.tsx.md) (9 shared connections)
-- [(app)/actions.ts](app-actions.ts.md) (8 shared connections)
-- [Sidebar.tsx](Sidebar.tsx.md) (7 shared connections)
-- [Shell.tsx](Shell.tsx.md) (6 shared connections)
-- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (6 shared connections)
-- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (6 shared connections)
-- [GlossaryPage.tsx](GlossaryPage.tsx.md) (5 shared connections)
-- [ChatPanel.tsx](ChatPanel.tsx.md) (5 shared connections)
-- [InfoCard.tsx](InfoCard.tsx.md) (5 shared connections)
+- [StatusScreen.tsx](StatusScreen.tsx.md) (8 shared connections)
+- [Shell.tsx](Shell.tsx.md) (5 shared connections)
+- [auth](auth.md) (4 shared connections)
+- [EdgePanels.tsx](EdgePanels.tsx.md) (4 shared connections)
+- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (4 shared connections)
+- [Sidebar.tsx](Sidebar.tsx.md) (4 shared connections)
+- [turn.ts](turn.ts.md) (3 shared connections)
+- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (3 shared connections)
 
 ## Source Files
 
@@ -64,13 +64,12 @@ sidebar_position: 37
 - `src/app/(auth)/reset/page.tsx`
 - `src/app/(auth)/signup/page.tsx`
 - `src/server/auth/rules.ts`
-- `src/ui/Button.tsx`
 - `src/ui/brand/Logo.tsx`
 
 ## Audit Trail
 
-- EXTRACTED: 304 (97%)
-- INFERRED: 9 (3%)
+- EXTRACTED: 249 (97%)
+- INFERRED: 8 (3%)
 - AMBIGUOUS: 0 (0%)
 
 ---

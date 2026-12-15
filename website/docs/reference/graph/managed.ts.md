@@ -1,6 +1,6 @@
 ---
 title: "managed.ts"
-sidebar_position: 106
+sidebar_position: 107
 ---
 # managed.ts
 
@@ -26,9 +26,8 @@ sidebar_position: 106
 ## Relationships
 
 - [NodeInfo.tsx](NodeInfo.tsx.md) (8 shared connections)
-- [domain/warnings.ts](domain-warnings.ts.md) (6 shared connections)
-- [domain/types.ts](domain-types.ts.md) (2 shared connections)
-- [missing.ts](missing.ts.md) (2 shared connections)
+- [domain/warnings.ts](domain-warnings.ts.md) (7 shared connections)
+- [domain/types.ts](domain-types.ts.md) (3 shared connections)
 
 ## Source Files
 

@@ -1,12 +1,12 @@
 ---
 title: "Canvas.tsx"
-sidebar_position: 3
+sidebar_position: 5
 ---
 # Canvas.tsx
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 78 nodes · cohesion 0.05
+> 77 nodes · cohesion 0.05
 
 ## Key Concepts
 
@@ -15,6 +15,7 @@ sidebar_position: 3
 - **Canvas()** (27 connections) — `src/canvas/Canvas.tsx`
 - **CanvasProps** (23 connections) — `src/canvas/Canvas.tsx`
 - **roving.ts** (19 connections) — `src/canvas/roving.ts`
+- **euro()** (14 connections) — `src/domain/josa.ts`
 - **Task 8: 펼침 상태 연결 — 선택과 배타, 풀기, 설명 탭 목록** (11 connections) — `docs/superpowers/plans/2026-11-16-edge-routing-readability.md`
 - **emphasis.ts** (10 connections) — `src/canvas/emphasis.ts`
 - **TrunkSelection** (9 connections) — `src/canvas/trunk.ts`
@@ -34,23 +35,22 @@ sidebar_position: 3
 - **OffscreenHints()** (4 connections) — `src/canvas/Canvas.tsx`
 - **flowEmphasis()** (4 connections) — `src/canvas/emphasis.ts`
 - **NodeMenuProps** (4 connections) — `src/canvas/NodeMenu.tsx`
-- **step()** (4 connections) — `src/canvas/roving.ts`
-- *... and 53 more nodes in this community*
+- *... and 52 more nodes in this community*
 
 ## Relationships
 
-- [EdgeLayer.tsx](EdgeLayer.tsx.md) (22 shared connections)
-- [layoutRequest.ts](layoutRequest.ts.md) (21 shared connections)
+- [EdgeLayer.tsx](EdgeLayer.tsx.md) (23 shared connections)
 - [useCamera.ts](useCamera.ts.md) (17 shared connections)
 - [EdgePanels.tsx](EdgePanels.tsx.md) (16 shared connections)
-- [layout.ts](layout.ts.md) (10 shared connections)
-- [domain/types.ts](domain-types.ts.md) (9 shared connections)
+- [ExportMenu.tsx](ExportMenu.tsx.md) (15 shared connections)
+- [display.ts](display.ts.md) (15 shared connections)
+- [layoutRequest.ts](layoutRequest.ts.md) (14 shared connections)
+- [domain/types.ts](domain-types.ts.md) (10 shared connections)
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (8 shared connections)
-- [missing.ts](missing.ts.md) (5 shared connections)
-- [ExportMenu.tsx](ExportMenu.tsx.md) (5 shared connections)
-- [layoutMetrics.ts](layoutMetrics.ts.md) (5 shared connections)
-- [domain/warnings.ts](domain-warnings.ts.md) (4 shared connections)
-- [Review Focus](Review_Focus.md) (3 shared connections)
+- [domain/warnings.ts](domain-warnings.ts.md) (8 shared connections)
+- [exportImage.ts](exportImage.ts.md) (6 shared connections)
+- [layoutMetrics.ts](layoutMetrics.ts.md) (6 shared connections)
+- [josa.ts](josa.ts.md) (4 shared connections)
 
 ## Source Files
 
@@ -58,7 +58,6 @@ sidebar_position: 3
 - `docs/superpowers/plans/2026-11-04-layout-harmony-stage1.md`
 - `docs/superpowers/plans/2026-11-16-edge-routing-readability.md`
 - `src/canvas/Canvas.tsx`
-- `src/canvas/EdgeLayer.tsx`
 - `src/canvas/NodeMenu.tsx`
 - `src/canvas/ariaLabels.ts`
 - `src/canvas/display.ts`
@@ -66,12 +65,13 @@ sidebar_position: 3
 - `src/canvas/roving.ts`
 - `src/canvas/trunk.ts`
 - `src/canvas/useHoverEmphasis.ts`
+- `src/domain/josa.ts`
 - `src/domain/warnings.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 287 (91%)
-- INFERRED: 28 (9%)
+- EXTRACTED: 295 (91%)
+- INFERRED: 29 (9%)
 - AMBIGUOUS: 0 (0%)
 
 ---

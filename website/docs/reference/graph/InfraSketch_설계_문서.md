@@ -1,18 +1,18 @@
 ---
 title: "InfraSketch 설계 문서"
-sidebar_position: 12
+sidebar_position: 11
 ---
 # InfraSketch 설계 문서
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 53 nodes · cohesion 0.06
+> 51 nodes · cohesion 0.06
 
 ## Key Concepts
 
 - **InfraSketch 설계 문서** (34 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
 - **diff.ts** (13 connections) — `src/domain/diff.ts`
-- **backfill.ts** (11 connections) — `src/server/chat/backfill.ts`
+- **NODE_KINDS** (11 connections) — `src/domain/catalog.ts`
 - **diffStates()** (9 connections) — `src/domain/diff.ts`
 - **versionSummary.ts** (9 connections) — `src/domain/versionSummary.ts`
 - **변경 이력과 비파괴 되돌리기** (8 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
@@ -35,22 +35,22 @@ sidebar_position: 12
 - **변경 명령 (add_node·add_edge·set_assumption 등)** (3 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
 - **구조 변경은 대화로만** (3 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
 - **JSON Lines 전달 방식** (3 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
-- *... and 28 more nodes in this community*
+- *... and 26 more nodes in this community*
 
 ## Relationships
 
-- [pipeline.ts](pipeline.ts.md) (5 shared connections)
-- [ValidationError](ValidationError.md) (5 shared connections)
-- [chat/warnings.ts](chat-warnings.ts.md) (5 shared connections)
-- [domain/types.ts](domain-types.ts.md) (5 shared connections)
-- [layout.ts](layout.ts.md) (4 shared connections)
+- [domain/types.ts](domain-types.ts.md) (7 shared connections)
+- [ValidationError](ValidationError.md) (4 shared connections)
+- [display.ts](display.ts.md) (3 shared connections)
+- [events.ts](events.ts.md) (3 shared connections)
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (3 shared connections)
+- [pipeline.ts](pipeline.ts.md) (3 shared connections)
 - [applyCommand](applyCommand.md) (2 shared connections)
-- [missing.ts](missing.ts.md) (2 shared connections)
+- [chat/warnings.ts](chat-warnings.ts.md) (2 shared connections)
+- [domain/assumptions.ts](domain-assumptions.ts.md) (2 shared connections)
+- [catalog.ts](catalog.ts.md) (2 shared connections)
 - [MissingChecklist.tsx](MissingChecklist.tsx.md) (2 shared connections)
-- [sessions.ts](sessions.ts.md) (2 shared connections)
-- [prompt.ts](prompt.ts.md) (2 shared connections)
-- [Canvas.tsx](Canvas.tsx.md) (1 shared connections)
+- [qwen.ts](qwen.ts.md) (2 shared connections)
 
 ## Source Files
 
@@ -58,15 +58,14 @@ sidebar_position: 12
 - `docs/superpowers/plans/2026-10-29-infrasketch-phase2-ai-chat.md`
 - `docs/superpowers/plans/2026-10-29-infrasketch-phase3a-missing-info.md`
 - `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
+- `src/domain/catalog.ts`
 - `src/domain/diff.ts`
 - `src/domain/missing.ts`
 - `src/domain/versionSummary.ts`
-- `src/server/chat/backfill.ts`
-- `src/server/chat/prompt.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 130 (97%)
+- EXTRACTED: 129 (97%)
 - INFERRED: 4 (3%)
 - AMBIGUOUS: 0 (0%)
 

@@ -1,6 +1,6 @@
 ---
 title: "withDiagramLock()"
-sidebar_position: 150
+sidebar_position: 145
 sidebar_label: "핵심 노드: withDiagramLock()"
 ---
 # withDiagramLock()
@@ -40,16 +40,16 @@ sidebar_label: "핵심 노드: withDiagramLock()"
 - lock.ts `EXTRACTED`
 
 ### imports
-- [mcp/apply.ts](mcp-apply.ts.md) `EXTRACTED`
+- mcp/apply.ts `EXTRACTED`
 - [ask.ts](ask.ts.md) `EXTRACTED`
 - start.ts `EXTRACTED`
 - [versions.ts](versions.ts.md) `EXTRACTED`
 - server/flows.ts `EXTRACTED`
 - samples.ts `EXTRACTED`
 - \[sessionId\]/route.ts `EXTRACTED`
-- turnShell.ts `EXTRACTED`
+- [turnShell.ts](turnShell.ts.md) `EXTRACTED`
 - server/linkGuess.ts `EXTRACTED`
-- diagramText.ts `EXTRACTED`
+- [diagramText.ts](diagramText.ts.md) `EXTRACTED`
 - fields.ts `EXTRACTED`
 - server/assumptions.ts `EXTRACTED`
 - zoneType.ts `EXTRACTED`

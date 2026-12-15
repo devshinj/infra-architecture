@@ -1,16 +1,18 @@
 ---
 title: "drawing/rules.ts"
-sidebar_position: 58
+sidebar_position: 30
 ---
 # drawing/rules.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 23 nodes · cohesion 0.16
+> 37 nodes · cohesion 0.10
 
 ## Key Concepts
 
+- **read.ts** (80 connections) — `src/server/mcp/read.ts`
 - **drawing/rules.ts** (35 connections) — `src/server/drawing/rules.ts`
+- **pairKey()** (17 connections) — `src/domain/network.ts`
 - **networkBlock()** (10 connections) — `src/server/chat/prompt.ts`
 - **userRuleLines()** (8 connections) — `src/server/drawing/rules.ts`
 - **patternPromptBlock()** (7 connections) — `src/domain/patterns.ts`
@@ -24,45 +26,46 @@ sidebar_position: 58
 - **patterns.ts** (4 connections) — `src/domain/patterns.ts`
 - **baseRuleLines()** (4 connections) — `src/server/drawing/rules.ts`
 - **byStr()** (4 connections) — `src/server/drawing/rules.ts`
-- **GRADE_RULES** (3 connections) — `src/domain/network.ts`
-- **EDGE_MEDIA** (3 connections) — `src/domain/types.ts`
+- **FIELD_LABELS** (3 connections) — `src/domain/missing.ts`
+- **COMMAND_EXAMPLES** (3 connections) — `src/server/drawing/rules.ts`
+- **KIND_BLOCK** (3 connections) — `src/server/drawing/rules.ts`
 - **networkSection()** (3 connections) — `src/server/mcp/read.ts`
+- **ATTR_LIST** (2 connections) — `src/server/drawing/rules.ts`
+- **DRAW_RULE_GROUPS** (2 connections) — `src/server/drawing/rules.ts`
+- **DRAW_RULES** (2 connections) — `src/server/drawing/rules.ts`
+- **plainTypeLines()** (2 connections) — `src/server/mcp/read.ts`
 - **Pattern** (1 connections) — `src/domain/patterns.ts`
-- **PATTERNS** (1 connections) — `src/domain/patterns.ts`
-- **EDGE_KIND_LIST** (1 connections) — `src/server/drawing/rules.ts`
-- **GROUP_KIND_LIST** (1 connections) — `src/server/drawing/rules.ts`
-- **GUIDE_ONLY_LINES** (1 connections) — `src/server/drawing/rules.ts`
-- **KIND_LIST** (1 connections) — `src/server/drawing/rules.ts`
+- *... and 12 more nodes in this community*
 
 ## Relationships
 
+- [ValidationError](ValidationError.md) (16 shared connections)
+- [prompt.ts](prompt.ts.md) (16 shared connections)
 - [server.ts](server.ts.md) (14 shared connections)
-- [prompt.ts](prompt.ts.md) (11 shared connections)
-- [ValidationError](ValidationError.md) (9 shared connections)
-- [mcp/apply.ts](mcp-apply.ts.md) (3 shared connections)
-- [domain/types.ts](domain-types.ts.md) (2 shared connections)
-- [MissingChecklist.tsx](MissingChecklist.tsx.md) (2 shared connections)
-- [missing.ts](missing.ts.md) (2 shared connections)
-- [guides/apply.ts](guides-apply.ts.md) (1 shared connections)
-- [(app)/actions.ts](app-actions.ts.md) (1 shared connections)
-- [목표](목표.md) (1 shared connections)
-- [Task 6: 가이드 차례와 대화 경로 연결](Task_6-_가이드_차례와_대화_경로_연결.md) (1 shared connections)
-- [Global Constraints](Global_Constraints.md) (1 shared connections)
+- [domain/types.ts](domain-types.ts.md) (11 shared connections)
+- [schema.ts](schema.ts.md) (7 shared connections)
+- [clarify.ts](clarify.ts.md) (6 shared connections)
+- [projects.ts](projects.ts.md) (6 shared connections)
+- [diagramText.ts](diagramText.ts.md) (6 shared connections)
+- [pipeline.ts](pipeline.ts.md) (3 shared connections)
+- [domain/warnings.ts](domain-warnings.ts.md) (3 shared connections)
+- [versions.ts](versions.ts.md) (3 shared connections)
+- [NetworkKnowledgePage.tsx](NetworkKnowledgePage.tsx.md) (2 shared connections)
 
 ## Source Files
 
 - `docs/superpowers/plans/2026-11-09-mcp-server.md`
+- `src/domain/missing.ts`
 - `src/domain/network.ts`
 - `src/domain/patterns.ts`
-- `src/domain/types.ts`
 - `src/server/chat/prompt.ts`
 - `src/server/drawing/rules.ts`
 - `src/server/mcp/read.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 81 (87%)
-- INFERRED: 12 (13%)
+- EXTRACTED: 168 (93%)
+- INFERRED: 12 (7%)
 - AMBIGUOUS: 0 (0%)
 
 ---

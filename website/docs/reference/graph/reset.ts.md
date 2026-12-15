@@ -1,71 +1,66 @@
 ---
 title: "reset.ts"
-sidebar_position: 41
+sidebar_position: 23
 ---
 # reset.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 34 nodes · cohesion 0.11
+> 40 nodes · cohesion 0.11
 
 ## Key Concepts
 
 - **reset.ts** (32 connections) — `src/server/auth/reset.ts`
 - **password.ts** (24 connections) — `src/server/auth/password.ts`
+- **signup.ts** (24 connections) — `src/server/auth/signup.ts`
 - **rateLimit.ts** (22 connections) — `src/server/auth/rateLimit.ts`
-- **env.ts** (13 connections) — `src/env.ts`
+- **auth/rules.ts** (20 connections) — `src/server/auth/rules.ts`
 - **claimAttempt()** (10 connections) — `src/server/auth/rateLimit.ts`
+- **signup()** (10 connections) — `src/server/auth/signup.ts`
+- **checkNewPassword()** (9 connections) — `src/server/auth/rules.ts`
 - **normalizeUsername()** (9 connections) — `src/server/auth/rules.ts`
-- **env** (7 connections) — `src/env.ts`
 - **attemptLogin()** (6 connections) — `src/server/auth/password.ts`
-- **[token]/page.tsx** (5 connections) — `src/app/(auth)/reset/[token]/page.tsx`
-- **mailer.ts** (5 connections) — `src/server/auth/mailer.ts`
-- **sendMail()** (5 connections) — `src/server/auth/mailer.ts`
+- **checkUsername()** (6 connections) — `src/server/auth/rules.ts`
+- **MESSAGES** (6 connections) — `src/server/auth/rules.ts`
+- **validate()** (5 connections) — `src/app/(auth)/signup/page.tsx`
+- **hashPassword()** (5 connections) — `src/server/auth/password.ts`
 - **clearAttempts()** (5 connections) — `src/server/auth/rateLimit.ts`
-- **isResetTokenUsable()** (5 connections) — `src/server/auth/reset.ts`
-- **url.ts** (5 connections) — `src/server/mcp/url.ts`
 - **users** (4 connections) — `src/db/schema.ts`
 - **attemptKey** (4 connections) — `src/server/auth/rateLimit.ts`
 - **LIMITS** (4 connections) — `src/server/auth/rateLimit.ts`
-- **ResetPasswordPage()** (3 connections) — `src/app/(auth)/reset/[token]/page.tsx`
+- **항목** (3 connections) — `docs/superpowers/specs/2026-11-27-security-small-fixes-design.md`
 - **verifyCredentials()** (3 connections) — `src/server/auth/password.ts`
 - **UNKNOWN_IP** (3 connections) — `src/server/auth/rateLimit.ts`
-- **deliverResetLink()** (3 connections) — `src/server/auth/reset.ts`
+- **RESET_TTL_HOURS** (3 connections) — `src/server/auth/rules.ts`
+- **createAccount()** (3 connections) — `src/server/auth/signup.ts`
 - **authAttempts** (2 connections) — `src/db/schema.ts`
-- **countRecent()** (2 connections) — `src/server/auth/rateLimit.ts`
-- **Limit** (2 connections) — `src/server/auth/rateLimit.ts`
-- **NO_RELEASE()** (2 connections) — `src/server/auth/rateLimit.ts`
-- *... and 9 more nodes in this community*
+- **passwordResetTokens** (2 connections) — `src/db/schema.ts`
+- *... and 15 more nodes in this community*
 
 ## Relationships
 
-- [auth/actions.ts](auth-actions.ts.md) (30 shared connections)
-- [schema.ts](schema.ts.md) (17 shared connections)
-- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (5 shared connections)
-- [ask/route.ts](ask-route.ts.md) (4 shared connections)
+- [auth/actions.ts](auth-actions.ts.md) (26 shared connections)
+- [schema.ts](schema.ts.md) (21 shared connections)
+- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (16 shared connections)
+- [env.ts](env.ts.md) (6 shared connections)
 - [auth.ts](auth.ts.md) (4 shared connections)
-- [runChatTurn](runChatTurn.md) (2 shared connections)
-- [ValidationError](ValidationError.md) (2 shared connections)
-- [mcp/apply.ts](mcp-apply.ts.md) (2 shared connections)
-- [보안 작은 고침 (개선 묶음 A)](보안_작은_고침_개선_묶음_A.md) (1 shared connections)
-- [server.ts](server.ts.md) (1 shared connections)
+- [mcp/route.ts](mcp-route.ts.md) (1 shared connections)
 
 ## Source Files
 
-- `src/app/(auth)/reset/[token]/page.tsx`
+- `docs/superpowers/specs/2026-11-27-security-small-fixes-design.md`
+- `src/app/(auth)/signup/page.tsx`
 - `src/db/schema.ts`
-- `src/env.ts`
-- `src/server/auth/mailer.ts`
 - `src/server/auth/password.ts`
 - `src/server/auth/rateLimit.ts`
 - `src/server/auth/reset.ts`
 - `src/server/auth/rules.ts`
-- `src/server/mcp/url.ts`
+- `src/server/auth/signup.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 129 (98%)
-- INFERRED: 2 (2%)
+- EXTRACTED: 154 (97%)
+- INFERRED: 4 (3%)
 - AMBIGUOUS: 0 (0%)
 
 ---

@@ -1,6 +1,6 @@
 ---
 title: "normalize.ts"
-sidebar_position: 96
+sidebar_position: 98
 ---
 # normalize.ts
 
@@ -27,10 +27,10 @@ sidebar_position: 96
 
 ## Relationships
 
-- [pipeline.ts](pipeline.ts.md) (3 shared connections)
-- [domain/types.ts](domain-types.ts.md) (2 shared connections)
-- [DiagramState](DiagramState.md) (2 shared connections)
-- [guides/apply.ts](guides-apply.ts.md) (1 shared connections)
+- [pipeline.ts](pipeline.ts.md) (4 shared connections)
+- [schema.ts](schema.ts.md) (2 shared connections)
+- [index.ts](index.ts.md) (1 shared connections)
+- [domain/types.ts](domain-types.ts.md) (1 shared connections)
 - [Review Focus](Review_Focus.md) (1 shared connections)
 
 ## Source Files

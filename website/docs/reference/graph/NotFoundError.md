@@ -1,6 +1,6 @@
 ---
 title: "NotFoundError"
-sidebar_position: 153
+sidebar_position: 148
 sidebar_label: "핵심 노드: NotFoundError"
 ---
 # NotFoundError
@@ -9,7 +9,7 @@ sidebar_label: "핵심 노드: NotFoundError"
 
 > God node · 40 connections · `src/server/projects.ts`
 
-**Community:** [mcp/apply.ts](mcp-apply.ts.md)
+**Community:** [projects.ts](projects.ts.md)
 
 ## Connections by Relation
 
@@ -31,16 +31,16 @@ sidebar_label: "핵심 노드: NotFoundError"
 - [projects.ts](projects.ts.md) `EXTRACTED`
 
 ### imports
-- [(app)/actions.ts](app-actions.ts.md) `EXTRACTED`
+- (app)/actions.ts `EXTRACTED`
 - [ask.ts](ask.ts.md) `EXTRACTED`
 - server/flows.ts `EXTRACTED`
 - server/network.ts `EXTRACTED`
 - [glossary.ts](glossary.ts.md) `EXTRACTED`
-- chat/route.ts `EXTRACTED`
+- [chat/route.ts](chat-route.ts.md) `EXTRACTED`
 - [server.ts](server.ts.md) `EXTRACTED`
 - \[sessionId\]/route.ts `EXTRACTED`
-- [ask/route.ts](ask-route.ts.md) `EXTRACTED`
-- turnShell.ts `EXTRACTED`
+- ask/route.ts `EXTRACTED`
+- [turnShell.ts](turnShell.ts.md) `EXTRACTED`
 - \[diagramId\]/page.tsx `EXTRACTED`
 - turnLog.ts `EXTRACTED`
 - explain/route.ts `EXTRACTED`

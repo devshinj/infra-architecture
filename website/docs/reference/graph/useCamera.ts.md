@@ -1,6 +1,6 @@
 ---
 title: "useCamera.ts"
-sidebar_position: 14
+sidebar_position: 15
 ---
 # useCamera.ts
 
@@ -43,9 +43,8 @@ sidebar_position: 14
 - [layout.ts](layout.ts.md) (9 shared connections)
 - [layoutRequest.ts](layoutRequest.ts.md) (5 shared connections)
 - [layoutMetrics.ts](layoutMetrics.ts.md) (4 shared connections)
+- [EdgeLayer.tsx](EdgeLayer.tsx.md) (3 shared connections)
 - [FlyLayer.tsx](FlyLayer.tsx.md) (3 shared connections)
-- [EdgeLayer.tsx](EdgeLayer.tsx.md) (2 shared connections)
-- [edgeLabels.ts](edgeLabels.ts.md) (1 shared connections)
 - [exportImage.ts](exportImage.ts.md) (1 shared connections)
 - [InfraSketch 설계 문서](InfraSketch_설계_문서.md) (1 shared connections)
 - [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (1 shared connections)

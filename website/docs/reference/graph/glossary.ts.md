@@ -1,12 +1,12 @@
 ---
 title: "glossary.ts"
-sidebar_position: 42
+sidebar_position: 36
 ---
 # glossary.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 32 nodes · cohesion 0.15
+> 34 nodes · cohesion 0.13
 
 ## Key Concepts
 
@@ -30,30 +30,30 @@ sidebar_position: 42
 - **GLOSSARY_SEED_EXTRA** (3 connections) — `src/domain/glossary-seed-extra.ts`
 - **GLOSSARY_SEED_GUIDE2** (3 connections) — `src/domain/glossary-seed-guide2.ts`
 - **GLOSSARY_SEED_GUIDE** (3 connections) — `src/domain/glossary-seed-guide.ts`
+- **glossaryTerms** (2 connections) — `src/db/schema.ts`
 - **GLOSSARY_SEED_CORE** (2 connections) — `src/domain/glossary-seed.ts`
 - **TERMS** (2 connections) — `src/domain/glossary-seed-guide2/cctv.ts`
 - **TERMS** (2 connections) — `src/domain/glossary-seed-guide2/delivery.ts`
 - **TERMS** (2 connections) — `src/domain/glossary-seed-guide2/messenger.ts`
-- **TERMS** (2 connections) — `src/domain/glossary-seed-guide2/relay.ts`
-- *... and 7 more nodes in this community*
+- *... and 9 more nodes in this community*
 
 ## Relationships
 
 - [domain/explain.ts](domain-explain.ts.md) (7 shared connections)
 - [schema.ts](schema.ts.md) (5 shared connections)
-- [GlossaryPage.tsx](GlossaryPage.tsx.md) (4 shared connections)
-- [glossaryMatch.ts](glossaryMatch.ts.md) (3 shared connections)
+- [GlossaryPage.tsx](GlossaryPage.tsx.md) (5 shared connections)
+- [ValidationError](ValidationError.md) (3 shared connections)
+- [prompt.ts](prompt.ts.md) (3 shared connections)
 - [설명 생성과 품질 검사](설명_생성과_품질_검사.md) (3 shared connections)
-- [mcp/apply.ts](mcp-apply.ts.md) (2 shared connections)
+- [projects.ts](projects.ts.md) (2 shared connections)
 - [josa.ts](josa.ts.md) (2 shared connections)
-- [(app)/actions.ts](app-actions.ts.md) (2 shared connections)
-- [pipeline.ts](pipeline.ts.md) (2 shared connections)
-- [ValidationError](ValidationError.md) (1 shared connections)
-- [ask.ts](ask.ts.md) (1 shared connections)
-- [projects.ts](projects.ts.md) (1 shared connections)
+- [ask.ts](ask.ts.md) (2 shared connections)
+- [pipeline.ts](pipeline.ts.md) (1 shared connections)
+- [drawing/rules.ts](drawing-rules.ts.md) (1 shared connections)
 
 ## Source Files
 
+- `src/db/schema.ts`
 - `src/domain/glossary-seed-batch3.ts`
 - `src/domain/glossary-seed-batch4.ts`
 - `src/domain/glossary-seed-extra.ts`
@@ -71,7 +71,7 @@ sidebar_position: 42
 
 ## Audit Trail
 
-- EXTRACTED: 107 (100%)
+- EXTRACTED: 109 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

@@ -1,18 +1,17 @@
 ---
 title: "commands.ts"
-sidebar_position: 55
+sidebar_position: 64
 ---
 # commands.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 24 nodes · cohesion 0.08
+> 23 nodes · cohesion 0.09
 
 ## Key Concepts
 
 - **commands.ts** (60 connections) — `src/domain/commands.ts`
-- **COMMAND_OPS** (3 connections) — `src/domain/commands.ts`
-- **SERVER_ONLY_OPS** (3 connections) — `src/domain/commands.ts`
+- **EDGE_MEDIA** (3 connections) — `src/domain/types.ts`
 - **FLOW_OPS** (2 connections) — `src/domain/commands.ts`
 - **attrs** (1 connections) — `src/domain/commands.ts`
 - **commandSchema** (1 connections) — `src/domain/commands.ts`
@@ -37,26 +36,27 @@ sidebar_position: 55
 
 ## Relationships
 
-- [guides/apply.ts](guides-apply.ts.md) (5 shared connections)
-- [mcp/apply.ts](mcp-apply.ts.md) (5 shared connections)
-- [pipeline.ts](pipeline.ts.md) (4 shared connections)
-- [MissingChecklist.tsx](MissingChecklist.tsx.md) (2 shared connections)
-- [DiagramState](DiagramState.md) (2 shared connections)
-- [domain/types.ts](domain-types.ts.md) (2 shared connections)
-- [Command](Command.md) (2 shared connections)
+- [pipeline.ts](pipeline.ts.md) (12 shared connections)
+- [domain/types.ts](domain-types.ts.md) (5 shared connections)
+- [catalog.ts](catalog.ts.md) (2 shared connections)
+- [InfraSketch 설계 문서](InfraSketch_설계_문서.md) (2 shared connections)
+- [guides/types.ts](guides-types.ts.md) (2 shared connections)
+- [index.ts](index.ts.md) (2 shared connections)
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (2 shared connections)
-- [EdgeLayer.tsx](EdgeLayer.tsx.md) (1 shared connections)
 - [EdgePanels.tsx](EdgePanels.tsx.md) (1 shared connections)
-- [drawing/rules.ts](drawing-rules.ts.md) (1 shared connections)
 - [applyCommand](applyCommand.md) (1 shared connections)
+- [env.ts](env.ts.md) (1 shared connections)
+- [authoring.ts](authoring.ts.md) (1 shared connections)
+- [delivery-cloud.ts](delivery-cloud.ts.md) (1 shared connections)
 
 ## Source Files
 
 - `src/domain/commands.ts`
+- `src/domain/types.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 65 (100%)
+- EXTRACTED: 63 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 
