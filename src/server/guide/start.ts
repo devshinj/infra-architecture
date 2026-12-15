@@ -16,7 +16,7 @@ import { deleteGuideFlows } from "@/server/flows";
 import { createDiagramWithFreeName, createProject, findProjectByName, getOwnedDiagram, ValidationError } from "@/server/projects";
 import { createVersion, getLatestInfraState, restoreVersionWithMessage, type RestoreMessageOpts } from "@/server/versions";
 
-import { createGuideRun, findStageRun, getGuideRun, getLiveGuideRun, saveGuideRun, type GuideRun } from "./runs";
+import { createGuideRun, findStageRun, getLiveGuideRun, saveGuideRun, type GuideRun } from "./runs";
 import { confirmGuideEnv, quietMeta } from "./turn";
 
 /** 학습 구성도를 모아 두는 프로젝트 이름. 없으면 만든다(대소문자 무시로 찾는다). */
@@ -26,6 +26,7 @@ export const GUIDE_QUIT_MESSAGE = "학습을 그만뒀어요. 이제 자유롭�
 const EXAMPLE_NOTE = "값은 예시입니다.";
 const UNKNOWN_GUIDE_MESSAGE = "없는 학습 주제예요.";
 const UNKNOWN_STAGE_MESSAGE = "이 주제에는 그 단계가 없어요.";
+const QUIT_ALREADY_MESSAGE = "이미 그만둔 학습이에요.";
 const NOT_TEXT_STAGE_MESSAGE = "글로 하는 학습 단계가 아니에요.";
 const UNKNOWN_ENV_MESSAGE = "이 주제에는 그 환경이 없어요.";
 
@@ -101,7 +102,8 @@ export async function startGuideStage(
   if (existing) return { ...existing, created: false };
   if (stage === "infra") return { ...(await startGuide(userId, guide.id, null)), created: true };
 
-  const text = textStageOf(guide, stage)!;
+  const text = textStageOf(guide, stage);
+  if (!text) throw new ValidationError(UNKNOWN_STAGE_MESSAGE);
   const def = stageDef(stage);
   const projectId = await learningProjectId(userId);
   const diagram = await createDiagramWithFreeName(userId, projectId, `${guide.title} · ${def.title}`, def.kind);
@@ -126,14 +128,16 @@ export async function startGuideStage(
  */
 export async function restartTextStage(userId: string, diagramId: string): Promise<void> {
   await getOwnedDiagram(userId, diagramId);
-  const run = await getGuideRun(diagramId);
-  const guide = run ? getGuide(run.guideId) : undefined;
-  const text = run && guide ? textStageOf(guide, run.stage) : undefined;
-  if (!run || !text) throw new ValidationError(NOT_TEXT_STAGE_MESSAGE);
   const locked = await withDiagramLock(
     diagramId,
     () =>
       db.transaction(async (tx) => {
+        // 잠금 안에서 읽는다: 그만두기와 겹쳐도 그만둔 학습을 되살리지 않는다.
+        const run = await getLiveGuideRun(diagramId, tx);
+        const guide = run ? getGuide(run.guideId) : undefined;
+        const text = run && guide ? textStageOf(guide, run.stage) : undefined;
+        if (!run || !text) throw new ValidationError(NOT_TEXT_STAGE_MESSAGE);
+        if (run.status === "quit") throw new ValidationError(QUIT_ALREADY_MESSAGE);
         await createVersion(diagramId, emptyTextState(), { source: "ai", summary: "학습: 처음부터 다시", tx });
         await createGuideRun({ diagramId, guideId: run.guideId, env: null, stage: run.stage }, tx);
         const content = stageOpening(text);

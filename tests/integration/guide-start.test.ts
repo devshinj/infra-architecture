@@ -443,6 +443,18 @@ describe("startGuideStage·restartTextStage", () => {
     await expect(restartTextStage(await makeUser(), diagramId)).rejects.toBeInstanceOf(NotFoundError);
   });
 
+  test("그만둔 글 학습은 처음부터 다시로 되살리지 않는다", async () => {
+    const userId = await makeUser();
+    const { diagramId } = await startGuideStage(userId, "shop", "sequence");
+    await quitGuide(userId, diagramId);
+    const versions = (await listVersions(diagramId)).length;
+    const msgs = (await listMessages(diagramId)).length;
+    await expect(restartTextStage(userId, diagramId)).rejects.toThrow("이미 그만둔 학습이에요.");
+    expect(await getGuideRun(diagramId)).toMatchObject({ status: "quit" });
+    expect(await listVersions(diagramId)).toHaveLength(versions);
+    expect(await listMessages(diagramId)).toHaveLength(msgs);
+  });
+
   test("quitGuide 는 글 단계도 그만두게 한다", async () => {
     const userId = await makeUser();
     const { diagramId } = await startGuideStage(userId, "shop", "state");
