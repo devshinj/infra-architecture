@@ -85,7 +85,9 @@ test("warnings: chat chip, card list, badge, ignore, restore", async ({ page }) 
   await page.getByRole("tab", { name: "이력" }).click();
   const rows = versionRows(page);
   await expect(rows.first()).toBeVisible();
-  const idx = await rows.evaluateAll((els) => els.findIndex((e) => e.textContent?.includes("직접 입력")));
+  // 이력 탭을 연 직후에는 방금 차례의 새 버전이 아직 목록에 없을 수 있다. 맨 위가 그 버전이 될 때까지 기다린 뒤 한 번 센다.
+  await expect(rows.first()).not.toContainText("직접 입력", { timeout: 15_000 });
+  const idx =await rows.evaluateAll((els) => els.findIndex((e) => e.textContent?.includes("직접 입력")));
   expect(idx).toBeGreaterThan(0);
   await rows.nth(idx + 1).getByRole("button").first().click();
   await rows.nth(idx + 1).getByRole("button", { name: "이 버전으로 되돌리기" }).click();

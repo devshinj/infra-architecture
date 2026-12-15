@@ -9,6 +9,12 @@ async function newProject(page: Page, name: string) {
   await page.waitForURL(/\/p\/[^/]+\/d\/[^/]+/);
 }
 
+/** 마우스가 있는 화면에서 사이드바 줄의 ⋯ 는 줄에 올려야 나타나고 눌린다(app.module.css). */
+async function openProjectMenu(page: Page, name: string) {
+  await page.getByRole("button", { name: new RegExp(`^${name}\\s*,\\s*다이어그램 \\d+개$`) }).hover();
+  await page.getByRole("button", { name: `${name} 메뉴` }).click();
+}
+
 /** 404 화면이 한 순간이라도 그려지면 표시해 둔다. */
 async function watch404(page: Page) {
   await page.evaluate(() => {
@@ -60,7 +66,7 @@ test("보던 구성도·프로젝트를 지우면 404 없이 다음 화면으로
   await newProject(page, "삭제용");
   const firstUrl = page.url();
 
-  await page.getByRole("button", { name: "삭제용 메뉴" }).click();
+  await openProjectMenu(page, "삭제용");
   await page.getByRole("menuitem", { name: "새 다이어그램" }).click();
   await page.getByRole("dialog").getByLabel("이름").fill("운영");
   await page.getByRole("dialog").getByRole("button", { name: "만들기" }).click();
@@ -78,7 +84,7 @@ test("보던 구성도·프로젝트를 지우면 404 없이 다음 화면으로
 
   // 보던 프로젝트 삭제 → 홈의 빈 상태로
   await watch404(page);
-  await page.getByRole("button", { name: "삭제용 메뉴" }).click();
+  await openProjectMenu(page, "삭제용");
   await page.getByRole("menuitem", { name: "삭제" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "삭제" }).click();
   await expect(page.getByRole("button", { name: "첫 프로젝트 만들기" })).toBeVisible();

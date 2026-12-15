@@ -21,6 +21,12 @@ async function newProject(page: Page, name: string) {
   await page.waitForURL(/\/p\/[^/]+\/d\/[^/]+/);
 }
 
+/** 마우스가 있는 화면에서 사이드바 줄의 ⋯ 는 줄에 올려야 나타나고 눌린다(app.module.css). */
+async function openProjectMenu(page: Page, name: string) {
+  await page.getByRole("button", { name: new RegExp(`^${name}\\s*,\\s*다이어그램 \\d+개$`) }).hover();
+  await page.getByRole("button", { name: `${name} 메뉴` }).click();
+}
+
 async function importSample(page: Page, title: string) {
   await page.getByRole("button", { name: "샘플 불러오기" }).click();
   await page.getByRole("menuitem", { name: title }).click();
@@ -31,7 +37,7 @@ test("가입 → 프로젝트·구성도 → 샘플 → 선택 → 편집 이동
   await newProject(page, "쇼핑몰");
 
   // 프로젝트 메뉴 → 새 구성도 "운영"
-  await page.getByRole("button", { name: "쇼핑몰 메뉴" }).click();
+  await openProjectMenu(page, "쇼핑몰");
   await page.getByRole("menuitem", { name: "새 다이어그램" }).click();
   await page.getByRole("dialog").getByLabel("이름").fill("운영");
   await page.getByRole("dialog").getByRole("button", { name: "만들기" }).click();
