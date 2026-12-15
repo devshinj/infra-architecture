@@ -8,7 +8,6 @@ import { setChatDepsForTest } from "@/server/chat/deps";
 import { confirmAssumptionFor } from "@/server/assumptions";
 import { saveFieldsFor } from "@/server/fields";
 import { confirmFlow, deleteFlow, listFlows, removeFlowStep, renameFlow } from "@/server/flows";
-import { quitGuide } from "@/server/guide/start";
 import { setWarningIgnoredFor } from "@/server/ignore";
 import { confirmLinkGuessFor, rejectLinkGuessFor, removeNoLinkFor } from "@/server/linkGuess";
 import type { ClefClient } from "@/server/llm/clef";
@@ -75,7 +74,7 @@ describe("구성도 전용 서버 함수는 글 다이어그램에 거절한다"
     await expect(getOwnedInfraDiagram(infra.userId, seq.diagramId)).rejects.toThrow(NotFoundError);
   });
 
-  test("서버 함수 열두 갈래", async () => {
+  test("서버 함수 여러 갈래", async () => {
     const { userId, diagramId } = await makeSequence();
     const calls: Array<[string, () => Promise<unknown>]> = [
       ["샘플", () => importSample(userId, diagramId, SAMPLES[0].id)],
@@ -94,7 +93,7 @@ describe("구성도 전용 서버 함수는 글 다이어그램에 거절한다"
       ["위치 저장", () => savePinnedPositions(userId, diagramId, { a: { x: 1, y: 2 } })],
       ["위치 지우기", () => clearPinnedPositions(userId, diagramId)],
       ["방향 저장", () => setLayoutDirection(userId, diagramId, "right")],
-      ["학습 그만두기", () => quitGuide(userId, diagramId)],
+      // 학습 그만두기는 글 단계 학습에도 쓰이므로 글 다이어그램에서도 허용한다(학습 과정 브랜치에서 바뀜).
     ];
     for (const [name, call] of calls) {
       await expect(call(), name).rejects.toThrow(INFRA_ONLY_MESSAGE);
