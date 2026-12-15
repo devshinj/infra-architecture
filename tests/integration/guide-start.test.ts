@@ -448,19 +448,6 @@ describe("startGuideStage·restartTextStage", () => {
     expect(await listMessages(diagramId)).toHaveLength(msgs);
   });
 
-  test("끝나지 않은 글 학습은 처음부터 다시로 지우지 않는다", async () => {
-    const userId = await makeUser();
-    const { diagramId } = await startGuideStage(userId, "shop", "sequence");
-    const run = (await getGuideRun(diagramId))!;
-    await saveGuideRun({ ...run, step: 1, stepVersions: [2], status: "active" });
-    const versions = (await listVersions(diagramId)).length;
-    const msgs = (await listMessages(diagramId)).length;
-    await expect(restartTextStage(userId, diagramId)).rejects.toThrow("학습을 마친 뒤에 처음부터 다시 할 수 있어요.");
-    expect(await getGuideRun(diagramId)).toMatchObject({ step: 1, stepVersions: [2], status: "active" });
-    expect(await listVersions(diagramId)).toHaveLength(versions);
-    expect(await listMessages(diagramId)).toHaveLength(msgs);
-  });
-
   test("처음부터 다시는 구성도 학습 다이어그램과 남의 구성도를 거절한다", async () => {
     const userId = await makeUser();
     const infra = await startGuide(userId, "shop", "onprem");

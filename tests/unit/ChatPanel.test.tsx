@@ -484,16 +484,3 @@ test("글 단계 완료 판이 둘이면 끝난 학습에서도 가장 나중 �
   expect(screen.getByText("첫 번째 맺음")).toBeInTheDocument();
   expect(screen.getByText("두 번째 맺음")).toBeInTheDocument();
 });
-
-test("글 단계 완료 판이 둘이면 끝난 학습에서도 가장 나중 판에만 「처음부터 다시」가 있다", () => {
-  const view = { guideId: "shop", title: "대형 쇼핑몰", stage: "sequence" as const, stageTitle: "주고받는 순서", env: null, envChoices: [], step: 3, total: 3, status: "done" as const, current: null };
-  const done = (id: string, outro: string): ChatLine => ({ id, kind: "guide", text: "", guide: { kind: "done", outro }, ...T });
-  const lines: ChatLine[] = [done("a-guide", "첫 번째 맺음"), { ...done("b-guide", "두 번째 맺음"), turn: "t2" }];
-  const guide = (status: "active" | "done") => ({ view: { ...view, status }, onQuit: vi.fn(async () => undefined), onRestart: vi.fn(async () => undefined) });
-  const { rerender } = render(<ChatPanel {...base({ lines, guide: guide("active") })} />);
-  expect(screen.queryByRole("button", { name: "처음부터 다시" })).not.toBeInTheDocument();
-  rerender(<ChatPanel {...base({ lines, guide: guide("done") })} />);
-  expect(screen.getAllByRole("button", { name: "처음부터 다시" })).toHaveLength(1);
-  expect(screen.getByText("첫 번째 맺음")).toBeInTheDocument();
-  expect(screen.getByText("두 번째 맺음")).toBeInTheDocument();
-});
