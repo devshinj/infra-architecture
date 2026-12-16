@@ -4,7 +4,7 @@ import { z } from "zod";
 import { db } from "@/db/client";
 import { diagramVersions, diagrams, projects } from "@/db/schema";
 import { isLayoutDirection } from "@/domain/layoutRequest";
-import type { LayoutDirection } from "@/domain/layoutRequest";
+import type { LayoutDirection, PinnedPositions } from "@/domain/layoutRequest";
 import { emptyState } from "@/domain/types";
 import { emptyTextState, isDiagramKind } from "@/domain/diagramKinds";
 import type { DiagramKind, VersionState } from "@/domain/diagramKinds";
@@ -27,7 +27,7 @@ export class ValidationError extends Error {
   }
 }
 
-export type PinnedPositions = Record<string, { x: number; y: number }>;
+export type { PinnedPositions };
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
