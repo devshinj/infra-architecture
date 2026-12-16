@@ -8,17 +8,19 @@ import { redirect } from "next/navigation";
 import { LoginRateLimited, LoginSuspended, signIn } from "@/auth";
 
 import { clientIp } from "./rateLimit";
-import { requestPasswordReset, resetPassword } from "./reset";
+import { requestPasswordReset, resetPassword, type MailOutcome } from "./reset";
 import { checkEmail, MESSAGES, normalizeEmail } from "./rules";
 import { signup } from "./signup";
 
 export type FormState = {
-  errors?: Partial<Record<"username" | "email" | "password" | "form", string>>;
+  errors?: Partial<Record<"username" | "email" | "password" | "current" | "confirm" | "form", string>>;
   done?: boolean;
   /** 재설정 링크를 보낸 주소(사용자가 입력한 값을 맞춘 것 — 계정이 있는지는 담지 않는다) */
   email?: string;
   /** 재설정 링크가 만료됐거나 이미 쓰였다 — 새 링크를 받아야 한다. */
   expired?: boolean;
+  /** 이메일 바꾸기: 확인 메일을 어떻게 보냈는지(email 은 보낸 새 주소) */
+  mail?: MailOutcome;
 };
 
 const text = (data: FormData, key: string) => String(data.get(key) ?? "");

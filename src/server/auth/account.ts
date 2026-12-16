@@ -43,6 +43,12 @@ async function loadSelf(userId: string): Promise<Self | null> {
   return row ?? null;
 }
 
+/** 내 계정 화면에 보일 값. 비밀번호가 없는 계정(초대만 받은 계정)은 hasPassword=false. */
+export async function getAccount(userId: string): Promise<{ username: string; email: string; hasPassword: boolean } | null> {
+  const user = await loadSelf(userId);
+  return user ? { username: user.username, email: user.email, hasPassword: user.passwordHash !== null } : null;
+}
+
 /**
  * 지금 비밀번호 확인. 로그인과 같은 아이디 실패 한도(loginUser)를 함께 센다: 시도를 먼저 기록하고,
  * 한도를 넘으면 비밀번호를 확인하지 않는다. 맞으면 이번 기록을 지워 실패로 세지 않는다.

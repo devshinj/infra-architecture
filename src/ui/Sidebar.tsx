@@ -73,6 +73,7 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
   const glossaryCurrent = pathname === "/glossary";
   const networkCurrent = pathname === "/network";
   const mcpCurrent = pathname === "/mcp";
+  const accountCurrent = pathname === "/account";
   // 「고급 설정」 묶음: 처음엔 접혀 있고, 그 아래 화면(용어 사전·망 지식)을 보는 동안은 펼친다.
   const advancedCurrent = glossaryCurrent || networkCurrent;
   const [advancedOpen, setAdvancedOpen] = useState(advancedCurrent);
@@ -430,6 +431,21 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
       <LinkPending />
     </Link>
   );
+  const accountLink = (inAccount: boolean) => (
+    <Link
+      href="/account"
+      className={`${styles.sideLink} ${inAccount ? styles.accountLink : ""} ${accountCurrent ? styles.sideLinkActive : ""}`}
+      aria-current={accountCurrent ? "page" : undefined}
+      onClick={(e) => {
+        if (!leaveOr(e)) return;
+        setAccount(false);
+        setDrawer(false);
+      }}
+    >
+      내 계정
+      <LinkPending />
+    </Link>
+  );
   const userRow = (
     <>
       <span title={userName}>{userName}</span>
@@ -441,6 +457,7 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
   const accountRow = (
     <>
       {mcpLink(true)}
+      {accountLink(true)}
       <div className={styles.accountGroup}>
         <p className={styles.accountHead}>고급 설정</p>
         {glossaryLink(true)}
@@ -483,6 +500,8 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
               <span className={styles.topbarDiagram}>망 지식</span>
             ) : mcpCurrent ? (
               <span className={styles.topbarDiagram}>MCP 연결</span>
+            ) : accountCurrent ? (
+              <span className={styles.topbarDiagram}>내 계정</span>
             ) : (
               <span className={styles.topbarBrand}>
                 <LogoMark size={18} />
@@ -637,6 +656,7 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
           <div className={styles.pageLinks}>
             {learnLink(false)}
             {mcpLink(false)}
+            {accountLink(false)}
             <button
               type="button"
               className={`${styles.sideLink} ${styles.advToggle}`}
