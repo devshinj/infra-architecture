@@ -35,7 +35,9 @@ export async function changePasswordAction(_prev: FormState, data: FormData): Pr
     if (e instanceof AuthError) redirect("/login");
     throw e;
   }
-  return { done: true };
+  // 액션 응답의 화면 다시 그리기는 새 쿠키가 아닌 옛 요청 쿠키로 로그인을 확인해 로그인 화면으로 보낸다.
+  // 같은 주소로 redirect 하면 새 쿠키로 다시 그려 이 화면에 머문다(알림은 ?notice=password).
+  redirect("/account?notice=password");
 }
 
 export async function requestEmailChangeAction(_prev: FormState, data: FormData): Promise<FormState> {
