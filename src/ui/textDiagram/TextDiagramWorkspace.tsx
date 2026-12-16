@@ -45,6 +45,8 @@ const NEW_CHAT_HINT = "새 대화예요. 다이어그램은 그대로 이어서 
 const VIEWING_REASON = "이전 버전을 보는 중에는 대화할 수 없어요.";
 const BACK_TO_LIVE = "현재로 돌아가기";
 export const LEARNING_CODE_NOTE = "학습 중에는 코드를 고칠 수 없어요. 학습을 그만두면 고칠 수 있어요.";
+/** 학습 중 빈 그림: 코드 탭은 고칠 수 없으니 대화로만 안내한다. */
+export const LEARNING_EMPTY_MESSAGE = "오른쪽 학습 카드의 예시처럼 대화로 말해 보세요.";
 
 type TextTab = "대화" | "코드" | "이력";
 const TABS: TextTab[] = ["대화", "코드", "이력"];
@@ -106,6 +108,8 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
   /** 코드 탭을 새로 그리는 번호(초안 열기·고치던 글 버리기). */
   const [codeKey, setCodeKey] = useState(0);
   const [svg, setSvg] = useState<string | null>(null);
+  /** AI 차례가 새 버전을 저장할 때마다 올린다: 그림 보기가 커진 그림에 다시 맞춘다(사용자가 옮긴 뒤면 그대로). */
+  const [fitKey, setFitKey] = useState(0);
   const currentRef = useRef(current);
   currentRef.current = current;
   const dirtyRef = useRef(dirty);
@@ -133,6 +137,7 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
     initial: initialChat,
     onSaved: (version, text) => {
       setCurrent((c) => (version > c.number ? { number: version, text } : c));
+      setFitKey((k) => k + 1);
       refresh();
     },
     // 초안은 그 답 줄의 `코드 탭에서 열기`로 연다(설계 §5.6). 차례가 끝났다고 코드 탭의 글을 덮지 않는다.
@@ -346,10 +351,10 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
         )}
         <div className={styles.canvasWrap}>
           <div className={own.picture}>
-            <MermaidView text={shownText} onSvg={setSvg}>
+            <MermaidView text={shownText} onSvg={setSvg} fitKey={fitKey}>
               <div className={own.empty}>
                 <div className={own.emptyBody}>
-                  <p>{TEXT_EMPTY_MESSAGE}</p>
+                  <p>{learning ? LEARNING_EMPTY_MESSAGE : TEXT_EMPTY_MESSAGE}</p>
                   {showSamples && <TextSamplePicker samples={samples} onImport={importSample} disabled={turn.busy || working} />}
                 </div>
               </div>

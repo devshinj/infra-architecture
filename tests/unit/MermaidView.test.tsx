@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 const renderMermaid = vi.fn();
 vi.mock("@/ui/textDiagram/mermaidClient", () => ({ renderMermaid: (...a: unknown[]) => renderMermaid(...a) }));
@@ -59,6 +59,57 @@ test("글이 비면 onSvg(null) 로 알리고 빈 상태로 돌아간다", async
   rerender(<MermaidView text="" onSvg={onSvg}><p>빈</p></MermaidView>);
   expect(onSvg).toHaveBeenLastCalledWith(null);
   expect(screen.getByText("빈")).toBeInTheDocument();
+});
+
+describe("다시 맞춤(fitKey)", () => {
+  // jsdom 은 크기가 0 이라 맞춤이 배율 1 로 떨어진다: 그림 칸 크기를 준다(여백 24 를 빼면 500×250).
+  const sized = (w: number, h: number) => `<svg viewBox="0 0 ${w} ${h}"><text>${w}</text></svg>`;
+  beforeEach(() => {
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(548);
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(298);
+  });
+  afterEach(() => vi.restoreAllMocks());
+  const scale = () => Number(screen.getByTestId("mermaid-stage").getAttribute("data-scale"));
+  const drawn = (w: number) => waitFor(() => expect(screen.getByTestId("mermaid-stage").querySelector("text")?.textContent).toBe(String(w)));
+
+  test("fitKey 가 바뀐 뒤 새 글이 그려지면 다시 맞춘다", async () => {
+    renderMermaid.mockResolvedValueOnce({ svg: sized(1000, 500) }).mockResolvedValueOnce({ svg: sized(2000, 1000) });
+    const { rerender } = render(<MermaidView text="a" fitKey={0} />);
+    await drawn(1000);
+    expect(scale()).toBe(0.5);
+    rerender(<MermaidView text="b" fitKey={1} />);
+    await drawn(2000);
+    expect(scale()).toBe(0.25);
+  });
+
+  test("fitKey 가 그대로면 글이 바뀌어도 보던 배율을 둔다", async () => {
+    renderMermaid.mockResolvedValueOnce({ svg: sized(1000, 500) }).mockResolvedValueOnce({ svg: sized(2000, 1000) });
+    const { rerender } = render(<MermaidView text="a" fitKey={0} />);
+    await drawn(1000);
+    rerender(<MermaidView text="b" fitKey={0} />);
+    await drawn(2000);
+    expect(scale()).toBe(0.5);
+  });
+
+  test("사용자가 확대한 뒤에는 fitKey 가 바뀌어도 맞추지 않고, 맞춤을 누르면 다시 맞춘다", async () => {
+    renderMermaid
+      .mockResolvedValueOnce({ svg: sized(1000, 500) })
+      .mockResolvedValueOnce({ svg: sized(2000, 1000) })
+      .mockResolvedValueOnce({ svg: sized(1000, 500) });
+    const { rerender } = render(<MermaidView text="a" fitKey={0} />);
+    await drawn(1000);
+    fireEvent.click(screen.getByRole("button", { name: "확대" }));
+    const zoomed = scale();
+    rerender(<MermaidView text="b" fitKey={1} />);
+    await drawn(2000);
+    expect(scale()).toBe(zoomed);
+    fireEvent.click(screen.getByRole("button", { name: "맞춤" }));
+    expect(scale()).toBe(0.25);
+    // 맞춤을 누른 뒤에는 다시 따라간다.
+    rerender(<MermaidView text="c" fitKey={2} />);
+    await drawn(1000);
+    expect(scale()).toBe(0.5);
+  });
 });
 
 test("확대·축소 단추가 배율을 0.2~4 안에서 바꾼다", async () => {

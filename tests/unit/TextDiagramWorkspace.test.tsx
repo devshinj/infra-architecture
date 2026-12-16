@@ -484,6 +484,31 @@ describe("학습 중인 글 다이어그램", () => {
     expect(hookState.replaceLines).not.toHaveBeenCalled();
   });
 
+  test("학습 중 빈 그림에는 코드 탭 대신 학습 카드를 따라 말하라는 안내가 뜬다", async () => {
+    render(<TextDiagramWorkspace diagramId="d" name="주문 흐름" projectName="쇼핑몰" kind="sequence" latest={{ number: 1, text: "" }} initialChat={[]} initialSessions={[]} initialPaging={paging} guide={GUIDE} />);
+    await act(async () => {});
+    expect(screen.getByText("오른쪽 학습 카드의 예시처럼 대화로 말해 보세요.")).toBeInTheDocument();
+    expect(screen.queryByText(EMPTY)).not.toBeInTheDocument();
+  });
+
+  test("AI 차례가 새 버전을 저장하면 커진 그림에 다시 맞춘다", async () => {
+    // 그림 칸 548×298(여백을 빼면 500×250). TEXT1 은 1000×500(배율 0.5), TEXT2 는 2000×1000(배율 0.25).
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(548);
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(298);
+    mermaid.renderMermaid.mockImplementation(async (t: string) => ({ svg: t === TEXT2 ? '<svg viewBox="0 0 2000 1000"></svg>' : '<svg viewBox="0 0 1000 500"></svg>' }));
+    try {
+      render(withGuide(GUIDE));
+      await flush();
+      const scale = () => Number(screen.getByTestId("mermaid-stage").getAttribute("data-scale"));
+      expect(scale()).toBe(0.5);
+      act(() => hookState.opts!.onSaved(2, TEXT2));
+      await flush();
+      expect(scale()).toBe(0.25);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
   test("차례의 guide 이벤트가 카드를 다음 단계로 옮긴다", async () => {
     render(withGuide(GUIDE));
     act(() => (hookState.opts as unknown as { onGuide(v: GuideView): void }).onGuide({ ...GUIDE, step: 2, current: { goal: "응답 흐름 그리기", example: "서버가 답해" } }));
