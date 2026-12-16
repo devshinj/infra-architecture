@@ -416,7 +416,8 @@ describe("startGuideStage·restartTextStage", () => {
   test("없는 주제나 그 주제에 없는 단계는 거절한다", async () => {
     const userId = await makeUser();
     await expect(startGuideStage(userId, "nope", "flow")).rejects.toThrow("없는 학습 주제예요.");
-    await expect(startGuideStage(userId, "messenger", "sequence")).rejects.toThrow("이 주제에는 그 단계가 없어요.");
+    // 여덟 주제 모두 다섯 단계를 갖게 돼, 어느 주제에도 없는 단계 글자로 본다.
+    await expect(startGuideStage(userId, "messenger", "class" as never)).rejects.toThrow("이 주제에는 그 단계가 없어요.");
     expect(await learningProjects(userId)).toHaveLength(0);
   });
 

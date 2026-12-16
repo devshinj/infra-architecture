@@ -92,7 +92,9 @@ const shopRow = (stage: CourseRow["stage"], title: string, kind: CourseRow["kind
 const SHOP_COURSE: CourseRow[] = [shopRow("flow", "업무 흐름", "flowchart"), shopRow("infra", "시스템 구성", "infra"), shopRow("sequence", "주고받는 순서", "sequence"), shopRow("state", "상태 변화", "state"), shopRow("er", "저장할 데이터", "er")];
 
 test("GuidePicker: 단계가 여럿인 주제는 환경 배지·시작 대신 단계 줄, 단계가 하나인 주제는 지금 카드 그대로", () => {
-  render(<GuidePicker guides={[guideSummary(SHOP), guideSummary(MESSENGER)]} runs={[]} courses={{ shop: SHOP_COURSE, messenger: null }} />);
+  // 단계가 하나인 주제: 메신저에서 글 단계를 뺀 것(지금은 여덟 주제 모두 단계가 다섯이다).
+  const oneStage = guideSummary({ ...MESSENGER, textStages: undefined });
+  render(<GuidePicker guides={[guideSummary(SHOP), oneStage]} runs={[]} courses={{ shop: SHOP_COURSE, messenger: null }} />);
   const shop = screen.getByRole("article", { name: "대형 쇼핑몰" });
   expect(within(shop).getByRole("list", { name: "단계 목록" })).toBeInTheDocument();
   expect(within(shop).queryByRole("list", { name: "준비된 환경" })).not.toBeInTheDocument();

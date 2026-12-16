@@ -15,7 +15,7 @@ describe("학습 단계 목록", () => {
   });
 
   test("글 단계 대본이 없는 주제는 시스템 구성만", () => {
-    expect(guideStages(getGuide("messenger")!)).toEqual(["infra"]);
+    expect(guideStages({ ...getGuide("messenger")!, textStages: undefined })).toEqual(["infra"]);
   });
 
   test("글 단계 대본이 있으면 순서대로 끼워 넣는다", () => {
