@@ -19,7 +19,7 @@ export async function verifyCredentials(
 ): Promise<VerifiedUser | null> {
   // 가입 때와 같이 맞춘다(" Jae" 로 입력해도 jae 로 로그인).
   const [user] = await db.select().from(users).where(eq(users.username, normalizeUsername(username))).limit(1);
-  if (!user) return null;
+  if (!user || user.passwordHash === null) return null; // 초대만 받고 비밀번호를 아직 안 정한 계정
   const ok = await bcrypt.compare(password, user.passwordHash);
   return ok ? { id: user.id, username: user.username, sessionVersion: user.sessionVersion } : null;
 }
