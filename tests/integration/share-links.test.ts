@@ -33,8 +33,8 @@ describe("공유 링크 만들기", () => {
   test("만든 순간을 고정한다", async () => {
     const { u, d } = await seed("sl1");
     await db.insert(flows).values([
-      { diagramId: d.id, key: "f1", data: flowData("f1"), source: "ai" },
-      { diagramId: d.id, key: "f2", data: flowData("f2"), source: "user", reviewed: true },
+      { diagramId: d.id, key: "f1", data: flowData("f1"), source: "ai", createdAt: new Date(Date.now() - 2000) },
+      { diagramId: d.id, key: "f2", data: flowData("f2"), source: "user", reviewed: true, createdAt: new Date(Date.now() - 1000) },
     ]);
     await db.insert(explanations).values({ diagramId: d.id, targetKind: "node", targetId: "n1", signature: "s", data: { summary: "x" } as never });
     await db.update(diagrams).set({ pinnedPositions: { n1: { x: 1, y: 2 } } }).where(eq(diagrams.id, d.id));
