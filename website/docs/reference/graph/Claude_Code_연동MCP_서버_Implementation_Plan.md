@@ -1,6 +1,6 @@
 ---
 title: "Claude Code 연동(MCP 서버) Implementation Plan"
-sidebar_position: 147
+sidebar_position: 144
 ---
 # Claude Code 연동(MCP 서버) Implementation Plan
 
@@ -16,7 +16,7 @@ sidebar_position: 147
 
 ## Relationships
 
-- [pipeline.ts](pipeline.ts.md) (1 shared connections)
+- [applyCommand](applyCommand.md) (1 shared connections)
 - [read.ts](read.ts.md) (1 shared connections)
 
 ## Source Files

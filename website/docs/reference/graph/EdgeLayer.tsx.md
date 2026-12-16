@@ -1,76 +1,74 @@
 ---
 title: "EdgeLayer.tsx"
-sidebar_position: 6
+sidebar_position: 12
 ---
 # EdgeLayer.tsx
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 65 nodes · cohesion 0.05
+> 58 nodes · cohesion 0.06
 
 ## Key Concepts
 
 - **EdgeLayer.tsx** (58 connections) — `src/canvas/EdgeLayer.tsx`
 - **EdgeLayer()** (34 connections) — `src/canvas/EdgeLayer.tsx`
-- **Legend.tsx** (21 connections) — `src/ui/canvas/Legend.tsx`
+- **textWidth()** (17 connections) — `src/canvas/text.ts`
 - **trunk.ts** (16 connections) — `src/canvas/trunk.ts`
 - **EdgeLayerProps** (13 connections) — `src/canvas/EdgeLayer.tsx`
-- **mediumMark.tsx** (13 connections) — `src/canvas/mediumMark.tsx`
+- **canvas/text.ts** (13 connections) — `src/canvas/text.ts`
 - **Task 7: EdgeLayer — 공유 조각 누르기, 펼침 겹선·꼬리표, 토큰, 내보내기** (11 connections) — `docs/superpowers/plans/2026-11-16-edge-routing-readability.md`
-- **EDGE_KINDS** (9 connections) — `src/domain/catalog.ts`
+- **Task 8: 펼침 상태 연결 — 선택과 배타, 풀기, 설명 탭 목록** (11 connections) — `docs/superpowers/plans/2026-11-16-edge-routing-readability.md`
+- **Review Focus** (10 connections) — `docs/superpowers/plans/2026-11-16-edge-routing-readability.md`
+- **TrunkSelection** (9 connections) — `src/canvas/trunk.ts`
 - **branchSpot()** (7 connections) — `src/canvas/trunk.ts`
-- **Legend()** (7 connections) — `src/ui/canvas/Legend.tsx`
-- **구성도 배치 조화 1단계 — 선택 강조와 선 간격 Implementation Plan** (6 connections) — `docs/superpowers/plans/2026-11-04-layout-harmony-stage1.md`
+- **openGap()** (6 connections) — `src/canvas/layout.ts`
 - **farEnd()** (6 connections) — `src/canvas/trunk.ts`
-- **LegendList()** (6 connections) — `src/ui/canvas/Legend.tsx`
 - **Task 2: 마우스 강조·흐리기** (5 connections) — `docs/superpowers/plans/2026-10-31-infrasketch-phase3e-readability.md`
+- **EdgeLayerPortal()** (5 connections) — `src/canvas/EdgeLayer.tsx`
 - **.onTrunkClick()** (5 connections) — `src/canvas/EdgeLayer.tsx`
-- **MediumMark()** (5 connections) — `src/canvas/mediumMark.tsx`
+- **truncate()** (5 connections) — `src/canvas/text.ts`
 - **TrunkClick** (5 connections) — `src/canvas/trunk.ts`
+- **Task 5: 모든 선 16px 간격과 교차** (4 connections) — `docs/superpowers/plans/2026-11-16-edge-routing-readability.md`
 - **Task 6: 줄기 펼치기 상태 모듈** (4 connections) — `docs/superpowers/plans/2026-11-16-edge-routing-readability.md`
 - **at()** (4 connections) — `src/app/(auth)/_components/AuthStage.tsx`
-- **Emphasis** (4 connections) — `src/canvas/emphasis.ts`
-- **nextTrunk()** (4 connections) — `src/canvas/trunk.ts`
-- **legendPlacement()** (4 connections) — `src/ui/canvas/Legend.tsx`
-- **.endName()** (3 connections) — `src/canvas/EdgeLayer.tsx`
-- **.onHover()** (3 connections) — `src/canvas/EdgeLayer.tsx`
-- **tagDetail()** (3 connections) — `src/canvas/EdgeLayer.tsx`
-- *... and 40 more nodes in this community*
+- **.onTrunkChange()** (4 connections) — `src/canvas/Canvas.tsx`
+- **azChipWidth()** (4 connections) — `src/canvas/layout.ts`
+- **nodeWidth()** (4 connections) — `src/canvas/layout.ts`
+- **charWidth()** (4 connections) — `src/canvas/text.ts`
+- *... and 33 more nodes in this community*
 
 ## Relationships
 
+- [edgeLabels.ts](edgeLabels.ts.md) (25 shared connections)
 - [Canvas.tsx](Canvas.tsx.md) (22 shared connections)
-- [edgeLabels.ts](edgeLabels.ts.md) (16 shared connections)
-- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (12 shared connections)
-- [catalog.ts](catalog.ts.md) (11 shared connections)
-- [display.ts](display.ts.md) (8 shared connections)
-- [EdgePanels.tsx](EdgePanels.tsx.md) (8 shared connections)
-- [Layout](Layout.md) (6 shared connections)
-- [textWidth](textWidth.md) (4 shared connections)
-- [exportImage.ts](exportImage.ts.md) (3 shared connections)
+- [layout.ts](layout.ts.md) (13 shared connections)
+- [catalog.ts](catalog.ts.md) (10 shared connections)
+- [EdgePanels.tsx](EdgePanels.tsx.md) (10 shared connections)
+- [layoutMetrics.ts](layoutMetrics.ts.md) (7 shared connections)
+- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (7 shared connections)
+- [exportImage.ts](exportImage.ts.md) (6 shared connections)
+- [Legend.tsx](Legend.tsx.md) (6 shared connections)
+- [ref_react](ref_react.md) (3 shared connections)
 - [domain/types.ts](domain-types.ts.md) (3 shared connections)
-- [NodeInfo.tsx](NodeInfo.tsx.md) (3 shared connections)
-- [useCamera.ts](useCamera.ts.md) (2 shared connections)
+- [layoutRequest.ts](layoutRequest.ts.md) (2 shared connections)
 
 ## Source Files
 
 - `docs/superpowers/plans/2026-10-31-infrasketch-phase3e-readability.md`
-- `docs/superpowers/plans/2026-11-04-layout-harmony-stage1.md`
 - `docs/superpowers/plans/2026-11-16-edge-routing-readability.md`
 - `src/app/(auth)/_components/AuthStage.tsx`
+- `src/canvas/Canvas.tsx`
 - `src/canvas/EdgeLayer.tsx`
 - `src/canvas/NodeCard.tsx`
 - `src/canvas/edgeLabels.ts`
-- `src/canvas/emphasis.ts`
-- `src/canvas/mediumMark.tsx`
+- `src/canvas/layout.ts`
+- `src/canvas/text.ts`
 - `src/canvas/trunk.ts`
-- `src/domain/catalog.ts`
-- `src/ui/canvas/Legend.tsx`
 
 ## Audit Trail
 
-- EXTRACTED: 189 (88%)
-- INFERRED: 26 (12%)
+- EXTRACTED: 183 (82%)
+- INFERRED: 39 (18%)
 - AMBIGUOUS: 0 (0%)
 
 ---

@@ -23,9 +23,8 @@ sidebar_position: 112
 
 ## Relationships
 
-- [chat/warnings.ts](chat-warnings.ts.md) (1 shared connections)
+- [chat/warnings.ts](chat-warnings.ts.md) (2 shared connections)
 - [ValidationError](ValidationError.md) (1 shared connections)
-- [failReason](failReason.md) (1 shared connections)
 
 ## Source Files
 

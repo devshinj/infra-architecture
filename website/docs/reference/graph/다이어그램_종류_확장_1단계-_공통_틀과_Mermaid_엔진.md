@@ -1,6 +1,6 @@
 ---
 title: "다이어그램 종류 확장 1단계: 공통 틀과 Mermaid 엔진"
-sidebar_position: 82
+sidebar_position: 79
 ---
 # 다이어그램 종류 확장 1단계: 공통 틀과 Mermaid 엔진
 
@@ -14,9 +14,9 @@ sidebar_position: 82
 - **SkipTally** (5 connections) — `src/server/chat/skips.ts`
 - **2. 목표 · 하지 않는 것 · 피해야 할 결과** (4 connections) — `docs/superpowers/specs/2026-12-09-diagram-kinds-design.md`
 - **6. 영향 받는 기존 코드** (3 connections) — `docs/superpowers/specs/2026-12-09-diagram-kinds-design.md`
+- **.total()** (3 connections) — `src/server/chat/skips.ts`
 - **9. 구현하는 사람에게 맡기는 것** (2 connections) — `docs/superpowers/specs/2026-12-09-diagram-kinds-design.md`
 - **.samples()** (2 connections) — `src/server/chat/skips.ts`
-- **.total()** (2 connections) — `src/server/chat/skips.ts`
 - **2026-12-09-diagram-kinds-design.md** (1 connections) — `docs/superpowers/specs/2026-12-09-diagram-kinds-design.md`
 - **10. 위험** (1 connections) — `docs/superpowers/specs/2026-12-09-diagram-kinds-design.md`
 - **1. 의도** (1 connections) — `docs/superpowers/specs/2026-12-09-diagram-kinds-design.md`
@@ -32,10 +32,12 @@ sidebar_position: 82
 
 ## Relationships
 
-- [pipeline.ts](pipeline.ts.md) (2 shared connections)
 - [index.ts](index.ts.md) (1 shared connections)
-- [ask.ts](ask.ts.md) (1 shared connections)
+- [chat/route.ts](chat-route.ts.md) (1 shared connections)
 - [versions.ts](versions.ts.md) (1 shared connections)
+- [pipeline.ts](pipeline.ts.md) (1 shared connections)
+- [applyCommand](applyCommand.md) (1 shared connections)
+- [auth/rules.ts](auth-rules.ts.md) (1 shared connections)
 
 ## Source Files
 
@@ -44,8 +46,8 @@ sidebar_position: 82
 
 ## Audit Trail
 
-- EXTRACTED: 19 (83%)
-- INFERRED: 4 (17%)
+- EXTRACTED: 19 (79%)
+- INFERRED: 5 (21%)
 - AMBIGUOUS: 0 (0%)
 
 ---

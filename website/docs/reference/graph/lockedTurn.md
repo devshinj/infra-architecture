@@ -1,6 +1,6 @@
 ---
 title: "lockedTurn()"
-sidebar_position: 154
+sidebar_position: 151
 sidebar_label: "핵심 노드: lockedTurn()"
 ---
 # lockedTurn()
@@ -15,7 +15,7 @@ sidebar_label: "핵심 노드: lockedTurn()"
 
 ### calls
 - [createVersion()](createVersion.md) `EXTRACTED`
-- [getOwnedDiagram()](getOwnedDiagram.md) `EXTRACTED`
+- getOwnedDiagram() `EXTRACTED`
 - emptyState() `EXTRACTED`
 - getLatestInfraState() `EXTRACTED`
 - computeMissing() `EXTRACTED`

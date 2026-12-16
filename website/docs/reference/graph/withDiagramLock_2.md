@@ -1,6 +1,6 @@
 ---
 title: "withDiagramLock()"
-sidebar_position: 156
+sidebar_position: 152
 sidebar_label: "핵심 노드: withDiagramLock()"
 ---
 # withDiagramLock()
@@ -44,12 +44,12 @@ sidebar_label: "핵심 노드: withDiagramLock()"
 - [start.ts](start.ts.md) `EXTRACTED`
 - [ask.ts](ask.ts.md) `EXTRACTED`
 - [versions.ts](versions.ts.md) `EXTRACTED`
-- [server/flows.ts](server-flows.ts.md) `EXTRACTED`
+- server/flows.ts `EXTRACTED`
 - [samples.ts](samples.ts.md) `EXTRACTED`
 - [\[sessionId\]/route.ts]([sessionId]-route.ts.md) `EXTRACTED`
 - turnShell.ts `EXTRACTED`
 - server/linkGuess.ts `EXTRACTED`
-- [diagramText.ts](diagramText.ts.md) `EXTRACTED`
+- diagramText.ts `EXTRACTED`
 - fields.ts `EXTRACTED`
 - textSamples.ts `EXTRACTED`
 - server/assumptions.ts `EXTRACTED`
@@ -57,7 +57,7 @@ sidebar_label: "핵심 노드: withDiagramLock()"
 - ignore.ts `EXTRACTED`
 
 ### indirect_call
-- flowSuggest.ts `INFERRED`
+- [flowSuggest.ts](flowSuggest.ts.md) `INFERRED`
 
 ### references
 - Task 6: 가이드 차례와 대화 경로 연결 `INFERRED`

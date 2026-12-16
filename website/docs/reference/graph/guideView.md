@@ -1,6 +1,6 @@
 ---
 title: "guideView"
-sidebar_position: 158
+sidebar_position: 156
 sidebar_label: "핵심 노드: guideView"
 ---
 # guideView
@@ -17,9 +17,9 @@ sidebar_label: "핵심 노드: guideView"
 - stepTurn() `EXTRACTED`
 - guideEnvs() `EXTRACTED`
 - textStageOf() `EXTRACTED`
+- Learn() `EXTRACTED`
 - stepTurn() `EXTRACTED`
 - envTurn() `EXTRACTED`
-- Learn() `EXTRACTED`
 - quitTurn() `EXTRACTED`
 - finishSync() `EXTRACTED`
 - courseFromRuns() `EXTRACTED`
@@ -34,11 +34,11 @@ sidebar_label: "핵심 노드: guideView"
 - view.ts `EXTRACTED`
 
 ### imports
-- [(app)/actions.ts](app-actions.ts.md) `EXTRACTED`
+- (app)/actions.ts `EXTRACTED`
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) `EXTRACTED`
 - [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) `EXTRACTED`
 - [start.ts](start.ts.md) `EXTRACTED`
-- [turn.ts](turn.ts.md) `EXTRACTED`
+- turn.ts `EXTRACTED`
 - [ChatPanel.tsx](ChatPanel.tsx.md) `EXTRACTED`
 - [runs.ts](runs.ts.md) `EXTRACTED`
 - guide/textTurn.ts `EXTRACTED`
@@ -46,8 +46,8 @@ sidebar_label: "핵심 노드: guideView"
 - [useChatTurn.ts](useChatTurn.ts.md) `EXTRACTED`
 - course.ts `EXTRACTED`
 - GuideCard.tsx `EXTRACTED`
-- useTextTurn.ts `EXTRACTED`
 - learn/page.tsx `EXTRACTED`
+- useTextTurn.ts `EXTRACTED`
 - useGuide.ts `EXTRACTED`
 - progress.ts `EXTRACTED`
 

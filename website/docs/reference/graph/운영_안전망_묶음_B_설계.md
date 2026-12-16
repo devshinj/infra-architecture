@@ -1,6 +1,6 @@
 ---
 title: "운영 안전망 (묶음 B) 설계"
-sidebar_position: 87
+sidebar_position: 85
 ---
 # 운영 안전망 (묶음 B) 설계
 

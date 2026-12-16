@@ -1,6 +1,6 @@
 ---
 title: "createVersion()"
-sidebar_position: 157
+sidebar_position: 154
 sidebar_label: "핵심 노드: createVersion()"
 ---
 # createVersion()
@@ -45,11 +45,11 @@ sidebar_label: "핵심 노드: createVersion()"
 - [mcp/apply.ts](mcp-apply.ts.md) `EXTRACTED`
 - [start.ts](start.ts.md) `EXTRACTED`
 - [chat/textTurn.ts](chat-textTurn.ts.md) `EXTRACTED`
-- [turn.ts](turn.ts.md) `EXTRACTED`
+- turn.ts `EXTRACTED`
 - guide/textTurn.ts `EXTRACTED`
 - [samples.ts](samples.ts.md) `EXTRACTED`
 - server/linkGuess.ts `EXTRACTED`
-- [diagramText.ts](diagramText.ts.md) `EXTRACTED`
+- diagramText.ts `EXTRACTED`
 - fields.ts `EXTRACTED`
 - textSamples.ts `EXTRACTED`
 - server/assumptions.ts `EXTRACTED`

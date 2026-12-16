@@ -1,20 +1,19 @@
 ---
 title: "StatusScreen.tsx"
-sidebar_position: 68
+sidebar_position: 82
 ---
 # StatusScreen.tsx
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 23 nodes · cohesion 0.15
+> 18 nodes · cohesion 0.21
 
 ## Key Concepts
 
 - **StatusScreen.tsx** (18 connections) — `src/ui/StatusScreen.tsx`
 - **ErrorScreen()** (10 connections) — `src/ui/StatusScreen.tsx`
-- **buttonClassName()** (8 connections) — `src/ui/Button.tsx`
+- **LogoMark()** (7 connections) — `src/ui/brand/Logo.tsx`
 - **NotFoundScreen()** (7 connections) — `src/ui/StatusScreen.tsx`
-- **app/layout.tsx** (6 connections) — `src/app/layout.tsx`
 - **global-error.tsx** (4 connections) — `src/app/global-error.tsx`
 - **HomeLink()** (4 connections) — `src/ui/StatusScreen.tsx`
 - **StatusScreen()** (4 connections) — `src/ui/StatusScreen.tsx`
@@ -28,19 +27,15 @@ sidebar_position: 68
 - **GlobalError()** (2 connections) — `src/app/global-error.tsx`
 - **NotFound()** (2 connections) — `src/app/not-found.tsx`
 - **src_styles_globals** (2 connections)
-- **metadata** (1 connections) — `src/app/layout.tsx`
-- **RootLayout()** (1 connections) — `src/app/layout.tsx`
-- **suit** (1 connections) — `src/app/layout.tsx`
-- **viewport** (1 connections) — `src/app/layout.tsx`
 - **ErrorProps** (1 connections) — `src/ui/StatusScreen.tsx`
 
 ## Relationships
 
-- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (5 shared connections)
-- [Button](Button.md) (5 shared connections)
+- [ref_react](ref_react.md) (8 shared connections)
 - [Sidebar.tsx](Sidebar.tsx.md) (3 shared connections)
-- [runs.ts](runs.ts.md) (2 shared connections)
-- [FlyLayer.tsx](FlyLayer.tsx.md) (1 shared connections)
+- [Button](Button.md) (2 shared connections)
+- [app/layout.tsx](app-layout.tsx.md) (1 shared connections)
+- [Shell.tsx](Shell.tsx.md) (1 shared connections)
 
 ## Source Files
 
@@ -48,14 +43,13 @@ sidebar_position: 68
 - `src/app/(app)/p/[projectId]/d/[diagramId]/not-found.tsx`
 - `src/app/error.tsx`
 - `src/app/global-error.tsx`
-- `src/app/layout.tsx`
 - `src/app/not-found.tsx`
-- `src/ui/Button.tsx`
 - `src/ui/StatusScreen.tsx`
+- `src/ui/brand/Logo.tsx`
 
 ## Audit Trail
 
-- EXTRACTED: 53 (100%)
+- EXTRACTED: 47 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

@@ -1,12 +1,12 @@
 ---
 title: "domain/linkGuess.ts"
-sidebar_position: 74
+sidebar_position: 76
 ---
 # domain/linkGuess.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 21 nodes · cohesion 0.22
+> 20 nodes · cohesion 0.23
 
 ## Key Concepts
 
@@ -18,7 +18,6 @@ sidebar_position: 74
 - **recordReplaced()** (9 connections) — `src/domain/linkGuess.ts`
 - **revertLinkGuess()** (9 connections) — `src/domain/linkGuess.ts`
 - **Task 4: 되돌리기 도메인 — 대신한 연결 기록, 되돌리기, 흐름 단계 나누기·합치기** (7 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
-- **pruneEmptyGroups()** (7 connections) — `src/domain/apply.ts`
 - **splitsFor()** (7 connections) — `src/domain/linkGuess.ts`
 - **has()** (6 connections) — `src/domain/linkGuess.ts`
 - **splitFlowSteps()** (6 connections) — `src/domain/linkGuess.ts`
@@ -34,24 +33,23 @@ sidebar_position: 74
 
 ## Relationships
 
-- [applyCommand](applyCommand.md) (8 shared connections)
+- [applyCommand](applyCommand.md) (9 shared connections)
+- [ValidationError](ValidationError.md) (8 shared connections)
+- [mcp/apply.ts](mcp-apply.ts.md) (8 shared connections)
+- [domain/types.ts](domain-types.ts.md) (7 shared connections)
 - [pipeline.ts](pipeline.ts.md) (7 shared connections)
-- [mcp/apply.ts](mcp-apply.ts.md) (7 shared connections)
-- [ValidationError](ValidationError.md) (6 shared connections)
-- [display.ts](display.ts.md) (4 shared connections)
-- [chat/warnings.ts](chat-warnings.ts.md) (3 shared connections)
-- [domain/types.ts](domain-types.ts.md) (3 shared connections)
+- [chat/warnings.ts](chat-warnings.ts.md) (4 shared connections)
 - [Review Focus](Review_Focus.md) (2 shared connections)
 - [prompt.ts](prompt.ts.md) (2 shared connections)
-- [edgeCoalesce.ts](edgeCoalesce.ts.md) (2 shared connections)
-- [DiagramState](DiagramState.md) (2 shared connections)
+- [read.ts](read.ts.md) (2 shared connections)
 - [index.ts](index.ts.md) (1 shared connections)
+- [useFlows](useFlows.md) (1 shared connections)
+- [domain/explain.ts](domain-explain.ts.md) (1 shared connections)
 
 ## Source Files
 
 - `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
 - `docs/superpowers/plans/2026-11-09-mcp-server.md`
-- `src/domain/apply.ts`
 - `src/domain/flows.ts`
 - `src/domain/linkGuess.ts`
 - `src/domain/types.ts`
@@ -59,8 +57,8 @@ sidebar_position: 74
 
 ## Audit Trail
 
-- EXTRACTED: 78 (74%)
-- INFERRED: 27 (26%)
+- EXTRACTED: 74 (73%)
+- INFERRED: 27 (27%)
 - AMBIGUOUS: 0 (0%)
 
 ---

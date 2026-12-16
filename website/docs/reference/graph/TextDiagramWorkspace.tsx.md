@@ -1,73 +1,69 @@
 ---
 title: "TextDiagramWorkspace.tsx"
-sidebar_position: 8
+sidebar_position: 44
 ---
 # TextDiagramWorkspace.tsx
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 58 nodes · cohesion 0.05
+> 32 nodes · cohesion 0.10
 
 ## Key Concepts
 
 - **TextDiagramWorkspace.tsx** (90 connections) — `src/ui/textDiagram/TextDiagramWorkspace.tsx`
-- **useSessions.ts** (29 connections) — `src/ui/chat/useSessions.ts`
-- **useTextTurn.ts** (21 connections) — `src/ui/textDiagram/useTextTurn.ts`
-- **ChatLine** (19 connections) — `src/ui/chat/useChatTurn.ts`
-- **useTextTurn()** (13 connections) — `src/ui/textDiagram/useTextTurn.ts`
-- **useSessions()** (11 connections) — `src/ui/chat/useSessions.ts`
-- **Task 8: 글 다이어그램 학습 화면** (10 connections) — `docs/superpowers/plans/2026-12-15-learning-course.md`
-- **UseTextTurnOptions** (10 connections) — `src/ui/textDiagram/useTextTurn.ts`
-- **학습 과정: 한 서비스를 여러 다이어그램으로 이어 배우기 — 설계** (9 connections) — `docs/superpowers/specs/2026-12-15-learning-course-design.md`
-- **SessionSummary** (9 connections) — `src/ui/chat/useSessions.ts`
-- **TextDiagramWorkspaceProps** (8 connections) — `src/ui/textDiagram/TextDiagramWorkspace.tsx`
-- **NEW_SESSION** (6 connections) — `src/ui/chat/useSessions.ts`
-- **SessionPaging** (5 connections) — `src/ui/chat/useSessions.ts`
-- **SessionEventPayload** (4 connections) — `src/server/chat/events.ts`
-- **UseGuideArgs** (4 connections) — `src/ui/guide/useGuide.ts`
-- **TextError** (4 connections) — `src/ui/textDiagram/CodeTab.tsx`
-- **ProgressCard** (3 connections) — `src/ui/chat/useChatTurn.ts`
-- **.replaceLines()** (3 connections) — `src/ui/guide/useGuide.ts`
-- **.onDraft()** (3 connections) — `src/ui/textDiagram/useTextTurn.ts`
-- **.onGuide()** (3 connections) — `src/ui/textDiagram/useTextTurn.ts`
-- **.onSession()** (3 connections) — `src/ui/textDiagram/useTextTurn.ts`
-- **7. 빌더에게 맡기는 것** (2 connections) — `docs/superpowers/specs/2026-12-15-learning-course-design.md`
-- **errorOf()** (2 connections) — `src/ui/chat/useSessions.ts`
-- **mergeSessions()** (2 connections) — `src/ui/chat/useSessions.ts`
-- **Row** (2 connections) — `src/ui/chat/useSessions.ts`
-- *... and 33 more nodes in this community*
+- **TextDiagramWorkspace()** (31 connections) — `src/ui/textDiagram/TextDiagramWorkspace.tsx`
+- **restoreVersionAction()** (18 connections) — `src/app/(app)/actions.ts`
+- **Task 12: 새 작업 화면** (13 connections) — `docs/superpowers/plans/2026-12-10-diagram-kinds-stage1.md`
+- **run()** (13 connections) — `src/app/(app)/actions.ts`
+- **getVersionAction()** (12 connections) — `src/app/(app)/actions.ts`
+- **PanelResizer.tsx** (10 connections) — `src/ui/PanelResizer.tsx`
+- **listVersionsAction()** (9 connections) — `src/app/(app)/actions.ts`
+- **importTextSampleAction()** (7 connections) — `src/app/(app)/actions.ts`
+- **TextSamplePicker.tsx** (6 connections) — `src/ui/textDiagram/TextSamplePicker.tsx`
+- **PanelResizer()** (5 connections) — `src/ui/PanelResizer.tsx`
+- **src_ui_textdiagram_textdiagram_module** (4 connections)
+- **TextSamplePicker()** (4 connections) — `src/ui/textDiagram/TextSamplePicker.tsx`
+- **validVersion()** (3 connections) — `src/app/(app)/actions.ts`
+- **PANEL_DEFAULT** (3 connections) — `src/ui/PanelResizer.tsx`
+- **PANEL_MAX** (3 connections) — `src/ui/PanelResizer.tsx`
+- **PANEL_MIN** (3 connections) — `src/ui/PanelResizer.tsx`
+- **PANEL_MIN_COMPACT** (2 connections) — `src/ui/PanelResizer.tsx`
+- **tabId()** (2 connections) — `src/ui/textDiagram/TextDiagramWorkspace.tsx`
+- **PanelResizerProps** (1 connections) — `src/ui/PanelResizer.tsx`
+- **BACKGROUNDS** (1 connections) — `src/ui/textDiagram/TextDiagramWorkspace.tsx`
+- **FORMATS** (1 connections) — `src/ui/textDiagram/TextDiagramWorkspace.tsx`
+- **LEARNING_CODE_NOTE** (1 connections) — `src/ui/textDiagram/TextDiagramWorkspace.tsx`
+- **LEARNING_EMPTY_MESSAGE** (1 connections) — `src/ui/textDiagram/TextDiagramWorkspace.tsx`
+- **Mode** (1 connections) — `src/ui/textDiagram/TextDiagramWorkspace.tsx`
+- *... and 7 more nodes in this community*
 
 ## Relationships
 
-- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (19 shared connections)
-- [useChatTurn.ts](useChatTurn.ts.md) (17 shared connections)
-- [runs.ts](runs.ts.md) (15 shared connections)
-- [(app)/actions.ts](app-actions.ts.md) (15 shared connections)
-- [ChatPanel.tsx](ChatPanel.tsx.md) (11 shared connections)
-- [SessionPicker.tsx](SessionPicker.tsx.md) (11 shared connections)
-- [mermaidClient.ts](mermaidClient.ts.md) (9 shared connections)
-- [ask.ts](ask.ts.md) (8 shared connections)
-- [ExportMenu.tsx](ExportMenu.tsx.md) (7 shared connections)
-- [exportImage.ts](exportImage.ts.md) (5 shared connections)
-- [FlyLayer.tsx](FlyLayer.tsx.md) (3 shared connections)
-- [RightPanel.tsx](RightPanel.tsx.md) (3 shared connections)
+- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (23 shared connections)
+- [useChatTurn.ts](useChatTurn.ts.md) (12 shared connections)
+- [mermaidClient.ts](mermaidClient.ts.md) (10 shared connections)
+- [RightPanel.tsx](RightPanel.tsx.md) (9 shared connections)
+- [layoutRequest.ts](layoutRequest.ts.md) (9 shared connections)
+- [ValidationError](ValidationError.md) (8 shared connections)
+- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (8 shared connections)
+- [exportText.ts](exportText.ts.md) (7 shared connections)
+- [runs.ts](runs.ts.md) (7 shared connections)
+- [versions.ts](versions.ts.md) (6 shared connections)
+- [chat/textTurn.ts](chat-textTurn.ts.md) (5 shared connections)
+- [PageSkeleton.tsx](PageSkeleton.tsx.md) (5 shared connections)
 
 ## Source Files
 
-- `docs/superpowers/plans/2026-12-15-learning-course.md`
-- `docs/superpowers/specs/2026-12-15-learning-course-design.md`
-- `src/server/chat/events.ts`
-- `src/ui/chat/useChatTurn.ts`
-- `src/ui/chat/useSessions.ts`
-- `src/ui/guide/useGuide.ts`
-- `src/ui/textDiagram/CodeTab.tsx`
+- `docs/superpowers/plans/2026-12-10-diagram-kinds-stage1.md`
+- `src/app/(app)/actions.ts`
+- `src/ui/PanelResizer.tsx`
 - `src/ui/textDiagram/TextDiagramWorkspace.tsx`
-- `src/ui/textDiagram/useTextTurn.ts`
+- `src/ui/textDiagram/TextSamplePicker.tsx`
 
 ## Audit Trail
 
-- EXTRACTED: 216 (95%)
-- INFERRED: 12 (5%)
+- EXTRACTED: 182 (91%)
+- INFERRED: 19 (9%)
 - AMBIGUOUS: 0 (0%)
 
 ---

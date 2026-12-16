@@ -1,6 +1,6 @@
 ---
 title: "SessionPicker.tsx"
-sidebar_position: 60
+sidebar_position: 68
 ---
 # SessionPicker.tsx
 
@@ -13,8 +13,8 @@ sidebar_position: 60
 - **SessionPicker.tsx** (31 connections) — `src/ui/chat/SessionPicker.tsx`
 - **SessionPicker()** (17 connections) — `src/ui/chat/SessionPicker.tsx`
 - **SessionPickerProps** (14 connections) — `src/ui/chat/SessionPicker.tsx`
+- **RowMenu()** (10 connections) — `src/ui/dialogs.tsx`
 - **SessionKey** (9 connections) — `src/ui/chat/useSessions.ts`
-- **RowMenu()** (8 connections) — `src/ui/dialogs.tsx`
 - **SessionKind** (4 connections) — `src/ui/chat/useSessions.ts`
 - **.onSessionLines()** (4 connections) — `src/ui/textDiagram/useTextTurn.ts`
 - **sessionName()** (3 connections) — `src/ui/chat/SessionPicker.tsx`
@@ -38,16 +38,18 @@ sidebar_position: 60
 
 ## Relationships
 
-- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (11 shared connections)
-- [Sidebar.tsx](Sidebar.tsx.md) (8 shared connections)
-- [ChatPanel.tsx](ChatPanel.tsx.md) (7 shared connections)
-- [Button](Button.md) (5 shared connections)
-- [ExportMenu.tsx](ExportMenu.tsx.md) (3 shared connections)
-- [useChatTurn.ts](useChatTurn.ts.md) (2 shared connections)
-- [FlyLayer.tsx](FlyLayer.tsx.md) (1 shared connections)
+- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (10 shared connections)
+- [FlowPanel.tsx](FlowPanel.tsx.md) (9 shared connections)
+- [ChatPanel.tsx](ChatPanel.tsx.md) (4 shared connections)
+- [layoutRequest.ts](layoutRequest.ts.md) (3 shared connections)
+- [useChatTurn.ts](useChatTurn.ts.md) (3 shared connections)
+- [Button](Button.md) (2 shared connections)
+- [ref_react](ref_react.md) (2 shared connections)
+- [RightPanel.tsx](RightPanel.tsx.md) (2 shared connections)
+- [users.ts](users.ts.md) (2 shared connections)
+- [Sidebar.tsx](Sidebar.tsx.md) (2 shared connections)
+- [MentionInput.tsx](MentionInput.tsx.md) (1 shared connections)
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (1 shared connections)
-- [RightPanel.tsx](RightPanel.tsx.md) (1 shared connections)
-- [domain/types.ts](domain-types.ts.md) (1 shared connections)
 
 ## Source Files
 
@@ -58,7 +60,7 @@ sidebar_position: 60
 
 ## Audit Trail
 
-- EXTRACTED: 78 (96%)
+- EXTRACTED: 80 (96%)
 - INFERRED: 3 (4%)
 - AMBIGUOUS: 0 (0%)
 

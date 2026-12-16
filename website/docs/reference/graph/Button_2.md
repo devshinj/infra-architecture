@@ -1,13 +1,13 @@
 ---
 title: "Button()"
-sidebar_position: 155
+sidebar_position: 150
 sidebar_label: "핵심 노드: Button()"
 ---
 # Button()
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> God node · 60 connections · `src/ui/Button.tsx`
+> God node · 66 connections · `src/ui/Button.tsx`
 
 **Community:** [Button](Button.md)
 
@@ -20,21 +20,21 @@ sidebar_label: "핵심 노드: Button()"
 - ChatPanel() `EXTRACTED`
 - NetworkKnowledgePage() `EXTRACTED`
 - MissingChecklist() `EXTRACTED`
-- FlowPanel() `EXTRACTED`
-- SessionPicker() `EXTRACTED`
 - DialogView() `EXTRACTED`
+- FlowPanel() `EXTRACTED`
+- AdminPage() `EXTRACTED`
+- SessionPicker() `EXTRACTED`
 - GuideCard() `EXTRACTED`
 - HistoryPanel() `EXTRACTED`
+- AuthSubmit() `EXTRACTED`
 - GlossaryPage() `EXTRACTED`
 - GuideDone() `EXTRACTED`
 - McpKeysPage() `EXTRACTED`
 - CodeTab() `EXTRACTED`
-- AuthSubmit() `EXTRACTED`
 - ResetRequestPage() `EXTRACTED`
+- buttonClassName() `EXTRACTED`
 - ZoneTypePicker() `EXTRACTED`
-- ErrorScreen() `EXTRACTED`
-- CourseStrip() `EXTRACTED`
-- *…and 13 more `calls` connection(s) not listed (lowest-degree first to go)*
+- *…and 17 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
 - Button.tsx `EXTRACTED`
@@ -48,19 +48,19 @@ sidebar_label: "핵심 노드: Button()"
 - [NetworkKnowledgePage.tsx](NetworkKnowledgePage.tsx.md) `EXTRACTED`
 - [Explanation.tsx](Explanation.tsx.md) `EXTRACTED`
 - [MissingChecklist.tsx](MissingChecklist.tsx.md) `EXTRACTED`
+- AdminPage.tsx `EXTRACTED`
 - [SessionPicker.tsx](SessionPicker.tsx.md) `EXTRACTED`
-- FlowPanel.tsx `EXTRACTED`
+- [FlowPanel.tsx](FlowPanel.tsx.md) `EXTRACTED`
 - [Shell.tsx](Shell.tsx.md) `EXTRACTED`
-- GuideDone.tsx `EXTRACTED`
 - dialogs.tsx `EXTRACTED`
+- GuideDone.tsx `EXTRACTED`
 - GuidePicker.tsx `EXTRACTED`
+- AccountPage.tsx `EXTRACTED`
 - GuideCard.tsx `EXTRACTED`
 - reset/page.tsx `EXTRACTED`
-- GlossaryPage.tsx `EXTRACTED`
+- [GlossaryPage.tsx](GlossaryPage.tsx.md) `EXTRACTED`
 - CourseStrip.tsx `EXTRACTED`
-- ZoneTypePicker.tsx `EXTRACTED`
-- McpKeysPage.tsx `EXTRACTED`
-- *…and 5 more `imports` connection(s) not listed (lowest-degree first to go)*
+- *…and 7 more `imports` connection(s) not listed (lowest-degree first to go)*
 
 ### references
 - [Global Constraints](Global_Constraints.md) `INFERRED`

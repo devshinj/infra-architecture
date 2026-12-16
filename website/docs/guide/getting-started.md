@@ -62,6 +62,12 @@ title: 시작하기
    npm run backfill:commands -- --apply   # 적용
    ```
 
+   관리자 화면(`/admin`)을 쓰려면 가입한 계정 하나를 관리자로 지정합니다. 그다음부터는 관리자 화면에서 다른 사람을 지정할 수 있습니다.
+
+   ```bash
+   npm run admin:grant -- <아이디>
+   ```
+
 5. 개발 서버를 실행하고 http://localhost:3000 에 접속합니다.
 
    ```bash

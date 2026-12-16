@@ -1,6 +1,6 @@
 ---
 title: "withDiagramLock"
-sidebar_position: 66
+sidebar_position: 70
 ---
 # withDiagramLock
 
@@ -16,9 +16,9 @@ sidebar_position: 66
 - **Task 7: 시작·그만두기·되돌리기 맞추기** (10 connections) — `docs/superpowers/plans/2026-11-19-learning-mode.md`
 - **USER_TURN_LOCK_WAIT_MS** (9 connections) — `src/server/chat/lock.ts`
 - **목표** (7 connections) — `docs/superpowers/specs/2026-11-06-mcp-server-design.md`
-- **5·6. 차례 저장을 한 번에, 최신 확인** (6 connections) — `docs/superpowers/specs/2026-11-30-turn-observability-design.md`
 - **syncGuideAfterRestore()** (5 connections) — `src/server/guide/start.ts`
 - **Task 4: "의도된 구성" 저장** (3 connections) — `docs/superpowers/plans/2026-10-30-infrasketch-phase3b-warnings.md`
+- **TEXT_SAMPLES** (3 connections) — `src/domain/samples/text.ts`
 - **5. 기록과 동시 작업** (2 connections) — `docs/superpowers/specs/2026-11-06-mcp-server-design.md`
 - **ref_postgres** (2 connections)
 - **makeClient()** (2 connections) — `src/server/chat/lock.ts`
@@ -37,33 +37,33 @@ sidebar_position: 66
 
 ## Relationships
 
-- [ValidationError](ValidationError.md) (30 shared connections)
+- [ValidationError](ValidationError.md) (32 shared connections)
+- [start.ts](start.ts.md) (11 shared connections)
 - [ask.ts](ask.ts.md) (10 shared connections)
-- [versions.ts](versions.ts.md) (9 shared connections)
-- [start.ts](start.ts.md) (8 shared connections)
-- [server/flows.ts](server-flows.ts.md) (4 shared connections)
-- [diagramText.ts](diagramText.ts.md) (4 shared connections)
+- [versions.ts](versions.ts.md) (8 shared connections)
+- [chat/textTurn.ts](chat-textTurn.ts.md) (6 shared connections)
+- [useFlows](useFlows.md) (4 shared connections)
 - [read.ts](read.ts.md) (4 shared connections)
-- [turn.ts](turn.ts.md) (3 shared connections)
-- [chat/textTurn.ts](chat-textTurn.ts.md) (3 shared connections)
+- [파일 구조](파일_구조.md) (3 shared connections)
+- [schema.ts](schema.ts.md) (3 shared connections)
+- [mermaidClient.ts](mermaidClient.ts.md) (3 shared connections)
 - [\[sessionId\]/route.ts]([sessionId]-route.ts.md) (3 shared connections)
 - [samples.ts](samples.ts.md) (3 shared connections)
-- [projects.ts](projects.ts.md) (2 shared connections)
 
 ## Source Files
 
 - `docs/superpowers/plans/2026-10-30-infrasketch-phase3b-warnings.md`
 - `docs/superpowers/plans/2026-11-19-learning-mode.md`
 - `docs/superpowers/specs/2026-11-06-mcp-server-design.md`
-- `docs/superpowers/specs/2026-11-30-turn-observability-design.md`
+- `src/domain/samples/text.ts`
 - `src/server/chat/lock.ts`
 - `src/server/guide/start.ts`
 - `src/server/textSamples.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 110 (80%)
-- INFERRED: 27 (20%)
+- EXTRACTED: 111 (83%)
+- INFERRED: 23 (17%)
 - AMBIGUOUS: 0 (0%)
 
 ---

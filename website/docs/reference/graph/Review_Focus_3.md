@@ -1,41 +1,49 @@
 ---
 title: "Review Focus"
-sidebar_position: 165
+sidebar_position: 162
 ---
 # Review Focus
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 8 nodes · cohesion 0.25
+> 13 nodes · cohesion 0.18
 
 ## Key Concepts
 
-- **Review Focus** (6 connections) — `docs/superpowers/plans/2026-11-01-infrasketch-phase3c2-ask-node.md`
-- **InfraSketch 3C-2단계 — 노드에 대해 물어보기 Implementation Plan** (5 connections) — `docs/superpowers/plans/2026-11-01-infrasketch-phase3c2-ask-node.md`
-- **Task 4: 질문 시작하기(설명 패널·우클릭 메뉴)** (4 connections) — `docs/superpowers/plans/2026-11-01-infrasketch-phase3c2-ask-node.md`
-- **Task 1: 세션 저장** (2 connections) — `docs/superpowers/plans/2026-11-01-infrasketch-phase3c2-ask-node.md`
-- **2026-11-01-infrasketch-phase3c2-ask-node.md** (1 connections) — `docs/superpowers/plans/2026-11-01-infrasketch-phase3c2-ask-node.md`
-- **Global Constraints** (1 connections) — `docs/superpowers/plans/2026-11-01-infrasketch-phase3c2-ask-node.md`
-- **Task 5: E2E — 노드 질문 흐름** (1 connections) — `docs/superpowers/plans/2026-11-01-infrasketch-phase3c2-ask-node.md`
-- **실행 순서** (1 connections) — `docs/superpowers/plans/2026-11-01-infrasketch-phase3c2-ask-node.md`
+- **Review Focus** (9 connections) — `docs/superpowers/plans/2026-12-16-accounts-admin.md`
+- **getPasswordLink()** (8 connections) — `src/server/auth/reset.ts`
+- **Task 3: 비밀번호 링크(재설정·초대) 함께 쓰기** (7 connections) — `docs/superpowers/plans/2026-12-16-accounts-admin.md`
+- **reset/[token]/page.tsx** (5 connections) — `src/app/(auth)/reset/[token]/page.tsx`
+- **PasswordLinkPurpose** (4 connections) — `src/db/schema.ts`
+- **isResetTokenUsable()** (4 connections) — `src/server/auth/reset.ts`
+- **Task 5: 내 계정 서버 기능** (3 connections) — `docs/superpowers/plans/2026-12-16-accounts-admin.md`
+- **계정과 관리자 Implementation Plan** (3 connections) — `docs/superpowers/plans/2026-12-16-accounts-admin.md`
+- **ResetPasswordPage()** (3 connections) — `src/app/(auth)/reset/[token]/page.tsx`
+- **Global Constraints** (2 connections) — `docs/superpowers/plans/2026-12-16-accounts-admin.md`
+- **Task 1: 마이그레이션 0017과 스키마** (2 connections) — `docs/superpowers/plans/2026-12-16-accounts-admin.md`
+- **2026-12-16-accounts-admin.md** (1 connections) — `docs/superpowers/plans/2026-12-16-accounts-admin.md`
+- **Task 8: E2E 와 문서** (1 connections) — `docs/superpowers/plans/2026-12-16-accounts-admin.md`
 
 ## Relationships
 
-- [ask.ts](ask.ts.md) (2 shared connections)
-- [ChatPanel.tsx](ChatPanel.tsx.md) (1 shared connections)
-- [chat/textTurn.ts](chat-textTurn.ts.md) (1 shared connections)
-- [NodeInfo.tsx](NodeInfo.tsx.md) (1 shared connections)
-- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (1 shared connections)
-- [Canvas.tsx](Canvas.tsx.md) (1 shared connections)
+- [schema.ts](schema.ts.md) (9 shared connections)
+- [ref_react](ref_react.md) (5 shared connections)
+- [users.ts](users.ts.md) (4 shared connections)
+- [auth.ts](auth.ts.md) (4 shared connections)
+- [auth/rules.ts](auth-rules.ts.md) (1 shared connections)
+- [Button](Button.md) (1 shared connections)
 
 ## Source Files
 
-- `docs/superpowers/plans/2026-11-01-infrasketch-phase3c2-ask-node.md`
+- `docs/superpowers/plans/2026-12-16-accounts-admin.md`
+- `src/app/(auth)/reset/[token]/page.tsx`
+- `src/db/schema.ts`
+- `src/server/auth/reset.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 9 (64%)
-- INFERRED: 5 (36%)
+- EXTRACTED: 28 (74%)
+- INFERRED: 10 (26%)
 - AMBIGUOUS: 0 (0%)
 
 ---

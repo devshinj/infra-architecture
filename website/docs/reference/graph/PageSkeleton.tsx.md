@@ -1,6 +1,6 @@
 ---
 title: "PageSkeleton.tsx"
-sidebar_position: 47
+sidebar_position: 60
 ---
 # PageSkeleton.tsx
 
@@ -39,15 +39,13 @@ sidebar_position: 47
 
 ## Relationships
 
-- [mermaidClient.ts](mermaidClient.ts.md) (4 shared connections)
-- [FlyLayer.tsx](FlyLayer.tsx.md) (3 shared connections)
-- [ChatPanel.tsx](ChatPanel.tsx.md) (3 shared connections)
+- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (5 shared connections)
+- [Shell.tsx](Shell.tsx.md) (4 shared connections)
+- [ref_react](ref_react.md) (3 shared connections)
 - [Explanation.tsx](Explanation.tsx.md) (3 shared connections)
-- [Shell.tsx](Shell.tsx.md) (3 shared connections)
-- [RightPanel.tsx](RightPanel.tsx.md) (2 shared connections)
-- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (2 shared connections)
-- [(app)/actions.ts](app-actions.ts.md) (2 shared connections)
-- [Sidebar.tsx](Sidebar.tsx.md) (1 shared connections)
+- [RightPanel.tsx](RightPanel.tsx.md) (3 shared connections)
+- [mermaidClient.ts](mermaidClient.ts.md) (3 shared connections)
+- [ChatPanel.tsx](ChatPanel.tsx.md) (2 shared connections)
 
 ## Source Files
 

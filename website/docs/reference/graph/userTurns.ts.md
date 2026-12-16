@@ -31,7 +31,8 @@ sidebar_position: 92
 
 - [ask.ts](ask.ts.md) (4 shared connections)
 - [설명 생성과 품질 검사](설명_생성과_품질_검사.md) (4 shared connections)
-- [DiagramState](DiagramState.md) (4 shared connections)
+- [flowSuggest.ts](flowSuggest.ts.md) (3 shared connections)
+- [suggestFlows](suggestFlows.md) (1 shared connections)
 
 ## Source Files
 
