@@ -28,7 +28,7 @@ export type ShareSnapshot = {
   counts: ShareCounts;
 };
 
-export const SHARE_LIMITS = { ttlDays: 7, perDiagram: 10, maxBytes: 1_048_576, receivePerHour: 30 } as const;
+export const SHARE_LIMITS = { ttlDays: 7, perDiagram: 10, maxBytes: 1_048_576 } as const;
 
 export const SHARE_TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 

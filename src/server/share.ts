@@ -21,6 +21,13 @@ export type SharePreview = { name: string; kind: DiagramKind; senderName: string
 const DAY_MS = 86_400_000;
 const live = () => and(isNull(shareLinks.revokedAt), gt(shareLinks.expiresAt, sql`now()`));
 const urlOf = (token: string) => `${env.APP_URL.replace(/\/+$/, "")}/share/${token}`;
+const LINK_COLS = {
+  id: shareLinks.id,
+  token: shareLinks.token,
+  createdAt: shareLinks.createdAt,
+  expiresAt: shareLinks.expiresAt,
+  receivedCount: shareLinks.receivedCount,
+};
 const toRow = (r: { id: string; token: string; createdAt: Date; expiresAt: Date; receivedCount: number }): ShareLinkRow => ({
   id: r.id,
   url: urlOf(r.token),
@@ -30,10 +37,15 @@ const toRow = (r: { id: string; token: string; createdAt: Date; expiresAt: Date;
 });
 
 export async function createShareLink(userId: string, diagramId: string): Promise<ShareLinkRow> {
-  const d = await getOwnedDiagram(userId, diagramId);
+  await getOwnedDiagram(userId, diagramId);
   return db.transaction(async (tx) => {
-    // 같은 구성도의 동시 생성을 직렬화한다.
-    await tx.select({ id: diagrams.id }).from(diagrams).where(eq(diagrams.id, diagramId)).for("update");
+    // 같은 구성도의 동시 생성을 직렬화하고, 잠근 행에서 이름·종류·배치·고정 위치를 읽는다.
+    const [d] = await tx
+      .select({ name: diagrams.name, kind: diagrams.kind, layoutDirection: diagrams.layoutDirection, pinnedPositions: diagrams.pinnedPositions })
+      .from(diagrams)
+      .where(eq(diagrams.id, diagramId))
+      .for("no key update");
+    if (!d) throw new NotFoundError();
     const [{ n }] = await tx
       .select({ n: sql<number>`count(*)::int` })
       .from(shareLinks)
@@ -69,7 +81,7 @@ export async function createShareLink(userId: string, diagramId: string): Promis
         expiresAt: new Date(Date.now() + SHARE_LIMITS.ttlDays * DAY_MS),
         snapshot,
       })
-      .returning();
+      .returning(LINK_COLS);
     return toRow(row);
   });
 }
@@ -77,7 +89,7 @@ export async function createShareLink(userId: string, diagramId: string): Promis
 export async function listShareLinks(userId: string, diagramId: string): Promise<ShareLinkRow[]> {
   await getOwnedDiagram(userId, diagramId);
   const rows = await db
-    .select()
+    .select(LINK_COLS)
     .from(shareLinks)
     .where(and(eq(shareLinks.diagramId, diagramId), live()))
     .orderBy(desc(shareLinks.createdAt), desc(shareLinks.id));
@@ -145,7 +157,7 @@ export async function receiveShareLink(userId: string, token: string, target: Re
   try {
     return await db.transaction(async (tx) => {
       const found = await findUsableLink(token, tx);
-      if (!found) throw new ValidationError(SHARE_MESSAGES.unusable);
+      if (!found || found.snapshot.v !== 1) throw new ValidationError(SHARE_MESSAGES.unusable);
       const bumped = await tx
         .update(shareLinks)
         .set({ receivedCount: sql`${shareLinks.receivedCount} + 1` })
@@ -163,7 +175,11 @@ export async function receiveShareLink(userId: string, token: string, target: Re
         .where(eq(diagrams.id, row.id));
       await createVersion(row.id, snap.state, { source: "import", summary: `공유 링크로 받음(${found.senderName})`, tx });
       if (isInfra && snap.flows.length > 0) {
-        await tx.insert(flows).values(snap.flows.map((f) => ({ diagramId: row.id, key: f.key, data: f.data, source: f.source, reviewed: f.reviewed })));
+        // 한 문장으로 넣으면 createdAt 이 모두 같아져 순서가 흩어진다. 스냅숏 순서대로 1ms 씩 늘려 만든 순서를 지킨다.
+        const base = Date.now();
+        await tx
+          .insert(flows)
+          .values(snap.flows.map((f, i) => ({ diagramId: row.id, key: f.key, data: f.data, source: f.source, reviewed: f.reviewed, createdAt: new Date(base + i) })));
       }
       if (isInfra && snap.explanations.length > 0) {
         await tx

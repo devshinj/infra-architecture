@@ -8,6 +8,7 @@ import { RECEIVED_PROJECT_NAME, SHARE_MESSAGES } from "@/domain/share";
 import type { DiagramState } from "@/domain/types";
 import { MESSAGES } from "@/server/auth/rules";
 import { NotFoundError, ValidationError } from "@/server/projects";
+import { listFlows } from "@/server/flows";
 import { createShareLink, receiveShareLink, revokeShareLink } from "@/server/share";
 
 const tokenOf = (url: string) => url.split("/share/")[1];
@@ -193,6 +194,39 @@ describe("공유 링크로 받기", () => {
     await expect(receiveShareLink(me.id, tokenOf(link.url), { kind: "received" })).rejects.toThrow();
     expect(await countDiagrams(me.id)).toBe(0);
     expect(await db.select().from(projects).where(eq(projects.ownerId, me.id))).toHaveLength(0);
+    const [after] = await db.select().from(shareLinks).where(eq(shareLinks.id, link.id));
+    expect(after.receivedCount).toBe(0);
+  });
+
+  test("받은 흐름은 원래 만든 순서 그대로 listFlows 에 나온다(정렬 없이)", async () => {
+    const { u, d } = await seed("rc11");
+    const keys = Array.from({ length: 8 }, (_, i) => `f${i}`);
+    const t0 = Date.now() - 100_000;
+    await db.insert(flows).values(keys.map((k, i) => ({ diagramId: d.id, key: k, data: flowData(k), source: "ai" as const, createdAt: new Date(t0 + i * 1000) })));
+    const link = await createShareLink(u.id, d.id);
+    const me = await mkUser("rc11me");
+    const r = await receiveShareLink(me.id, tokenOf(link.url), { kind: "received" });
+    expect((await listFlows(me.id, r.diagramId)).map((f) => f.id)).toEqual(keys);
+  });
+
+  test("프로젝트 id 모양이 틀리면 NotFoundError 이고 아무것도 생기지 않는다", async () => {
+    const { u, d } = await seed("rc12");
+    const link = await createShareLink(u.id, d.id);
+    const me = await mkUser("rc12me");
+    await expect(receiveShareLink(me.id, tokenOf(link.url), { kind: "project", projectId: "not-a-uuid" })).rejects.toBeInstanceOf(NotFoundError);
+    expect(await countDiagrams(me.id)).toBe(0);
+    const [row] = await db.select().from(shareLinks).where(eq(shareLinks.id, link.id));
+    expect(row.receivedCount).toBe(0);
+  });
+
+  test("스냅숏 버전이 1 이 아니면 쓸 수 없는 링크로 본다", async () => {
+    const { u, d } = await seed("rc13");
+    const link = await createShareLink(u.id, d.id);
+    const [row] = await db.select().from(shareLinks).where(eq(shareLinks.id, link.id));
+    await db.update(shareLinks).set({ snapshot: { ...row.snapshot, v: 2 } as never }).where(eq(shareLinks.id, link.id));
+    const me = await mkUser("rc13me");
+    await expect(receiveShareLink(me.id, tokenOf(link.url), { kind: "received" })).rejects.toThrow(SHARE_MESSAGES.unusable);
+    expect(await countDiagrams(me.id)).toBe(0);
     const [after] = await db.select().from(shareLinks).where(eq(shareLinks.id, link.id));
     expect(after.receivedCount).toBe(0);
   });

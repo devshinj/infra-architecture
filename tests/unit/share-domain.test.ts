@@ -21,7 +21,7 @@ test("countsOf 글은 빈 줄을 뺀 줄 수만 센다", () => {
 });
 
 test("상수", () => {
-  expect(SHARE_LIMITS).toEqual({ ttlDays: 7, perDiagram: 10, maxBytes: 1_048_576, receivePerHour: 30 });
+  expect(SHARE_LIMITS).toEqual({ ttlDays: 7, perDiagram: 10, maxBytes: 1_048_576 });
   expect(SHARE_TOKEN_RE.test("a".repeat(43))).toBe(true);
   expect(SHARE_TOKEN_RE.test("a".repeat(42))).toBe(false);
   expect(SHARE_TOKEN_RE.test("a".repeat(42) + "+")).toBe(false);
