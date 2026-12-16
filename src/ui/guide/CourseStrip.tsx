@@ -55,7 +55,7 @@ export function CourseStrip({ guideId, rows, current, disabled = false, compact 
                   {label}
                 </button>
               ) : (
-                <span id={titleId} className={styles.courseTitle}>
+                <span id={titleId} className={styles.courseTitle} title={label}>
                   {label}
                 </span>
               )}

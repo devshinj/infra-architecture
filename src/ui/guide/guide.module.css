@@ -29,7 +29,7 @@
 .run .stageKind, .runProgress { flex: none; }
 
 /* ---- 진행 배지(알약): 진행 중 하늘 · 완료 이끼와 ✓ · 시작 전은 강철 글자만 ---- */
-.statusPill { font-size: 12px; line-height: 1.5; padding: 0 8px; color: var(--text-secondary); border-radius: var(--radius-pill); font-variant-numeric: tabular-nums; }
+.statusPill { font-size: 12px; line-height: 1.5; padding: 0 6px; color: var(--text-secondary); border-radius: var(--radius-pill); font-variant-numeric: tabular-nums; }
 .statusPill[data-status="active"] { color: var(--status-active); background: color-mix(in srgb, var(--status-active) 16%, transparent); }
 .statusPill[data-status="done"] { color: var(--status-done); background: color-mix(in srgb, var(--status-done) 16%, transparent); }
 /* ✓ 는 꾸밈: 보조기기는 「끝」「완료」 글자만 읽는다. */
@@ -108,13 +108,14 @@
 .course { display: flex; flex-direction: column; gap: 8px; }
 /* 넓은 모양(주제 카드): 구분선 없이 줄마다 타일, 타일 사이 틈. */
 .courseList { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
-.courseRow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 8px 8px 12px; font-size: 13px; color: var(--text-primary); background: var(--bg-panel-raised); border-radius: var(--radius-control); }
+.courseRow { display: flex; align-items: center; gap: 6px; padding: 8px 8px 8px 10px; font-size: 13px; color: var(--text-primary); background: var(--bg-panel-raised); border-radius: var(--radius-control); }
 .courseRow[aria-current="step"] { background: color-mix(in srgb, var(--accent) 12%, var(--bg-canvas)); }
 .courseRow[data-status="todo"] .courseTitle { color: var(--color-ink-2); font-weight: 400; }
 .courseRow[data-status="done"] .courseTitle { color: var(--text-secondary); }
-.courseTitle { flex: 1 1 8em; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
-.courseMeta { flex: none; display: inline-flex; align-items: center; gap: 6px; }
-.courseRow > button:last-child { margin-left: auto; }
+/* 한 줄을 지킨다: 좁으면 제목이 먼저 말줄임표로 줄고, 종류 칩·진행 배지·단추는 줄지 않는다. */
+.courseTitle { flex: 1 1 auto; min-width: 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.courseMeta { flex: none; display: inline-flex; align-items: center; gap: 4px; }
+.courseRow > button:last-child { flex: none; margin-left: auto; }
 /* 작은 모양: 대화 카드 머리. 단계 이름이 단추이고, 넓은 모양의 종류 칩과 같은 단계 색으로 칠한다. 지금 단계만 연두. */
 .courseCompact { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px 4px; background: var(--surface-card); }
 .courseCompact .courseList { flex-direction: row; flex-wrap: wrap; gap: 4px 8px; }

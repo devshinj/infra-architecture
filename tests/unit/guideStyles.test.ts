@@ -50,6 +50,16 @@ test("course rows and run rows are raised tiles with gaps, not ruled lines", () 
   expect(css).not.toMatch(/\.courseRow \+ \.courseRow|\.runs li \+ li/);
 });
 
+test("a course row stays on one line: the title truncates first, chips and the button never shrink", () => {
+  expect(rule(css, ".courseRow")).not.toContain("flex-wrap: wrap");
+  const title = rule(css, ".courseTitle");
+  expect(title).toMatch(/min-width:\s*0/);
+  expect(title).toContain("white-space: nowrap");
+  expect(title).toContain("text-overflow: ellipsis");
+  expect(rule(css, ".courseMeta")).toMatch(/flex:\s*none/);
+  expect(css).toContain(".courseRow > button:last-child { flex: none; margin-left: auto; }");
+});
+
 test("progress pills: active sky, done moss with a check, not started steel", () => {
   expect(rule(css, ".statusPill")).toContain("color: var(--text-secondary)");
   expect(css).toMatch(/\.statusPill\[data-status="active"\] \{ color: var\(--status-active\); background: color-mix\(in srgb, var\(--status-active\) 16%, transparent\); \}/);
