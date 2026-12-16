@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { db } from "@/db/client";
+import { db, type Tx } from "@/db/client";
 import { diagramVersions, diagrams, projects } from "@/db/schema";
 import { isLayoutDirection } from "@/domain/layoutRequest";
 import type { LayoutDirection, PinnedPositions } from "@/domain/layoutRequest";
@@ -332,21 +332,26 @@ const COPY_ATTEMPTS = 5;
  * 비어 있는 사본 이름으로 구성도 행을 넣는다. 동시에 같은 사본 이름을 먼저 넣은 요청이 있으면
  * 형제 이름을 다시 읽어 다음 번호로 몇 번 더 시도한다. keepBase 면 base 가 비어 있을 때 base 를 그대로 쓴다.
  */
-async function insertCopy(
+export async function insertCopy(
   projectId: string,
   base: string,
   keepBase = false,
   layoutDirection: LayoutDirection = "down",
   kind: DiagramKind = "infra",
+  tx?: Tx,
 ): Promise<{ id: string; name: string }> {
+  const q = tx ?? db;
   const lost: string[] = [];
   for (let attempt = 1; ; attempt++) {
-    const siblings = await db.select({ name: diagrams.name }).from(diagrams).where(eq(diagrams.projectId, projectId));
+    const siblings = await q.select({ name: diagrams.name }).from(diagrams).where(eq(diagrams.projectId, projectId));
     const taken = [...siblings.map((x) => x.name), ...lost];
     const free = keepBase && !taken.some((t) => t.toLowerCase() === base.toLowerCase());
     const name = free ? base : copyName(base, taken);
     try {
-      const [row] = await db.insert(diagrams).values({ projectId, name, layoutDirection, kind }).returning({ id: diagrams.id, name: diagrams.name });
+      const insert = (c: Tx | typeof db) =>
+        c.insert(diagrams).values({ projectId, name, layoutDirection, kind }).returning({ id: diagrams.id, name: diagrams.name });
+      // 트랜잭션 안에서는 유니크 위반이 트랜잭션 전체를 망가뜨리므로 세이브포인트로 감싼다.
+      const [row] = await (tx ? tx.transaction((t) => insert(t)) : insert(db));
       return row;
     } catch (e) {
       if (!isUniqueViolation(e, DIAGRAM_NAME_INDEX)) throw e;

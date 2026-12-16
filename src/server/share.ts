@@ -3,14 +3,16 @@ import { randomBytes } from "node:crypto";
 import { and, asc, desc, eq, gt, isNull, sql } from "drizzle-orm";
 
 import { db, type Tx } from "@/db/client";
-import { diagrams, explanations, flows, shareLinks, users } from "@/db/schema";
+import { diagrams, explanations, flows, projects, shareLinks, users } from "@/db/schema";
 import { emptyTextState, type DiagramKind, type VersionState } from "@/domain/diagramKinds";
-import { countsOf, SHARE_LIMITS, SHARE_MESSAGES, SHARE_TOKEN_RE } from "@/domain/share";
+import { countsOf, RECEIVED_PROJECT_NAME, SHARE_LIMITS, SHARE_MESSAGES, SHARE_TOKEN_RE } from "@/domain/share";
 import type { ShareCounts, ShareSnapshot } from "@/domain/share";
 import { emptyState } from "@/domain/types";
 import { env } from "@/env";
-import { assertUuid, getOwnedDiagram, NotFoundError, ValidationError } from "@/server/projects";
-import { getLatestState } from "@/server/versions";
+import { attemptKey, claimAttempt, LIMITS } from "@/server/auth/rateLimit";
+import { MESSAGES } from "@/server/auth/rules";
+import { assertOwnedProject, assertUuid, getOwnedDiagram, insertCopy, NotFoundError, ValidationError } from "@/server/projects";
+import { createVersion, getLatestState } from "@/server/versions";
 
 export type ShareLinkRow = { id: string; url: string; createdAt: Date; expiresAt: Date; receivedCount: number };
 
@@ -109,4 +111,69 @@ export async function previewShareLink(token: string): Promise<SharePreview | nu
   if (!found) return null;
   const { snapshot } = found;
   return { name: snapshot.name, kind: snapshot.kind, senderName: found.senderName, counts: snapshot.counts, expiresAt: found.expiresAt };
+}
+
+export type ReceiveTarget = { kind: "received" } | { kind: "project"; projectId: string };
+
+/** 받는 사람의 「받은 구성도」 프로젝트. 없으면 만든다. 동시에 만들어 겹치면 먼저 생긴 것을 다시 찾는다. */
+async function ensureReceivedProject(tx: Tx, userId: string): Promise<string> {
+  const find = async () => {
+    const [row] = await tx
+      .select({ id: projects.id })
+      .from(projects)
+      .where(and(eq(projects.ownerId, userId), sql`lower(${projects.name}) = lower(${RECEIVED_PROJECT_NAME})`))
+      .limit(1);
+    return row?.id ?? null;
+  };
+  const found = await find();
+  if (found) return found;
+  // 유니크 인덱스에 걸리면 아무것도 넣지 않고 넘어간다(세이브포인트가 필요 없다).
+  await tx.insert(projects).values({ ownerId: userId, name: RECEIVED_PROJECT_NAME }).onConflictDoNothing();
+  const again = await find();
+  if (!again) throw new NotFoundError();
+  return again;
+}
+
+/**
+ * 공유 링크의 스냅숏을 내 구성도로 받는다. 스냅숏만 읽고 보낸 사람의 원본은 읽지 않는다.
+ * 모든 쓰기는 한 트랜잭션이라 중간에 실패해도 만들다 만 구성도가 남지 않는다.
+ */
+export async function receiveShareLink(userId: string, token: string, target: ReceiveTarget): Promise<{ projectId: string; diagramId: string }> {
+  if (target.kind === "project") await assertOwnedProject(userId, target.projectId);
+  const claim = await claimAttempt({ key: attemptKey.shareReceive(userId), limit: LIMITS.shareReceive });
+  if (claim.limited) throw new ValidationError(MESSAGES.tooManyAttempts);
+  try {
+    return await db.transaction(async (tx) => {
+      const found = await findUsableLink(token, tx);
+      if (!found) throw new ValidationError(SHARE_MESSAGES.unusable);
+      const bumped = await tx
+        .update(shareLinks)
+        .set({ receivedCount: sql`${shareLinks.receivedCount} + 1` })
+        .where(and(eq(shareLinks.id, found.id), live()))
+        .returning({ id: shareLinks.id });
+      if (bumped.length === 0) throw new ValidationError(SHARE_MESSAGES.unusable);
+
+      const snap = found.snapshot;
+      const projectId = target.kind === "project" ? target.projectId : await ensureReceivedProject(tx, userId);
+      const row = await insertCopy(projectId, snap.name, true, snap.layoutDirection, snap.kind, tx);
+      const isInfra = snap.kind === "infra";
+      await tx
+        .update(diagrams)
+        .set({ pinnedPositions: isInfra ? snap.pinnedPositions : {}, flowsSuggestedAt: sql`now()` })
+        .where(eq(diagrams.id, row.id));
+      await createVersion(row.id, snap.state, { source: "import", summary: `공유 링크로 받음(${found.senderName})`, tx });
+      if (isInfra && snap.flows.length > 0) {
+        await tx.insert(flows).values(snap.flows.map((f) => ({ diagramId: row.id, key: f.key, data: f.data, source: f.source, reviewed: f.reviewed })));
+      }
+      if (isInfra && snap.explanations.length > 0) {
+        await tx
+          .insert(explanations)
+          .values(snap.explanations.map((e) => ({ diagramId: row.id, targetKind: e.targetKind, targetId: e.targetId, signature: e.signature, data: e.data })));
+      }
+      return { projectId, diagramId: row.id };
+    });
+  } catch (e) {
+    await claim.release().catch(() => {});
+    throw e;
+  }
 }
