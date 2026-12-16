@@ -1,6 +1,6 @@
 ---
 title: "index.ts"
-sidebar_position: 31
+sidebar_position: 22
 ---
 # index.ts
 
@@ -39,18 +39,18 @@ sidebar_position: 31
 
 ## Relationships
 
-- [authoring.ts](authoring.ts.md) (45 shared connections)
-- [relay-onprem.ts](relay-onprem.ts.md) (10 shared connections)
+- [authoring.ts](authoring.ts.md) (32 shared connections)
+- [vms-onprem.ts](vms-onprem.ts.md) (17 shared connections)
 - [display.ts](display.ts.md) (7 shared connections)
 - [delivery-cloud.ts](delivery-cloud.ts.md) (7 shared connections)
 - [messenger-cloud.ts](messenger-cloud.ts.md) (6 shared connections)
+- [relay-onprem.ts](relay-onprem.ts.md) (6 shared connections)
 - [commands.ts](commands.ts.md) (3 shared connections)
-- [domain/types.ts](domain-types.ts.md) (3 shared connections)
-- [구조](구조.md) (2 shared connections)
+- [samples.ts](samples.ts.md) (3 shared connections)
 - [EdgePanels.tsx](EdgePanels.tsx.md) (2 shared connections)
 - [applyCommand](applyCommand.md) (2 shared connections)
-- [schema.ts](schema.ts.md) (2 shared connections)
-- [turn.ts](turn.ts.md) (1 shared connections)
+- [domain/types.ts](domain-types.ts.md) (2 shared connections)
+- [Review Focus](Review_Focus.md) (1 shared connections)
 
 ## Source Files
 

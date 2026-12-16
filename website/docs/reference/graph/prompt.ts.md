@@ -1,12 +1,12 @@
 ---
 title: "prompt.ts"
-sidebar_position: 30
+sidebar_position: 26
 ---
 # prompt.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 43 nodes · cohesion 0.07
+> 41 nodes · cohesion 0.07
 
 ## Key Concepts
 
@@ -23,8 +23,6 @@ sidebar_position: 30
 - **matchGlossaryTerms()** (4 connections) — `src/domain/glossaryMatch.ts`
 - **buildExplainMessages()** (4 connections) — `src/server/chat/prompt.ts`
 - **describeEndpoint()** (4 connections) — `src/server/chat/prompt.ts`
-- **LIMITS** (3 connections) — `src/domain/explain.ts`
-- **labelOf()** (3 connections) — `src/domain/missing.ts`
 - **ancestorsOf()** (3 connections) — `src/server/chat/prompt.ts`
 - **commandLine()** (3 connections) — `src/server/chat/prompt.ts`
 - **explanationBlock()** (3 connections) — `src/server/chat/prompt.ts`
@@ -35,34 +33,34 @@ sidebar_position: 30
 - **HistoryItem** (2 connections) — `src/server/chat/prompt.ts`
 - **kindKo()** (2 connections) — `src/server/chat/prompt.ts`
 - **oneLine()** (2 connections) — `src/server/chat/prompt.ts`
-- *... and 18 more nodes in this community*
+- **ordered()** (2 connections) — `src/server/chat/prompt.ts`
+- **orderMissing()** (2 connections) — `src/server/chat/prompt.ts`
+- *... and 16 more nodes in this community*
 
 ## Relationships
 
-- [drawing/rules.ts](drawing-rules.ts.md) (17 shared connections)
-- [domain/explain.ts](domain-explain.ts.md) (8 shared connections)
+- [drawing/rules.ts](drawing-rules.ts.md) (13 shared connections)
 - [pipeline.ts](pipeline.ts.md) (8 shared connections)
+- [domain/explain.ts](domain-explain.ts.md) (7 shared connections)
 - [ask.ts](ask.ts.md) (6 shared connections)
-- [domain/types.ts](domain-types.ts.md) (5 shared connections)
 - [display.ts](display.ts.md) (4 shared connections)
-- [domain/warnings.ts](domain-warnings.ts.md) (4 shared connections)
-- [설명 생성과 품질 검사](설명_생성과_품질_검사.md) (4 shared connections)
+- [textPrompt.ts](textPrompt.ts.md) (4 shared connections)
+- [server/network.ts](server-network.ts.md) (4 shared connections)
+- [DiagramState](DiagramState.md) (4 shared connections)
+- [missing.ts](missing.ts.md) (4 shared connections)
 - [glossary.ts](glossary.ts.md) (3 shared connections)
-- [chat/warnings.ts](chat-warnings.ts.md) (3 shared connections)
-- [read.ts](read.ts.md) (2 shared connections)
-- [MissingChecklist.tsx](MissingChecklist.tsx.md) (2 shared connections)
+- [설명 생성과 품질 검사](설명_생성과_품질_검사.md) (3 shared connections)
+- [domain/types.ts](domain-types.ts.md) (2 shared connections)
 
 ## Source Files
 
 - `docs/superpowers/plans/2026-11-05-flows-and-network-boundaries.md`
-- `src/domain/explain.ts`
 - `src/domain/glossaryMatch.ts`
-- `src/domain/missing.ts`
 - `src/server/chat/prompt.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 135 (94%)
+- EXTRACTED: 131 (94%)
 - INFERRED: 8 (6%)
 - AMBIGUOUS: 0 (0%)
 

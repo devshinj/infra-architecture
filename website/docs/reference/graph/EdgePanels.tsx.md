@@ -1,6 +1,6 @@
 ---
 title: "EdgePanels.tsx"
-sidebar_position: 24
+sidebar_position: 14
 ---
 # EdgePanels.tsx
 
@@ -40,16 +40,16 @@ sidebar_position: 24
 ## Relationships
 
 - [Canvas.tsx](Canvas.tsx.md) (15 shared connections)
+- [EdgeLayer.tsx](EdgeLayer.tsx.md) (8 shared connections)
 - [display.ts](display.ts.md) (8 shared connections)
-- [layout.ts](layout.ts.md) (7 shared connections)
-- [EdgeLayer.tsx](EdgeLayer.tsx.md) (6 shared connections)
-- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (6 shared connections)
-- [MissingChecklist.tsx](MissingChecklist.tsx.md) (6 shared connections)
-- [NodeInfo.tsx](NodeInfo.tsx.md) (6 shared connections)
-- [catalog.ts](catalog.ts.md) (4 shared connections)
-- [ref_react](ref_react.md) (3 shared connections)
-- [FlowPanel.tsx](FlowPanel.tsx.md) (2 shared connections)
-- [domain/types.ts](domain-types.ts.md) (2 shared connections)
+- [layout.ts](layout.ts.md) (6 shared connections)
+- [MissingChecklist.tsx](MissingChecklist.tsx.md) (5 shared connections)
+- [NodeInfo.tsx](NodeInfo.tsx.md) (5 shared connections)
+- [AuthStage.tsx](AuthStage.tsx.md) (4 shared connections)
+- [FlyLayer.tsx](FlyLayer.tsx.md) (3 shared connections)
+- [catalog.ts](catalog.ts.md) (3 shared connections)
+- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (2 shared connections)
+- [Button](Button.md) (2 shared connections)
 - [commands.ts](commands.ts.md) (2 shared connections)
 
 ## Source Files

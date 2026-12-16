@@ -1,6 +1,6 @@
 ---
 title: "createVersion()"
-sidebar_position: 139
+sidebar_position: 157
 sidebar_label: "핵심 노드: createVersion()"
 ---
 # createVersion()
@@ -37,19 +37,19 @@ sidebar_label: "핵심 노드: createVersion()"
 - *…and 4 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
-- versions.ts `EXTRACTED`
+- [versions.ts](versions.ts.md) `EXTRACTED`
 
 ### imports
 - [pipeline.ts](pipeline.ts.md) `EXTRACTED`
-- projects.ts `EXTRACTED`
+- [projects.ts](projects.ts.md) `EXTRACTED`
 - [mcp/apply.ts](mcp-apply.ts.md) `EXTRACTED`
 - [start.ts](start.ts.md) `EXTRACTED`
 - [chat/textTurn.ts](chat-textTurn.ts.md) `EXTRACTED`
 - [turn.ts](turn.ts.md) `EXTRACTED`
 - guide/textTurn.ts `EXTRACTED`
-- samples.ts `EXTRACTED`
+- [samples.ts](samples.ts.md) `EXTRACTED`
 - server/linkGuess.ts `EXTRACTED`
-- diagramText.ts `EXTRACTED`
+- [diagramText.ts](diagramText.ts.md) `EXTRACTED`
 - fields.ts `EXTRACTED`
 - textSamples.ts `EXTRACTED`
 - server/assumptions.ts `EXTRACTED`
@@ -64,7 +64,7 @@ sidebar_label: "핵심 노드: createVersion()"
 - Task 5: MCP 고치기·되돌리기 서비스 `INFERRED`
 - 5.2 저장 \[설계자 판단\] `INFERRED`
 - 변경 이력과 비파괴 되돌리기 `EXTRACTED`
-- Global Constraints `INFERRED`
+- [Global Constraints](Global_Constraints.md) `INFERRED`
 - Task 3: 대화 차례에 점검 단계 넣기 `INFERRED`
 - 접근 `INFERRED`
 

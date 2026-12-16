@@ -1,12 +1,12 @@
 ---
 title: "Explanation.tsx"
-sidebar_position: 46
+sidebar_position: 49
 ---
 # Explanation.tsx
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 33 nodes · cohesion 0.13
+> 30 nodes · cohesion 0.14
 
 ## Key Concepts
 
@@ -14,8 +14,6 @@ sidebar_position: 46
 - **Explanation()** (16 connections) — `src/ui/explain/Explanation.tsx`
 - **ExplanationProps** (12 connections) — `src/ui/explain/Explanation.tsx`
 - **NodeBody()** (9 connections) — `src/ui/explain/Explanation.tsx`
-- **AnyExplanation** (7 connections) — `src/domain/explain.ts`
-- **TermedExplanation** (7 connections) — `src/domain/explain.ts`
 - **TermText.tsx** (7 connections) — `src/ui/explain/TermText.tsx`
 - **DefinitionPart()** (6 connections) — `src/ui/explain/Explanation.tsx`
 - **EdgeBody()** (5 connections) — `src/ui/explain/Explanation.tsx`
@@ -30,35 +28,34 @@ sidebar_position: 46
 - **detailParts()** (3 connections) — `src/ui/explain/Explanation.tsx`
 - **Retry()** (3 connections) — `src/ui/explain/Explanation.tsx`
 - **GlossaryTerm** (3 connections) — `src/ui/explain/TermText.tsx`
-- **Entry** (3 connections) — `src/ui/explain/useExplanations.ts`
 - **.onRewrite()** (2 connections) — `src/ui/explain/Explanation.tsx`
 - **readOpen()** (2 connections) — `src/ui/explain/Explanation.tsx`
 - **useSlow()** (2 connections) — `src/ui/explain/Explanation.tsx`
 - **escapeRe()** (2 connections) — `src/ui/explain/TermText.tsx`
-- *... and 8 more nodes in this community*
+- **ADR_LABELS** (1 connections) — `src/ui/explain/Explanation.tsx`
+- **DEFAULT_LINES** (1 connections) — `src/ui/explain/Explanation.tsx`
+- **DETAILS_OPEN_KEY** (1 connections) — `src/ui/explain/Explanation.tsx`
+- *... and 5 more nodes in this community*
 
 ## Relationships
 
-- [domain/explain.ts](domain-explain.ts.md) (14 shared connections)
+- [Button](Button.md) (9 shared connections)
+- [domain/explain.ts](domain-explain.ts.md) (7 shared connections)
 - [NodeInfo.tsx](NodeInfo.tsx.md) (7 shared connections)
-- [ref_react](ref_react.md) (6 shared connections)
-- [FlowPanel.tsx](FlowPanel.tsx.md) (5 shared connections)
-- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (5 shared connections)
+- [useExplanations.ts](useExplanations.ts.md) (6 shared connections)
 - [PageSkeleton.tsx](PageSkeleton.tsx.md) (3 shared connections)
-- [설명 생성과 품질 검사](설명_생성과_품질_검사.md) (2 shared connections)
-- [schema.ts](schema.ts.md) (1 shared connections)
-- [prompt.ts](prompt.ts.md) (1 shared connections)
+- [RightPanel.tsx](RightPanel.tsx.md) (3 shared connections)
+- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (2 shared connections)
+- [FlyLayer.tsx](FlyLayer.tsx.md) (2 shared connections)
 
 ## Source Files
 
-- `src/domain/explain.ts`
 - `src/ui/explain/Explanation.tsx`
 - `src/ui/explain/TermText.tsx`
-- `src/ui/explain/useExplanations.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 110 (99%)
+- EXTRACTED: 99 (99%)
 - INFERRED: 1 (1%)
 - AMBIGUOUS: 0 (0%)
 

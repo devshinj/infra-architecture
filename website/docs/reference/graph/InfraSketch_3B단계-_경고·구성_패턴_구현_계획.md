@@ -1,6 +1,6 @@
 ---
 title: "InfraSketch 3B단계: 경고·구성 패턴 구현 계획"
-sidebar_position: 129
+sidebar_position: 144
 ---
 # InfraSketch 3B단계: 경고·구성 패턴 구현 계획
 
@@ -19,7 +19,7 @@ sidebar_position: 129
 ## Relationships
 
 - [applyCommand](applyCommand.md) (1 shared connections)
-- [chat/warnings.ts](chat-warnings.ts.md) (1 shared connections)
+- [Task 2: 서버 점검 — Clef 판정과 Qwen 문구](Task_2-_서버_점검_—_Clef_판정과_Qwen_문구.md) (1 shared connections)
 
 ## Source Files
 

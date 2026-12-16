@@ -1,12 +1,12 @@
 ---
 title: "mcp/route.ts"
-sidebar_position: 58
+sidebar_position: 59
 ---
 # mcp/route.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 25 nodes · cohesion 0.11
+> 26 nodes · cohesion 0.10
 
 ## Key Concepts
 
@@ -20,6 +20,7 @@ sidebar_position: 58
 - **body.ts** (3 connections) — `src/server/mcp/body.ts`
 - **readLimitedBody()** (3 connections) — `src/server/mcp/body.ts`
 - **takeMcpRequest()** (3 connections) — `src/server/mcp/rate.ts`
+- **Task 7: MCP 라우트와 도구** (2 connections) — `docs/superpowers/plans/2026-11-09-mcp-server.md`
 - **ref_modelcontextprotocol_sdk** (2 connections)
 - **bearerKey()** (2 connections) — `src/app/api/mcp/route.ts`
 - **DELETE()** (2 connections) — `src/app/api/mcp/route.ts`
@@ -34,17 +35,19 @@ sidebar_position: 58
 - **MCP_BODY_MAX_BYTES** (1 connections) — `src/server/mcp/body.ts`
 - **MCP_RATE** (1 connections) — `src/server/mcp/rate.ts`
 - **store** (1 connections) — `src/server/mcp/rate.ts`
-- **Window** (1 connections) — `src/server/mcp/rate.ts`
+- *... and 1 more nodes in this community*
 
 ## Relationships
 
 - [read.ts](read.ts.md) (5 shared connections)
-- [schema.ts](schema.ts.md) (3 shared connections)
-- [reset.ts](reset.ts.md) (2 shared connections)
+- [NotFoundError](NotFoundError.md) (3 shared connections)
+- [password.ts](password.ts.md) (1 shared connections)
+- [auth/actions.ts](auth-actions.ts.md) (1 shared connections)
 - [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (1 shared connections)
 
 ## Source Files
 
+- `docs/superpowers/plans/2026-11-09-mcp-server.md`
 - `docs/superpowers/specs/2026-11-27-security-small-fixes-design.md`
 - `src/app/api/mcp/route.ts`
 - `src/server/mcp/body.ts`
@@ -53,7 +56,7 @@ sidebar_position: 58
 
 ## Audit Trail
 
-- EXTRACTED: 40 (93%)
+- EXTRACTED: 41 (93%)
 - INFERRED: 3 (7%)
 - AMBIGUOUS: 0 (0%)
 

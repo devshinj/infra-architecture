@@ -1,6 +1,6 @@
 ---
 title: "guideView"
-sidebar_position: 140
+sidebar_position: 158
 sidebar_label: "핵심 노드: guideView"
 ---
 # guideView
@@ -9,7 +9,7 @@ sidebar_label: "핵심 노드: guideView"
 
 > God node · 46 connections · `src/domain/guides/view.ts`
 
-**Community:** [start.ts](start.ts.md)
+**Community:** [runs.ts](runs.ts.md)
 
 ## Connections by Relation
 
@@ -40,13 +40,13 @@ sidebar_label: "핵심 노드: guideView"
 - [start.ts](start.ts.md) `EXTRACTED`
 - [turn.ts](turn.ts.md) `EXTRACTED`
 - [ChatPanel.tsx](ChatPanel.tsx.md) `EXTRACTED`
-- runs.ts `EXTRACTED`
+- [runs.ts](runs.ts.md) `EXTRACTED`
 - guide/textTurn.ts `EXTRACTED`
 - events.ts `EXTRACTED`
 - [useChatTurn.ts](useChatTurn.ts.md) `EXTRACTED`
 - course.ts `EXTRACTED`
 - GuideCard.tsx `EXTRACTED`
-- [useTextTurn.ts](useTextTurn.ts.md) `EXTRACTED`
+- useTextTurn.ts `EXTRACTED`
 - learn/page.tsx `EXTRACTED`
 - useGuide.ts `EXTRACTED`
 - progress.ts `EXTRACTED`

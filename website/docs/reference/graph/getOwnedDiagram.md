@@ -1,6 +1,6 @@
 ---
 title: "getOwnedDiagram()"
-sidebar_position: 142
+sidebar_position: 160
 sidebar_label: "핵심 노드: getOwnedDiagram()"
 ---
 # getOwnedDiagram()
@@ -15,7 +15,7 @@ sidebar_label: "핵심 노드: getOwnedDiagram()"
 
 ### calls
 - [lockedTurn()](lockedTurn.md) `EXTRACTED`
-- NotFoundError `EXTRACTED`
+- [NotFoundError](NotFoundError.md) `EXTRACTED`
 - getOwnedInfraDiagram() `EXTRACTED`
 - runTurnShell() `EXTRACTED`
 - restoreVersionAction() `EXTRACTED`
@@ -37,7 +37,7 @@ sidebar_label: "핵심 노드: getOwnedDiagram()"
 - *…and 10 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
-- projects.ts `EXTRACTED`
+- [projects.ts](projects.ts.md) `EXTRACTED`
 
 ### imports
 - [(app)/actions.ts](app-actions.ts.md) `EXTRACTED`
@@ -45,11 +45,11 @@ sidebar_label: "핵심 노드: getOwnedDiagram()"
 - [mcp/apply.ts](mcp-apply.ts.md) `EXTRACTED`
 - [read.ts](read.ts.md) `EXTRACTED`
 - [start.ts](start.ts.md) `EXTRACTED`
-- server/flows.ts `EXTRACTED`
+- [server/flows.ts](server-flows.ts.md) `EXTRACTED`
 - [chat/route.ts](chat-route.ts.md) `EXTRACTED`
-- \[sessionId\]/route.ts `EXTRACTED`
+- [\[sessionId\]/route.ts]([sessionId]-route.ts.md) `EXTRACTED`
 - turnShell.ts `EXTRACTED`
-- diagramText.ts `EXTRACTED`
+- [diagramText.ts](diagramText.ts.md) `EXTRACTED`
 - textSamples.ts `EXTRACTED`
 - sessions/route.ts `EXTRACTED`
 

@@ -1,17 +1,18 @@
 ---
 title: "StatusScreen.tsx"
-sidebar_position: 62
+sidebar_position: 68
 ---
 # StatusScreen.tsx
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 22 nodes · cohesion 0.15
+> 23 nodes · cohesion 0.15
 
 ## Key Concepts
 
 - **StatusScreen.tsx** (18 connections) — `src/ui/StatusScreen.tsx`
 - **ErrorScreen()** (10 connections) — `src/ui/StatusScreen.tsx`
+- **buttonClassName()** (8 connections) — `src/ui/Button.tsx`
 - **NotFoundScreen()** (7 connections) — `src/ui/StatusScreen.tsx`
 - **app/layout.tsx** (6 connections) — `src/app/layout.tsx`
 - **global-error.tsx** (4 connections) — `src/app/global-error.tsx`
@@ -35,10 +36,11 @@ sidebar_position: 62
 
 ## Relationships
 
-- [ref_react](ref_react.md) (6 shared connections)
-- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (3 shared connections)
-- [Sidebar.tsx](Sidebar.tsx.md) (2 shared connections)
-- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (1 shared connections)
+- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (5 shared connections)
+- [Button](Button.md) (5 shared connections)
+- [Sidebar.tsx](Sidebar.tsx.md) (3 shared connections)
+- [runs.ts](runs.ts.md) (2 shared connections)
+- [FlyLayer.tsx](FlyLayer.tsx.md) (1 shared connections)
 
 ## Source Files
 
@@ -48,11 +50,12 @@ sidebar_position: 62
 - `src/app/global-error.tsx`
 - `src/app/layout.tsx`
 - `src/app/not-found.tsx`
+- `src/ui/Button.tsx`
 - `src/ui/StatusScreen.tsx`
 
 ## Audit Trail
 
-- EXTRACTED: 47 (100%)
+- EXTRACTED: 53 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

@@ -1,6 +1,6 @@
 ---
 title: "FlyLayer.tsx"
-sidebar_position: 51
+sidebar_position: 48
 ---
 # FlyLayer.tsx
 
@@ -10,13 +10,13 @@ sidebar_position: 51
 
 ## Key Concepts
 
+- **ref_react** (68 connections)
 - **FlyLayer.tsx** (19 connections) — `src/ui/FlyLayer.tsx`
 - **GhostLayer.tsx** (12 connections) — `src/ui/GhostLayer.tsx`
 - **GhostLayer** (8 connections) — `src/ui/GhostLayer.tsx`
 - **prefersReducedMotion()** (7 connections) — `src/canvas/useCamera.ts`
 - **useFly()** (6 connections) — `src/ui/FlyLayer.tsx`
 - **.getSnapshotBeforeUpdate()** (4 connections) — `src/ui/GhostLayer.tsx`
-- **FlyLayer** (3 connections) — `src/ui/FlyLayer.tsx`
 - **flyOrigin()** (3 connections) — `src/ui/FlyLayer.tsx`
 - **cssEscape()** (3 connections) — `src/ui/GhostLayer.tsx`
 - **shootEdges()** (3 connections) — `src/ui/GhostLayer.tsx`
@@ -39,12 +39,18 @@ sidebar_position: 51
 
 ## Relationships
 
-- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (9 shared connections)
-- [useCamera.ts](useCamera.ts.md) (3 shared connections)
-- [Canvas.tsx](Canvas.tsx.md) (2 shared connections)
-- [ChatPanel.tsx](ChatPanel.tsx.md) (2 shared connections)
-- [ref_react](ref_react.md) (2 shared connections)
-- [useRemoteChanges.ts](useRemoteChanges.ts.md) (1 shared connections)
+- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (14 shared connections)
+- [Canvas.tsx](Canvas.tsx.md) (5 shared connections)
+- [Button](Button.md) (5 shared connections)
+- [runs.ts](runs.ts.md) (5 shared connections)
+- [ResetPasswordForm.tsx](ResetPasswordForm.tsx.md) (4 shared connections)
+- [useCamera.ts](useCamera.ts.md) (4 shared connections)
+- [ChatPanel.tsx](ChatPanel.tsx.md) (4 shared connections)
+- [EdgePanels.tsx](EdgePanels.tsx.md) (3 shared connections)
+- [ExportMenu.tsx](ExportMenu.tsx.md) (3 shared connections)
+- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (3 shared connections)
+- [Shell.tsx](Shell.tsx.md) (3 shared connections)
+- [PageSkeleton.tsx](PageSkeleton.tsx.md) (3 shared connections)
 
 ## Source Files
 
@@ -54,8 +60,8 @@ sidebar_position: 51
 
 ## Audit Trail
 
-- EXTRACTED: 56 (98%)
-- INFERRED: 1 (2%)
+- EXTRACTED: 120 (99%)
+- INFERRED: 1 (1%)
 - AMBIGUOUS: 0 (0%)
 
 ---

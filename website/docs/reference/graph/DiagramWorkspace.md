@@ -1,6 +1,6 @@
 ---
 title: "DiagramWorkspace()"
-sidebar_position: 135
+sidebar_position: 153
 sidebar_label: "핵심 노드: DiagramWorkspace()"
 ---
 # DiagramWorkspace()
@@ -14,13 +14,13 @@ sidebar_label: "핵심 노드: DiagramWorkspace()"
 ## Connections by Relation
 
 ### calls
-- [Button()](Button.md) `EXTRACTED`
+- [Button()](Button_2.md) `EXTRACTED`
 - applyCommand() `EXTRACTED`
 - Canvas() `EXTRACTED`
 - useChatTurn() `EXTRACTED`
 - restoreVersionAction() `EXTRACTED`
 - useShell() `EXTRACTED`
-- useFlows `EXTRACTED`
+- [useFlows](useFlows.md) `EXTRACTED`
 - DiagramPage() `EXTRACTED`
 - isTextState() `EXTRACTED`
 - isFlowCommand() `EXTRACTED`
