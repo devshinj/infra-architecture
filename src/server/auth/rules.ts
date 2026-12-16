@@ -10,6 +10,8 @@ export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX_BYTES = 72;
 /** 재설정 링크가 유효한 시간 */
 export const RESET_TTL_HOURS = 1;
+/** 관리자가 만든 계정의 초대 링크가 유효한 시간 */
+export const INVITE_TTL_HOURS = 72;
 
 /** 입력하기 전에 보여 주는 안내 */
 export const HINTS = {

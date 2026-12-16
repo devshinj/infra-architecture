@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 
+import type { PasswordLinkPurpose } from "@/db/schema";
 import { resetPasswordAction } from "@/server/auth/actions";
 import { checkNewPassword, HINTS, MESSAGES } from "@/server/auth/rules";
 import { Logo } from "@/ui/brand/Logo";
@@ -18,8 +19,8 @@ function validate(data: FormData): FieldErrors {
   return password ? { password } : {};
 }
 
-/** usable: 페이지를 열 때 확인한 링크 상태. false 면 입력칸 대신 새 링크 받기 안내를 보여 준다. */
-export function ResetPasswordForm({ token, usable }: { token: string; usable: boolean }) {
+/** usable: 페이지를 열 때 확인한 링크 상태. false 면 입력칸 대신 새 링크 받기 안내를 보여 준다. purpose: 초대면 제목이 「비밀번호 정하기」. */
+export function ResetPasswordForm({ token, usable, purpose = "reset" }: { token: string; usable: boolean; purpose?: PasswordLinkPurpose }) {
   const { state, errors, pending, formProps } = useAuthForm(resetPasswordAction, { validate });
   const expired = !usable || state.expired === true;
   const renewRef = useRef<HTMLAnchorElement>(null);
@@ -34,7 +35,7 @@ export function ResetPasswordForm({ token, usable }: { token: string; usable: bo
       <AuthStage />
       <form {...formProps} className={styles.form}>
         <Logo className={styles.logo} />
-        <h1 className={styles.title}>새 비밀번호 설정</h1>
+        <h1 className={styles.title}>{purpose === "invite" ? "비밀번호 정하기" : "새 비밀번호 설정"}</h1>
         {expired ? (
           <>
             <p className={styles.alert} role="alert">
