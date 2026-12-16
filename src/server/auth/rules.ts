@@ -12,6 +12,8 @@ export const PASSWORD_MAX_BYTES = 72;
 export const RESET_TTL_HOURS = 1;
 /** 관리자가 만든 계정의 초대 링크가 유효한 시간 */
 export const INVITE_TTL_HOURS = 72;
+/** 이메일 바꾸기 확인 링크가 유효한 시간 */
+export const EMAIL_CHANGE_TTL_HOURS = 24;
 
 /** 입력하기 전에 보여 주는 안내 */
 export const HINTS = {
