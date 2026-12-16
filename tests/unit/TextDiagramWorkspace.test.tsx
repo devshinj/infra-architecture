@@ -15,6 +15,7 @@ const mermaid = vi.hoisted(() => ({ renderMermaid: vi.fn(), checkMermaidClient: 
 const download = vi.hoisted(() => ({ downloadText: vi.fn(async () => {}) }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: hookState.refresh }) }));
+vi.mock("@/app/(app)/share-actions", () => ({ createShareLinkAction: vi.fn(), listShareLinksAction: vi.fn(async () => ({ ok: true, links: [] })), revokeShareLinkAction: vi.fn() }));
 vi.mock("@/app/(app)/actions", () => ({
   getVersionAction: vi.fn(),
   restoreVersionAction: vi.fn(),
@@ -338,6 +339,15 @@ describe("이력", () => {
     });
     expect(restoreVersionAction).toHaveBeenCalledWith("d", 1);
     expect(hookState.pushLine).toHaveBeenCalledWith({ kind: "system", text: "1번 버전으로 되돌렸어요" });
+  });
+});
+
+describe("공유 링크", () => {
+  test("내보내기 옆 「공유 링크」 단추가 대화상자를 연다", async () => {
+    render(ui({ number: 1, text: TEXT1 }));
+    await flush();
+    fireEvent.click(screen.getByRole("button", { name: "공유 링크" }));
+    expect(screen.getByRole("dialog", { name: "공유 링크" })).toBeInTheDocument();
   });
 });
 

@@ -434,6 +434,17 @@ test("onPlaced locates drawn nodes on screen, not hidden or off-strip ones", asy
 
 const toolbar = () => screen.getByRole("toolbar", { name: "캔버스 도구" });
 
+test("onShare 를 주면 이미지 묶음에 「공유 링크」 단추가 생겨 부른다", () => {
+  const onShare = vi.fn();
+  const { unmount } = render(<Canvas {...baseProps(emptyState())} />);
+  expect(screen.queryByRole("button", { name: "공유 링크" })).toBeNull();
+  unmount();
+  render(<Canvas {...baseProps(emptyState())} onShare={onShare} />);
+  const group = within(toolbar()).getByRole("group", { name: "이미지" });
+  fireEvent.click(within(group).getByRole("button", { name: "공유 링크" }));
+  expect(onShare).toHaveBeenCalledTimes(1);
+});
+
 test("toolbar has four groups with labels", () => {
   render(<Canvas {...baseProps(emptyState())} />);
   const groups = within(toolbar()).getAllByRole("group");

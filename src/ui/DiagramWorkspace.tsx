@@ -35,6 +35,7 @@ import type { DiagramState } from "@/domain/types";
 
 import styles from "./app.module.css";
 import { Button } from "./Button";
+import { ShareDialog } from "./share/ShareDialog";
 import { undoneVersions, type VersionRow } from "./HistoryPanel";
 import { ELSEWHERE_BUSY } from "./chat/ChatPanel";
 import { useLlmHealth } from "./chat/useLlmHealth";
@@ -178,6 +179,7 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
   const [editMode, setEditMode] = useState(false);
   // 흐름 표시는 기본으로 끈다: 연두 움직임은 고른 흐름(흐름 탭)에만 쓴다(One Signal Rule). 켜면 모든 선이 움직인다.
   const [motion, setMotion] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [mode, setMode] = useState<Mode>({ kind: "live" });
   // 캔버스 판 번호: 가져오기·복원 등으로 새 판이 오면 바뀌어 화면을 다시 맞춘다. 대화가 끝나고 저장된 판을
   // 받아올 때는 같은 판이므로 그대로 둔다(끝날 때 맞춤·사용자 이동을 덮지 않게).
@@ -1253,6 +1255,7 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
               fitAllSignal={fitAll}
               onEditModeChange={(v) => live && !locked && setEditMode(v)}
               onMotionChange={setMotion}
+              onShare={() => setShareOpen(true)}
               onWarnBadgeClick={onWarnBadge}
               samples={samples}
               onImportSample={importSample}
@@ -1388,6 +1391,7 @@ export function DiagramWorkspace({ diagramId, name, projectName, latest, initial
         <FlyLayer ref={fly.layerRef} />
         {/* 유령도 바깥 변경을 보이는 움직임이라 「흐름 표시」와 상관없이 켠다(동작 줄이기면 GhostLayer 가 그리지 않는다). */}
         <GhostLayer request={ghostRequest} root={workspaceRef} motion />
+        {shareOpen && createPortal(<ShareDialog diagramId={diagramId} onClose={() => setShareOpen(false)} />, document.body)}
       </div>
     </NetworkKnowledgeProvider>
   );

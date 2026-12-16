@@ -20,6 +20,12 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/",
 }));
 vi.mock("@/app/(app)/actions", () => actions);
+const shareActions = vi.hoisted(() => ({
+  createShareLinkAction: vi.fn(),
+  listShareLinksAction: vi.fn(),
+  revokeShareLinkAction: vi.fn(),
+}));
+vi.mock("@/app/(app)/share-actions", () => shareActions);
 
 import { CreateButton, NARROW_QUERY, ShellProvider } from "@/ui/Shell";
 import { GENERIC_ERROR, Sidebar, type SidebarProject } from "@/ui/Sidebar";
@@ -44,7 +50,7 @@ const flush = () => act(() => new Promise((r) => setTimeout(r, 0)));
 beforeEach(() => {
   window.localStorage.clear();
   nav.params = {};
-  for (const f of [nav.push, nav.refresh, ...Object.values(actions)]) f.mockReset();
+  for (const f of [nav.push, nav.refresh, ...Object.values(actions), ...Object.values(shareActions)]) f.mockReset();
 });
 afterEach(cleanup);
 
@@ -635,4 +641,18 @@ test("프로젝트 메뉴의 새 다이어그램 대화상자도 종류를 고�
   fireEvent.keyDown(document, { key: "Escape" });
   fireEvent.click(screen.getByRole("button", { name: "새 프로젝트" }));
   expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
+});
+
+test("구성도 줄 메뉴에는 「복제」 아래 「공유 링크」가 있고, 프로젝트 줄에는 없다. 누르면 대화상자가 열린다", async () => {
+  shareActions.listShareLinksAction.mockResolvedValue({ ok: true, links: [] });
+  view();
+  fireEvent.click(screen.getByRole("button", { name: "쇼핑몰 메뉴" }));
+  expect(within(screen.getByRole("menu", { name: "쇼핑몰 메뉴" })).queryByRole("menuitem", { name: "공유 링크" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "쇼핑몰 메뉴" }));
+  fireEvent.click(screen.getByRole("button", { name: "운영 메뉴" }));
+  const names = within(screen.getByRole("menu", { name: "운영 메뉴" })).getAllByRole("menuitem").map((e) => e.textContent);
+  expect(names).toEqual(["이름 바꾸기", "복제", "공유 링크", "삭제"]);
+  fireEvent.click(screen.getByRole("menuitem", { name: "공유 링크" }));
+  expect(screen.getByRole("dialog", { name: "공유 링크" })).toBeInTheDocument();
+  await waitFor(() => expect(shareActions.listShareLinksAction).toHaveBeenCalledWith("d1"));
 });
