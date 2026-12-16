@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { kindDef } from "@/domain/diagramKinds";
 import { RECEIVED_PROJECT_NAME, SHARE_MESSAGES } from "@/domain/share";
+import { withNext } from "@/server/auth/next";
 import { listProjects } from "@/server/projects";
 import { previewShareLink } from "@/server/share";
 import { ReceiveShare } from "@/ui/share/ReceiveShare";
@@ -15,8 +16,8 @@ import styles from "@/ui/share/share.module.css";
 export default async function SharePage({ params }: { params: Promise<{ token: string }> }) {
   const session = await auth();
   const uid = session?.user?.id;
-  if (!uid) redirect("/login");
   const { token } = await params;
+  if (!uid) redirect(withNext("/login", `/share/${token}`));
   const preview = await previewShareLink(token);
   if (!preview) {
     return (

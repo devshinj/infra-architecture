@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 
 import { receiveShareAction } from "@/app/(app)/share/[token]/actions";
 import { RECEIVED_PROJECT_NAME } from "@/domain/share";
@@ -25,29 +25,29 @@ const RECEIVED = "received";
 export function ReceiveShare({ token, title, sender, summary, expires, projects, receivedExists }: Props) {
   const [choice, setChoice] = useState(RECEIVED);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, startTransition] = useTransition();
 
-  const receive = async () => {
+  const receive = () => {
     if (busy) return;
-    setBusy(true);
     setError(null);
-    try {
-      // 성공하면 서버가 새 구성도로 이동시키므로 여기로 돌아오지 않는다.
-      const r = await receiveShareAction(token, choice === RECEIVED ? { kind: "received" } : { kind: "project", projectId: choice });
-      if (r && r.ok === false) setError(r.error);
-    } catch (e) {
-      // redirect·notFound 는 Next 가 처리하도록 다시 던진다.
-      if (e && typeof e === "object" && "digest" in e) throw e;
-      setError(GENERIC_ERROR);
-    } finally {
-      setBusy(false);
-    }
+    // 전환이 끝나기 전(이동이 자리 잡기 전)까지 busy 가 유지돼 두 번 받지 않는다.
+    // 성공하면 서버가 새 구성도로 이동시키므로 redirect 는 Next 가 처리한다.
+    startTransition(async () => {
+      try {
+        const r = await receiveShareAction(token, choice === RECEIVED ? { kind: "received" } : { kind: "project", projectId: choice });
+        if (r && r.ok === false) setError(r.error);
+      } catch (e) {
+        // redirect·notFound 는 Next 가 처리한다. 진짜 실패만 알린다.
+        if (!(e && typeof e === "object" && "digest" in e)) setError(GENERIC_ERROR);
+      }
+    });
   };
 
   return (
     <div className={styles.receive}>
       <section className={styles.sheet} aria-labelledby="receive-title">
-        <h1 id="receive-title">{title}</h1>
+        <h1 id="receive-title">구성도 받기</h1>
+        <p className={styles.name}>{title}</p>
         <p className={styles.hint}>보낸 사람: {sender}</p>
         <p>{summary}</p>
         <p className={styles.hint}>{expires}</p>
