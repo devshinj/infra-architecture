@@ -145,6 +145,18 @@ describe("멈춤·관리자 변경", () => {
     expect(await actions()).toHaveLength(0);
   });
 
+  test("대문자로 바꾼 자기 id 로도 자기 자신을 멈추거나 뺄 수 없다", async () => {
+    const boss = await makeUser("boss", { admin: true });
+    const actor = actorOf(boss, "boss");
+    await expect(setSuspended(actor, boss.toUpperCase(), true)).rejects.toThrow(ADMIN_MESSAGES.self);
+    await expect(setAdmin(actor, boss.toUpperCase(), false)).rejects.toThrow(ADMIN_MESSAGES.self);
+    // 명령(actor.id null)도 대문자 id 로 마지막 관리자를 뺄 수 없다
+    const cli = actorOf(null, "명령");
+    await expect(setAdmin(cli, boss.toUpperCase(), false)).rejects.toThrow(ADMIN_MESSAGES.lastAdmin);
+    await expect(setSuspended(cli, boss.toUpperCase(), true)).rejects.toThrow(ADMIN_MESSAGES.lastAdmin);
+    expect((await db.select().from(users).where(eq(users.id, boss)))[0]).toMatchObject({ isAdmin: true, suspendedAt: null });
+  });
+
   test("마지막 활성 관리자는 해제·멈춤 거절", async () => {
     const boss = await makeUser("boss", { admin: true });
     const frozen = await makeUser("frozen", { admin: true, suspended: true }); // 멈춘 관리자는 세지 않는다
@@ -271,6 +283,17 @@ describe("계정 만들기·지우기", () => {
     expect(await db.select().from(users).where(eq(users.id, userId))).toHaveLength(0);
     expect(await db.select().from(passwordResetTokens).where(eq(passwordResetTokens.userId, userId))).toHaveLength(0);
     expect((await actions()).find((r) => r.action === "delete_invited")).toMatchObject({ targetName: "guest", targetId: null });
+
+    // 초대만 받은 유일한 활성 관리자는 지울 수 없다(대문자 id 로도)
+    quiet();
+    const { userId: invitedAdmin } = await createAccount(actor, { username: "invadmin", email: "inv@b.co" });
+    await grantAdminByUsername("invadmin");
+    await db.update(users).set({ isAdmin: false }).where(eq(users.id, boss));
+    await expect(deleteInvitedAccount(actor, invitedAdmin.toUpperCase())).rejects.toThrow(ADMIN_MESSAGES.lastAdmin);
+    expect(await db.select().from(users).where(eq(users.id, invitedAdmin))).toHaveLength(1);
+    await db.update(users).set({ isAdmin: true }).where(eq(users.id, boss)); // 다른 활성 관리자가 있으면 지울 수 있다
+    await deleteInvitedAccount(actor, invitedAdmin);
+    expect(await db.select().from(users).where(eq(users.id, invitedAdmin))).toHaveLength(0);
 
     const normal = await makeUser("normal");
     await expect(deleteInvitedAccount(actor, normal)).rejects.toThrow(ADMIN_MESSAGES.hasPassword);

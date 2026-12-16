@@ -58,10 +58,15 @@ export async function countActiveAdmins(tx: Tx): Promise<number> {
   return (await lockActiveAdmins(tx)).length;
 }
 
+/** UUID 는 대소문자를 가리지 않고 받아 주지만 DB 가 돌려주는 id 는 소문자다. 비교하는 곳이 어긋나지 않게 소문자로 맞춘다. */
+function canonicalId(id: string): string {
+  assertUuid(id);
+  return id.toLowerCase();
+}
+
 type Target = { id: string; username: string; isAdmin: boolean; suspendedAt: Date | null };
 
 async function findTarget(tx: Tx, targetId: string): Promise<Target> {
-  assertUuid(targetId);
   const [row] = await tx
     .select({ id: users.id, username: users.username, isAdmin: users.isAdmin, suspendedAt: users.suspendedAt })
     .from(users)
@@ -97,8 +102,9 @@ async function assertAnotherActiveAdmin(tx: Tx, targetId: string): Promise<void>
   if (locked.includes(targetId) && locked.length <= 1) throw new ValidationError(ADMIN_MESSAGES.lastAdmin);
 }
 
-export async function setSuspended(actor: AdminActor, targetId: string, suspended: boolean): Promise<void> {
-  if (suspended && actor.id !== null && actor.id === targetId) throw new ValidationError(ADMIN_MESSAGES.self);
+export async function setSuspended(actor: AdminActor, rawId: string, suspended: boolean): Promise<void> {
+  const targetId = canonicalId(rawId);
+  if (suspended && actor.id?.toLowerCase() === targetId) throw new ValidationError(ADMIN_MESSAGES.self);
   await db.transaction(async (tx) => {
     // 잠금 순서를 하나로 맞춘다: 활성 관리자 행 → 대상 행.
     if (suspended) await assertAnotherActiveAdmin(tx, targetId);
@@ -116,8 +122,9 @@ export async function setSuspended(actor: AdminActor, targetId: string, suspende
   });
 }
 
-export async function setAdmin(actor: AdminActor, targetId: string, isAdmin: boolean): Promise<void> {
-  if (!isAdmin && actor.id !== null && actor.id === targetId) throw new ValidationError(ADMIN_MESSAGES.self);
+export async function setAdmin(actor: AdminActor, rawId: string, isAdmin: boolean): Promise<void> {
+  const targetId = canonicalId(rawId);
+  if (!isAdmin && actor.id?.toLowerCase() === targetId) throw new ValidationError(ADMIN_MESSAGES.self);
   await db.transaction(async (tx) => {
     if (!isAdmin) await assertAnotherActiveAdmin(tx, targetId);
     const target = await findTarget(tx, targetId);
@@ -128,7 +135,8 @@ export async function setAdmin(actor: AdminActor, targetId: string, isAdmin: boo
 }
 
 /** 로그인 실패로 잠긴 계정을 푼다(그 아이디의 실패 기록만 지운다 — IP 기록은 그대로). */
-export async function unlockUser(actor: AdminActor, targetId: string): Promise<void> {
+export async function unlockUser(actor: AdminActor, rawId: string): Promise<void> {
+  const targetId = canonicalId(rawId);
   const target = await db.transaction(async (tx) => {
     const t = await findTarget(tx, targetId);
     await record(tx, actor, { id: t.id, name: t.username }, "unlock");
@@ -141,8 +149,8 @@ export async function unlockUser(actor: AdminActor, targetId: string): Promise<v
  * 그 계정에 비밀번호 링크 메일을 보낸다. 비밀번호가 아직 없으면 초대, 있으면 재설정.
  * 링크는 돌려주지 않는다(메일 서버가 없으면 앱 로그에만 남는다).
  */
-export async function sendPasswordMail(actor: AdminActor, targetId: string, defer?: Defer): Promise<MailOutcome> {
-  assertUuid(targetId);
+export async function sendPasswordMail(actor: AdminActor, rawId: string, defer?: Defer): Promise<MailOutcome> {
+  const targetId = canonicalId(rawId);
   const [target] = await db
     .select({ id: users.id, username: users.username, email: users.email, passwordHash: users.passwordHash })
     .from(users)
@@ -197,9 +205,15 @@ export async function createAccount(
 }
 
 /** 아직 비밀번호를 정하지 않은(초대만 받은) 계정을 지운다. 조건을 DELETE 에 넣어, 그 사이 비밀번호를 정했다면 지우지 않는다. */
-export async function deleteInvitedAccount(actor: AdminActor, targetId: string): Promise<void> {
-  assertUuid(targetId);
+export async function deleteInvitedAccount(actor: AdminActor, rawId: string): Promise<void> {
+  const targetId = canonicalId(rawId);
   await db.transaction(async (tx) => {
+    // 초대만 받은 계정도 관리자일 수 있다(admin:grant). 활성 관리자를 지워 0명이 되지 않게 같은 잠금 아래에서 본다.
+    const locked = await lockActiveAdmins(tx);
+    if (locked.includes(targetId) && locked.length <= 1) {
+      const [t] = await tx.select({ passwordHash: users.passwordHash }).from(users).where(eq(users.id, targetId)).limit(1);
+      if (t && t.passwordHash === null) throw new ValidationError(ADMIN_MESSAGES.lastAdmin);
+    }
     const [deleted] = await tx
       .delete(users)
       .where(and(eq(users.id, targetId), isNull(users.passwordHash)))
