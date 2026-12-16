@@ -57,7 +57,7 @@ export function ResetPasswordForm({ token, usable, purpose = "reset" }: { token:
               error={errors.password}
               autoFocus
             />
-            <AuthSubmit pending={pending} label="비밀번호 바꾸기" pendingLabel="바꾸는 중…" />
+            <AuthSubmit pending={pending} label={purpose === "invite" ? "비밀번호 정하기" : "비밀번호 바꾸기"} pendingLabel={purpose === "invite" ? "정하는 중…" : "바꾸는 중…"} />
           </>
         )}
         <p className={styles.linkLine}>

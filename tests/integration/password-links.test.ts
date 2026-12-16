@@ -92,3 +92,52 @@ describe("비밀번호 링크", () => {
     expect(await db.select().from(passwordResetTokens).where(eq(passwordResetTokens.userId, id))).toHaveLength(0);
   });
 });
+
+describe("메일 서버가 있을 때", () => {
+  async function setup(sendMail: ReturnType<typeof vi.fn>) {
+    vi.resetModules();
+    vi.doMock("@/env", async (orig) => ({ env: { ...(await orig<typeof import("@/env")>()).env, SMTP_HOST: "smtp.invalid" } }));
+    vi.doMock("@/server/auth/mailer", () => ({ sendMail }));
+    const { signup: su } = await import("@/server/auth/signup");
+    const mod = await import("@/server/auth/reset");
+    const r = await su({ username: "jae", password: "password1", email: "a@b.co" });
+    if (!r.ok) throw new Error("signup failed");
+    return { userId: r.userId, issue: mod.issuePasswordLink };
+  }
+  afterEach(() => {
+    vi.doUnmock("@/env");
+    vi.doUnmock("@/server/auth/mailer");
+  });
+
+  test("defer: 발송은 미뤄지고 sent, 작업을 돌리면 재설정 제목으로 보낸다", async () => {
+    const sendMail = vi.fn().mockResolvedValue(undefined);
+    const { userId, issue } = await setup(sendMail);
+    const tasks: Array<() => Promise<void>> = [];
+    expect(await issue(userId, "a@b.co", "reset", (t) => tasks.push(t))).toBe("sent");
+    expect(tasks).toHaveLength(1);
+    expect(sendMail).not.toHaveBeenCalled();
+    await tasks[0]();
+    expect(sendMail).toHaveBeenCalledTimes(1);
+    expect(sendMail.mock.calls[0][1]).toBe("InfraSketch 비밀번호 재설정");
+  });
+
+  test("초대 메일: 제목, 아이디, 72시간", async () => {
+    const sendMail = vi.fn().mockResolvedValue(undefined);
+    const { userId, issue } = await setup(sendMail);
+    expect(await issue(userId, "a@b.co", "invite")).toBe("sent");
+    const [to, subject, body] = sendMail.mock.calls[0];
+    expect(to).toBe("a@b.co");
+    expect(subject).toBe("InfraSketch 계정이 만들어졌어요");
+    expect(body).toContain("jae");
+    expect(body).toContain("72시간");
+  });
+
+  test("sendMail 이 실패하면 failed 이고 오류 로그에 링크가 없다", async () => {
+    const sendMail = vi.fn().mockRejectedValue(new Error("smtp down"));
+    const { userId, issue } = await setup(sendMail);
+    const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await issue(userId, "a@b.co", "invite")).toBe("failed");
+    expect(errSpy).toHaveBeenCalled();
+    expect(JSON.stringify(errSpy.mock.calls)).not.toContain("/reset/");
+  });
+});
