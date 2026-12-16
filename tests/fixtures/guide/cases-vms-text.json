@@ -1,0 +1,756 @@
+{
+  "cases": [
+    {
+      "id": "vms-flow-scope-m1",
+      "guide": "vms",
+      "stage": "flow",
+      "step": "scope",
+      "text": "녹화 영상을 찾는 데서 시작해 파일을 받으면 끝내자",
+      "expect": "match"
+    },
+    {
+      "id": "vms-flow-scope-m2",
+      "guide": "vms",
+      "stage": "flow",
+      "step": "scope",
+      "text": "처음은 운영자가 녹화본을 찾는 거고 마지막은 파일 내려받기예요",
+      "expect": "match"
+    },
+    {
+      "id": "vms-flow-scope-c1",
+      "guide": "vms",
+      "stage": "flow",
+      "step": "scope",
+      "text": "실시간으로 보는 화면부터 그려 줘",
+      "expect": "conflict"
+    },
+    {
+      "id": "vms-flow-scope-c2",
+      "guide": "vms",
+      "stage": "flow",
+      "step": "scope",
+      "text": "사유를 적어 신청하게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "vms-flow-scope-c3",
+      "guide": "vms",
+      "stage": "flow",
+      "step": "scope",
+      "text": "VMS 가 뭐예요?",
+      "expect": "question"
+    },
+    {
+      "id": "vms-flow-search-m1",
+      "guide": "vms",
+      "stage": "flow",
+      "step": "search",
+      "text": "카메라와 시각으로 녹화본을 재생해 보고 장면을 고르게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "vms-flow-search-m2",
+      "guide": "vms",
+      "stage": "flow",
+      "step": "search",
+      "text": "필요한 장면이 나올 때까지 살펴보게 하자",
+      "expect": "match"
+    },
+    {
+      "id": "vms-flow-search-c1",
+      "guide": "vms",
+      "stage": "flow",
+      "step": "search",
+      "text": "승인자가 승인하게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "vms-flow-search-c2",
+      "guide": "vms",
+      "stage": "flow",
+      "step": "search",
+      "text": "녹화본은 무엇으로 찾아요?",
+      "expect": "question"
+    },
+    {
+      "id": "vms-flow-request-m1",
+      "guide": "vms",
+      "stage": "flow",
+      "step": "request",
+      "text": "장면을 찾으면 사유를 적어 신청하게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "vms-flow-request-m2",
+      "guide": "vms",
+      "stage": "flow",
+      "step": "request",
+      "text": "내려받기 요청서를 쓰는 단계를 넣자",
+      "expect": "match"
+    },
+    {
+      "id": "vms-flow-request-c1",
+      "guide": "vms",
+      "stage": "flow",
+      "step": "request",
+      "text": "파일에 워터마크를 넣어 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "vms-flow-request-c2",
+      "guide": "vms",
+      "stage": "flow",
+      "step": "request",
+      "text": "바로 내려받으면 안 돼요?",
+      "expect": "question"
+    },
+    {
+      "id": "vms-flow-approve-m1",
+      "guide": "vms",
+      "stage": "flow",
+      "step": "approve",
+      "text": "승인자가 승인하면 넘어가고 반려하면 다시 신청하게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "vms-flow-approve-m2",
+      "guide": "vms",
+      "stage": "flow",
+      "step": "approve",
+      "text": "결재를 받는 갈림길을 넣자",
+      "expect": "match"
+    },
+    {
+      "id": "vms-flow-approve-c1",
+      "guide": "vms",
+      "stage": "flow",
+      "step": "approve",
+      "text": "7일이 지나면 파일을 지워 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "vms-flow-approve-c2",
+      "guide": "vms",
+      "stage": "flow",
+      "step": "approve",
+      "text": "신청자가 직접 승인하면 안 돼요?",
+      "expect": "question"
+    },
+    {
+      "id": "vms-flow-make-m1",
+      "guide": "vms",
+      "stage": "flow",
+      "step": "make",
+      "text": "승인되면 그 구간을 파일로 만들어 워터마크를 넣어 줘",
+      "expect": "match"
+    },
+    {
+      "id": "vms-flow-make-m2",
+      "guide": "vms",
+      "stage": "flow",
+      "step": "make",
+      "text": "파일에 암호를 걸고 해시를 남기자",
+      "expect": "match"
+    },
+    {
+      "id": "vms-flow-make-c1",
+      "guide": "vms",
+      "stage": "flow",
+      "step": "make",
+      "text": "카메라와 시각으로 재생해 보게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "vms-flow-make-c2",
+      "guide": "vms",
+      "stage": "flow",
+      "step": "make",
+      "text": "워터마크는 왜 넣어요?",
+      "expect": "question"
+    },
+    {
+      "id": "vms-flow-download-m1",
+      "guide": "vms",
+      "stage": "flow",
+      "step": "download",
+      "text": "파일은 7일 안에 받게 하고 지나면 삭제해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "vms-flow-download-m2",
+      "guide": "vms",
+      "stage": "flow",
+      "step": "download",
+      "text": "받을 기한을 두고 넘으면 파일을 지우자",
+      "expect": "match"
+    },
+    {
+      "id": "vms-flow-download-c1",
+      "guide": "vms",
+      "stage": "flow",
+      "step": "download",
+      "text": "승인자가 반려하면 다시 신청하게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "vms-flow-download-c2",
+      "guide": "vms",
+      "stage": "flow",
+      "step": "download",
+      "text": "기한을 왜 짧게 둬요?",
+      "expect": "question"
+    },
+    {
+      "id": "vms-sequence-actors-m1",
+      "guide": "vms",
+      "stage": "sequence",
+      "step": "actors",
+      "text": "뷰어 PC, VMS 관리 서버, VMS DB, 반출 승인자, 내보내기 서버, 녹화 서버를 참여자로 세워 줘",
+      "expect": "match"
+    },
+    {
+      "id": "vms-sequence-actors-m2",
+      "guide": "vms",
+      "stage": "sequence",
+      "step": "actors",
+      "text": "등장하는 쪽은 뷰어 PC 랑 관리 서버, DB, 승인자, 내보내기 서버, 녹화 서버로 할게요",
+      "expect": "match"
+    },
+    {
+      "id": "vms-sequence-actors-c1",
+      "guide": "vms",
+      "stage": "sequence",
+      "step": "actors",
+      "text": "관리 서버가 신청을 DB 에 기록하게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "vms-sequence-actors-c2",
+      "guide": "vms",
+      "stage": "sequence",
+      "step": "actors",
+      "text": "승인자는 사람인데 참여자가 돼요?",
+      "expect": "question"
+    },
+    {
+      "id": "vms-sequence-request-m1",
+      "guide": "vms",
+      "stage": "sequence",
+      "step": "request",
+      "text": "뷰어 PC 에서 신청하면 관리 서버가 DB 에 승인 대기로 기록하게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "vms-sequence-request-m2",
+      "guide": "vms",
+      "stage": "sequence",
+      "step": "request",
+      "text": "신청 내용을 VMS DB 에 저장하고 접수됐다고 답하자",
+      "expect": "match"
+    },
+    {
+      "id": "vms-sequence-request-c1",
+      "guide": "vms",
+      "stage": "sequence",
+      "step": "request",
+      "text": "승인자가 대기 목록을 보고 승인하게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "vms-sequence-request-c2",
+      "guide": "vms",
+      "stage": "sequence",
+      "step": "request",
+      "text": "신청을 받자마자 파일을 만들면 안 돼요?",
+      "expect": "question"
+    },
+    {
+      "id": "vms-sequence-approve-m1",
+      "guide": "vms",
+      "stage": "sequence",
+      "step": "approve",
+      "text": "반출 승인자가 신청을 보고 승인하거나 반려하게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "vms-sequence-approve-m2",
+      "guide": "vms",
+      "stage": "sequence",
+      "step": "approve",
+      "text": "승인되면 DB 에 승인을 남기고 반려하면 사유를 알려 주자",
+      "expect": "match"
+    },
+    {
+      "id": "vms-sequence-approve-c1",
+      "guide": "vms",
+      "stage": "sequence",
+      "step": "approve",
+      "text": "내보내기 서버에 작업을 넘겨 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "vms-sequence-approve-c2",
+      "guide": "vms",
+      "stage": "sequence",
+      "step": "approve",
+      "text": "승인자는 어디서 신청을 봐요?",
+      "expect": "question"
+    },
+    {
+      "id": "vms-sequence-job-m1",
+      "guide": "vms",
+      "stage": "sequence",
+      "step": "job",
+      "text": "승인되면 관리 서버가 내보내기 서버에 작업을 지시하게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "vms-sequence-job-m2",
+      "guide": "vms",
+      "stage": "sequence",
+      "step": "job",
+      "text": "파일 만들기는 내보내기 서버에 넘기고 기다리지 말자",
+      "expect": "match"
+    },
+    {
+      "id": "vms-sequence-job-c1",
+      "guide": "vms",
+      "stage": "sequence",
+      "step": "job",
+      "text": "녹화 서버에서 구간을 받아 워터마크를 넣어 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "vms-sequence-job-c2",
+      "guide": "vms",
+      "stage": "sequence",
+      "step": "job",
+      "text": "관리 서버가 직접 만들면 안 돼요?",
+      "expect": "question"
+    },
+    {
+      "id": "vms-sequence-build-m1",
+      "guide": "vms",
+      "stage": "sequence",
+      "step": "build",
+      "text": "내보내기 서버가 녹화 서버에서 구간을 받아 워터마크와 암호를 넣게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "vms-sequence-build-m2",
+      "guide": "vms",
+      "stage": "sequence",
+      "step": "build",
+      "text": "파일을 만들고 해시를 계산해서 관리 서버에 알리자",
+      "expect": "match"
+    },
+    {
+      "id": "vms-sequence-build-c1",
+      "guide": "vms",
+      "stage": "sequence",
+      "step": "build",
+      "text": "뷰어 PC 가 파일을 받게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "vms-sequence-build-c2",
+      "guide": "vms",
+      "stage": "sequence",
+      "step": "build",
+      "text": "해시는 왜 계산해요?",
+      "expect": "question"
+    },
+    {
+      "id": "vms-sequence-download-m1",
+      "guide": "vms",
+      "stage": "sequence",
+      "step": "download",
+      "text": "준비되면 뷰어 PC 가 파일을 받고 접속 기록 서버에 기록을 남겨 줘",
+      "expect": "match"
+    },
+    {
+      "id": "vms-sequence-download-m2",
+      "guide": "vms",
+      "stage": "sequence",
+      "step": "download",
+      "text": "내려받은 일은 기록 서버에 따로 남기자",
+      "expect": "match"
+    },
+    {
+      "id": "vms-sequence-download-c1",
+      "guide": "vms",
+      "stage": "sequence",
+      "step": "download",
+      "text": "내보내기 서버에 작업을 지시해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "vms-sequence-download-c2",
+      "guide": "vms",
+      "stage": "sequence",
+      "step": "download",
+      "text": "기록을 왜 VMS 밖에 따로 둬요?",
+      "expect": "question"
+    },
+    {
+      "id": "vms-state-requested-m1",
+      "guide": "vms",
+      "stage": "state",
+      "step": "requested",
+      "text": "신청하면 승인 대기로 시작하자",
+      "expect": "match"
+    },
+    {
+      "id": "vms-state-requested-m2",
+      "guide": "vms",
+      "stage": "state",
+      "step": "requested",
+      "text": "첫 상태는 승인 대기예요",
+      "expect": "match"
+    },
+    {
+      "id": "vms-state-requested-c1",
+      "guide": "vms",
+      "stage": "state",
+      "step": "requested",
+      "text": "승인되면 승인됨으로 가게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "vms-state-requested-c2",
+      "guide": "vms",
+      "stage": "state",
+      "step": "requested",
+      "text": "승인 대기가 오래 가면 어떻게 해요?",
+      "expect": "question"
+    },
+    {
+      "id": "vms-state-decided-m1",
+      "guide": "vms",
+      "stage": "state",
+      "step": "decided",
+      "text": "승인자가 승인하면 승인됨, 반려하면 반려로 가게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "vms-state-decided-m2",
+      "guide": "vms",
+      "stage": "state",
+      "step": "decided",
+      "text": "승인됨 상태와 반려 상태를 나누자",
+      "expect": "match"
+    },
+    {
+      "id": "vms-state-decided-c1",
+      "guide": "vms",
+      "stage": "state",
+      "step": "decided",
+      "text": "파일을 만들기 시작하면 파일 만드는 중으로 가게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "vms-state-decided-c2",
+      "guide": "vms",
+      "stage": "state",
+      "step": "decided",
+      "text": "반려된 신청은 다시 살릴 수 있어요?",
+      "expect": "question"
+    },
+    {
+      "id": "vms-state-exporting-m1",
+      "guide": "vms",
+      "stage": "state",
+      "step": "exporting",
+      "text": "내보내기 서버가 만들기 시작하면 파일 만드는 중, 다 되면 받을 수 있음으로 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "vms-state-exporting-m2",
+      "guide": "vms",
+      "stage": "state",
+      "step": "exporting",
+      "text": "파일 준비가 끝나면 받을 수 있는 상태로 하자",
+      "expect": "match"
+    },
+    {
+      "id": "vms-state-exporting-c1",
+      "guide": "vms",
+      "stage": "state",
+      "step": "exporting",
+      "text": "운영자가 받으면 받음으로 가게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "vms-state-exporting-c2",
+      "guide": "vms",
+      "stage": "state",
+      "step": "exporting",
+      "text": "만들다 실패하면 어떻게 돼요?",
+      "expect": "question"
+    },
+    {
+      "id": "vms-state-downloaded-m1",
+      "guide": "vms",
+      "stage": "state",
+      "step": "downloaded",
+      "text": "운영자가 파일을 내려받으면 받음으로 가게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "vms-state-downloaded-m2",
+      "guide": "vms",
+      "stage": "state",
+      "step": "downloaded",
+      "text": "받음 상태를 둬서 누가 받았는지 알게 하자",
+      "expect": "match"
+    },
+    {
+      "id": "vms-state-downloaded-c1",
+      "guide": "vms",
+      "stage": "state",
+      "step": "downloaded",
+      "text": "7일이 지나면 기한 지남으로 가게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "vms-state-downloaded-c2",
+      "guide": "vms",
+      "stage": "state",
+      "step": "downloaded",
+      "text": "받은 뒤에도 파일은 남아 있어요?",
+      "expect": "question"
+    },
+    {
+      "id": "vms-state-expired-m1",
+      "guide": "vms",
+      "stage": "state",
+      "step": "expired",
+      "text": "7일이 지나면 기한 지남으로 가고 파일을 지워 줘",
+      "expect": "match"
+    },
+    {
+      "id": "vms-state-expired-m2",
+      "guide": "vms",
+      "stage": "state",
+      "step": "expired",
+      "text": "기한이 끝나면 받았든 안 받았든 삭제하자",
+      "expect": "match"
+    },
+    {
+      "id": "vms-state-expired-c1",
+      "guide": "vms",
+      "stage": "state",
+      "step": "expired",
+      "text": "운영자가 내려받으면 받음으로 가게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "vms-state-expired-c2",
+      "guide": "vms",
+      "stage": "state",
+      "step": "expired",
+      "text": "기한 지남 뒤에 또 받으려면 어떻게 해요?",
+      "expect": "question"
+    },
+    {
+      "id": "vms-er-core-m1",
+      "guide": "vms",
+      "stage": "er",
+      "step": "core",
+      "text": "사용자와 내려받기 신청을 저장하고 한 사용자가 여러 번 신청하게 이어 줘",
+      "expect": "match"
+    },
+    {
+      "id": "vms-er-core-m2",
+      "guide": "vms",
+      "stage": "er",
+      "step": "core",
+      "text": "vms_user 와 download_request 테이블부터 만들자",
+      "expect": "match"
+    },
+    {
+      "id": "vms-er-core-c1",
+      "guide": "vms",
+      "stage": "er",
+      "step": "core",
+      "text": "신청마다 어느 카메라인지 이어 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "vms-er-core-c2",
+      "guide": "vms",
+      "stage": "er",
+      "step": "core",
+      "text": "user 대신 vms_user 라고 하는 이유가 뭐예요?",
+      "expect": "question"
+    },
+    {
+      "id": "vms-er-camera-m1",
+      "guide": "vms",
+      "stage": "er",
+      "step": "camera",
+      "text": "신청마다 어느 카메라 영상인지 이어 줘",
+      "expect": "match"
+    },
+    {
+      "id": "vms-er-camera-m2",
+      "guide": "vms",
+      "stage": "er",
+      "step": "camera",
+      "text": "camera 테이블과 신청을 1:N 으로 연결하자",
+      "expect": "match"
+    },
+    {
+      "id": "vms-er-camera-c1",
+      "guide": "vms",
+      "stage": "er",
+      "step": "camera",
+      "text": "승인 결과를 따로 남겨 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "vms-er-camera-c2",
+      "guide": "vms",
+      "stage": "er",
+      "step": "camera",
+      "text": "카메라 하나에 신청이 여러 개일 수 있어요?",
+      "expect": "question"
+    },
+    {
+      "id": "vms-er-approval-m1",
+      "guide": "vms",
+      "stage": "er",
+      "step": "approval",
+      "text": "신청마다 승인 결과를 따로 두고 승인한 사용자와 이어 줘",
+      "expect": "match"
+    },
+    {
+      "id": "vms-er-approval-m2",
+      "guide": "vms",
+      "stage": "er",
+      "step": "approval",
+      "text": "approval 테이블에 반려도 함께 남기자",
+      "expect": "match"
+    },
+    {
+      "id": "vms-er-approval-c1",
+      "guide": "vms",
+      "stage": "er",
+      "step": "approval",
+      "text": "만든 파일의 해시를 남겨 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "vms-er-approval-c2",
+      "guide": "vms",
+      "stage": "er",
+      "step": "approval",
+      "text": "승인을 신청 테이블에 칸으로 두면 안 돼요?",
+      "expect": "question"
+    },
+    {
+      "id": "vms-er-file-m1",
+      "guide": "vms",
+      "stage": "er",
+      "step": "file",
+      "text": "신청마다 만든 파일을 해시와 함께 남겨 줘",
+      "expect": "match"
+    },
+    {
+      "id": "vms-er-file-m2",
+      "guide": "vms",
+      "stage": "er",
+      "step": "file",
+      "text": "export_file 을 만들어 신청과 없거나 하나로 이어 주자",
+      "expect": "match"
+    },
+    {
+      "id": "vms-er-file-c1",
+      "guide": "vms",
+      "stage": "er",
+      "step": "file",
+      "text": "사유와 구간 시각을 넣어 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "vms-er-file-c2",
+      "guide": "vms",
+      "stage": "er",
+      "step": "file",
+      "text": "파일 자체는 어디에 있어요?",
+      "expect": "question"
+    },
+    {
+      "id": "vms-er-keys-m1",
+      "guide": "vms",
+      "stage": "er",
+      "step": "keys",
+      "text": "테이블마다 id 를 기본 키로 두고 외래 키로 이어 줘",
+      "expect": "match"
+    },
+    {
+      "id": "vms-er-keys-m2",
+      "guide": "vms",
+      "stage": "er",
+      "step": "keys",
+      "text": "각 엔티티에 PK 를 두고 FK 로 연결하자",
+      "expect": "match"
+    },
+    {
+      "id": "vms-er-keys-c1",
+      "guide": "vms",
+      "stage": "er",
+      "step": "keys",
+      "text": "신청에 사유 칸을 넣어 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "vms-er-keys-c2",
+      "guide": "vms",
+      "stage": "er",
+      "step": "keys",
+      "text": "승인에는 외래 키가 왜 둘이에요?",
+      "expect": "question"
+    },
+    {
+      "id": "vms-er-fields-m1",
+      "guide": "vms",
+      "stage": "er",
+      "step": "fields",
+      "text": "신청에는 구간 시작·끝과 사유, 상태를, 파일에는 해시와 지울 날을 넣어 줘",
+      "expect": "match"
+    },
+    {
+      "id": "vms-er-fields-m2",
+      "guide": "vms",
+      "stage": "er",
+      "step": "fields",
+      "text": "신청 상태 컬럼을 넣자",
+      "expect": "match"
+    },
+    {
+      "id": "vms-er-fields-c1",
+      "guide": "vms",
+      "stage": "er",
+      "step": "fields",
+      "text": "사용자 한 명이 신청을 여러 번 하게 이어 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "vms-er-fields-c2",
+      "guide": "vms",
+      "stage": "er",
+      "step": "fields",
+      "text": "영상은 DB 에 저장 안 해요?",
+      "expect": "question"
+    },
+    {
+      "id": "vms-er-fields-c3",
+      "guide": "vms",
+      "stage": "er",
+      "step": "fields",
+      "text": "어떤 칸을 넣을지 모르겠어요",
+      "expect": "conflict"
+    }
+  ]
+}
