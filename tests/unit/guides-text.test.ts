@@ -24,6 +24,8 @@ const TOPIC_WORD: Record<string, string> = {
   streaming: "동영상",
   vms: "VMS",
 };
+/** 구성도 대본에 같은 이름이 없는 참여자(이미 있던 것만 둔다. 새로 더하지 않는다). 쇼핑몰 구성도에는 재고 서비스 노드가 따로 없다. */
+const SEQUENCE_NAME_EXCEPTIONS: Record<string, string[]> = { shop: ["재고 서비스"] };
 // validateMermaid 는 처음 부를 때 jsdom·mermaid 를 불러 느리다.
 const SLOW = 30_000;
 
@@ -157,6 +159,18 @@ describe.each(CASES)("%s 글 단계 %s", (gid, id, guide) => {
 
   test("제품 이름을 쓰지 않는다", () => {
     for (const t of allTexts(stageOf(guide, id))) expect(t).not.toMatch(PRODUCT_NAMES);
+  });
+
+  // 다섯 단계가 한 서비스로 읽히려면 주고받는 순서의 참여자가 구성도 대본의 이름이어야 한다.
+  // 괄호 속 말(예: "채팅 서버(보내는 쪽)")은 같은 이름의 여러 대를 가르는 꼬리라 빼고 본다.
+  test("주고받는 순서의 참여자 이름은 그 주제 구성도 대본에 나온다", () => {
+    if (id !== "sequence") return;
+    const infra = JSON.stringify(guide.variants);
+    const names = [...stageOf(guide, id).steps.at(-1)!.text.matchAll(/^\s*participant \w+ as (.+)$/gm)].map((m) => m[1]!.trim());
+    expect(names.length).toBeGreaterThan(0);
+    for (const n of names.filter((x) => !SEQUENCE_NAME_EXCEPTIONS[gid]?.includes(x))) {
+      expect(infra.includes(n.replace(/\(.*\)$/, "").trim()), `${n} 가 ${gid} 구성도 대본에 없음`).toBe(true);
+    }
   });
 });
 
