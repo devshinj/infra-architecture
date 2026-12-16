@@ -36,8 +36,10 @@ export function MermaidView(props: {
   children?: ReactNode;
   onSvg?(svg: string | null): void;
   theme?: "dark" | "light";
+  /** 바뀌면 그다음 그려지는 글을 다시 맞춘다(AI 차례가 그림을 바꿀 때). 사용자가 끌거나 확대·축소한 뒤에는 `맞춤`을 누를 때까지 보던 자리를 둔다. */
+  fitKey?: number;
 }) {
-  const { text, loading, children, onSvg, theme = "dark" } = props;
+  const { text, loading, children, onSvg, theme = "dark", fitKey } = props;
   const [svg, setSvg] = useState<string | null>(null);
   const [view, setView] = useState<View>({ x: 0, y: 0, k: 1 });
   const boxRef = useRef<HTMLDivElement>(null);
@@ -47,6 +49,10 @@ export function MermaidView(props: {
   onSvgRef.current = onSvg;
   const run = useRef(0);
   const fitNext = useRef(true);
+  /** fitKey 가 바뀔 때의 글: 이 글이 그려지면 맞춘다. */
+  const fitText = useRef<string | null>(null);
+  /** 마지막 맞춤 뒤 사용자가 끌거나 확대·축소했다. */
+  const touched = useRef(false);
   const drag = useRef<{ id: number; px: number; py: number; x: number; y: number } | null>(null);
   const empty = text.trim() === "";
   const size = svg ? sizeOf(svg) : null;
@@ -63,6 +69,10 @@ export function MermaidView(props: {
     renderMermaid(text, theme).then(
       (r) => {
         if (run.current !== mine) return;
+        if (fitText.current !== null) {
+          if (fitText.current === text && !touched.current) fitNext.current = true;
+          fitText.current = null;
+        }
         setSvg(r.svg);
         onSvgRef.current?.(r.svg);
       },
@@ -74,8 +84,17 @@ export function MermaidView(props: {
     };
   }, [text, theme, empty]);
 
+  // 처음 값은 건너뛴다(처음 그림은 늘 맞춘다). 이 효과는 위 그리기 효과 뒤에 돌아 같은 커밋의 새 글을 잡는다.
+  const lastFitKey = useRef(fitKey);
+  useEffect(() => {
+    if (lastFitKey.current === fitKey) return;
+    lastFitKey.current = fitKey;
+    fitText.current = text;
+  }, [fitKey, text]);
+
   const fit = useCallback(() => {
     const box = boxRef.current;
+    touched.current = false;
     if (!box || !size) return;
     const w = box.clientWidth;
     const h = box.clientHeight;
@@ -99,6 +118,7 @@ export function MermaidView(props: {
     const px = cx ?? (box ? box.clientWidth / 2 : 0);
     const py = cy ?? (box ? box.clientHeight / 2 : 0);
     const r = k / v.k;
+    touched.current = true;
     setView({ x: px - (px - v.x) * r, y: py - (py - v.y) * r, k });
   }, []);
 
@@ -123,6 +143,7 @@ export function MermaidView(props: {
   const move = (e: ReactPointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
+    if (e.clientX !== d.px || e.clientY !== d.py) touched.current = true;
     setView((v) => ({ ...v, x: d.x + e.clientX - d.px, y: d.y + e.clientY - d.py }));
   };
   const up = (e: ReactPointerEvent<HTMLDivElement>) => {
