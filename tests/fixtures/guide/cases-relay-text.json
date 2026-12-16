@@ -1,0 +1,724 @@
+{
+  "cases": [
+    {
+      "id": "relay-flow-scope-m1",
+      "guide": "relay",
+      "stage": "flow",
+      "step": "scope",
+      "text": "기존 시스템 현황을 조회하는 데서 시작해 현황판에 보이면 끝내자",
+      "expect": "match"
+    },
+    {
+      "id": "relay-flow-scope-m2",
+      "guide": "relay",
+      "stage": "flow",
+      "step": "scope",
+      "text": "처음은 지자체 시스템에서 현황을 가져오는 거고 마지막은 현황판 표시예요",
+      "expect": "match"
+    },
+    {
+      "id": "relay-flow-scope-c1",
+      "guide": "relay",
+      "stage": "flow",
+      "step": "scope",
+      "text": "기존 시스템을 고쳐서 바로 보내게 해 줘",
+      "expect": "conflict"
+    },
+    {
+      "id": "relay-flow-scope-c2",
+      "guide": "relay",
+      "stage": "flow",
+      "step": "scope",
+      "text": "자료를 표준 형식으로 바꿔 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "relay-flow-scope-c3",
+      "guide": "relay",
+      "stage": "flow",
+      "step": "scope",
+      "text": "현황이 뭐예요?",
+      "expect": "question"
+    },
+    {
+      "id": "relay-flow-convert-m1",
+      "guide": "relay",
+      "stage": "flow",
+      "step": "convert",
+      "text": "시스템마다 다른 자료를 표준 형식으로 변환해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "relay-flow-convert-m2",
+      "guide": "relay",
+      "stage": "flow",
+      "step": "convert",
+      "text": "어느 지자체·시스템·자료·시각을 담은 봉투 모양으로 바꾸자",
+      "expect": "match"
+    },
+    {
+      "id": "relay-flow-convert-c1",
+      "guide": "relay",
+      "stage": "flow",
+      "step": "convert",
+      "text": "보내기 전에 디스크에 적어 둬 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "relay-flow-convert-c2",
+      "guide": "relay",
+      "stage": "flow",
+      "step": "convert",
+      "text": "표준 형식은 누가 정해요?",
+      "expect": "question"
+    },
+    {
+      "id": "relay-flow-store-m1",
+      "guide": "relay",
+      "stage": "flow",
+      "step": "store",
+      "text": "보내기 전에 디스크에 먼저 적어 줘",
+      "expect": "match"
+    },
+    {
+      "id": "relay-flow-store-m2",
+      "guide": "relay",
+      "stage": "flow",
+      "step": "store",
+      "text": "끊겨도 잃지 않게 보관했다가 보내자",
+      "expect": "match"
+    },
+    {
+      "id": "relay-flow-store-c1",
+      "guide": "relay",
+      "stage": "flow",
+      "step": "store",
+      "text": "망연계에서 정책을 검사해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "relay-flow-store-c2",
+      "guide": "relay",
+      "stage": "flow",
+      "step": "store",
+      "text": "보관 후 전달이 뭐예요?",
+      "expect": "question"
+    },
+    {
+      "id": "relay-flow-policy-m1",
+      "guide": "relay",
+      "stage": "flow",
+      "step": "policy",
+      "text": "망연계에서 등록한 정책에 맞는지 보고 아니면 차단해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "relay-flow-policy-m2",
+      "guide": "relay",
+      "stage": "flow",
+      "step": "policy",
+      "text": "정책 검사를 통과한 자료만 넘기자",
+      "expect": "match"
+    },
+    {
+      "id": "relay-flow-policy-c1",
+      "guide": "relay",
+      "stage": "flow",
+      "step": "policy",
+      "text": "응답이 없으면 다시 보내 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "relay-flow-policy-c2",
+      "guide": "relay",
+      "stage": "flow",
+      "step": "policy",
+      "text": "망연계는 왜 두 망을 직접 안 이어요?",
+      "expect": "question"
+    },
+    {
+      "id": "relay-flow-ack-m1",
+      "guide": "relay",
+      "stage": "flow",
+      "step": "ack",
+      "text": "받았다는 응답이 없으면 다시 보내 줘",
+      "expect": "match"
+    },
+    {
+      "id": "relay-flow-ack-m2",
+      "guide": "relay",
+      "stage": "flow",
+      "step": "ack",
+      "text": "중앙 응답을 기다렸다가 안 오면 재시도하자",
+      "expect": "match"
+    },
+    {
+      "id": "relay-flow-ack-c1",
+      "guide": "relay",
+      "stage": "flow",
+      "step": "ack",
+      "text": "기준 시각이 오래된 자료는 버려 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "relay-flow-ack-c2",
+      "guide": "relay",
+      "stage": "flow",
+      "step": "ack",
+      "text": "몇 번까지 다시 보내요?",
+      "expect": "question"
+    },
+    {
+      "id": "relay-flow-newer-m1",
+      "guide": "relay",
+      "stage": "flow",
+      "step": "newer",
+      "text": "기준 시각이 더 새로운 것만 통합 DB 에 반영해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "relay-flow-newer-m2",
+      "guide": "relay",
+      "stage": "flow",
+      "step": "newer",
+      "text": "같은 자료가 중복으로 오면 오래된 건 버리자",
+      "expect": "match"
+    },
+    {
+      "id": "relay-flow-newer-c1",
+      "guide": "relay",
+      "stage": "flow",
+      "step": "newer",
+      "text": "디스크에 먼저 적어 둬 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "relay-flow-newer-c2",
+      "guide": "relay",
+      "stage": "flow",
+      "step": "newer",
+      "text": "옛 자료가 나중에 올 수도 있어요?",
+      "expect": "question"
+    },
+    {
+      "id": "relay-sequence-actors-m1",
+      "guide": "relay",
+      "stage": "sequence",
+      "step": "actors",
+      "text": "시설물 관리 시스템, 지자체 중계 서버, 망연계 서버, 중앙 중계 서버, 통합 DB, 지자체별 큐, 통합 관리 서버를 참여자로 세워 줘",
+      "expect": "match"
+    },
+    {
+      "id": "relay-sequence-actors-m2",
+      "guide": "relay",
+      "stage": "sequence",
+      "step": "actors",
+      "text": "등장하는 쪽은 기존 시스템, 지자체 중계, 망연계, 중앙 중계, 통합 DB, 큐, 통합 관리 서버로 할게요",
+      "expect": "match"
+    },
+    {
+      "id": "relay-sequence-actors-c1",
+      "guide": "relay",
+      "stage": "sequence",
+      "step": "actors",
+      "text": "지자체 중계 서버가 시설물 관리 시스템에서 현황을 가져오게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "relay-sequence-actors-c2",
+      "guide": "relay",
+      "stage": "sequence",
+      "step": "actors",
+      "text": "망연계 서버는 왜 하나만 세워요?",
+      "expect": "question"
+    },
+    {
+      "id": "relay-sequence-collect-m1",
+      "guide": "relay",
+      "stage": "sequence",
+      "step": "collect",
+      "text": "지자체 중계 서버가 시설물 관리 시스템에 현황을 조회해서 받아 오게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "relay-sequence-collect-m2",
+      "guide": "relay",
+      "stage": "sequence",
+      "step": "collect",
+      "text": "중계 서버가 먼저 기존 시스템에 물어서 현황을 가져오자",
+      "expect": "match"
+    },
+    {
+      "id": "relay-sequence-collect-c1",
+      "guide": "relay",
+      "stage": "sequence",
+      "step": "collect",
+      "text": "망연계 서버가 정책을 확인하고 중앙에 넘기게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "relay-sequence-collect-c2",
+      "guide": "relay",
+      "stage": "sequence",
+      "step": "collect",
+      "text": "기존 시스템이 먼저 보내 주면 안 돼요?",
+      "expect": "question"
+    },
+    {
+      "id": "relay-sequence-cross-m1",
+      "guide": "relay",
+      "stage": "sequence",
+      "step": "cross",
+      "text": "망연계 서버가 정책을 확인하고 새 연결로 중앙 중계 서버에 넘기게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "relay-sequence-cross-m2",
+      "guide": "relay",
+      "stage": "sequence",
+      "step": "cross",
+      "text": "지자체 중계는 망연계까지만 보내고 망연계가 반대편으로 넘겨 주자",
+      "expect": "match"
+    },
+    {
+      "id": "relay-sequence-cross-c1",
+      "guide": "relay",
+      "stage": "sequence",
+      "step": "cross",
+      "text": "중앙 중계 서버가 연계 로그를 남기게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "relay-sequence-cross-c2",
+      "guide": "relay",
+      "stage": "sequence",
+      "step": "cross",
+      "text": "새 연결로 넘긴다는 게 무슨 뜻이에요?",
+      "expect": "question"
+    },
+    {
+      "id": "relay-sequence-log-m1",
+      "guide": "relay",
+      "stage": "sequence",
+      "step": "log",
+      "text": "중앙 중계 서버가 연계 로그에 받음을 적고 큐에 넣은 다음 응답하게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "relay-sequence-log-m2",
+      "guide": "relay",
+      "stage": "sequence",
+      "step": "log",
+      "text": "지자체별 큐에 넣고 로그를 넘김으로 남기자",
+      "expect": "match"
+    },
+    {
+      "id": "relay-sequence-log-c1",
+      "guide": "relay",
+      "stage": "sequence",
+      "step": "log",
+      "text": "통합 관리 서버가 꺼내 반영하게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "relay-sequence-log-c2",
+      "guide": "relay",
+      "stage": "sequence",
+      "step": "log",
+      "text": "응답은 왜 큐에 넣은 뒤에 해요?",
+      "expect": "question"
+    },
+    {
+      "id": "relay-sequence-retry-m1",
+      "guide": "relay",
+      "stage": "sequence",
+      "step": "retry",
+      "text": "응답이 없으면 같은 멱등 키로 다시 보내게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "relay-sequence-retry-m2",
+      "guide": "relay",
+      "stage": "sequence",
+      "step": "retry",
+      "text": "재전송된 건은 같은 키면 결과만 돌려주자",
+      "expect": "match"
+    },
+    {
+      "id": "relay-sequence-retry-c1",
+      "guide": "relay",
+      "stage": "sequence",
+      "step": "retry",
+      "text": "중앙 중계 서버가 연계 로그에 받음을 적게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "relay-sequence-retry-c2",
+      "guide": "relay",
+      "stage": "sequence",
+      "step": "retry",
+      "text": "멱등 키가 뭐예요?",
+      "expect": "question"
+    },
+    {
+      "id": "relay-sequence-apply-m1",
+      "guide": "relay",
+      "stage": "sequence",
+      "step": "apply",
+      "text": "통합 관리 서버가 큐에서 꺼내서 통합 DB 에 반영하게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "relay-sequence-apply-m2",
+      "guide": "relay",
+      "stage": "sequence",
+      "step": "apply",
+      "text": "기준 시각이 더 새로우면 덮어쓰게 하자",
+      "expect": "match"
+    },
+    {
+      "id": "relay-sequence-apply-c1",
+      "guide": "relay",
+      "stage": "sequence",
+      "step": "apply",
+      "text": "같은 멱등 키로 다시 보내게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "relay-sequence-apply-c2",
+      "guide": "relay",
+      "stage": "sequence",
+      "step": "apply",
+      "text": "중앙 중계가 직접 통합 DB 에 넣으면 안 돼요?",
+      "expect": "question"
+    },
+    {
+      "id": "relay-state-stored-m1",
+      "guide": "relay",
+      "stage": "state",
+      "step": "stored",
+      "text": "디스크에 적으면 보관 상태로 시작하자",
+      "expect": "match"
+    },
+    {
+      "id": "relay-state-stored-m2",
+      "guide": "relay",
+      "stage": "state",
+      "step": "stored",
+      "text": "첫 상태는 보관이에요",
+      "expect": "match"
+    },
+    {
+      "id": "relay-state-stored-c1",
+      "guide": "relay",
+      "stage": "state",
+      "step": "stored",
+      "text": "중앙 중계가 받으면 받음으로 가게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "relay-state-stored-c2",
+      "guide": "relay",
+      "stage": "state",
+      "step": "stored",
+      "text": "보관은 지자체 쪽 상태예요?",
+      "expect": "question"
+    },
+    {
+      "id": "relay-state-received-m1",
+      "guide": "relay",
+      "stage": "state",
+      "step": "received",
+      "text": "중앙 중계가 받으면 받음, 큐에 넣으면 넘김으로 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "relay-state-received-m2",
+      "guide": "relay",
+      "stage": "state",
+      "step": "received",
+      "text": "받음 상태와 넘김 상태를 나누자",
+      "expect": "match"
+    },
+    {
+      "id": "relay-state-received-c1",
+      "guide": "relay",
+      "stage": "state",
+      "step": "received",
+      "text": "통합 DB 에 담으면 반영으로 가게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "relay-state-received-c2",
+      "guide": "relay",
+      "stage": "state",
+      "step": "received",
+      "text": "받음이랑 넘김은 왜 나눠요?",
+      "expect": "question"
+    },
+    {
+      "id": "relay-state-applied-m1",
+      "guide": "relay",
+      "stage": "state",
+      "step": "applied",
+      "text": "통합 DB 에 담으면 반영으로 가게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "relay-state-applied-m2",
+      "guide": "relay",
+      "stage": "state",
+      "step": "applied",
+      "text": "기준 시각이 오래된 자료는 버림 상태로 끝내자",
+      "expect": "match"
+    },
+    {
+      "id": "relay-state-applied-c1",
+      "guide": "relay",
+      "stage": "state",
+      "step": "applied",
+      "text": "응답이 없으면 다시 보내게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "relay-state-applied-c2",
+      "guide": "relay",
+      "stage": "state",
+      "step": "applied",
+      "text": "버린 것도 상태로 남겨야 해요?",
+      "expect": "question"
+    },
+    {
+      "id": "relay-state-retry-m1",
+      "guide": "relay",
+      "stage": "state",
+      "step": "retry",
+      "text": "응답이 없으면 보관에 머물면서 다시 보내게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "relay-state-retry-m2",
+      "guide": "relay",
+      "stage": "state",
+      "step": "retry",
+      "text": "답이 없으면 같은 상태로 재시도하자",
+      "expect": "match"
+    },
+    {
+      "id": "relay-state-retry-c1",
+      "guide": "relay",
+      "stage": "state",
+      "step": "retry",
+      "text": "재시도 횟수를 넘기면 전송 실패로 가게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "relay-state-retry-c2",
+      "guide": "relay",
+      "stage": "state",
+      "step": "retry",
+      "text": "자기한테 돌아오는 화살표는 무슨 뜻이에요?",
+      "expect": "question"
+    },
+    {
+      "id": "relay-state-failed-m1",
+      "guide": "relay",
+      "stage": "state",
+      "step": "failed",
+      "text": "여러 번 보내도 안 되면 전송 실패로 가게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "relay-state-failed-m2",
+      "guide": "relay",
+      "stage": "state",
+      "step": "failed",
+      "text": "재시도 횟수를 넘기면 포기하고 사람에게 알리자",
+      "expect": "match"
+    },
+    {
+      "id": "relay-state-failed-c1",
+      "guide": "relay",
+      "stage": "state",
+      "step": "failed",
+      "text": "응답이 없으면 다시 보내게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "relay-state-failed-c2",
+      "guide": "relay",
+      "stage": "state",
+      "step": "failed",
+      "text": "전송 실패한 자료는 지워요?",
+      "expect": "question"
+    },
+    {
+      "id": "relay-er-core-m1",
+      "guide": "relay",
+      "stage": "er",
+      "step": "core",
+      "text": "지자체와 기존 시스템을 저장하고 지자체 하나에 시스템 여러 개를 이어 줘",
+      "expect": "match"
+    },
+    {
+      "id": "relay-er-core-m2",
+      "guide": "relay",
+      "stage": "er",
+      "step": "core",
+      "text": "municipality 와 source_system 테이블부터 만들자",
+      "expect": "match"
+    },
+    {
+      "id": "relay-er-core-c1",
+      "guide": "relay",
+      "stage": "er",
+      "step": "core",
+      "text": "시스템마다 올린 현황을 저장해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "relay-er-core-c2",
+      "guide": "relay",
+      "stage": "er",
+      "step": "core",
+      "text": "지자체마다 시스템이 꼭 하나 이상 있어야 해요?",
+      "expect": "question"
+    },
+    {
+      "id": "relay-er-status-m1",
+      "guide": "relay",
+      "stage": "er",
+      "step": "status",
+      "text": "기존 시스템이 올린 현황을 저장해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "relay-er-status-m2",
+      "guide": "relay",
+      "stage": "er",
+      "step": "status",
+      "text": "status_record 를 만들어서 시스템과 이어 주자",
+      "expect": "match"
+    },
+    {
+      "id": "relay-er-status-c1",
+      "guide": "relay",
+      "stage": "er",
+      "step": "status",
+      "text": "지자체마다 연계 로그를 남겨 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "relay-er-status-c2",
+      "guide": "relay",
+      "stage": "er",
+      "step": "status",
+      "text": "현황은 원본이랑 같은 거예요?",
+      "expect": "question"
+    },
+    {
+      "id": "relay-er-relay_log-m1",
+      "guide": "relay",
+      "stage": "er",
+      "step": "relay_log",
+      "text": "보낸 건마다 연계 로그를 남겨 줘",
+      "expect": "match"
+    },
+    {
+      "id": "relay-er-relay_log-m2",
+      "guide": "relay",
+      "stage": "er",
+      "step": "relay_log",
+      "text": "relay_log 를 지자체와 이어 주자",
+      "expect": "match"
+    },
+    {
+      "id": "relay-er-relay_log-c1",
+      "guide": "relay",
+      "stage": "er",
+      "step": "relay_log",
+      "text": "현황에 기준 시각을 넣어 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "relay-er-relay_log-c2",
+      "guide": "relay",
+      "stage": "er",
+      "step": "relay_log",
+      "text": "연계 로그를 현황과 따로 두는 이유가 뭐예요?",
+      "expect": "question"
+    },
+    {
+      "id": "relay-er-keys-m1",
+      "guide": "relay",
+      "stage": "er",
+      "step": "keys",
+      "text": "테이블마다 id 를 기본 키로 두고 원본 키에는 유일 키를 걸어 줘",
+      "expect": "match"
+    },
+    {
+      "id": "relay-er-keys-m2",
+      "guide": "relay",
+      "stage": "er",
+      "step": "keys",
+      "text": "각 엔티티에 PK 를 두고 FK 로 연결하자",
+      "expect": "match"
+    },
+    {
+      "id": "relay-er-keys-c1",
+      "guide": "relay",
+      "stage": "er",
+      "step": "keys",
+      "text": "연계 로그에 추적 번호를 넣어 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "relay-er-keys-c2",
+      "guide": "relay",
+      "stage": "er",
+      "step": "keys",
+      "text": "유일 키는 기본 키랑 뭐가 달라요?",
+      "expect": "question"
+    },
+    {
+      "id": "relay-er-fields-m1",
+      "guide": "relay",
+      "stage": "er",
+      "step": "fields",
+      "text": "현황에는 기준 시각을, 연계 로그에는 추적 번호와 상태를 넣어 줘",
+      "expect": "match"
+    },
+    {
+      "id": "relay-er-fields-m2",
+      "guide": "relay",
+      "stage": "er",
+      "step": "fields",
+      "text": "연계 로그에 상태 컬럼을 넣자",
+      "expect": "match"
+    },
+    {
+      "id": "relay-er-fields-c1",
+      "guide": "relay",
+      "stage": "er",
+      "step": "fields",
+      "text": "지자체 하나에 시스템이 여러 개 있게 이어 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "relay-er-fields-c2",
+      "guide": "relay",
+      "stage": "er",
+      "step": "fields",
+      "text": "기준 시각은 왜 꼭 있어야 해요?",
+      "expect": "question"
+    },
+    {
+      "id": "relay-er-fields-c3",
+      "guide": "relay",
+      "stage": "er",
+      "step": "fields",
+      "text": "어떤 칸이 필요한지 모르겠어요",
+      "expect": "conflict"
+    }
+  ]
+}
