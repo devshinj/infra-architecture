@@ -29,9 +29,14 @@ export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
   username: text("username").notNull().unique(),
   email: text("email").notNull().unique(),
-  passwordHash: text("password_hash").notNull(),
+  /** 관리자가 초대한 계정은 비밀번호를 정하기 전까지 null 이다(로그인 불가). */
+  passwordHash: text("password_hash"),
   /** 비밀번호를 재설정할 때마다 1 오른다. 로그인 토큰의 번호와 다르면 그 로그인은 끊긴다(src/auth.ts). */
   sessionVersion: integer("session_version").notNull().default(0),
+  isAdmin: boolean("is_admin").notNull().default(false),
+  /** 멈춘 계정은 로그인하지 못한다. 멈춘 시각이 들어간다. */
+  suspendedAt: timestamp("suspended_at", { withTimezone: true }),
+  lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
   createdAt: createdAt(),
 });
 
@@ -61,12 +66,52 @@ export const accounts = pgTable(
   (t) => [unique().on(t.provider, t.providerAccountId)],
 );
 
+/** 비밀번호 링크의 쓰임: 재설정(reset) 또는 관리자 초대(invite). */
+export type PasswordLinkPurpose = "reset" | "invite";
+
 export const passwordResetTokens = pgTable("password_reset_tokens", {
   tokenHash: text("token_hash").primaryKey(),
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  purpose: text("purpose").$type<PasswordLinkPurpose>().notNull().default("reset"),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   usedAt: timestamp("used_at", { withTimezone: true }),
 });
+
+/** 이메일 바꾸기 확인 링크. 새 주소로 보낸 링크를 누르면 users.email 이 newEmail 로 바뀐다. */
+export const emailChangeTokens = pgTable("email_change_tokens", {
+  tokenHash: text("token_hash").primaryKey(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  newEmail: text("new_email").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+});
+
+export type AdminActionKind =
+  | "grant_admin"
+  | "revoke_admin"
+  | "suspend"
+  | "unsuspend"
+  | "unlock"
+  | "send_reset"
+  | "send_invite"
+  | "create_account"
+  | "delete_invited";
+
+/** 관리 기록. 계정이 지워져도 남도록 이름을 따로 적고, id 는 지워지면 비운다. */
+export const adminActions = pgTable(
+  "admin_actions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+    adminId: uuid("admin_id").references(() => users.id, { onDelete: "set null" }),
+    adminName: text("admin_name").notNull(),
+    targetId: uuid("target_id").references(() => users.id, { onDelete: "set null" }),
+    targetName: text("target_name").notNull(),
+    action: text("action").$type<AdminActionKind>().notNull(),
+    detail: jsonb("detail").$type<Record<string, unknown>>(),
+  },
+  (t) => [index("admin_actions_at_idx").on(t.at.desc())],
+);
 
 // 이름은 앞뒤 공백을 지운 채로 저장된다(server/projects.ts cleanName). 그래서 lower(name) 만으로
 // 앱의 비교(대소문자 무시)와 같은 기준이 된다. 같은 사용자의 프로젝트, 같은 프로젝트의 구성도끼리 겹치지 않는다.

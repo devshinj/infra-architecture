@@ -5,20 +5,22 @@ import { headers } from "next/headers";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
 
-import { LoginRateLimited, signIn } from "@/auth";
+import { LoginRateLimited, LoginSuspended, signIn } from "@/auth";
 
 import { clientIp } from "./rateLimit";
-import { requestPasswordReset, resetPassword } from "./reset";
+import { getPasswordLink, requestPasswordReset, resetPassword, type MailOutcome } from "./reset";
 import { checkEmail, MESSAGES, normalizeEmail } from "./rules";
 import { signup } from "./signup";
 
 export type FormState = {
-  errors?: Partial<Record<"username" | "email" | "password" | "form", string>>;
+  errors?: Partial<Record<"username" | "email" | "password" | "current" | "confirm" | "form", string>>;
   done?: boolean;
   /** 재설정 링크를 보낸 주소(사용자가 입력한 값을 맞춘 것 — 계정이 있는지는 담지 않는다) */
   email?: string;
   /** 재설정 링크가 만료됐거나 이미 쓰였다 — 새 링크를 받아야 한다. */
   expired?: boolean;
+  /** 이메일 바꾸기: 확인 메일을 어떻게 보냈는지(email 은 보낸 새 주소) */
+  mail?: MailOutcome;
 };
 
 const text = (data: FormData, key: string) => String(data.get(key) ?? "");
@@ -32,8 +34,14 @@ export async function loginAction(_prev: FormState, data: FormData): Promise<For
     });
   } catch (e) {
     if (e instanceof AuthError) {
-      const limited = e instanceof LoginRateLimited || (e as { code?: string }).code === "rate_limited";
-      return { errors: { form: limited ? MESSAGES.tooManyAttempts : MESSAGES.loginFailed } };
+      const code = (e as { code?: string }).code;
+      const limited = e instanceof LoginRateLimited || code === "rate_limited";
+      const suspended = e instanceof LoginSuspended || code === "suspended";
+      return {
+        errors: {
+          form: limited ? MESSAGES.tooManyAttempts : suspended ? MESSAGES.accountSuspended : MESSAGES.loginFailed,
+        },
+      };
     }
     throw e; // signIn 성공 시의 redirect 도 여기로 온다.
   }
@@ -67,11 +75,14 @@ export async function requestResetAction(_prev: FormState, data: FormData): Prom
 }
 
 export async function resetPasswordAction(_prev: FormState, data: FormData): Promise<FormState> {
-  const result = await resetPassword(text(data, "token"), text(data, "password"));
+  const token = text(data, "token");
+  // 쓰기 전에 링크 종류를 본다(쓰고 나면 알 수 없다). 초대 링크면 「정했어요」, 재설정이면 「바꿨어요」.
+  const purpose = (await getPasswordLink(token))?.purpose;
+  const result = await resetPassword(token, text(data, "password"));
   if (!result.ok) {
     return result.reason === "token"
       ? { errors: { form: result.message }, expired: true }
       : { errors: { password: result.message } };
   }
-  redirect(result.revokedKeys > 0 ? "/login?notice=reset_keys" : "/login?notice=reset");
+  redirect(purpose === "invite" ? "/login?notice=invite" : result.revokedKeys > 0 ? "/login?notice=reset_keys" : "/login?notice=reset");
 }

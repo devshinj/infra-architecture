@@ -1,0 +1,756 @@
+{
+  "cases": [
+    {
+      "id": "cctv-flow-scope-m1",
+      "guide": "cctv",
+      "stage": "flow",
+      "step": "scope",
+      "text": "이상한 장면을 발견한 데서 시작해서 사건이 종결되는 데까지로 하자",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-flow-scope-m2",
+      "guide": "cctv",
+      "stage": "flow",
+      "step": "scope",
+      "text": "처음은 관제요원이 뭔가 발견하는 거고 마지막은 사건 마무리예요",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-flow-scope-c1",
+      "guide": "cctv",
+      "stage": "flow",
+      "step": "scope",
+      "text": "카메라 설치부터 그려 줘",
+      "expect": "conflict"
+    },
+    {
+      "id": "cctv-flow-scope-c2",
+      "guide": "cctv",
+      "stage": "flow",
+      "step": "scope",
+      "text": "경찰서에 신고하게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "cctv-flow-scope-c3",
+      "guide": "cctv",
+      "stage": "flow",
+      "step": "scope",
+      "text": "흐름의 범위는 왜 먼저 정해요?",
+      "expect": "question"
+    },
+    {
+      "id": "cctv-flow-check-m1",
+      "guide": "cctv",
+      "stage": "flow",
+      "step": "check",
+      "text": "확대해서 진짜 상황인지 살펴보고 아니면 오탐으로 끝내자",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-flow-check-m2",
+      "guide": "cctv",
+      "stage": "flow",
+      "step": "check",
+      "text": "실제 상황인지 확인하는 갈림길을 넣어 줘",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-flow-check-c1",
+      "guide": "cctv",
+      "stage": "flow",
+      "step": "check",
+      "text": "주변 카메라로 따라가게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "cctv-flow-check-c2",
+      "guide": "cctv",
+      "stage": "flow",
+      "step": "check",
+      "text": "오탐이 뭐예요?",
+      "expect": "question"
+    },
+    {
+      "id": "cctv-flow-report-m1",
+      "guide": "cctv",
+      "stage": "flow",
+      "step": "report",
+      "text": "실제 상황이면 112 상황실에 통보하게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-flow-report-m2",
+      "guide": "cctv",
+      "stage": "flow",
+      "step": "report",
+      "text": "진짜 사건이면 경찰에 알려서 출동하게 하자",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-flow-report-c1",
+      "guide": "cctv",
+      "stage": "flow",
+      "step": "report",
+      "text": "사건 영상을 보존 처리해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "cctv-flow-report-c2",
+      "guide": "cctv",
+      "stage": "flow",
+      "step": "report",
+      "text": "관제센터가 직접 출동하면 안 돼요?",
+      "expect": "question"
+    },
+    {
+      "id": "cctv-flow-share-m1",
+      "guide": "cctv",
+      "stage": "flow",
+      "step": "share",
+      "text": "협약 카메라의 실시간 영상을 경찰서에 제공하게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-flow-share-m2",
+      "guide": "cctv",
+      "stage": "flow",
+      "step": "share",
+      "text": "경찰이 볼 수 있게 영상을 일방향으로 보내 주자",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-flow-share-c1",
+      "guide": "cctv",
+      "stage": "flow",
+      "step": "share",
+      "text": "경찰서 상황실에 신고하게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "cctv-flow-share-c2",
+      "guide": "cctv",
+      "stage": "flow",
+      "step": "share",
+      "text": "아무 카메라나 보내면 안 되는 이유가 뭐예요?",
+      "expect": "question"
+    },
+    {
+      "id": "cctv-flow-track-m1",
+      "guide": "cctv",
+      "stage": "flow",
+      "step": "track",
+      "text": "대상이 화면을 벗어나면 주변 카메라로 추적하게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-flow-track-m2",
+      "guide": "cctv",
+      "stage": "flow",
+      "step": "track",
+      "text": "상황이 끝날 때까지 카메라를 옮겨 가며 따라가자",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-flow-track-c1",
+      "guide": "cctv",
+      "stage": "flow",
+      "step": "track",
+      "text": "관제 일지를 남기게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "cctv-flow-track-c2",
+      "guide": "cctv",
+      "stage": "flow",
+      "step": "track",
+      "text": "갈림길에서 위로 돌아가는 화살표를 그려도 돼요?",
+      "expect": "question"
+    },
+    {
+      "id": "cctv-flow-preserve-m1",
+      "guide": "cctv",
+      "stage": "flow",
+      "step": "preserve",
+      "text": "끝나면 사건 영상이 지워지지 않게 보존하고 일지를 써 줘",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-flow-preserve-m2",
+      "guide": "cctv",
+      "stage": "flow",
+      "step": "preserve",
+      "text": "사건 영상은 보존 처리하자",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-flow-preserve-c1",
+      "guide": "cctv",
+      "stage": "flow",
+      "step": "preserve",
+      "text": "실제 상황인지 확인해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "cctv-flow-preserve-c2",
+      "guide": "cctv",
+      "stage": "flow",
+      "step": "preserve",
+      "text": "보존이랑 반출은 뭐가 달라요?",
+      "expect": "question"
+    },
+    {
+      "id": "cctv-sequence-actors-m1",
+      "guide": "cctv",
+      "stage": "sequence",
+      "step": "actors",
+      "text": "관제 PC, VMS 관리 서버, 미디어 서버, 녹화 서버를 참여자로 세워 줘",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-sequence-actors-m2",
+      "guide": "cctv",
+      "stage": "sequence",
+      "step": "actors",
+      "text": "등장하는 쪽은 관제 PC 랑 관리 서버, 미디어 서버, 녹화 서버로 할게요",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-sequence-actors-c1",
+      "guide": "cctv",
+      "stage": "sequence",
+      "step": "actors",
+      "text": "관제 PC 가 미디어 서버에 실시간 영상을 달라고 하게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "cctv-sequence-actors-c2",
+      "guide": "cctv",
+      "stage": "sequence",
+      "step": "actors",
+      "text": "카메라는 왜 참여자에 없어요?",
+      "expect": "question"
+    },
+    {
+      "id": "cctv-sequence-login-m1",
+      "guide": "cctv",
+      "stage": "sequence",
+      "step": "login",
+      "text": "관제요원이 관리 서버에 로그인하면 볼 수 있는 카메라 목록을 돌려주게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-sequence-login-m2",
+      "guide": "cctv",
+      "stage": "sequence",
+      "step": "login",
+      "text": "먼저 VMS 관리 서버에서 권한을 받아 오게 하자",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-sequence-login-c1",
+      "guide": "cctv",
+      "stage": "sequence",
+      "step": "login",
+      "text": "녹화 서버가 저장소에서 영상을 읽게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "cctv-sequence-login-c2",
+      "guide": "cctv",
+      "stage": "sequence",
+      "step": "login",
+      "text": "로그인은 왜 미디어 서버가 아니라 관리 서버에 해요?",
+      "expect": "question"
+    },
+    {
+      "id": "cctv-sequence-live-m1",
+      "guide": "cctv",
+      "stage": "sequence",
+      "step": "live",
+      "text": "관제 PC 가 미디어 서버에 라이브 영상을 요청하고 미디어 서버는 녹화 서버에서 받아 오게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-sequence-live-m2",
+      "guide": "cctv",
+      "stage": "sequence",
+      "step": "live",
+      "text": "지금 영상은 미디어 서버를 거쳐서 보게 하자",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-sequence-live-c1",
+      "guide": "cctv",
+      "stage": "sequence",
+      "step": "live",
+      "text": "사건을 관리 서버에 등록하게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "cctv-sequence-live-c2",
+      "guide": "cctv",
+      "stage": "sequence",
+      "step": "live",
+      "text": "관제 PC 가 카메라에 바로 붙으면 안 돼요?",
+      "expect": "question"
+    },
+    {
+      "id": "cctv-sequence-playback-m1",
+      "guide": "cctv",
+      "stage": "sequence",
+      "step": "playback",
+      "text": "사건이 일어난 시각의 녹화본을 다시 보게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-sequence-playback-m2",
+      "guide": "cctv",
+      "stage": "sequence",
+      "step": "playback",
+      "text": "지난 영상을 재생하도록 미디어 서버가 녹화 서버에 구간을 요청하게 하자",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-sequence-playback-c1",
+      "guide": "cctv",
+      "stage": "sequence",
+      "step": "playback",
+      "text": "관리 서버에 로그인하게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "cctv-sequence-playback-c2",
+      "guide": "cctv",
+      "stage": "sequence",
+      "step": "playback",
+      "text": "녹화본은 어디에 저장돼 있어요?",
+      "expect": "question"
+    },
+    {
+      "id": "cctv-sequence-incident-m1",
+      "guide": "cctv",
+      "stage": "sequence",
+      "step": "incident",
+      "text": "관리 서버에 사건을 등록하고 사건 번호를 돌려받게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-sequence-incident-m2",
+      "guide": "cctv",
+      "stage": "sequence",
+      "step": "incident",
+      "text": "이 사건을 기록하고 번호를 붙여 줘",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-sequence-incident-c1",
+      "guide": "cctv",
+      "stage": "sequence",
+      "step": "incident",
+      "text": "경찰서 상황실로 영상을 보내게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "cctv-sequence-incident-c2",
+      "guide": "cctv",
+      "stage": "sequence",
+      "step": "incident",
+      "text": "사건 번호는 왜 받아요?",
+      "expect": "question"
+    },
+    {
+      "id": "cctv-sequence-police-m1",
+      "guide": "cctv",
+      "stage": "sequence",
+      "step": "police",
+      "text": "일방향 전송 장비로 협약 카메라 영상을 경찰서에 보내게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-sequence-police-m2",
+      "guide": "cctv",
+      "stage": "sequence",
+      "step": "police",
+      "text": "경찰서 상황실에는 한 방향으로만 영상이 가게 하자",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-sequence-police-c1",
+      "guide": "cctv",
+      "stage": "sequence",
+      "step": "police",
+      "text": "관제 PC 가 실시간 영상을 보게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "cctv-sequence-police-c2",
+      "guide": "cctv",
+      "stage": "sequence",
+      "step": "police",
+      "text": "경찰서가 영상을 잘 받았는지는 어떻게 알아요?",
+      "expect": "question"
+    },
+    {
+      "id": "cctv-state-detected-m1",
+      "guide": "cctv",
+      "stage": "state",
+      "step": "detected",
+      "text": "처음 상태는 이상 감지로 하자",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-state-detected-m2",
+      "guide": "cctv",
+      "stage": "state",
+      "step": "detected",
+      "text": "알람이 울리면 이상 감지에서 시작하게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-state-detected-c1",
+      "guide": "cctv",
+      "stage": "state",
+      "step": "detected",
+      "text": "경찰에 알리면 경찰 대응 중으로 가게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "cctv-state-detected-c2",
+      "guide": "cctv",
+      "stage": "state",
+      "step": "detected",
+      "text": "상태랑 업무 흐름은 뭐가 달라요?",
+      "expect": "question"
+    },
+    {
+      "id": "cctv-state-checking-m1",
+      "guide": "cctv",
+      "stage": "state",
+      "step": "checking",
+      "text": "관제요원이 영상을 살펴보는 동안은 확인 중으로 두고 아무 일 없으면 오탐 종결로 하자",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-state-checking-m2",
+      "guide": "cctv",
+      "stage": "state",
+      "step": "checking",
+      "text": "확인 중 상태와 오탐 종결 상태를 넣어 줘",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-state-checking-c1",
+      "guide": "cctv",
+      "stage": "state",
+      "step": "checking",
+      "text": "상황이 끝나면 마무리 상태로 가게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "cctv-state-checking-c2",
+      "guide": "cctv",
+      "stage": "state",
+      "step": "checking",
+      "text": "오탐도 상태로 남겨야 해요?",
+      "expect": "question"
+    },
+    {
+      "id": "cctv-state-responding-m1",
+      "guide": "cctv",
+      "stage": "state",
+      "step": "responding",
+      "text": "실제 상황이면 경찰 대응 중으로 넘어가게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-state-responding-m2",
+      "guide": "cctv",
+      "stage": "state",
+      "step": "responding",
+      "text": "경찰이 출동해 있는 동안을 대응 중 상태로 두자",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-state-responding-c1",
+      "guide": "cctv",
+      "stage": "state",
+      "step": "responding",
+      "text": "아무 일 없으면 오탐 종결로 가게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "cctv-state-responding-c2",
+      "guide": "cctv",
+      "stage": "state",
+      "step": "responding",
+      "text": "경찰 대응 중에는 관제요원이 뭘 해요?",
+      "expect": "question"
+    },
+    {
+      "id": "cctv-state-closed-m1",
+      "guide": "cctv",
+      "stage": "state",
+      "step": "closed",
+      "text": "경찰 조치가 끝나면 종결 상태로 가게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-state-closed-m2",
+      "guide": "cctv",
+      "stage": "state",
+      "step": "closed",
+      "text": "상황 끝나면 사건을 마무리해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-state-closed-c1",
+      "guide": "cctv",
+      "stage": "state",
+      "step": "closed",
+      "text": "영상이 필요하면 영상 보존 상태로 가게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "cctv-state-closed-c2",
+      "guide": "cctv",
+      "stage": "state",
+      "step": "closed",
+      "text": "오탐 종결이랑 종결은 왜 따로 둬요?",
+      "expect": "question"
+    },
+    {
+      "id": "cctv-state-preserved-m1",
+      "guide": "cctv",
+      "stage": "state",
+      "step": "preserved",
+      "text": "종결된 사건 중 영상이 필요한 건 영상 보존 상태로 옮겨 줘",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-state-preserved-m2",
+      "guide": "cctv",
+      "stage": "state",
+      "step": "preserved",
+      "text": "나중에 반출할 수 있게 영상이 지워지지 않는 상태를 두자",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-state-preserved-c1",
+      "guide": "cctv",
+      "stage": "state",
+      "step": "preserved",
+      "text": "경찰 조치가 끝나면 종결로 가게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "cctv-state-preserved-c2",
+      "guide": "cctv",
+      "stage": "state",
+      "step": "preserved",
+      "text": "보존 상태는 언제 끝나요?",
+      "expect": "question"
+    },
+    {
+      "id": "cctv-er-core-m1",
+      "guide": "cctv",
+      "stage": "er",
+      "step": "core",
+      "text": "카메라와 사건을 저장하고 카메라 하나에 사건이 여러 개 생기게 이어 줘",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-er-core-m2",
+      "guide": "cctv",
+      "stage": "er",
+      "step": "core",
+      "text": "camera 랑 incident 테이블부터 만들자",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-er-core-c1",
+      "guide": "cctv",
+      "stage": "er",
+      "step": "core",
+      "text": "관제요원 한 명이 여러 사건을 맡게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "cctv-er-core-c2",
+      "guide": "cctv",
+      "stage": "er",
+      "step": "core",
+      "text": "1:N 은 어느 쪽이 N 이에요?",
+      "expect": "question"
+    },
+    {
+      "id": "cctv-er-operator-m1",
+      "guide": "cctv",
+      "stage": "er",
+      "step": "operator",
+      "text": "관제요원 테이블을 두고 한 요원이 여러 사건을 맡게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-er-operator-m2",
+      "guide": "cctv",
+      "stage": "er",
+      "step": "operator",
+      "text": "사건을 맡은 담당자를 저장하자",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-er-operator-c1",
+      "guide": "cctv",
+      "stage": "er",
+      "step": "operator",
+      "text": "경찰서에 영상을 준 기록을 남겨 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "cctv-er-operator-c2",
+      "guide": "cctv",
+      "stage": "er",
+      "step": "operator",
+      "text": "관제요원은 사건마다 한 명이에요?",
+      "expect": "question"
+    },
+    {
+      "id": "cctv-er-share-m1",
+      "guide": "cctv",
+      "stage": "er",
+      "step": "share",
+      "text": "경찰서에 영상을 제공한 기록을 사건마다 여러 줄 남겨 줘",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-er-share-m2",
+      "guide": "cctv",
+      "stage": "er",
+      "step": "share",
+      "text": "share_log 를 만들어서 사건과 이어 줘",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-er-share-c1",
+      "guide": "cctv",
+      "stage": "er",
+      "step": "share",
+      "text": "누가 어느 카메라를 열람했는지 남겨 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "cctv-er-share-c2",
+      "guide": "cctv",
+      "stage": "er",
+      "step": "share",
+      "text": "제공 기록은 왜 지우면 안 돼요?",
+      "expect": "question"
+    },
+    {
+      "id": "cctv-er-view-m1",
+      "guide": "cctv",
+      "stage": "er",
+      "step": "view",
+      "text": "관제요원이 카메라 영상을 열람한 기록을 남겨 줘",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-er-view-m2",
+      "guide": "cctv",
+      "stage": "er",
+      "step": "view",
+      "text": "누가 언제 어느 카메라를 조회했는지 view_log 로 두자",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-er-view-c1",
+      "guide": "cctv",
+      "stage": "er",
+      "step": "view",
+      "text": "사건에 상태 칸을 넣어 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "cctv-er-view-c2",
+      "guide": "cctv",
+      "stage": "er",
+      "step": "view",
+      "text": "사건이 없는데도 기록해야 해요?",
+      "expect": "question"
+    },
+    {
+      "id": "cctv-er-keys-m1",
+      "guide": "cctv",
+      "stage": "er",
+      "step": "keys",
+      "text": "테이블마다 id 를 기본 키로 두고 외래 키로 이어 줘",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-er-keys-m2",
+      "guide": "cctv",
+      "stage": "er",
+      "step": "keys",
+      "text": "각 엔티티에 PK 를 두고 FK 로 연결하자",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-er-keys-c1",
+      "guide": "cctv",
+      "stage": "er",
+      "step": "keys",
+      "text": "사건에 일어난 시각을 넣어 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "cctv-er-keys-c2",
+      "guide": "cctv",
+      "stage": "er",
+      "step": "keys",
+      "text": "외래 키는 어느 쪽에 둬요?",
+      "expect": "question"
+    },
+    {
+      "id": "cctv-er-fields-m1",
+      "guide": "cctv",
+      "stage": "er",
+      "step": "fields",
+      "text": "사건에는 상태와 일어난 시각을, 제공 기록에는 받은 기관과 사유를 넣어 줘",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-er-fields-m2",
+      "guide": "cctv",
+      "stage": "er",
+      "step": "fields",
+      "text": "카메라에 설치 위치 컬럼을 넣자",
+      "expect": "match"
+    },
+    {
+      "id": "cctv-er-fields-c1",
+      "guide": "cctv",
+      "stage": "er",
+      "step": "fields",
+      "text": "관제요원 한 명이 여러 사건을 맡게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "cctv-er-fields-c2",
+      "guide": "cctv",
+      "stage": "er",
+      "step": "fields",
+      "text": "영상 파일은 DB 에 안 넣어요?",
+      "expect": "question"
+    },
+    {
+      "id": "cctv-er-fields-c3",
+      "guide": "cctv",
+      "stage": "er",
+      "step": "fields",
+      "text": "무슨 값을 넣어야 할지 모르겠어요",
+      "expect": "conflict"
+    }
+  ]
+}

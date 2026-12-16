@@ -167,14 +167,12 @@ describe("재설정 요청", () => {
     expect(await db.select().from(passwordResetTokens)).toHaveLength(accepted);
   });
 
-  test("defer 를 주면 메일 발송은 그 함수에 맡기고 바로 돌아온다", async () => {
+  test("SMTP 가 없으면 defer 를 주어도 미루지 않고 바로 로그에 남긴다(보낼 메일이 없어 응답 시간 차이도 없다)", async () => {
     await makeUser();
     const spy = vi.spyOn(console, "info").mockImplementation(() => {});
     const tasks: Array<() => Promise<void>> = [];
     expect(await requestPasswordReset("a@b.co", (t) => tasks.push(t))).toBe("ok");
-    expect(spy).not.toHaveBeenCalled();
-    expect(tasks).toHaveLength(1);
-    await tasks[0]();
+    expect(tasks).toHaveLength(0);
     expect(String(spy.mock.calls[0][1])).toContain("/reset/");
   });
 

@@ -1,0 +1,55 @@
+/* Hallmark · part of the InfraSketch Vantage redesign, stamped in src/styles/globals.css · shape: app screen · posture: restrained */
+/* 관리자 화면. Tokens only. 내 계정·MCP 연결 화면과 같은 틀: 큰 제목 하나, 절마다 제목. */
+.page { box-sizing: border-box; height: 100%; overflow-y: auto; background: var(--bg-canvas); color: var(--text-primary); padding: 32px 32px 40px; padding-left: calc(var(--shell-inset-left, 0px) + var(--safe-l, 0px) + 40px); display: flex; flex-direction: column; gap: 24px; }
+.title { margin: 0; font-size: var(--text-page); font-weight: var(--weight-display); letter-spacing: var(--tracking-display); line-height: 1.15; overflow-wrap: break-word; min-width: 0; }
+.lead { margin: 0; font-size: 14px; line-height: 1.6; color: var(--text-secondary); max-width: 64ch; word-break: keep-all; }
+.section { display: flex; flex-direction: column; gap: 12px; }
+.section h2 { margin: 0; font-size: var(--text-title); font-weight: 600; text-wrap: balance; }
+.status { margin: 0; font-size: 13px; color: var(--text-primary); }
+.status:empty { display: none; }
+.alert { margin: 0; font-size: 12px; color: var(--text-primary); border: 1px solid var(--state-missing); border-radius: var(--radius-surface); padding: 4px 8px; max-width: 560px; }
+.meta { margin: 0; font-size: 12px; line-height: 1.4; color: var(--text-secondary); }
+.empty { margin: 0; padding: 8px 12px; font-size: 13px; color: var(--text-secondary); }
+.filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.filter label { font-size: 12px; color: var(--text-secondary); }
+.filter input, .form input {
+  font: inherit; font-size: 13px; min-height: 28px; color: var(--text-primary); background: var(--bg-panel-raised);
+  border: 1px solid var(--line-input); border-radius: var(--radius-control); padding: 8px 8px;
+}
+.filter input { min-width: 220px; }
+.form { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--color-paper-2); border: 0; border-radius: var(--radius-surface); max-width: 560px; }
+.form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-secondary); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.table th, .table td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line-shell); vertical-align: middle; }
+.table thead th { font-size: 12px; font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
+.table tbody th { font-weight: 600; }
+.name, .email { overflow-wrap: anywhere; }
+.num { text-align: right !important; font-variant-numeric: tabular-nums; }
+.badges { display: flex; flex-wrap: wrap; gap: 4px; }
+.badge { font-size: 12px; line-height: 1; padding: 4px 8px; border: 1px solid var(--line-node); border-radius: var(--radius-control); white-space: nowrap; }
+/* 줄 메뉴는 칸 오른쪽 아래에 펼친다(app.module.css 의 .menu 가 가장 가까운 위치 기준 조상에 붙는다). */
+.menuCell { position: relative; text-align: right !important; white-space: nowrap; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; font-size: 13px; }
+.log li { display: grid; grid-template-columns: 140px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px; padding: 8px; border-bottom: 1px solid var(--line-shell); overflow-wrap: anywhere; }
+.log time { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.page button:focus-visible, .page input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* 좁은 화면: 표를 줄마다 카드 한 장으로 풀어, 가로로 밀리지 않고 줄 메뉴도 잘리지 않게 한다. */
+@media (max-width: 900px) {
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table, .table tbody, .table tr, .table td, .table tbody th { display: block; }
+  .table tr { position: relative; padding: 8px 0; border-bottom: 1px solid var(--line-node); }
+  .table th, .table td { border-bottom: 0; padding: 4px 8px; text-align: left; }
+  .table td[data-label]::before, .table tbody th[data-label]::before { content: attr(data-label); display: inline-block; min-width: 96px; margin-right: 8px; font-size: 12px; font-weight: 400; color: var(--text-secondary); }
+  .num { text-align: left !important; }
+  .menuCell { position: absolute !important; top: 4px; right: 0; padding: 0 !important; }
+  .log li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (max-width: 640px), (max-height: 480px) and (orientation: landscape) {
+  .page { padding: 16px; }
+  .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .filter input, .form input { min-height: 44px; }
+  .filter input { width: 100%; min-width: 0; }
+}

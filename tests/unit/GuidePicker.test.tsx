@@ -27,8 +27,8 @@ test("GuidePicker lists guides with the disclaimer", () => {
     <GuidePicker
       guides={topics}
       runs={[
-        { diagramId: "d1", href: "/p/p1/d/d1", name: "대형 쇼핑몰 (온프레미스)", status: "active", progress: "3 / 12" },
-        { diagramId: "d2", href: "/p/p1/d/d2", name: "대형 쇼핑몰 사본", status: "done", progress: "완료" },
+        { diagramId: "d1", href: "/p/p1/d/d1", name: "대형 쇼핑몰 (온프레미스)", status: "active", progress: "3 / 12", stage: "infra", kindLabel: "구성도" },
+        { diagramId: "d2", href: "/p/p1/d/d2", name: "대형 쇼핑몰 사본", status: "done", progress: "완료", stage: "sequence", kindLabel: "시퀀스" },
       ]}
     />,
   );
@@ -51,9 +51,15 @@ test("GuidePicker lists guides with the disclaimer", () => {
   const link = within(going).getByRole("link", { name: /대형 쇼핑몰 \(온프레미스\)/ });
   expect(link).toHaveAttribute("href", "/p/p1/d/d1");
   expect(going).toHaveTextContent("3 / 12");
+  // 줄 앞 종류 칩은 단계 색(data-stage), 진행 배지는 상태 색(data-status).
+  expect(within(link).getByText("구성도")).toHaveAttribute("data-stage", "infra");
+  expect(within(link).getByText("3 / 12")).toHaveAttribute("data-status", "active");
   const done = screen.getByRole("region", { name: "끝낸 학습" });
-  expect(within(done).getByRole("link", { name: /대형 쇼핑몰 사본/ })).toHaveAttribute("href", "/p/p1/d/d2");
+  const doneLink = within(done).getByRole("link", { name: /대형 쇼핑몰 사본/ });
+  expect(doneLink).toHaveAttribute("href", "/p/p1/d/d2");
   expect(done).toHaveTextContent("완료");
+  expect(within(doneLink).getByText("시퀀스")).toHaveAttribute("data-stage", "sequence");
+  expect(within(doneLink).getByText("완료")).toHaveAttribute("data-status", "done");
 });
 
 test("GuidePicker hides empty run lists", () => {
@@ -92,7 +98,9 @@ const shopRow = (stage: CourseRow["stage"], title: string, kind: CourseRow["kind
 const SHOP_COURSE: CourseRow[] = [shopRow("flow", "업무 흐름", "flowchart"), shopRow("infra", "시스템 구성", "infra"), shopRow("sequence", "주고받는 순서", "sequence"), shopRow("state", "상태 변화", "state"), shopRow("er", "저장할 데이터", "er")];
 
 test("GuidePicker: 단계가 여럿인 주제는 환경 배지·시작 대신 단계 줄, 단계가 하나인 주제는 지금 카드 그대로", () => {
-  render(<GuidePicker guides={[guideSummary(SHOP), guideSummary(MESSENGER)]} runs={[]} courses={{ shop: SHOP_COURSE, messenger: null }} />);
+  // 단계가 하나인 주제: 메신저에서 글 단계를 뺀 것(지금은 여덟 주제 모두 단계가 다섯이다).
+  const oneStage = guideSummary({ ...MESSENGER, textStages: undefined });
+  render(<GuidePicker guides={[guideSummary(SHOP), oneStage]} runs={[]} courses={{ shop: SHOP_COURSE, messenger: null }} />);
   const shop = screen.getByRole("article", { name: "대형 쇼핑몰" });
   expect(within(shop).getByRole("list", { name: "단계 목록" })).toBeInTheDocument();
   expect(within(shop).queryByRole("list", { name: "준비된 환경" })).not.toBeInTheDocument();

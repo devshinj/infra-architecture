@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
+import { kindDef } from "@/domain/diagramKinds";
 import { GUIDE_LIST, getGuide, guideEnvs } from "@/domain/guides";
 import { stepCount } from "@/domain/guides/progress";
 import { guideSummary, guideView } from "@/domain/guides/view";
@@ -17,7 +18,7 @@ export default async function Learn() {
     if (!guide || r.status === "quit") return [];
     const c = stepCount(guideView(r, guide));
     const progress = r.status === "done" ? "완료" : c ? `${c.n} / ${c.total}` : "환경 고르기 전";
-    return [{ diagramId: r.diagramId, href: `/p/${r.projectId}/d/${r.diagramId}`, name: r.diagramName, status: r.status, progress }];
+    return [{ diagramId: r.diagramId, href: `/p/${r.projectId}/d/${r.diagramId}`, name: r.diagramName, status: r.status, progress, stage: r.stage, kindLabel: kindDef(r.kind).labelKo }];
   });
   rows.sort((a, b) => a.name.localeCompare(b.name, "ko", { numeric: true }));
   const guides = GUIDE_LIST.filter((g) => guideEnvs(g).length > 0);

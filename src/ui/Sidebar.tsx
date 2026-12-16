@@ -58,7 +58,7 @@ export function deleteMessage(t: Pick<MenuTarget, "type" | "name" | "project">):
   return `‘${t.name}’ 프로젝트를 삭제할까요? ${inside} 되돌릴 수 없어요.`;
 }
 
-export function Sidebar({ projects, userName }: { projects: SidebarProject[]; userName: string }) {
+export function Sidebar({ projects, userName, isAdmin = false }: { projects: SidebarProject[]; userName: string; isAdmin?: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useParams<{ projectId?: string; diagramId?: string }>();
@@ -73,8 +73,10 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
   const glossaryCurrent = pathname === "/glossary";
   const networkCurrent = pathname === "/network";
   const mcpCurrent = pathname === "/mcp";
+  const accountCurrent = pathname === "/account";
+  const adminCurrent = pathname === "/admin";
   // 「고급 설정」 묶음: 처음엔 접혀 있고, 그 아래 화면(용어 사전·망 지식)을 보는 동안은 펼친다.
-  const advancedCurrent = glossaryCurrent || networkCurrent;
+  const advancedCurrent = glossaryCurrent || networkCurrent || adminCurrent;
   const [advancedOpen, setAdvancedOpen] = useState(advancedCurrent);
   useEffect(() => {
     if (advancedCurrent) setAdvancedOpen(true);
@@ -397,7 +399,7 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
   );
   // 고급 설정(용어 사전·망 지식): 계정마다 AI 동작을 바꾸는 설정이라 바로 보이지 않게 한 단계 아래에 둔다.
   // inAccount: 접힌 레일의 계정 팝오버 안(한 줄 전체를 차지한다). 아니면 펼친 사이드바의 「고급 설정」 묶음 안.
-  const advancedLink = (href: "/glossary" | "/network", label: string, current: boolean, inAccount: boolean) => (
+  const advancedLink = (href: "/glossary" | "/network" | "/admin", label: string, current: boolean, inAccount: boolean) => (
     <Link
       href={href}
       className={`${styles.sideLink} ${inAccount ? styles.accountLink : ""} ${current ? styles.sideLinkActive : ""}`}
@@ -414,6 +416,8 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
   );
   const glossaryLink = (inAccount: boolean) => advancedLink("/glossary", "용어 사전", glossaryCurrent, inAccount);
   const networkLink = (inAccount: boolean) => advancedLink("/network", "망 지식", networkCurrent, inAccount);
+  // 관리자 화면: 활성 관리자에게만 보인다(서버가 isAdmin 을 DB 로 확인해 넘긴다).
+  const adminLink = (inAccount: boolean) => advancedLink("/admin", "관리자", adminCurrent, inAccount);
   // inAccount: 접힌 레일의 계정 팝오버 안(한 줄 전체를 차지한다). 펼친 사이드바에서는 학습 모드와 한 묶음이다.
   const mcpLink = (inAccount: boolean) => (
     <Link
@@ -430,6 +434,21 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
       <LinkPending />
     </Link>
   );
+  const accountLink = (inAccount: boolean) => (
+    <Link
+      href="/account"
+      className={`${styles.sideLink} ${inAccount ? styles.accountLink : ""} ${accountCurrent ? styles.sideLinkActive : ""}`}
+      aria-current={accountCurrent ? "page" : undefined}
+      onClick={(e) => {
+        if (!leaveOr(e)) return;
+        setAccount(false);
+        setDrawer(false);
+      }}
+    >
+      내 계정
+      <LinkPending />
+    </Link>
+  );
   const userRow = (
     <>
       <span title={userName}>{userName}</span>
@@ -441,10 +460,12 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
   const accountRow = (
     <>
       {mcpLink(true)}
+      {accountLink(true)}
       <div className={styles.accountGroup}>
         <p className={styles.accountHead}>고급 설정</p>
         {glossaryLink(true)}
         {networkLink(true)}
+        {isAdmin && adminLink(true)}
       </div>
       {userRow}
     </>
@@ -483,6 +504,10 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
               <span className={styles.topbarDiagram}>망 지식</span>
             ) : mcpCurrent ? (
               <span className={styles.topbarDiagram}>MCP 연결</span>
+            ) : accountCurrent ? (
+              <span className={styles.topbarDiagram}>내 계정</span>
+            ) : adminCurrent ? (
+              <span className={styles.topbarDiagram}>관리자</span>
             ) : (
               <span className={styles.topbarBrand}>
                 <LogoMark size={18} />
@@ -637,6 +662,7 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
           <div className={styles.pageLinks}>
             {learnLink(false)}
             {mcpLink(false)}
+            {accountLink(false)}
             <button
               type="button"
               className={`${styles.sideLink} ${styles.advToggle}`}
@@ -651,6 +677,7 @@ export function Sidebar({ projects, userName }: { projects: SidebarProject[]; us
               <div id={ADVANCED_ID} className={styles.advLinks}>
                 {glossaryLink(false)}
                 {networkLink(false)}
+                {isAdmin && adminLink(false)}
               </div>
             )}
           </div>

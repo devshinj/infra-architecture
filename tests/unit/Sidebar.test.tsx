@@ -257,3 +257,17 @@ test("접힌 프로젝트의 수는 '다이어그램 N' 으로 보인다", () =>
   fireEvent.click(head);
   expect(within(head).getByText("다이어그램 2")).toBeInTheDocument();
 });
+
+test("「관리자」 링크는 isAdmin 일 때만 「고급 설정」 맨 아래에 보인다", () => {
+  path = "/";
+  render(<Sidebar projects={[]} userName="a" />);
+  fireEvent.click(screen.getByRole("button", { name: "고급 설정" }));
+  expect(screen.queryByRole("link", { name: "관리자" })).toBeNull();
+  cleanup();
+  render(<Sidebar projects={[]} userName="a" isAdmin />);
+  fireEvent.click(screen.getByRole("button", { name: "고급 설정" }));
+  const group = document.getElementById(screen.getByRole("button", { name: "고급 설정" }).getAttribute("aria-controls")!)!;
+  const links = within(group).getAllByRole("link");
+  expect(links[links.length - 1]).toHaveTextContent("관리자");
+  expect(links[links.length - 1]).toHaveAttribute("href", "/admin");
+});

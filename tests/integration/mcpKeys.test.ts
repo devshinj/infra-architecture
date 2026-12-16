@@ -83,6 +83,19 @@ describe("mcpKeys", () => {
     await expect(createMcpKey(userId, "넘침")).rejects.toThrow("키는 10개까지 만들 수 있어요.");
   });
 
+  it("UUID 모양이 아닌 id 로 지우면 NotFoundError", async () => {
+    const userId = await makeUser();
+    await expect(deleteMcpKey(userId, "not-a-uuid")).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it("동시에 만들어도 10개를 넘지 않는다", async () => {
+    const userId = await makeUser();
+    for (let i = 0; i < MCP_KEY_LIMITS.perUser - 1; i++) await createMcpKey(userId, `k${i}`);
+    const results = await Promise.allSettled(Array.from({ length: 5 }, (_, i) => createMcpKey(userId, `c${i}`)));
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect(await listMcpKeys(userId)).toHaveLength(MCP_KEY_LIMITS.perUser);
+  });
+
   it("형식이 아닌 값은 null", async () => {
     expect(await verifyMcpKey("isk_bogus")).toBeNull();
     expect(await verifyMcpKey("")).toBeNull();

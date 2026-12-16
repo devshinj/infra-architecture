@@ -1,0 +1,692 @@
+{
+  "cases": [
+    {
+      "id": "sociallogin-flow-scope-m1",
+      "guide": "sociallogin",
+      "stage": "flow",
+      "step": "scope",
+      "text": "카카오 로그인 버튼을 누르는 데서 시작해 로그인 완료로 끝내자",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-flow-scope-m2",
+      "guide": "sociallogin",
+      "stage": "flow",
+      "step": "scope",
+      "text": "처음은 로그인 버튼 누르기, 마지막은 로그인이 끝난 때예요",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-flow-scope-c1",
+      "guide": "sociallogin",
+      "stage": "flow",
+      "step": "scope",
+      "text": "아이디와 비밀번호를 입력받는 화면부터 그려 줘",
+      "expect": "conflict"
+    },
+    {
+      "id": "sociallogin-flow-scope-c2",
+      "guide": "sociallogin",
+      "stage": "flow",
+      "step": "scope",
+      "text": "카카오 화면에서 정보 제공에 동의하게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "sociallogin-flow-scope-c3",
+      "guide": "sociallogin",
+      "stage": "flow",
+      "step": "scope",
+      "text": "소셜 로그인이 뭐예요?",
+      "expect": "question"
+    },
+    {
+      "id": "sociallogin-flow-consent-m1",
+      "guide": "sociallogin",
+      "stage": "flow",
+      "step": "consent",
+      "text": "카카오에서 로그인하고 동의하면 다음으로, 거절하면 처음으로 돌려보내 줘",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-flow-consent-m2",
+      "guide": "sociallogin",
+      "stage": "flow",
+      "step": "consent",
+      "text": "정보 제공을 허락하는지 묻는 갈림길을 넣자",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-flow-consent-c1",
+      "guide": "sociallogin",
+      "stage": "flow",
+      "step": "consent",
+      "text": "처음 온 사람이면 회원을 만들어 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "sociallogin-flow-consent-c2",
+      "guide": "sociallogin",
+      "stage": "flow",
+      "step": "consent",
+      "text": "동의를 안 하면 로그인이 안 돼요?",
+      "expect": "question"
+    },
+    {
+      "id": "sociallogin-flow-code-m1",
+      "guide": "sociallogin",
+      "stage": "flow",
+      "step": "code",
+      "text": "돌아온 인가 코드를 서버에서 토큰으로 교환해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-flow-code-m2",
+      "guide": "sociallogin",
+      "stage": "flow",
+      "step": "code",
+      "text": "코드를 토큰으로 바꿔서 누군지 알아내자",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-flow-code-c1",
+      "guide": "sociallogin",
+      "stage": "flow",
+      "step": "code",
+      "text": "우리 액세스 토큰을 내줘",
+      "expect": "miss"
+    },
+    {
+      "id": "sociallogin-flow-code-c2",
+      "guide": "sociallogin",
+      "stage": "flow",
+      "step": "code",
+      "text": "인가 코드로 바로 로그인하면 안 돼요?",
+      "expect": "question"
+    },
+    {
+      "id": "sociallogin-flow-account-m1",
+      "guide": "sociallogin",
+      "stage": "flow",
+      "step": "account",
+      "text": "연결된 회원이 없으면 새로 가입시키고 카카오 계정을 이어 줘",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-flow-account-m2",
+      "guide": "sociallogin",
+      "stage": "flow",
+      "step": "account",
+      "text": "이미 회원이면 그 회원으로, 처음이면 회원을 만들자",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-flow-account-c1",
+      "guide": "sociallogin",
+      "stage": "flow",
+      "step": "account",
+      "text": "인가 코드를 토큰으로 바꿔 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "sociallogin-flow-account-c2",
+      "guide": "sociallogin",
+      "stage": "flow",
+      "step": "account",
+      "text": "이메일이 같으면 같은 사람 아니에요?",
+      "expect": "question"
+    },
+    {
+      "id": "sociallogin-flow-issue-m1",
+      "guide": "sociallogin",
+      "stage": "flow",
+      "step": "issue",
+      "text": "로그인이 끝나면 우리 액세스 토큰과 리프레시 토큰을 내줘",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-flow-issue-m2",
+      "guide": "sociallogin",
+      "stage": "flow",
+      "step": "issue",
+      "text": "우리 토큰을 발급하고 로그인을 마무리하자",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-flow-issue-c1",
+      "guide": "sociallogin",
+      "stage": "flow",
+      "step": "issue",
+      "text": "동의하지 않으면 처음 화면으로 보내 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "sociallogin-flow-issue-c2",
+      "guide": "sociallogin",
+      "stage": "flow",
+      "step": "issue",
+      "text": "카카오 토큰을 그대로 쓰면 안 돼요?",
+      "expect": "question"
+    },
+    {
+      "id": "sociallogin-sequence-actors-m1",
+      "guide": "sociallogin",
+      "stage": "sequence",
+      "step": "actors",
+      "text": "사용자 브라우저, 인증 서버, 카카오 로그인, 회원 DB, 토큰 저장소, 서비스 API 를 참여자로 세워 줘",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-sequence-actors-m2",
+      "guide": "sociallogin",
+      "stage": "sequence",
+      "step": "actors",
+      "text": "등장하는 건 브라우저, 인증 서버, 카카오, 회원 DB, 토큰 저장소, 서비스 API 예요",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-sequence-actors-c1",
+      "guide": "sociallogin",
+      "stage": "sequence",
+      "step": "actors",
+      "text": "인증 서버가 카카오에서 토큰을 받게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "sociallogin-sequence-actors-c2",
+      "guide": "sociallogin",
+      "stage": "sequence",
+      "step": "actors",
+      "text": "카카오는 우리 시스템 안에 있어요?",
+      "expect": "question"
+    },
+    {
+      "id": "sociallogin-sequence-redirect-m1",
+      "guide": "sociallogin",
+      "stage": "sequence",
+      "step": "redirect",
+      "text": "인증 서버가 브라우저를 카카오로 보내고 인가 코드를 들고 돌아오게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-sequence-redirect-m2",
+      "guide": "sociallogin",
+      "stage": "sequence",
+      "step": "redirect",
+      "text": "카카오가 리디렉트 URI 로 코드를 붙여 돌려보내게 하자",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-sequence-redirect-c1",
+      "guide": "sociallogin",
+      "stage": "sequence",
+      "step": "redirect",
+      "text": "서비스 API 가 공개 키로 토큰을 검증하게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "sociallogin-sequence-redirect-c2",
+      "guide": "sociallogin",
+      "stage": "sequence",
+      "step": "redirect",
+      "text": "state 값은 왜 같이 보내요?",
+      "expect": "question"
+    },
+    {
+      "id": "sociallogin-sequence-exchange-m1",
+      "guide": "sociallogin",
+      "stage": "sequence",
+      "step": "exchange",
+      "text": "인증 서버가 시크릿을 들고 카카오에 토큰 요청을 하게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-sequence-exchange-m2",
+      "guide": "sociallogin",
+      "stage": "sequence",
+      "step": "exchange",
+      "text": "서버끼리 코드를 토큰으로 교환하자",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-sequence-exchange-c1",
+      "guide": "sociallogin",
+      "stage": "sequence",
+      "step": "exchange",
+      "text": "회원 DB 에서 계정 연결을 찾게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "sociallogin-sequence-exchange-c2",
+      "guide": "sociallogin",
+      "stage": "sequence",
+      "step": "exchange",
+      "text": "클라이언트 시크릿이 뭐예요?",
+      "expect": "question"
+    },
+    {
+      "id": "sociallogin-sequence-member-m1",
+      "guide": "sociallogin",
+      "stage": "sequence",
+      "step": "member",
+      "text": "카카오 회원번호로 연결된 회원을 찾고 없으면 새로 만들어 줘",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-sequence-member-m2",
+      "guide": "sociallogin",
+      "stage": "sequence",
+      "step": "member",
+      "text": "회원 DB 에서 계정 연결을 찾아 우리 회원을 알아내자",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-sequence-member-c1",
+      "guide": "sociallogin",
+      "stage": "sequence",
+      "step": "member",
+      "text": "리프레시 토큰을 저장소에 둬 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "sociallogin-sequence-member-c2",
+      "guide": "sociallogin",
+      "stage": "sequence",
+      "step": "member",
+      "text": "카카오 회원번호는 바뀌지 않아요?",
+      "expect": "question"
+    },
+    {
+      "id": "sociallogin-sequence-token-m1",
+      "guide": "sociallogin",
+      "stage": "sequence",
+      "step": "token",
+      "text": "리프레시 토큰은 토큰 저장소에 만료와 함께 저장하고 액세스 토큰도 내줘",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-sequence-token-m2",
+      "guide": "sociallogin",
+      "stage": "sequence",
+      "step": "token",
+      "text": "짧은 액세스 토큰과 긴 리프레시 토큰을 주자",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-sequence-token-c1",
+      "guide": "sociallogin",
+      "stage": "sequence",
+      "step": "token",
+      "text": "API 가 서명을 직접 확인하게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "sociallogin-sequence-token-c2",
+      "guide": "sociallogin",
+      "stage": "sequence",
+      "step": "token",
+      "text": "액세스 토큰은 왜 짧게 해요?",
+      "expect": "question"
+    },
+    {
+      "id": "sociallogin-sequence-api-m1",
+      "guide": "sociallogin",
+      "stage": "sequence",
+      "step": "api",
+      "text": "서비스 API 가 공개 키로 토큰 서명을 검증하게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-sequence-api-m2",
+      "guide": "sociallogin",
+      "stage": "sequence",
+      "step": "api",
+      "text": "API 서버는 JWKS 를 받아 두고 직접 확인하자",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-sequence-api-c1",
+      "guide": "sociallogin",
+      "stage": "sequence",
+      "step": "api",
+      "text": "회원번호로 연결된 회원을 찾게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "sociallogin-sequence-api-c2",
+      "guide": "sociallogin",
+      "stage": "sequence",
+      "step": "api",
+      "text": "매번 인증 서버에 물어보면 안 돼요?",
+      "expect": "question"
+    },
+    {
+      "id": "sociallogin-state-active-m1",
+      "guide": "sociallogin",
+      "stage": "state",
+      "step": "active",
+      "text": "로그인하면 리프레시 토큰이 사용 중으로 시작하게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-state-active-m2",
+      "guide": "sociallogin",
+      "stage": "state",
+      "step": "active",
+      "text": "토큰을 발급하면 첫 상태는 사용 중이에요",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-state-active-c1",
+      "guide": "sociallogin",
+      "stage": "state",
+      "step": "active",
+      "text": "로그아웃하면 폐기로 가게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "sociallogin-state-active-c2",
+      "guide": "sociallogin",
+      "stage": "state",
+      "step": "active",
+      "text": "액세스 토큰도 상태가 있어요?",
+      "expect": "question"
+    },
+    {
+      "id": "sociallogin-state-rotate-m1",
+      "guide": "sociallogin",
+      "stage": "state",
+      "step": "rotate",
+      "text": "새 토큰을 받으면 옛 리프레시 토큰은 교체됨으로 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-state-rotate-m2",
+      "guide": "sociallogin",
+      "stage": "state",
+      "step": "rotate",
+      "text": "재발급할 때 리프레시 토큰도 새로 받게 하고 옛것은 교체됨 상태로 두자",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-state-rotate-c1",
+      "guide": "sociallogin",
+      "stage": "state",
+      "step": "rotate",
+      "text": "14일이 지나면 만료로 가게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "sociallogin-state-rotate-c2",
+      "guide": "sociallogin",
+      "stage": "state",
+      "step": "rotate",
+      "text": "왜 리프레시 토큰까지 바꿔요?",
+      "expect": "question"
+    },
+    {
+      "id": "sociallogin-state-expire-m1",
+      "guide": "sociallogin",
+      "stage": "state",
+      "step": "expire",
+      "text": "14일이 지나면 만료되게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-state-expire-m2",
+      "guide": "sociallogin",
+      "stage": "state",
+      "step": "expire",
+      "text": "유효 기간이 끝나면 만료 상태로 가자",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-state-expire-c1",
+      "guide": "sociallogin",
+      "stage": "state",
+      "step": "expire",
+      "text": "옛 토큰이 다시 오면 막아 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "sociallogin-state-expire-c2",
+      "guide": "sociallogin",
+      "stage": "state",
+      "step": "expire",
+      "text": "만료되면 사용자는 뭘 해야 해요?",
+      "expect": "question"
+    },
+    {
+      "id": "sociallogin-state-revoke-m1",
+      "guide": "sociallogin",
+      "stage": "state",
+      "step": "revoke",
+      "text": "로그아웃하면 폐기로 가게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-state-revoke-m2",
+      "guide": "sociallogin",
+      "stage": "state",
+      "step": "revoke",
+      "text": "카카오 연결 끊기 알림이 오면 토큰을 폐기하자",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-state-revoke-c1",
+      "guide": "sociallogin",
+      "stage": "state",
+      "step": "revoke",
+      "text": "새 토큰을 받으면 교체됨으로 바꿔 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "sociallogin-state-revoke-c2",
+      "guide": "sociallogin",
+      "stage": "state",
+      "step": "revoke",
+      "text": "로그아웃해도 액세스 토큰은 남아 있지 않아요?",
+      "expect": "question"
+    },
+    {
+      "id": "sociallogin-state-reuse-m1",
+      "guide": "sociallogin",
+      "stage": "state",
+      "step": "reuse",
+      "text": "교체된 옛 토큰이 다시 오면 도난으로 보고 폐기해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-state-reuse-m2",
+      "guide": "sociallogin",
+      "stage": "state",
+      "step": "reuse",
+      "text": "이미 쓴 토큰의 재사용을 알아채면 그 회원 토큰을 다 막자",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-state-reuse-c1",
+      "guide": "sociallogin",
+      "stage": "state",
+      "step": "reuse",
+      "text": "로그아웃하면 폐기로 가게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "sociallogin-state-reuse-c2",
+      "guide": "sociallogin",
+      "stage": "state",
+      "step": "reuse",
+      "text": "재사용이 진짜 사용자 실수면 어떻게 돼요?",
+      "expect": "question"
+    },
+    {
+      "id": "sociallogin-er-core-m1",
+      "guide": "sociallogin",
+      "stage": "er",
+      "step": "core",
+      "text": "회원과 소셜 계정을 따로 두고 회원 한 명에 여러 계정을 이어 줘",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-er-core-m2",
+      "guide": "sociallogin",
+      "stage": "er",
+      "step": "core",
+      "text": "member 와 social_account 를 1:N 으로 연결하자",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-er-core-c1",
+      "guide": "sociallogin",
+      "stage": "er",
+      "step": "core",
+      "text": "회원이 동의한 약관을 남겨 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "sociallogin-er-core-c2",
+      "guide": "sociallogin",
+      "stage": "er",
+      "step": "core",
+      "text": "회원 표에 카카오 번호를 바로 넣으면 안 돼요?",
+      "expect": "question"
+    },
+    {
+      "id": "sociallogin-er-agreement-m1",
+      "guide": "sociallogin",
+      "stage": "er",
+      "step": "agreement",
+      "text": "가입할 때 동의한 약관을 따로 저장해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-er-agreement-m2",
+      "guide": "sociallogin",
+      "stage": "er",
+      "step": "agreement",
+      "text": "terms_agreement 를 만들어 회원과 이어 주자",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-er-agreement-c1",
+      "guide": "sociallogin",
+      "stage": "er",
+      "step": "agreement",
+      "text": "로그인 기록을 남겨 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "sociallogin-er-agreement-c2",
+      "guide": "sociallogin",
+      "stage": "er",
+      "step": "agreement",
+      "text": "약관은 왜 따로 저장해요?",
+      "expect": "question"
+    },
+    {
+      "id": "sociallogin-er-history-m1",
+      "guide": "sociallogin",
+      "stage": "er",
+      "step": "history",
+      "text": "로그인할 때마다 이력을 남겨 줘",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-er-history-m2",
+      "guide": "sociallogin",
+      "stage": "er",
+      "step": "history",
+      "text": "login_history 로 성공과 실패를 기록하자",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-er-history-c1",
+      "guide": "sociallogin",
+      "stage": "er",
+      "step": "history",
+      "text": "회원에 이메일 칸을 넣어 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "sociallogin-er-history-c2",
+      "guide": "sociallogin",
+      "stage": "er",
+      "step": "history",
+      "text": "로그인 기록은 얼마나 오래 둬요?",
+      "expect": "question"
+    },
+    {
+      "id": "sociallogin-er-keys-m1",
+      "guide": "sociallogin",
+      "stage": "er",
+      "step": "keys",
+      "text": "테이블마다 id 를 기본 키로 두고 제공자와 회원번호는 겹치지 않게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-er-keys-m2",
+      "guide": "sociallogin",
+      "stage": "er",
+      "step": "keys",
+      "text": "각 엔티티에 PK 를 두고 FK 로 연결하자",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-er-keys-c1",
+      "guide": "sociallogin",
+      "stage": "er",
+      "step": "keys",
+      "text": "약관 버전과 동의 시각을 넣어 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "sociallogin-er-keys-c2",
+      "guide": "sociallogin",
+      "stage": "er",
+      "step": "keys",
+      "text": "유일 키는 왜 둘을 묶어서 걸어요?",
+      "expect": "question"
+    },
+    {
+      "id": "sociallogin-er-fields-m1",
+      "guide": "sociallogin",
+      "stage": "er",
+      "step": "fields",
+      "text": "약관에는 버전과 동의 시각을, 로그인 기록에는 결과와 접속 주소를 넣어 줘",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-er-fields-m2",
+      "guide": "sociallogin",
+      "stage": "er",
+      "step": "fields",
+      "text": "회원에 이메일 컬럼을 넣자",
+      "expect": "match"
+    },
+    {
+      "id": "sociallogin-er-fields-c1",
+      "guide": "sociallogin",
+      "stage": "er",
+      "step": "fields",
+      "text": "회원 한 명이 소셜 계정 여러 개를 갖게 이어 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "sociallogin-er-fields-c2",
+      "guide": "sociallogin",
+      "stage": "er",
+      "step": "fields",
+      "text": "리프레시 토큰은 DB 에 저장 안 해요?",
+      "expect": "question"
+    },
+    {
+      "id": "sociallogin-er-fields-c3",
+      "guide": "sociallogin",
+      "stage": "er",
+      "step": "fields",
+      "text": "무슨 값을 넣을지 모르겠어요",
+      "expect": "conflict"
+    }
+  ]
+}

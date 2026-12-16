@@ -11,6 +11,11 @@ export class LoginRateLimited extends CredentialsSignin {
   code = "rate_limited";
 }
 
+/** 멈춘 계정이 맞는 비밀번호로 로그인했다. loginAction 이 code 를 보고 멈춤 문구를 고른다. */
+export class LoginSuspended extends CredentialsSignin {
+  code = "suspended";
+}
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   callbacks: {
@@ -36,6 +41,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const result = await attemptLogin(username, password, clientIp(request.headers));
         if (!result.ok) {
           if (result.reason === "rate_limited") throw new LoginRateLimited();
+          if (result.reason === "suspended") throw new LoginSuspended();
           return null;
         }
         const { user } = result;

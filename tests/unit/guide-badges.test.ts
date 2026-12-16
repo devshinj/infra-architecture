@@ -63,9 +63,9 @@ test("courseFor builds the stage rows of one topic from that user's runs", async
   ]);
 });
 
-test("courseFor is null for one-stage topics, unknown topics and unreadable runs", async () => {
+// 단계가 하나뿐인 주제는 courseRows(guide-course.test)가 본다. 지금은 여덟 주제 모두 단계가 다섯이다.
+test("courseFor is null for unknown topics and unreadable runs", async () => {
   const { courseFor } = await import("@/server/guide/runs");
-  expect(await courseFor("u", "messenger", async () => [])).toBeNull();
   expect(await courseFor("u", "nope", async () => [])).toBeNull();
   const err = vi.spyOn(console, "error").mockImplementation(() => {});
   expect(

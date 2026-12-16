@@ -95,6 +95,17 @@
   --state-missing-text: #E19A96; /* = state-missing 55% + text-primary (모든 바탕에서 7.2:1 이상) */
   --state-warn: #EEB154; /* 경고(호박색, 연두 신호와 따로) */
 
+  /* 학습 화면(DESIGN.md · Learning Surfaces). 카드 면은 종이(#04090C)와 입력칸(#182126) 사이 한 단. */
+  --surface-card: #111920; /* oklch(21% 0.018 240) 주제 카드·학습 카드 몸통 */
+  --status-active: #95BDDA; /* 진행 중 · 옅은 하늘 oklch(78% 0.06 240), 입력칸 칠 위 8.2:1 */
+  --status-done: #97CCAE; /* 완료 · 이끼 oklch(80% 0.07 160), 입력칸 칠 위 9.0:1 */
+  /* 학습 단계 종류 칩. 연두(C 0.19)보다 채도를 낮췄고(C 0.06–0.07) 입력칸 칠 위 7.5:1 이상. */
+  --stage-flow: #D6B98A; /* 업무 흐름(플로우) · 모래 oklch(80% 0.07 80) */
+  --stage-infra: #89C4C6; /* 시스템 구성(구성도) · 청록 oklch(78% 0.06 200) */
+  --stage-sequence: #A8ADDD; /* 주고받는 순서(시퀀스) · 남보라 oklch(76% 0.07 280) */
+  --stage-state: #9ACCAA; /* 상태 변화(상태) · 이끼 oklch(80% 0.07 155) */
+  --stage-er: #E1A7A1; /* 저장할 데이터(ER) · 장밋빛 구리 oklch(78% 0.07 25) */
+
   /* 영역 테두리 */
   --zone-region: #333F46; /* 리전/IDC (점선) */
   --zone-vpc: #3C4A54; /* VPC */

@@ -10,6 +10,10 @@ export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX_BYTES = 72;
 /** 재설정 링크가 유효한 시간 */
 export const RESET_TTL_HOURS = 1;
+/** 관리자가 만든 계정의 초대 링크가 유효한 시간 */
+export const INVITE_TTL_HOURS = 72;
+/** 이메일 바꾸기 확인 링크가 유효한 시간 */
+export const EMAIL_CHANGE_TTL_HOURS = 24;
 
 /** 입력하기 전에 보여 주는 안내 */
 export const HINTS = {
@@ -29,6 +33,7 @@ export const MESSAGES = {
   /** 이메일이 이미 쓰이는지 드러내지 않도록 이유를 말하지 않는다(아이디 중복은 아이디를 골라야 해서 그대로 알린다). */
   emailTaken: "이 이메일로는 가입할 수 없어요. 이미 계정이 있다면 비밀번호 찾기를 써 주세요",
   loginFailed: "아이디 또는 비밀번호가 맞지 않아요",
+  accountSuspended: "이 계정은 멈춰 있어요. 관리자에게 문의해 주세요",
   tooManyAttempts: "시도가 너무 많아요. 잠시 후에 다시 시도해 주세요",
   resetLinkExpired: "만료됐거나 이미 쓴 링크예요. 재설정 링크를 다시 받아 주세요",
 } as const;
