@@ -1,5 +1,9 @@
 // 동영상 스트리밍 학습 대본. 실제 회사의 구성이 아니라 이런 서비스를 만들 때 흔히 쓰는 구성이다. 값은 모두 예시다.
 import { STREAMING_CLOUD } from "./streaming-cloud";
+import { STREAMING_ER } from "./streaming-er";
+import { STREAMING_FLOW } from "./streaming-flow";
+import { STREAMING_SEQUENCE } from "./streaming-sequence";
+import { STREAMING_STATE } from "./streaming-state";
 import type { Guide } from "./types";
 
 export const STREAMING: Guide = {
@@ -10,4 +14,6 @@ export const STREAMING: Guide = {
   envIntro:
     "이 주제는 클라우드(AWS)로 만들어요. 영상 파일은 S3 에 두고, 재생은 CloudFront 가 전 세계 엣지에서 내보내요. 변환 서버는 쌓인 작업만큼 늘리고 줄여요.",
   variants: { cloud: STREAMING_CLOUD },
+  // 글 단계 대본(업무 흐름·주고받는 순서·상태 변화·저장할 데이터). 시스템 구성은 variants 다.
+  textStages: { flow: STREAMING_FLOW, sequence: STREAMING_SEQUENCE, state: STREAMING_STATE, er: STREAMING_ER },
 };

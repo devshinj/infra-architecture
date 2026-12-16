@@ -1,0 +1,724 @@
+{
+  "cases": [
+    {
+      "id": "streaming-flow-scope-m1",
+      "guide": "streaming",
+      "stage": "flow",
+      "step": "scope",
+      "text": "영상을 올리는 데서 시작해 시청자가 재생하는 데서 끝내자",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-flow-scope-m2",
+      "guide": "streaming",
+      "stage": "flow",
+      "step": "scope",
+      "text": "처음은 업로더가 파일을 고르는 거고 마지막은 시청자 재생이에요",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-flow-scope-c1",
+      "guide": "streaming",
+      "stage": "flow",
+      "step": "scope",
+      "text": "댓글 다는 기능부터 그려 줘",
+      "expect": "conflict"
+    },
+    {
+      "id": "streaming-flow-scope-c2",
+      "guide": "streaming",
+      "stage": "flow",
+      "step": "scope",
+      "text": "영상을 화질별로 변환해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "streaming-flow-scope-c3",
+      "guide": "streaming",
+      "stage": "flow",
+      "step": "scope",
+      "text": "왜 영상 한 편 기준으로 해요?",
+      "expect": "question"
+    },
+    {
+      "id": "streaming-flow-upload-m1",
+      "guide": "streaming",
+      "stage": "flow",
+      "step": "upload",
+      "text": "큰 파일은 조각으로 나눠서 올리게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-flow-upload-m2",
+      "guide": "streaming",
+      "stage": "flow",
+      "step": "upload",
+      "text": "올리다 끊기면 끊긴 데부터 이어서 올리자",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-flow-upload-c1",
+      "guide": "streaming",
+      "stage": "flow",
+      "step": "upload",
+      "text": "다 만들어지면 공개해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "streaming-flow-upload-c2",
+      "guide": "streaming",
+      "stage": "flow",
+      "step": "upload",
+      "text": "조각은 얼마나 크게 나눠요?",
+      "expect": "question"
+    },
+    {
+      "id": "streaming-flow-transcode-m1",
+      "guide": "streaming",
+      "stage": "flow",
+      "step": "transcode",
+      "text": "업로드가 끝나면 화질별로 변환해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-flow-transcode-m2",
+      "guide": "streaming",
+      "stage": "flow",
+      "step": "transcode",
+      "text": "여러 해상도로 인코딩하는 단계를 넣자",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-flow-transcode-c1",
+      "guide": "streaming",
+      "stage": "flow",
+      "step": "transcode",
+      "text": "볼 권한을 확인해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "streaming-flow-transcode-c2",
+      "guide": "streaming",
+      "stage": "flow",
+      "step": "transcode",
+      "text": "화질을 왜 여러 개 만들어요?",
+      "expect": "question"
+    },
+    {
+      "id": "streaming-flow-fail-m1",
+      "guide": "streaming",
+      "stage": "flow",
+      "step": "fail",
+      "text": "변환이 실패하면 다시 시도하고 계속 안 되면 업로더에게 알리게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-flow-fail-m2",
+      "guide": "streaming",
+      "stage": "flow",
+      "step": "fail",
+      "text": "오류가 나면 세 번까지 재시도하자",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-flow-fail-c1",
+      "guide": "streaming",
+      "stage": "flow",
+      "step": "fail",
+      "text": "조각으로 나눠 올리게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "streaming-flow-fail-c2",
+      "guide": "streaming",
+      "stage": "flow",
+      "step": "fail",
+      "text": "몇 번까지 다시 해요?",
+      "expect": "question"
+    },
+    {
+      "id": "streaming-flow-publish-m1",
+      "guide": "streaming",
+      "stage": "flow",
+      "step": "publish",
+      "text": "변환이 끝나면 공개로 바꾸고 검색에 올려 줘",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-flow-publish-m2",
+      "guide": "streaming",
+      "stage": "flow",
+      "step": "publish",
+      "text": "다 되면 목록에 보이게 하자",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-flow-publish-c1",
+      "guide": "streaming",
+      "stage": "flow",
+      "step": "publish",
+      "text": "실패하면 업로더에게 알리게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "streaming-flow-publish-c2",
+      "guide": "streaming",
+      "stage": "flow",
+      "step": "publish",
+      "text": "공개를 왜 변환 뒤에 해요?",
+      "expect": "question"
+    },
+    {
+      "id": "streaming-flow-play-m1",
+      "guide": "streaming",
+      "stage": "flow",
+      "step": "play",
+      "text": "시청자가 누르면 볼 권한부터 확인하고 재생해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-flow-play-m2",
+      "guide": "streaming",
+      "stage": "flow",
+      "step": "play",
+      "text": "구독자만 볼 수 있게 확인하는 갈림길을 넣자",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-flow-play-c1",
+      "guide": "streaming",
+      "stage": "flow",
+      "step": "play",
+      "text": "변환이 끝나면 공개해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "streaming-flow-play-c2",
+      "guide": "streaming",
+      "stage": "flow",
+      "step": "play",
+      "text": "권한이 없으면 뭘 보여 줘요?",
+      "expect": "question"
+    },
+    {
+      "id": "streaming-sequence-actors-m1",
+      "guide": "streaming",
+      "stage": "sequence",
+      "step": "actors",
+      "text": "업로더, API 서버, 메타데이터 DB, 원본 버킷, 변환 대기열, 변환 워커, 변환본 버킷을 참여자로 세워 줘",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-sequence-actors-m2",
+      "guide": "streaming",
+      "stage": "sequence",
+      "step": "actors",
+      "text": "등장하는 쪽은 업로더랑 API 서버, DB, 버킷 둘, 대기열, 워커로 할게요",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-sequence-actors-c1",
+      "guide": "streaming",
+      "stage": "sequence",
+      "step": "actors",
+      "text": "업로더가 원본 버킷에 바로 올리게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "streaming-sequence-actors-c2",
+      "guide": "streaming",
+      "stage": "sequence",
+      "step": "actors",
+      "text": "시청자는 왜 안 나와요?",
+      "expect": "question"
+    },
+    {
+      "id": "streaming-sequence-open-m1",
+      "guide": "streaming",
+      "stage": "sequence",
+      "step": "open",
+      "text": "API 서버가 영상을 DB 에 만들고 서명 URL 을 내주게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-sequence-open-m2",
+      "guide": "streaming",
+      "stage": "sequence",
+      "step": "open",
+      "text": "업로드 시작 요청에 올릴 주소를 조각마다 주자",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-sequence-open-c1",
+      "guide": "streaming",
+      "stage": "sequence",
+      "step": "open",
+      "text": "변환 워커가 작업을 꺼내게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "streaming-sequence-open-c2",
+      "guide": "streaming",
+      "stage": "sequence",
+      "step": "open",
+      "text": "서명 URL 이 뭐예요?",
+      "expect": "question"
+    },
+    {
+      "id": "streaming-sequence-direct-m1",
+      "guide": "streaming",
+      "stage": "sequence",
+      "step": "direct",
+      "text": "업로더가 서명 URL 로 원본 버킷에 바로 올리게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-sequence-direct-m2",
+      "guide": "streaming",
+      "stage": "sequence",
+      "step": "direct",
+      "text": "파일은 API 서버를 거치지 않고 버킷에 직접 올리자",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-sequence-direct-c1",
+      "guide": "streaming",
+      "stage": "sequence",
+      "step": "direct",
+      "text": "다 올라오면 대기열에 작업을 넣어 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "streaming-sequence-direct-c2",
+      "guide": "streaming",
+      "stage": "sequence",
+      "step": "direct",
+      "text": "API 서버를 거치면 안 돼요?",
+      "expect": "question"
+    },
+    {
+      "id": "streaming-sequence-enqueue-m1",
+      "guide": "streaming",
+      "stage": "sequence",
+      "step": "enqueue",
+      "text": "원본이 다 올라오면 변환 대기열에 작업을 넣어 줘",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-sequence-enqueue-m2",
+      "guide": "streaming",
+      "stage": "sequence",
+      "step": "enqueue",
+      "text": "업로드 완료 이벤트로 큐에 변환 작업을 쌓자",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-sequence-enqueue-c1",
+      "guide": "streaming",
+      "stage": "sequence",
+      "step": "enqueue",
+      "text": "워커가 화질별로 변환하게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "streaming-sequence-enqueue-c2",
+      "guide": "streaming",
+      "stage": "sequence",
+      "step": "enqueue",
+      "text": "변환을 왜 기다리지 않아요?",
+      "expect": "question"
+    },
+    {
+      "id": "streaming-sequence-transcode-m1",
+      "guide": "streaming",
+      "stage": "sequence",
+      "step": "transcode",
+      "text": "변환 워커가 대기열에서 작업을 꺼내 화질별로 만들게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-sequence-transcode-m2",
+      "guide": "streaming",
+      "stage": "sequence",
+      "step": "transcode",
+      "text": "워커가 원본을 받아 인코딩하고 변환본 버킷에 저장하자",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-sequence-transcode-c1",
+      "guide": "streaming",
+      "stage": "sequence",
+      "step": "transcode",
+      "text": "업로더에게 서명 URL 을 주게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "streaming-sequence-transcode-c2",
+      "guide": "streaming",
+      "stage": "sequence",
+      "step": "transcode",
+      "text": "워커는 몇 대가 있어요?",
+      "expect": "question"
+    },
+    {
+      "id": "streaming-sequence-failure-m1",
+      "guide": "streaming",
+      "stage": "sequence",
+      "step": "failure",
+      "text": "변환이 실패하면 대기열에서 지우지 않아 다시 하게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-sequence-failure-m2",
+      "guide": "streaming",
+      "stage": "sequence",
+      "step": "failure",
+      "text": "오류가 계속되면 변환 실패로 표시하자",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-sequence-failure-c1",
+      "guide": "streaming",
+      "stage": "sequence",
+      "step": "failure",
+      "text": "변환이 끝나면 공개로 바꿔 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "streaming-sequence-failure-c2",
+      "guide": "streaming",
+      "stage": "sequence",
+      "step": "failure",
+      "text": "작업은 언제 대기열에서 지워요?",
+      "expect": "question"
+    },
+    {
+      "id": "streaming-state-uploading-m1",
+      "guide": "streaming",
+      "stage": "state",
+      "step": "uploading",
+      "text": "업로드를 시작하면 업로드 중 상태로 시작하자",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-state-uploading-m2",
+      "guide": "streaming",
+      "stage": "state",
+      "step": "uploading",
+      "text": "첫 상태는 업로드 중이에요",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-state-uploading-c1",
+      "guide": "streaming",
+      "stage": "state",
+      "step": "uploading",
+      "text": "다 올라오면 변환 대기로 가게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "streaming-state-uploading-c2",
+      "guide": "streaming",
+      "stage": "state",
+      "step": "uploading",
+      "text": "업로드 중에 끊기면 상태가 바뀌어요?",
+      "expect": "question"
+    },
+    {
+      "id": "streaming-state-queued-m1",
+      "guide": "streaming",
+      "stage": "state",
+      "step": "queued",
+      "text": "다 올라오면 변환 대기, 워커가 가져가면 변환 중으로 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-state-queued-m2",
+      "guide": "streaming",
+      "stage": "state",
+      "step": "queued",
+      "text": "변환 대기 상태와 변환 중 상태를 나누자",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-state-queued-c1",
+      "guide": "streaming",
+      "stage": "state",
+      "step": "queued",
+      "text": "변환이 끝나면 공개로 가게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "streaming-state-queued-c2",
+      "guide": "streaming",
+      "stage": "state",
+      "step": "queued",
+      "text": "기다리는 상태를 왜 따로 둬요?",
+      "expect": "question"
+    },
+    {
+      "id": "streaming-state-published-m1",
+      "guide": "streaming",
+      "stage": "state",
+      "step": "published",
+      "text": "변환이 끝나면 공개 상태로 가게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-state-published-m2",
+      "guide": "streaming",
+      "stage": "state",
+      "step": "published",
+      "text": "화질별 파일이 다 만들어지면 공개로 하자",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-state-published-c1",
+      "guide": "streaming",
+      "stage": "state",
+      "step": "published",
+      "text": "업로더가 내리면 비공개로 가게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "streaming-state-published-c2",
+      "guide": "streaming",
+      "stage": "state",
+      "step": "published",
+      "text": "공개되면 바로 검색에 나와요?",
+      "expect": "question"
+    },
+    {
+      "id": "streaming-state-failed-m1",
+      "guide": "streaming",
+      "stage": "state",
+      "step": "failed",
+      "text": "변환 중에 실패하면 다시 대기로 돌아가고 세 번 넘으면 변환 실패로 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-state-failed-m2",
+      "guide": "streaming",
+      "stage": "state",
+      "step": "failed",
+      "text": "오류가 계속되면 실패 상태로 두자",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-state-failed-c1",
+      "guide": "streaming",
+      "stage": "state",
+      "step": "failed",
+      "text": "업로드를 시작하면 업로드 중으로 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "streaming-state-failed-c2",
+      "guide": "streaming",
+      "stage": "state",
+      "step": "failed",
+      "text": "실패한 영상은 어떻게 돼요?",
+      "expect": "question"
+    },
+    {
+      "id": "streaming-state-hidden-m1",
+      "guide": "streaming",
+      "stage": "state",
+      "step": "hidden",
+      "text": "업로더가 영상을 내리면 비공개로 가게 해 줘",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-state-hidden-m2",
+      "guide": "streaming",
+      "stage": "state",
+      "step": "hidden",
+      "text": "공개한 영상을 숨기는 상태를 두자",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-state-hidden-c1",
+      "guide": "streaming",
+      "stage": "state",
+      "step": "hidden",
+      "text": "변환이 끝나면 공개로 가게 해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "streaming-state-hidden-c2",
+      "guide": "streaming",
+      "stage": "state",
+      "step": "hidden",
+      "text": "비공개랑 삭제는 뭐가 달라요?",
+      "expect": "question"
+    },
+    {
+      "id": "streaming-er-core-m1",
+      "guide": "streaming",
+      "stage": "er",
+      "step": "core",
+      "text": "회원과 영상을 저장하고 회원 한 명이 영상 여러 편을 올리게 이어 줘",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-er-core-m2",
+      "guide": "streaming",
+      "stage": "er",
+      "step": "core",
+      "text": "member 와 video 테이블부터 만들자",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-er-core-c1",
+      "guide": "streaming",
+      "stage": "er",
+      "step": "core",
+      "text": "영상마다 화질별 변환본을 둬 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "streaming-er-core-c2",
+      "guide": "streaming",
+      "stage": "er",
+      "step": "core",
+      "text": "업로더랑 시청자를 따로 저장해요?",
+      "expect": "question"
+    },
+    {
+      "id": "streaming-er-rendition-m1",
+      "guide": "streaming",
+      "stage": "er",
+      "step": "rendition",
+      "text": "영상마다 화질별 변환본을 따로 둬 줘",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-er-rendition-m2",
+      "guide": "streaming",
+      "stage": "er",
+      "step": "rendition",
+      "text": "rendition 테이블로 해상도마다 한 줄씩 남기자",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-er-rendition-c1",
+      "guide": "streaming",
+      "stage": "er",
+      "step": "rendition",
+      "text": "변환을 시도할 때마다 기록해 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "streaming-er-rendition-c2",
+      "guide": "streaming",
+      "stage": "er",
+      "step": "rendition",
+      "text": "변환본이 없을 수도 있어요?",
+      "expect": "question"
+    },
+    {
+      "id": "streaming-er-job-m1",
+      "guide": "streaming",
+      "stage": "er",
+      "step": "job",
+      "text": "변환을 시도할 때마다 작업 기록을 남겨 줘",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-er-job-m2",
+      "guide": "streaming",
+      "stage": "er",
+      "step": "job",
+      "text": "transcode_job 으로 몇 번째 시도인지 저장하자",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-er-job-c1",
+      "guide": "streaming",
+      "stage": "er",
+      "step": "job",
+      "text": "영상에 원본 파일 위치를 넣어 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "streaming-er-job-c2",
+      "guide": "streaming",
+      "stage": "er",
+      "step": "job",
+      "text": "작업 기록은 왜 따로 둬요?",
+      "expect": "question"
+    },
+    {
+      "id": "streaming-er-keys-m1",
+      "guide": "streaming",
+      "stage": "er",
+      "step": "keys",
+      "text": "테이블마다 id 를 기본 키로 두고 외래 키로 이어 줘",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-er-keys-m2",
+      "guide": "streaming",
+      "stage": "er",
+      "step": "keys",
+      "text": "각 엔티티에 PK 를 두고 FK 로 연결하자",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-er-keys-c1",
+      "guide": "streaming",
+      "stage": "er",
+      "step": "keys",
+      "text": "영상에 제목과 상태를 넣어 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "streaming-er-keys-c2",
+      "guide": "streaming",
+      "stage": "er",
+      "step": "keys",
+      "text": "변환본은 어느 키로 영상과 이어져요?",
+      "expect": "question"
+    },
+    {
+      "id": "streaming-er-fields-m1",
+      "guide": "streaming",
+      "stage": "er",
+      "step": "fields",
+      "text": "영상에는 상태와 원본 위치를, 변환본에는 재생 목록 위치를 넣어 줘",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-er-fields-m2",
+      "guide": "streaming",
+      "stage": "er",
+      "step": "fields",
+      "text": "영상 제목 컬럼을 넣자",
+      "expect": "match"
+    },
+    {
+      "id": "streaming-er-fields-c1",
+      "guide": "streaming",
+      "stage": "er",
+      "step": "fields",
+      "text": "회원 한 명이 영상을 여러 편 올리게 이어 줘",
+      "expect": "miss"
+    },
+    {
+      "id": "streaming-er-fields-c2",
+      "guide": "streaming",
+      "stage": "er",
+      "step": "fields",
+      "text": "영상 파일은 DB 에 안 넣어요?",
+      "expect": "question"
+    },
+    {
+      "id": "streaming-er-fields-c3",
+      "guide": "streaming",
+      "stage": "er",
+      "step": "fields",
+      "text": "어떤 값을 넣어야 할지 모르겠어요",
+      "expect": "conflict"
+    }
+  ]
+}
