@@ -7,7 +7,7 @@ import { useEffect, useId, useState, useTransition } from "react";
 import type { CourseRow } from "@/domain/guides/course";
 
 import { startGuideAction } from "@/app/(app)/actions";
-import { ENV_LABEL } from "@/domain/guides/types";
+import { ENV_LABEL, type GuideStageId } from "@/domain/guides/types";
 import type { GuideSummary } from "@/domain/guides/view";
 
 import { Button } from "../Button";
@@ -27,6 +27,9 @@ export interface GuideRunRow {
   name: string;
   status: "active" | "done";
   progress: string;
+  /** 종류 칩의 색(단계)과 글(「구성도」「시퀀스」…). */
+  stage: GuideStageId;
+  kindLabel: string;
 }
 
 /** 주제 고르기(/learn): 위 문구 두 줄, 주제 카드, 진행 중·끝낸 학습 목록. */
@@ -141,10 +144,15 @@ function RunList({ title, runs }: { title: string; runs: GuideRunRow[] }) {
         {runs.map((r) => (
           <li key={r.diagramId}>
             <Link href={r.href} className={styles.run}>
+              <span className={styles.stageKind} data-stage={r.stage}>
+                {r.kindLabel}
+              </span>{" "}
               <span className={styles.runName} title={r.name}>
                 {r.name}
+              </span>{" "}
+              <span className={`${styles.runProgress} ${styles.statusPill}`} data-status={r.status}>
+                {r.progress}
               </span>
-              <span className={styles.runProgress}>{r.progress}</span>
             </Link>
           </li>
         ))}

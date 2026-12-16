@@ -27,8 +27,8 @@ test("GuidePicker lists guides with the disclaimer", () => {
     <GuidePicker
       guides={topics}
       runs={[
-        { diagramId: "d1", href: "/p/p1/d/d1", name: "대형 쇼핑몰 (온프레미스)", status: "active", progress: "3 / 12" },
-        { diagramId: "d2", href: "/p/p1/d/d2", name: "대형 쇼핑몰 사본", status: "done", progress: "완료" },
+        { diagramId: "d1", href: "/p/p1/d/d1", name: "대형 쇼핑몰 (온프레미스)", status: "active", progress: "3 / 12", stage: "infra", kindLabel: "구성도" },
+        { diagramId: "d2", href: "/p/p1/d/d2", name: "대형 쇼핑몰 사본", status: "done", progress: "완료", stage: "sequence", kindLabel: "시퀀스" },
       ]}
     />,
   );
@@ -51,9 +51,15 @@ test("GuidePicker lists guides with the disclaimer", () => {
   const link = within(going).getByRole("link", { name: /대형 쇼핑몰 \(온프레미스\)/ });
   expect(link).toHaveAttribute("href", "/p/p1/d/d1");
   expect(going).toHaveTextContent("3 / 12");
+  // 줄 앞 종류 칩은 단계 색(data-stage), 진행 배지는 상태 색(data-status).
+  expect(within(link).getByText("구성도")).toHaveAttribute("data-stage", "infra");
+  expect(within(link).getByText("3 / 12")).toHaveAttribute("data-status", "active");
   const done = screen.getByRole("region", { name: "끝낸 학습" });
-  expect(within(done).getByRole("link", { name: /대형 쇼핑몰 사본/ })).toHaveAttribute("href", "/p/p1/d/d2");
+  const doneLink = within(done).getByRole("link", { name: /대형 쇼핑몰 사본/ });
+  expect(doneLink).toHaveAttribute("href", "/p/p1/d/d2");
   expect(done).toHaveTextContent("완료");
+  expect(within(doneLink).getByText("시퀀스")).toHaveAttribute("data-stage", "sequence");
+  expect(within(doneLink).getByText("완료")).toHaveAttribute("data-status", "done");
 });
 
 test("GuidePicker hides empty run lists", () => {

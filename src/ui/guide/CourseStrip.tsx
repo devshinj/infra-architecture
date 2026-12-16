@@ -43,7 +43,7 @@ export function CourseStrip({ guideId, rows, current, disabled = false, compact 
           const label = `${ordinal(i)} ${r.title}`;
           const here = r.stage === current;
           return (
-            <li key={r.stage} className={styles.courseRow} data-status={r.status} {...(here ? { "aria-current": "step" as const } : {})}>
+            <li key={r.stage} className={styles.courseRow} data-status={r.status} data-stage={r.stage} {...(here ? { "aria-current": "step" as const } : {})}>
               {compact && !here ? (
                 <button
                   type="button"
@@ -59,7 +59,13 @@ export function CourseStrip({ guideId, rows, current, disabled = false, compact 
                   {label}
                 </span>
               )}
-              <span className={styles.courseMeta}>{`${kindDef(r.kind).labelKo} · ${r.progress}`}</span>
+              <span className={styles.courseMeta}>
+                {/* 종류 칩은 단계 색(li 의 data-stage), 진행 배지는 상태 색. 사이 빈칸은 보조기기가 두 낱말로 읽게 한다. */}
+                <span className={styles.stageKind}>{kindDef(r.kind).labelKo}</span>{" "}
+                <span className={styles.statusPill} data-status={r.status}>
+                  {r.progress}
+                </span>
+              </span>
               {!compact && (
                 <Button
                   size="sm"

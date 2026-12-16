@@ -29,6 +29,18 @@ test("tokens.css defines the shell tokens with exact values", () => {
   expect(css).toMatch(/--bg-node:\s*#1D252B;/);
 });
 
+test("learning surface, progress and stage chip tokens have exact values (DESIGN.md · Learning Surfaces)", () => {
+  const css = read("src/styles/tokens.css");
+  expect(css).toMatch(/--surface-card:\s*#111920;/);
+  expect(css).toMatch(/--status-active:\s*#95BDDA;/);
+  expect(css).toMatch(/--status-done:\s*#97CCAE;/);
+  expect(css).toMatch(/--stage-flow:\s*#D6B98A;/);
+  expect(css).toMatch(/--stage-infra:\s*#89C4C6;/);
+  expect(css).toMatch(/--stage-sequence:\s*#A8ADDD;/);
+  expect(css).toMatch(/--stage-state:\s*#9ACCAA;/);
+  expect(css).toMatch(/--stage-er:\s*#E1A7A1;/);
+});
+
 test("fly dot token is a silver brighter than the glass highlight", () => {
   const css = read("src/styles/tokens.css");
   expect(css).toContain("--fly-dot: #DCE3EE;");
