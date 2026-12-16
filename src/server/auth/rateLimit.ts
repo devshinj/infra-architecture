@@ -20,6 +20,10 @@ export const LIMITS = {
   loginIp: { max: 30, windowMs: 15 * MINUTE },
   resetEmail: { max: 3, windowMs: 60 * MINUTE },
   signupIp: { max: 5, windowMs: 60 * MINUTE },
+  /** 관리자가 한 계정에 비밀번호 메일을 보내는 횟수(대상 계정 기준, 본인의 재설정 요청 한도와 따로). */
+  adminMail: { max: 5, windowMs: 60 * MINUTE },
+  /** 내 계정에서 이메일 바꾸기 요청(사용자 기준). */
+  emailChange: { max: 3, windowMs: 60 * MINUTE },
 } as const satisfies Record<string, Limit>;
 
 /** 가장 긴 창(1시간)보다 넉넉히 지난 기록은 지운다. */
@@ -30,6 +34,8 @@ export const attemptKey = {
   loginIp: (ip: string) => `login:ip:${ip}`,
   resetEmail: (email: string) => `reset:email:${email}`,
   signupIp: (ip: string) => `signup:ip:${ip}`,
+  adminMail: (userId: string) => `admin:mail:${userId}`,
+  emailChange: (userId: string) => `email:user:${userId}`,
 };
 
 async function countRecent(key: string, limit: Limit): Promise<number> {
