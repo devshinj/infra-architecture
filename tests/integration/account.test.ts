@@ -7,7 +7,10 @@ import { attemptLogin } from "@/server/auth/password";
 import { attemptKey, LIMITS } from "@/server/auth/rateLimit";
 import { EMAIL_CHANGE_TTL_HOURS, MESSAGES } from "@/server/auth/rules";
 import { signup } from "@/server/auth/signup";
-import { changePassword, confirmEmailChange, deleteAccount, requestEmailChange } from "@/server/auth/account";
+import bcrypt from "bcryptjs";
+
+import { FAKE_HASH } from "@/server/auth/password";
+import { changePassword, confirmEmailChange, deleteAccount, getEmailChangeLink, requestEmailChange } from "@/server/auth/account";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -76,8 +79,8 @@ describe("requestEmailChange / confirmEmailChange", () => {
 
     const second = await request(id, " N2@b.co ");
     expect(second.result.ok).toBe(true);
-    expect(await confirmEmailChange(first.token)).toBe("invalid"); // 이전 링크
-    expect(await confirmEmailChange(second.token)).toBe("ok");
+    expect((await confirmEmailChange(first.token)).status).toBe("invalid"); // 이전 링크
+    expect((await confirmEmailChange(second.token)).status).toBe("ok");
     const [u] = await db.select().from(users).where(eq(users.id, id));
     expect(u.email).toBe("n2@b.co");
 
@@ -98,17 +101,17 @@ describe("requestEmailChange / confirmEmailChange", () => {
   test("confirmEmailChange: 한 번만 ok, 만료·쓴 링크는 invalid, 그사이 남이 그 주소로 가입했으면 taken", async () => {
     const id = await makeUser();
     const a = await request(id, "n1@b.co");
-    expect(await confirmEmailChange(a.token)).toBe("ok");
-    expect(await confirmEmailChange(a.token)).toBe("invalid");
-    expect(await confirmEmailChange("nope")).toBe("invalid");
+    expect((await confirmEmailChange(a.token)).status).toBe("ok");
+    expect((await confirmEmailChange(a.token)).status).toBe("invalid");
+    expect((await confirmEmailChange("nope")).status).toBe("invalid");
 
     const b = await request(id, "n2@b.co");
     await db.update(emailChangeTokens).set({ expiresAt: new Date(Date.now() - 1000) }).where(eq(emailChangeTokens.userId, id));
-    expect(await confirmEmailChange(b.token)).toBe("invalid");
+    expect((await confirmEmailChange(b.token)).status).toBe("invalid");
 
     const c = await request(id, "n3@b.co");
     await makeUser("kim", "n3@b.co");
-    expect(await confirmEmailChange(c.token)).toBe("taken");
+    expect((await confirmEmailChange(c.token)).status).toBe("taken");
     const [u] = await db.select().from(users).where(eq(users.id, id));
     expect(u.email).toBe("n1@b.co");
   });
@@ -117,12 +120,40 @@ describe("requestEmailChange / confirmEmailChange", () => {
     const a = await makeUser("jae", "a@b.co");
     const b = await makeUser("kim", "k@b.co");
     const t = await request(a, "new@b.co");
-    expect(await confirmEmailChange(t.token)).toBe("ok");
+    expect((await confirmEmailChange(t.token)).status).toBe("ok");
     const [ua] = await db.select().from(users).where(eq(users.id, a));
     const [ub] = await db.select().from(users).where(eq(users.id, b));
     expect(ua.email).toBe("new@b.co");
     expect(ub.email).toBe("k@b.co");
   });
+});
+
+describe("getEmailChangeLink (열기만 해서는 바뀌지 않는다)", () => {
+  test("쓸 수 있는 링크면 새 주소를 보여 주고 쓰지 않는다. 쓴 링크·만료·없는 링크·멈춘 계정은 null", async () => {
+    const id = await makeUser();
+    const t = await request(id, "n@b.co");
+    expect(await getEmailChangeLink(t.token)).toEqual({ newEmail: "n@b.co" });
+    expect(await getEmailChangeLink(t.token)).toEqual({ newEmail: "n@b.co" }); // 몇 번을 봐도 그대로
+    const [still] = await db.select().from(users).where(eq(users.id, id));
+    expect(still.email).toBe("a@b.co");
+    expect(await getEmailChangeLink("nope")).toBeNull();
+
+    await db.update(users).set({ suspendedAt: new Date() }).where(eq(users.id, id));
+    expect(await getEmailChangeLink(t.token)).toBeNull();
+    await db.update(users).set({ suspendedAt: null }).where(eq(users.id, id));
+
+    expect(await confirmEmailChange(t.token)).toEqual({ status: "ok", userId: id });
+    expect(await getEmailChangeLink(t.token)).toBeNull();
+
+    const u = await request(id, "m@b.co");
+    await db.update(emailChangeTokens).set({ expiresAt: new Date(Date.now() - 1000) }).where(eq(emailChangeTokens.userId, id));
+    expect(await getEmailChangeLink(u.token)).toBeNull();
+  });
+});
+
+test("가짜 비밀번호 해시는 cost 12 이고 아무 비밀번호와도 맞지 않는다", async () => {
+  expect(bcrypt.getRounds(FAKE_HASH)).toBe(12);
+  expect(await bcrypt.compare("password1", FAKE_HASH)).toBe(false);
 });
 
 describe("메일 서버가 있을 때", () => {
@@ -153,7 +184,10 @@ describe("메일 서버가 있을 때", () => {
 
     sendMail.mockRejectedValueOnce(new Error("smtp down"));
     vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(await mod.confirmEmailChange(token)).toBe("ok");
+    const notices: Array<() => Promise<void>> = [];
+    expect((await mod.confirmEmailChange(token, (t) => notices.push(t))).status).toBe("ok");
+    expect(sendMail).toHaveBeenCalledTimes(1); // 옛 주소 알림은 응답 뒤로 미뤄진다
+    await notices[0]();
     expect(sendMail.mock.calls[1][0]).toBe("a@b.co");
     expect(sendMail.mock.calls[1][1]).toBe("InfraSketch 이메일이 바뀌었어요");
   });

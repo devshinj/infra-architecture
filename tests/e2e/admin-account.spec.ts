@@ -1,4 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { createHash, randomBytes } from "node:crypto";
+
 import postgres from "postgres";
 
 import { E2E_DB_URL } from "./global-setup";
@@ -108,4 +110,58 @@ test("내 계정: 비밀번호를 바꾸면 같은 화면에 머물고, 새 비�
   await page.getByLabel("비밀번호").fill(next);
   await page.getByRole("button", { name: "로그인", exact: true }).click();
   await expect(page.getByRole("button", { name: "새 프로젝트" })).toBeVisible();
+});
+
+/** 이메일 확인 링크를 DB 에 직접 만든다(E2E 에는 메일 서버가 없다). 토큰을 돌려준다. */
+async function plantEmailLink(username: string, newEmail: string): Promise<string> {
+  const token = randomBytes(32).toString("base64url");
+  const sql = postgres(E2E_DB_URL, { max: 1, onnotice: () => {} });
+  try {
+    await sql`INSERT INTO email_change_tokens (token_hash, user_id, new_email, expires_at)
+      SELECT ${createHash("sha256").update(token).digest("hex")}, id, ${newEmail}, now() + interval '1 hour' FROM users WHERE username = ${username}`;
+  } finally {
+    await sql.end();
+  }
+  return token;
+}
+
+async function emailOf(username: string): Promise<string> {
+  const sql = postgres(E2E_DB_URL, { max: 1, onnotice: () => {} });
+  try {
+    const [row] = await sql`SELECT email FROM users WHERE username = ${username}`;
+    return String(row.email);
+  } finally {
+    await sql.end();
+  }
+}
+
+test("이메일 확인 링크는 열기만 해서는 바뀌지 않고, 「바꾸기」 를 눌러야 바뀐다", async ({ page }) => {
+  const name = await signupAndLand(page, "mail");
+  const token = await plantEmailLink(name, `${name}-new@b.co`);
+
+  await page.goto(`/verify-email/${token}`);
+  await expect(page.getByText("이 주소로 이메일을 바꿀까요?")).toBeVisible();
+  await expect(page.getByText(`${name}-new@b.co`)).toBeVisible();
+  expect(await emailOf(name)).toBe(`${name}@b.co`); // 열기만 했다
+
+  await page.reload(); // 다시 열어도 그대로 쓸 수 있다
+  await expect(page.getByRole("button", { name: "바꾸기" })).toBeVisible();
+
+  await page.getByRole("button", { name: "바꾸기" }).click();
+  await page.waitForURL(/\/account\?notice=email$/);
+  await expect(page.getByText("이메일이 바뀌었어요")).toBeVisible();
+  expect(await emailOf(name)).toBe(`${name}-new@b.co`);
+
+  await page.goto(`/verify-email/${token}`); // 이미 쓴 링크
+  await expect(page.getByText("만료됐거나 이미 쓴 링크예요")).toBeVisible();
+});
+
+test("로그인하지 않은 채 확인 링크를 눌러도 바뀌고 로그인 화면으로 간다", async ({ page, browser }) => {
+  const name = await signupInNewContext(browser, "mailb");
+  const token = await plantEmailLink(name, `${name}-new@b.co`);
+  await page.goto(`/verify-email/${token}`);
+  await page.getByRole("button", { name: "바꾸기" }).click();
+  await page.waitForURL(/\/login\?notice=email$/);
+  await expect(page.getByText("이메일이 바뀌었어요")).toBeVisible();
+  expect(await emailOf(name)).toBe(`${name}-new@b.co`);
 });

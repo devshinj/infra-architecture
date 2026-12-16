@@ -6,6 +6,7 @@ import { db } from "@/db/client";
 import { mcpKeys, passwordResetTokens, users, type PasswordLinkPurpose } from "@/db/schema";
 import { env } from "@/env";
 
+import { revokePendingLinks } from "./links";
 import { sendMail } from "./mailer";
 import { hashPassword } from "./password";
 import { attemptKey, claimAttempt, clearAttempts, LIMITS } from "./rateLimit";
@@ -152,10 +153,8 @@ export async function resetPassword(
       .set({ passwordHash, sessionVersion: sql`${users.sessionVersion} + 1` })
       .where(eq(users.id, claimed.userId))
       .returning({ username: users.username });
-    await tx
-      .update(passwordResetTokens)
-      .set({ usedAt: new Date() })
-      .where(and(eq(passwordResetTokens.userId, claimed.userId), isNull(passwordResetTokens.usedAt)));
+    // 아직 안 쓴 다른 비밀번호 링크와 이메일 확인 링크도 못 쓰게 한다(계정을 되찾은 뒤 옛 링크로 다시 빼앗기지 않게).
+    await revokePendingLinks(tx, claimed.userId, ["password", "email"]);
     // 재설정은 계정을 되찾는 일이다. 그 전에 누가 만들어 둔 MCP 키로 구성도를 계속 읽고 고치지 못하게 모두 지운다.
     const revoked = await tx.delete(mcpKeys).where(eq(mcpKeys.userId, claimed.userId)).returning({ id: mcpKeys.id });
     return { username: user?.username ?? "", revokedKeys: revoked.length };

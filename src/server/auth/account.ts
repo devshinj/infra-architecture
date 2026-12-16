@@ -9,7 +9,8 @@ import { env } from "@/env";
 import { countActiveAdmins } from "@/server/admin/users";
 
 import { sendMail } from "./mailer";
-import { hashPassword } from "./password";
+import { revokePendingLinks } from "./links";
+import { compareAgainstFakeHash, hashPassword } from "./password";
 import { attemptKey, claimAttempt, LIMITS } from "./rateLimit";
 import type { Defer, MailOutcome } from "./reset";
 import { checkEmail, checkNewPassword, EMAIL_CHANGE_TTL_HOURS, MESSAGES, normalizeEmail, normalizeUsername } from "./rules";
@@ -27,10 +28,6 @@ const ACCOUNT_MESSAGES = {
 } as const;
 
 const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
-
-/** 비밀번호가 없는 계정도 같은 비용의 bcrypt 비교를 하게 하는 가짜 해시(cost 12). */
-let fakeHash: Promise<string> | undefined;
-const getFakeHash = () => (fakeHash ??= bcrypt.hash("infrasketch-no-such-password", 12));
 
 type Self = { id: string; username: string; email: string; passwordHash: string | null };
 
@@ -58,7 +55,7 @@ async function checkOwnPassword(user: Self, password: string): Promise<"ok" | "w
   if (claim.limited) return "limited";
   let ok: boolean;
   try {
-    ok = user.passwordHash === null ? (await bcrypt.compare(password, await getFakeHash()), false) : await bcrypt.compare(password, user.passwordHash);
+    ok = user.passwordHash === null ? await compareAgainstFakeHash(password) : await bcrypt.compare(password, user.passwordHash);
   } catch (e) {
     await claim.release(); // 확인하지 못한 시도는 실패로 세지 않는다.
     throw e;
@@ -87,10 +84,14 @@ export async function changePassword(
   if (check === "wrong") return fail("current", ACCOUNT_MESSAGES.wrongPassword);
 
   const passwordHash = await hashPassword(next);
-  await db
-    .update(users)
-    .set({ passwordHash, sessionVersion: sql`${users.sessionVersion} + 1` })
-    .where(eq(users.id, userId));
+  await db.transaction(async (tx) => {
+    await tx
+      .update(users)
+      .set({ passwordHash, sessionVersion: sql`${users.sessionVersion} + 1` })
+      .where(eq(users.id, userId));
+    // 비밀번호를 바꾼 것은 계정을 지키려는 일이다. 그 전에 나간 이메일 확인 링크로 주소를 바꿔 되가져가지 못하게 한다.
+    await revokePendingLinks(tx, userId, ["email"]);
+  });
   return { ok: true, username: user.username };
 }
 
@@ -168,7 +169,27 @@ const isUniqueViolation = (e: unknown) =>
  * 확인 링크를 한 번 쓰고 이메일을 바꾼다. 저장해 둔 새 주소만 쓴다(링크를 연 쪽이 주소를 정하지 못한다).
  * 그 사이 다른 계정이 그 주소를 쓰게 됐으면 "taken". 바뀐 뒤 옛 주소로 알림을 보낸다(실패는 삼킨다).
  */
-export async function confirmEmailChange(token: string): Promise<"ok" | "invalid" | "taken"> {
+/** 확인 링크를 열었을 때 쓸 수 있는 링크인지 미리 본다(쓰지 않는다). 쓸 수 있으면 바뀔 새 주소. 멈춘 계정의 링크는 쓸 수 없다. */
+export async function getEmailChangeLink(token: string): Promise<{ newEmail: string } | null> {
+  const [row] = await db
+    .select({ newEmail: emailChangeTokens.newEmail })
+    .from(emailChangeTokens)
+    .innerJoin(users, eq(users.id, emailChangeTokens.userId))
+    .where(
+      and(
+        eq(emailChangeTokens.tokenHash, sha256(token)),
+        isNull(emailChangeTokens.usedAt),
+        gt(emailChangeTokens.expiresAt, new Date()),
+        isNull(users.suspendedAt),
+      ),
+    )
+    .limit(1);
+  return row ?? null;
+}
+
+export type ConfirmEmailResult = { status: "ok"; userId: string } | { status: "invalid" } | { status: "taken" };
+
+export async function confirmEmailChange(token: string, defer?: Defer): Promise<ConfirmEmailResult> {
   const outcome = await db.transaction(async (tx) => {
     const [claimed] = await tx
       .update(emailChangeTokens)
@@ -178,6 +199,8 @@ export async function confirmEmailChange(token: string): Promise<"ok" | "invalid
           eq(emailChangeTokens.tokenHash, sha256(token)),
           isNull(emailChangeTokens.usedAt),
           gt(emailChangeTokens.expiresAt, new Date()),
+          // 멈춘 계정은 이메일을 바꿀 수 없다(멈춤 전에 나간 링크도 못 쓴다).
+          sql`exists (select 1 from ${users} where ${users.id} = ${emailChangeTokens.userId} and ${users.suspendedAt} is null)`,
         ),
       )
       .returning({ userId: emailChangeTokens.userId, newEmail: emailChangeTokens.newEmail });
@@ -200,21 +223,25 @@ export async function confirmEmailChange(token: string): Promise<"ok" | "invalid
       if (isUniqueViolation(e)) return { result: "taken" as const };
       throw e;
     }
-    await tx
-      .update(emailChangeTokens)
-      .set({ usedAt: new Date() })
-      .where(and(eq(emailChangeTokens.userId, claimed.userId), isNull(emailChangeTokens.usedAt)));
-    return { result: "ok" as const, oldEmail: current.email };
+    // 같은 계정의 다른 확인 링크와, 옛 주소로 나간 비밀번호 재설정 링크도 못 쓰게 한다.
+    await revokePendingLinks(tx, claimed.userId, ["email", "password"]);
+    return { result: "ok" as const, oldEmail: current.email, userId: claimed.userId };
   });
 
-  if (outcome.result === "ok" && env.SMTP_HOST) {
-    try {
-      await sendMail(outcome.oldEmail, "InfraSketch 이메일이 바뀌었어요", "이 계정의 이메일이 바뀌었어요. 본인이 한 일이 아니라면 바로 관리자에게 알려 주세요.");
-    } catch (e) {
-      console.error("[email-mail] 알림 발송 실패:", e instanceof Error ? e.message : "unknown");
-    }
+  if (outcome.result !== "ok") return { status: outcome.result };
+  if (env.SMTP_HOST) {
+    // 알림은 응답 뒤로 미룰 수 있다(defer). 실패는 삼킨다.
+    const notify = async () => {
+      try {
+        await sendMail(outcome.oldEmail, "InfraSketch 이메일이 바뀌었어요", "이 계정의 이메일이 바뀌었어요. 본인이 한 일이 아니라면 바로 관리자에게 알려 주세요.");
+      } catch (e) {
+        console.error("[email-mail] 알림 발송 실패:", e instanceof Error ? e.message : "unknown");
+      }
+    };
+    if (defer) defer(notify);
+    else await notify();
   }
-  return outcome.result;
+  return { status: "ok", userId: outcome.userId };
 }
 
 /**

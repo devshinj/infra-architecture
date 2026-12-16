@@ -3,6 +3,7 @@ import { and, asc, count, desc, eq, gt, ilike, inArray, isNull, or, sql } from "
 import { db, type Tx } from "@/db/client";
 import { adminActions, authAttempts, users, type AdminActionKind } from "@/db/schema";
 import { attemptKey, claimAttempt, clearAttempts, LIMITS } from "@/server/auth/rateLimit";
+import { revokePendingLinks } from "@/server/auth/links";
 import { issuePasswordLink, type Defer, type MailOutcome } from "@/server/auth/reset";
 import { checkEmail, checkUsername, MESSAGES, normalizeEmail, normalizeUsername } from "@/server/auth/rules";
 import { assertUuid, NotFoundError, ValidationError } from "@/server/projects";
@@ -118,6 +119,8 @@ export async function setSuspended(actor: AdminActor, rawId: string, suspended: 
           : { suspendedAt: null },
       )
       .where(eq(users.id, target.id));
+    // 멈추는 동안 나가 있던 이메일 확인 링크로 주소를 바꿔 계정을 가로채지 못하게 한다.
+    if (suspended) await revokePendingLinks(tx, target.id, ["email"]);
     await record(tx, actor, { id: target.id, name: target.username }, suspended ? "suspend" : "unsuspend");
   });
 }

@@ -9,9 +9,17 @@ import { normalizeUsername } from "./rules";
 
 const COST = 12;
 
-/** 비밀번호가 없는 계정도 같은 비용(cost 12)의 bcrypt 비교를 하게 하는 가짜 해시. 처음 쓸 때 한 번만 만든다. */
-let fakeHash: Promise<string> | undefined;
-const getFakeHash = () => (fakeHash ??= bcrypt.hash("infrasketch-no-such-password", COST));
+/**
+ * 비밀번호가 없는 계정도 같은 비용(cost 12)의 bcrypt 비교를 하게 하는 가짜 해시(미리 만들어 둔 값 — 가져올 때 계산하지 않는다).
+ * 어떤 비밀번호와도 맞지 않는다. COST 를 바꾸면 이 값도 같은 cost 로 다시 만든다.
+ */
+export const FAKE_HASH = "$2b$12$YiHJuBSAr6s/3bzGKdHnmeEXWRx6OAf5LYBIcFb3O9evMnQMEt7J2";
+
+/** 비밀번호를 모르는 계정의 로그인·확인을 같은 시간이 걸리게 하는 가짜 비교. 항상 false. */
+export async function compareAgainstFakeHash(password: string): Promise<false> {
+  await bcrypt.compare(password, FAKE_HASH);
+  return false;
+}
 
 export function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, COST);
@@ -26,7 +34,7 @@ export async function verifyCredentials(
   if (!user) return null;
   // 비밀번호를 아직 안 정한(초대만 받은) 계정도 같은 시간이 걸리게 가짜 해시와 비교한 뒤 실패시킨다.
   if (user.passwordHash === null) {
-    await bcrypt.compare(password, await getFakeHash());
+    await compareAgainstFakeHash(password);
     return null;
   }
   if (!(await bcrypt.compare(password, user.passwordHash))) return null;
