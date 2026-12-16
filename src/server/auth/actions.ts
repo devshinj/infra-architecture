@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 
 import { LoginRateLimited, LoginSuspended, signIn } from "@/auth";
 
+import { safeNext, withNext } from "./next";
 import { clientIp } from "./rateLimit";
 import { getPasswordLink, requestPasswordReset, resetPassword, type MailOutcome } from "./reset";
 import { checkEmail, MESSAGES, normalizeEmail } from "./rules";
@@ -30,7 +31,7 @@ export async function loginAction(_prev: FormState, data: FormData): Promise<For
     await signIn("credentials", {
       username: text(data, "username"),
       password: text(data, "password"),
-      redirectTo: "/",
+      redirectTo: safeNext(data.get("next")) ?? "/",
     });
   } catch (e) {
     if (e instanceof AuthError) {
@@ -54,10 +55,10 @@ export async function signupAction(_prev: FormState, data: FormData): Promise<Fo
   const result = await signup({ username, password, email: text(data, "email") }, { ip: clientIp(await headers()) });
   if (!result.ok) return { errors: { [result.field]: result.message } };
   try {
-    await signIn("credentials", { username, password, redirectTo: "/" });
+    await signIn("credentials", { username, password, redirectTo: safeNext(data.get("next")) ?? "/" });
   } catch (e) {
     // 가입은 끝났으니 로그인 화면에서 그렇다고 알려 준다.
-    if (e instanceof AuthError) redirect("/login?notice=signup");
+    if (e instanceof AuthError) redirect(withNext("/login?notice=signup", data.get("next")));
     throw e;
   }
   return {};

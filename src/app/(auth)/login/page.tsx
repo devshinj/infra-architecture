@@ -1,3 +1,5 @@
+import { safeNext } from "@/server/auth/next";
+
 import { LoginForm } from "./LoginForm";
 
 const NOTICES: Record<string, string> = {
@@ -10,7 +12,12 @@ const NOTICES: Record<string, string> = {
   signup: "가입이 끝났어요. 아이디와 비밀번호로 로그인해 주세요.",
 };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ notice?: string | string[] }> }) {
-  const { notice } = await searchParams;
-  return <LoginForm notice={typeof notice === "string" && Object.hasOwn(NOTICES, notice) ? NOTICES[notice] : undefined} />;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ notice?: string | string[]; next?: string | string[] }> }) {
+  const { notice, next } = await searchParams;
+  return (
+    <LoginForm
+      notice={typeof notice === "string" && Object.hasOwn(NOTICES, notice) ? NOTICES[notice] : undefined}
+      next={safeNext(next) ?? undefined}
+    />
+  );
 }

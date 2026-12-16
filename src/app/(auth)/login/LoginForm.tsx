@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { loginAction } from "@/server/auth/actions";
+import { withNext } from "@/server/auth/next";
 import { MESSAGES, normalizeUsername } from "@/server/auth/rules";
 import { Logo } from "@/ui/brand/Logo";
 
@@ -18,8 +19,8 @@ function validate(data: FormData): FieldErrors {
   return errors;
 }
 
-/** notice: 다른 화면에서 넘어온 안내(비밀번호를 바꿨다 등) */
-export function LoginForm({ notice }: { notice?: string }) {
+/** notice: 다른 화면에서 넘어온 안내(비밀번호를 바꿨다 등), next: 로그인한 뒤 돌아갈 공유 링크 경로 */
+export function LoginForm({ notice, next }: { notice?: string; next?: string }) {
   const { state, errors, pending, formProps } = useAuthForm(loginAction, {
     validate,
     focusOnFormError: "password",
@@ -29,6 +30,7 @@ export function LoginForm({ notice }: { notice?: string }) {
       <AuthStage />
       <form {...formProps} className={styles.form}>
         <Logo className={styles.logo} />
+        {next && <input type="hidden" name="next" value={next} />}
         <h1 className={styles.title}>로그인</h1>
         {notice && !state.errors && (
           <p className={styles.notice} role="status">
@@ -46,7 +48,7 @@ export function LoginForm({ notice }: { notice?: string }) {
         <FormAlert message={errors.form} />
         <AuthSubmit pending={pending} label="로그인" pendingLabel="로그인하는 중…" />
         <div className={styles.links}>
-          <Link href="/signup">회원가입</Link>
+          <Link href={withNext("/signup", next)}>회원가입</Link>
           <Link href="/reset">비밀번호 찾기</Link>
         </div>
       </form>

@@ -2,7 +2,7 @@ import NextAuth from "next-auth";
 import { NextResponse } from "next/server";
 
 import { authConfig } from "./auth.config";
-import { authDecision } from "./middleware-paths";
+import { authDecision, loginRedirectPath } from "./middleware-paths";
 
 const { auth } = NextAuth(authConfig);
 
@@ -12,7 +12,7 @@ export default auth((req) => {
   if (decision === "unauthorized") {
     return NextResponse.json({ error: "로그인이 필요해요." }, { status: 401 });
   }
-  return NextResponse.redirect(new URL("/login", req.nextUrl.origin));
+  return NextResponse.redirect(new URL(loginRedirectPath(req.nextUrl.pathname), req.nextUrl.origin));
 });
 
 export const config = {
