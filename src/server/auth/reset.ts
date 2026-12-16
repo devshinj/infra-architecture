@@ -27,8 +27,8 @@ export async function requestPasswordReset(email: string, defer?: Defer): Promis
   const claim = await claimAttempt({ key: attemptKey.resetEmail(address), limit: LIMITS.resetEmail });
   if (claim.limited) return "limited";
 
-  const [user] = await db.select({ id: users.id }).from(users).where(eq(users.email, address)).limit(1);
-  if (!user) return "ok"; // 존재 여부를 드러내지 않는다.
+  const [user] = await db.select({ id: users.id, suspendedAt: users.suspendedAt }).from(users).where(eq(users.email, address)).limit(1);
+  if (!user || user.suspendedAt !== null) return "ok"; // 존재 여부·멈춤 여부를 드러내지 않는다.
 
   const token = randomBytes(32).toString("base64url");
   await db.insert(passwordResetTokens).values({

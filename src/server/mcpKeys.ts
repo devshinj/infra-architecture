@@ -1,11 +1,11 @@
 import { createHash, randomBytes } from "node:crypto";
 
-import { and, count, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { db } from "@/db/client";
-import { mcpKeys } from "@/db/schema";
+import { mcpKeys, users } from "@/db/schema";
 
-import { NotFoundError, ValidationError } from "./projects";
+import { assertUuid, NotFoundError, ValidationError } from "./projects";
 
 export const MCP_KEY_LIMITS = { name: 40, perUser: 10 } as const;
 
@@ -32,6 +32,8 @@ export async function createMcpKey(
   const prefix = key.slice(0, 8);
 
   return db.transaction(async (tx) => {
+    // 같은 사용자의 동시 요청을 한 줄로 세워, 개수 확인과 삽입 사이에 다른 요청이 끼지 못하게 한다.
+    await tx.execute(sql`select id from users where id = ${userId} for update`);
     const [{ n }] = await tx
       .select({ n: count() })
       .from(mcpKeys)
@@ -64,6 +66,7 @@ export async function listMcpKeys(userId: string): Promise<
 }
 
 export async function deleteMcpKey(userId: string, id: string): Promise<void> {
+  assertUuid(id);
   const deleted = await db
     .delete(mcpKeys)
     .where(and(eq(mcpKeys.id, id), eq(mcpKeys.userId, userId)))
@@ -77,7 +80,13 @@ export async function verifyMcpKey(raw: string): Promise<string | null> {
   const [row] = await db
     .update(mcpKeys)
     .set({ lastUsedAt: new Date() })
-    .where(eq(mcpKeys.hash, hashKey(raw)))
+    .where(
+      and(
+        eq(mcpKeys.hash, hashKey(raw)),
+        // 멈춘 계정의 키는 쓰지 못한다(풀면 같은 키가 다시 된다).
+        inArray(mcpKeys.userId, db.select({ id: users.id }).from(users).where(isNull(users.suspendedAt))),
+      ),
+    )
     .returning({ userId: mcpKeys.userId });
   return row?.userId ?? null;
 }

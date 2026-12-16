@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
 
-import { LoginRateLimited, signIn } from "@/auth";
+import { LoginRateLimited, LoginSuspended, signIn } from "@/auth";
 
 import { clientIp } from "./rateLimit";
 import { requestPasswordReset, resetPassword } from "./reset";
@@ -32,8 +32,14 @@ export async function loginAction(_prev: FormState, data: FormData): Promise<For
     });
   } catch (e) {
     if (e instanceof AuthError) {
-      const limited = e instanceof LoginRateLimited || (e as { code?: string }).code === "rate_limited";
-      return { errors: { form: limited ? MESSAGES.tooManyAttempts : MESSAGES.loginFailed } };
+      const code = (e as { code?: string }).code;
+      const limited = e instanceof LoginRateLimited || code === "rate_limited";
+      const suspended = e instanceof LoginSuspended || code === "suspended";
+      return {
+        errors: {
+          form: limited ? MESSAGES.tooManyAttempts : suspended ? MESSAGES.accountSuspended : MESSAGES.loginFailed,
+        },
+      };
     }
     throw e; // signIn 성공 시의 redirect 도 여기로 온다.
   }

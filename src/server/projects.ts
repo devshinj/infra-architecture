@@ -31,7 +31,7 @@ export type PinnedPositions = Record<string, { x: number; y: number }>;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function assertUuid(id: string): void {
+export function assertUuid(id: string): void {
   if (!UUID_RE.test(id)) throw new NotFoundError();
 }
 
