@@ -8,7 +8,7 @@ import { redirect } from "next/navigation";
 import { LoginRateLimited, LoginSuspended, signIn } from "@/auth";
 
 import { clientIp } from "./rateLimit";
-import { requestPasswordReset, resetPassword, type MailOutcome } from "./reset";
+import { getPasswordLink, requestPasswordReset, resetPassword, type MailOutcome } from "./reset";
 import { checkEmail, MESSAGES, normalizeEmail } from "./rules";
 import { signup } from "./signup";
 
@@ -75,11 +75,14 @@ export async function requestResetAction(_prev: FormState, data: FormData): Prom
 }
 
 export async function resetPasswordAction(_prev: FormState, data: FormData): Promise<FormState> {
-  const result = await resetPassword(text(data, "token"), text(data, "password"));
+  const token = text(data, "token");
+  // 쓰기 전에 링크 종류를 본다(쓰고 나면 알 수 없다). 초대 링크면 「정했어요」, 재설정이면 「바꿨어요」.
+  const purpose = (await getPasswordLink(token))?.purpose;
+  const result = await resetPassword(token, text(data, "password"));
   if (!result.ok) {
     return result.reason === "token"
       ? { errors: { form: result.message }, expired: true }
       : { errors: { password: result.message } };
   }
-  redirect(result.revokedKeys > 0 ? "/login?notice=reset_keys" : "/login?notice=reset");
+  redirect(purpose === "invite" ? "/login?notice=invite" : result.revokedKeys > 0 ? "/login?notice=reset_keys" : "/login?notice=reset");
 }

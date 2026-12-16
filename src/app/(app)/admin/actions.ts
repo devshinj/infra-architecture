@@ -79,27 +79,27 @@ export async function listAdminActionsAction(): Promise<AdminResult<{ actions: A
 
 export async function setSuspendedAction(id: string, suspended: boolean): Promise<AdminResult> {
   return adminRun(async (admin) => {
-    await setSuspended(admin, id, suspended === true);
+    await setSuspended(admin, String(id ?? ""), suspended === true);
     return {};
   });
 }
 
 export async function setAdminAction(id: string, isAdmin: boolean): Promise<AdminResult> {
   return adminRun(async (admin) => {
-    await setAdmin(admin, id, isAdmin === true);
+    await setAdmin(admin, String(id ?? ""), isAdmin === true);
     return {};
   });
 }
 
 export async function unlockUserAction(id: string): Promise<AdminResult> {
   return adminRun(async (admin) => {
-    await unlockUser(admin, id);
+    await unlockUser(admin, String(id ?? ""));
     return {};
   });
 }
 
 export async function sendPasswordMailAction(id: string): Promise<AdminResult<{ mail: MailOutcome }>> {
-  return adminRun(async (admin) => ({ mail: await sendPasswordMail(admin, id, defer) }));
+  return adminRun(async (admin) => ({ mail: await sendPasswordMail(admin, String(id ?? ""), defer) }));
 }
 
 export async function createAccountAction(username: string, email: string): Promise<AdminResult<{ mail: MailOutcome }>> {
@@ -111,7 +111,7 @@ export async function createAccountAction(username: string, email: string): Prom
 
 export async function deleteInvitedAction(id: string): Promise<AdminResult> {
   return adminRun(async (admin) => {
-    await deleteInvitedAccount(admin, id);
+    await deleteInvitedAccount(admin, String(id ?? ""));
     return {};
   });
 }

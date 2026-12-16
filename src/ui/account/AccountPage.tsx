@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 import { changePasswordAction, deleteAccountAction, requestEmailChangeAction } from "@/app/(app)/account/actions";
 import { useAuthForm, type FieldErrors } from "@/app/(auth)/_components/useAuthForm";
@@ -87,11 +87,7 @@ function validatePassword(data: FormData): FieldErrors {
 
 function PasswordSection() {
   const ids = useId();
-  const { state, errors, pending, formProps } = useAuthForm(changePasswordAction, { validate: validatePassword });
-  // 바꾸고 나면 입력칸을 비운다(비밀번호가 화면에 남지 않게).
-  useEffect(() => {
-    if (state.done) formProps.ref.current?.reset();
-  }, [state, formProps.ref]);
+  const { errors, pending, formProps } = useAuthForm(changePasswordAction, { validate: validatePassword });
   return (
     <Section id={`${ids}-pw`} title="비밀번호 바꾸기">
       <form {...formProps} className={styles.form}>
@@ -99,11 +95,6 @@ function PasswordSection() {
         <Field id="pw-new" label="새 비밀번호" name="password" type="password" autoComplete="new-password" hint={HINTS.password} error={errors.password} />
         <Field id="pw-confirm" label="새 비밀번호 확인" name="confirm" type="password" autoComplete="new-password" error={errors.confirm} />
         {alertOf(errors.form)}
-        {state.done && !errors.form && (
-          <p className={styles.done} role="status">
-            비밀번호를 바꿨어요. 다른 기기의 로그인은 끊었어요
-          </p>
-        )}
         <div className={styles.actions}>
           <Button type="submit" variant="primary" disabled={pending} aria-busy={pending || undefined}>
             {pending ? "바꾸는 중…" : "비밀번호 바꾸기"}

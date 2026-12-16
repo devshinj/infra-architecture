@@ -32,7 +32,7 @@ export async function changePasswordAction(_prev: FormState, data: FormData): Pr
   try {
     await signIn("credentials", { username: result.username, password: next, redirect: false });
   } catch (e) {
-    if (e instanceof AuthError) redirect("/login");
+    if (e instanceof AuthError) redirect("/login?notice=password_changed");
     throw e;
   }
   // 액션 응답의 화면 다시 그리기는 새 쿠키가 아닌 옛 요청 쿠키로 로그인을 확인해 로그인 화면으로 보낸다.

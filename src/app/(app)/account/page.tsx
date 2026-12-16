@@ -15,5 +15,5 @@ export default async function Account({ searchParams }: { searchParams: Promise<
   const account = await getAccount(session.user.id);
   if (!account) redirect("/login");
   const { notice } = await searchParams;
-  return <AccountPage {...account} notice={typeof notice === "string" ? NOTICES[notice] : undefined} />;
+  return <AccountPage {...account} notice={typeof notice === "string" && Object.hasOwn(NOTICES, notice) ? NOTICES[notice] : undefined} />;
 }
