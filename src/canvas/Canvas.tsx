@@ -65,6 +65,8 @@ export interface CanvasProps {
   /** 바뀔 때마다 도구 모음의 `전체 보기`를 누른 것과 같다(단축키 F). */
   fitAllSignal?: number;
   motion: boolean;
+  /** 있으면 도구 모음에 「공유 링크」 단추를 둔다(내보내기 옆). 누르면 부른다. */
+  onShare?(): void;
   /** Toolbar toggles; the parent owns editMode / motion. */
   onEditModeChange(v: boolean): void;
   onMotionChange(v: boolean): void;
@@ -171,6 +173,7 @@ const IconArrow = ({ left = false, down = false }: { left?: boolean; down?: bool
 /** 겹친 상자 둘: 이중화 묶음을 한 상자로 접는다. */
 const IconStack = () => <Icon><rect x="2" y="5.5" width="9" height="8" rx="1.5" /><path d="M5 5.5V4a1.5 1.5 0 0 1 1.5-1.5h6A1.5 1.5 0 0 1 14 4v5a1.5 1.5 0 0 1-1.5 1.5H11" /></Icon>;
 const IconFit = () => <Icon><path d="M2 5.5V2h3.5M10.5 2H14v3.5M14 10.5V14h-3.5M5.5 14H2v-3.5" /></Icon>;
+const IconShare = () => <Icon><path d="M6.5 9.5a2.5 2.5 0 0 0 3.5 0l2.5-2.5a2.5 2.5 0 0 0-3.5-3.5L8 4.5M9.5 6.5a2.5 2.5 0 0 0-3.5 0L3.5 9a2.5 2.5 0 0 0 3.5 3.5L8 11.5" /></Icon>;
 const IconFlow = () => <Icon><path d="M1.5 8h3l2-4 3 8 2-4h3" /></Icon>;
 const IconChevron = () => <svg className="canvas__tool-chevron" width="8" height="8" viewBox="0 0 8 8" aria-hidden="true" focusable="false" {...stroke}><path d="M1.5 3 4 5.5 6.5 3" /></svg>;
 
@@ -378,6 +381,12 @@ export function Canvas(props: CanvasProps) {
         <span className="canvas__sep" role="separator" aria-orientation="vertical" />
         <div className="canvas__group" role="group" aria-label="이미지">
           <ExportMenu disabled={exportBlocked} {...(empty ? {} : { disabledReason: view.layoutFailed ? EXPORT_LAYOUT_FAILED_REASON : EXPORT_LAYOUT_PENDING_REASON })} onExport={onExport} compact={compact} />
+          {props.onShare && (
+            <button type="button" className="canvas__tool" title={tip("공유 링크")} onClick={props.onShare}>
+              <IconShare />
+              <span>공유 링크</span>
+            </button>
+          )}
         </div>
       </div>
       {empty ? (

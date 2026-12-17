@@ -19,6 +19,7 @@ import { LogoMark } from "@/ui/brand/Logo";
 
 import styles from "./app.module.css";
 import { Button } from "./Button";
+import { ShareDialog } from "./share/ShareDialog";
 import { type Dialog, DialogView, GENERIC_ERROR, type NameDialog, RowMenu, type RowMenuItem } from "./dialogs";
 import { LinkPending } from "./LinkPending";
 import { useShell } from "./Shell";
@@ -37,7 +38,7 @@ export interface SidebarProject {
 }
 
 type MenuTarget = { type: "project" | "diagram"; id: string; name: string; project: SidebarProject };
-type MenuAction = "newDiagram" | "rename" | "duplicate" | "delete";
+type MenuAction = "newDiagram" | "rename" | "duplicate" | "share" | "delete";
 type MenuItem = RowMenuItem<MenuAction>;
 
 
@@ -65,6 +66,7 @@ export function Sidebar({ projects, userName, isAdmin = false }: { projects: Sid
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [menu, setMenu] = useState<string | null>(null);
   const [dialog, setDialog] = useState<Dialog | null>(null);
+  const [shareId, setShareId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [duplicating, startDup] = useTransition();
   const shell = useShell();
@@ -319,6 +321,9 @@ export function Sidebar({ projects, userName, isAdmin = false }: { projects: Sid
         },
         from,
       );
+    } else if (action === "share") {
+      returnFocus.current = from;
+      setShareId(t.id);
     } else if (action === "duplicate") {
       from?.focus();
       if (duplicating) return;
@@ -364,7 +369,7 @@ export function Sidebar({ projects, userName, isAdmin = false }: { projects: Sid
     const items: MenuItem[] = [
       ...(t.type === "project" ? [{ action: "newDiagram" as const, label: "새 다이어그램" }] : []),
       { action: "rename", label: "이름 바꾸기" },
-      ...(t.type === "diagram" ? [{ action: "duplicate" as const, label: "복제", disabled: duplicating }] : []),
+      ...(t.type === "diagram" ? [{ action: "duplicate" as const, label: "복제", disabled: duplicating }, { action: "share" as const, label: "공유 링크" }] : []),
       { action: "delete", label: "삭제", danger: true },
     ];
     return (
@@ -383,7 +388,18 @@ export function Sidebar({ projects, userName, isAdmin = false }: { projects: Sid
     );
   };
 
-  const dialogView = dialog && <DialogView dialog={dialog} onClose={closeDialog} />;
+  const closeShare = () => {
+    setShareId(null);
+    const back = returnFocus.current;
+    returnFocus.current = null;
+    setTimeout(() => (back?.isConnected ? back : (newProjectBtn.current ?? toggleRef.current ?? drawerBtn.current))?.focus(), 0);
+  };
+  const dialogView = (
+    <>
+      {dialog && <DialogView dialog={dialog} onClose={closeDialog} />}
+      {shareId && <ShareDialog diagramId={shareId} onClose={closeShare} />}
+    </>
+  );
 
   const learnLink = (rail: boolean) => (
     <Link

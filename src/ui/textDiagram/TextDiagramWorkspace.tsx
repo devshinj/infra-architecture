@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { getVersionAction, importTextSampleAction, listVersionsAction, restoreVersionAction } from "@/app/(app)/actions";
 import type { ExportBackground } from "@/canvas/exportImage";
@@ -22,6 +23,7 @@ import { useGuide } from "@/ui/guide/useGuide";
 import { HistoryPanel, type VersionRow } from "@/ui/HistoryPanel";
 import { MobileTabBar, mobileTabId } from "@/ui/MobileTabBar";
 import { PANEL_DEFAULT, PANEL_MAX, PANEL_MIN, PanelResizer } from "@/ui/PanelResizer";
+import { ShareDialog } from "@/ui/share/ShareDialog";
 import { PANEL_GAP, useShell } from "@/ui/Shell";
 import { useRemoteChanges } from "@/ui/useRemoteChanges";
 
@@ -93,6 +95,7 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
   const [mode, setMode] = useState<Mode>({ kind: "live" });
   const live = mode.kind === "live";
   const [tab, setTab] = useState<TextTab>("대화");
+  const [shareOpen, setShareOpen] = useState(false);
   const [panelShown, setPanelShown] = useState(false);
   const [versions, setVersions] = useState<VersionRow[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -359,7 +362,12 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
                 </div>
               </div>
             </MermaidView>
-            <ExportMenu disabled={!svg || shownText.trim() === ""} onExport={exportAs} />
+            <div className={own.actions}>
+              <button type="button" className={own.exportBtn} onClick={() => setShareOpen(true)}>
+                공유 링크
+              </button>
+              <ExportMenu disabled={!svg || shownText.trim() === ""} onExport={exportAs} />
+            </div>
           </div>
           {!narrow && (
             <div className={styles.docTitle}>
@@ -466,6 +474,7 @@ export function TextDiagramWorkspace({ diagramId, name, projectName, kind, lates
           </div>
         </aside>
       </div>
+      {shareOpen && createPortal(<ShareDialog diagramId={diagramId} onClose={() => setShareOpen(false)} />, document.body)}
       {narrow && <MobileTabBar<View> views={VIEWS} current={mobileView} onChange={chooseView} controls={(v) => (v === "그림" ? PICTURE_ID : PANEL_BODY_ID)} />}
     </div>
   );

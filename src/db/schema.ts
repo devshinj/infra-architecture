@@ -20,6 +20,7 @@ import type { Flow } from "@/domain/flows";
 import type { LayoutDirection, LayoutRequest } from "@/domain/layoutRequest";
 import type { GuideEnv, GuideStageId } from "@/domain/guides/types";
 import type { DiagramKind, VersionState } from "@/domain/diagramKinds";
+import type { ShareSnapshot } from "@/domain/share";
 import type { MessageMeta } from "@/server/chat/events";
 import type { RejectReason, TurnKind, TurnRoute, TurnStatus } from "@/server/chat/turnLog";
 
@@ -404,4 +405,22 @@ export const turnLogs = pgTable(
     index("turn_logs_created_at_idx").on(t.createdAt),
     index("turn_logs_user_created_idx").on(t.userId, t.createdAt),
   ],
+);
+
+// 구성도 공유 링크. 만든 순간의 구성도를 snapshot 에 통째로 담아 두고, 받는 쪽은 원본을 읽지 않는다.
+// token 은 32바이트 무작위 base64url(43자) 원문이다.
+export const shareLinks = pgTable(
+  "share_links",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    token: text("token").notNull().unique(),
+    diagramId: uuid("diagram_id").notNull().references(() => diagrams.id, { onDelete: "cascade" }),
+    createdBy: uuid("created_by").notNull().references(() => users.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    receivedCount: integer("received_count").notNull().default(0),
+    snapshot: jsonb("snapshot").$type<ShareSnapshot>().notNull(),
+  },
+  (t) => [index("share_links_diagram_idx").on(t.diagramId)],
 );

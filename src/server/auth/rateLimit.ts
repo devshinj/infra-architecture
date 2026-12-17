@@ -24,6 +24,8 @@ export const LIMITS = {
   adminMail: { max: 5, windowMs: 60 * MINUTE },
   /** 내 계정에서 이메일 바꾸기 요청(사용자 기준). */
   emailChange: { max: 3, windowMs: 60 * MINUTE },
+  /** 공유 링크로 구성도 받기(받는 사용자 기준). */
+  shareReceive: { max: 30, windowMs: 60 * MINUTE },
 } as const satisfies Record<string, Limit>;
 
 /** 가장 긴 창(1시간)보다 넉넉히 지난 기록은 지운다. */
@@ -36,6 +38,7 @@ export const attemptKey = {
   signupIp: (ip: string) => `signup:ip:${ip}`,
   adminMail: (userId: string) => `admin:mail:${userId}`,
   emailChange: (userId: string) => `email:user:${userId}`,
+  shareReceive: (userId: string) => `share:receive:${userId}`,
 };
 
 async function countRecent(key: string, limit: Limit): Promise<number> {

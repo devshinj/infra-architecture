@@ -9,6 +9,7 @@ vi.mock("next/navigation", () => ({
   useParams: () => ({}),
   usePathname: () => path,
 }));
+vi.mock("@/app/(app)/share-actions", () => ({ createShareLinkAction: vi.fn(), listShareLinksAction: vi.fn(async () => ({ ok: true, links: [] })), revokeShareLinkAction: vi.fn() }));
 vi.mock("@/app/(app)/actions", () => ({
   createDiagramAction: vi.fn(),
   createProjectAction: vi.fn(),

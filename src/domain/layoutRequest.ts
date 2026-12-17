@@ -1,6 +1,8 @@
 /** 배치 방향: 위→아래("down") 또는 왼쪽→오른쪽("right"). 저장된 방향이 없으면 "down". */
 export type LayoutDirection = "down" | "right";
 
+export type PinnedPositions = Record<string, { x: number; y: number }>;
+
 /** 자동 정렬에서 고르는 것: 방향 하나, 또는 화면 비율에 가까운 쪽("fit"). */
 export type ArrangeChoice = LayoutDirection | "fit";
 

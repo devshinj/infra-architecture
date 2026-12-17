@@ -17,7 +17,7 @@ vi.mock("@/server/auth/actions", () => actions);
 import { LoginForm } from "@/app/(auth)/login/LoginForm";
 import ResetRequestPage from "@/app/(auth)/reset/page";
 import { ResetPasswordForm } from "@/app/(auth)/reset/[token]/ResetPasswordForm";
-import SignupPage from "@/app/(auth)/signup/page";
+import { SignupForm as SignupPage } from "@/app/(auth)/signup/SignupForm";
 
 beforeEach(() => {
   for (const fn of Object.values(actions)) fn.mockReset();
@@ -266,5 +266,28 @@ describe("auth stage (DESIGN.md: the canvas grammar outside the canvas)", () => 
     expect(layer).toContain('url("/brand/auth-bg.webp")');
     expect(layer).toMatch(/z-index:\s*-1/);
     expect(Number(/opacity:\s*([\d.]+)/.exec(layer)?.[1])).toBeLessThan(1);
+  });
+});
+
+describe("share link next", () => {
+  const next = "/share/" + "A".repeat(43);
+  const encoded = encodeURIComponent(next);
+
+  test("login: hidden next and signup link carry it", () => {
+    const { container } = render(<LoginForm next={next} />);
+    expect(container.querySelector('input[type="hidden"][name="next"]')).toHaveValue(next);
+    expect(screen.getByRole("link", { name: "회원가입" })).toHaveAttribute("href", `/signup?next=${encoded}`);
+  });
+
+  test("login without next: no hidden field, plain link", () => {
+    const { container } = render(<LoginForm />);
+    expect(container.querySelector('input[name="next"]')).toBeNull();
+    expect(screen.getByRole("link", { name: "회원가입" })).toHaveAttribute("href", "/signup");
+  });
+
+  test("signup: hidden next and login link carry it", () => {
+    const { container } = render(<SignupPage next={next} />);
+    expect(container.querySelector('input[type="hidden"][name="next"]')).toHaveValue(next);
+    expect(screen.getByRole("link", { name: "로그인" })).toHaveAttribute("href", `/login?next=${encoded}`);
   });
 });
