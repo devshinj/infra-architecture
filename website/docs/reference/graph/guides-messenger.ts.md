@@ -1,6 +1,6 @@
 ---
 title: "guides/messenger.ts"
-sidebar_position: 58
+sidebar_position: 45
 ---
 # guides/messenger.ts
 
@@ -39,8 +39,7 @@ sidebar_position: 58
 
 ## Relationships
 
-- [guides/types.ts](guides-types.ts.md) (9 shared connections)
-- [runs.ts](runs.ts.md) (3 shared connections)
+- [guides/types.ts](guides-types.ts.md) (12 shared connections)
 - [authoring.ts](authoring.ts.md) (2 shared connections)
 
 ## Source Files

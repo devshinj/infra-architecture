@@ -1,19 +1,18 @@
 ---
 title: "useRemoteChanges.ts"
-sidebar_position: 103
+sidebar_position: 117
 ---
 # useRemoteChanges.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 13 nodes · cohesion 0.22
+> 12 nodes · cohesion 0.24
 
 ## Key Concepts
 
 - **useRemoteChanges.ts** (11 connections) — `src/ui/useRemoteChanges.ts`
 - **useRemoteChanges()** (10 connections) — `src/ui/useRemoteChanges.ts`
 - **Task 9: 열어 둔 브라우저가 변경을 알아채기** (6 connections) — `docs/superpowers/plans/2026-11-09-mcp-server.md`
-- **.pending()** (3 connections) — `src/domain/edgeCoalesce.ts`
 - **UseRemoteChangesInput** (3 connections) — `src/ui/useRemoteChanges.ts`
 - **.onFlows()** (3 connections) — `src/ui/useRemoteChanges.ts`
 - **.onVersion()** (3 connections) — `src/ui/useRemoteChanges.ts`
@@ -27,24 +26,23 @@ sidebar_position: 103
 ## Relationships
 
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (5 shared connections)
-- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (4 shared connections)
-- [read.ts](read.ts.md) (1 shared connections)
+- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (3 shared connections)
+- [mcp/apply.ts](mcp-apply.ts.md) (1 shared connections)
 - [FlyLayer.tsx](FlyLayer.tsx.md) (1 shared connections)
 - [mermaidClient.ts](mermaidClient.ts.md) (1 shared connections)
-- [edgeCoalesce.ts](edgeCoalesce.ts.md) (1 shared connections)
-- [chat/warnings.ts](chat-warnings.ts.md) (1 shared connections)
-- [ref_react](ref_react.md) (1 shared connections)
+- [EdgeCoalescer](EdgeCoalescer.md) (1 shared connections)
+- [Shell.tsx](Shell.tsx.md) (1 shared connections)
+- [(app)/actions.ts](app-actions.ts.md) (1 shared connections)
 
 ## Source Files
 
 - `docs/superpowers/plans/2026-11-09-mcp-server.md`
-- `src/domain/edgeCoalesce.ts`
 - `src/ui/useRemoteChanges.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 25 (78%)
-- INFERRED: 7 (22%)
+- EXTRACTED: 24 (80%)
+- INFERRED: 6 (20%)
 - AMBIGUOUS: 0 (0%)
 
 ---

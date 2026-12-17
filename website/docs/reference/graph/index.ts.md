@@ -1,62 +1,61 @@
 ---
 title: "index.ts"
-sidebar_position: 31
+sidebar_position: 27
 ---
 # index.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 44 nodes · cohesion 0.12
+> 46 nodes · cohesion 0.10
 
 ## Key Concepts
 
-- **dsl.ts** (41 connections) — `src/domain/samples/dsl.ts`
 - **samples/index.ts** (33 connections) — `src/domain/samples/index.ts`
 - **edge()** (22 connections) — `src/domain/samples/dsl.ts`
 - **assume()** (20 connections) — `src/domain/samples/dsl.ts`
 - **group()** (20 connections) — `src/domain/samples/dsl.ts`
 - **node()** (20 connections) — `src/domain/samples/dsl.ts`
+- **flow()** (15 connections) — `src/domain/samples/dsl.ts`
 - **gov-netsep.ts** (13 connections) — `src/domain/samples/gov-netsep.ts`
 - **eks-msa.ts** (12 connections) — `src/domain/samples/eks-msa.ts`
 - **iot-control.ts** (12 connections) — `src/domain/samples/iot-control.ts`
 - **serverless.ts** (12 connections) — `src/domain/samples/serverless.ts`
 - **aws-shop.ts** (11 connections) — `src/domain/samples/aws-shop.ts`
-- **managed()** (11 connections) — `src/domain/samples/dsl.ts`
 - **Sample** (11 connections) — `src/domain/samples/dsl.ts`
 - **idc-3tier.ts** (11 connections) — `src/domain/samples/idc-3tier.ts`
 - **access-control.ts** (10 connections) — `src/domain/samples/access-control.ts`
 - **llm-rag.ts** (10 connections) — `src/domain/samples/llm-rag.ts`
+- **구조** (8 connections) — `docs/superpowers/specs/2026-11-19-learning-mode-design.md`
 - **Task 3: 대형 쇼핑몰 대본 두 벌 (초안 → 사용자 검토)** (7 connections) — `docs/superpowers/plans/2026-11-19-learning-mode.md`
-- **zoneType()** (7 connections) — `src/domain/samples/dsl.ts`
 - **대본 (`src/domain/guides/`)** (6 connections) — `docs/superpowers/specs/2026-11-19-learning-mode-design.md`
-- **Attrs** (3 connections) — `src/domain/types.ts`
-- **redis()** (2 connections) — `src/domain/guides/delivery-cloud.ts`
+- **한 차례의 흐름 (`src/server/guide/`)** (3 connections) — `docs/superpowers/specs/2026-11-19-learning-mode-design.md`
+- **대본이 넣은 것은 확정으로 저장한다 (설계자)** (2 connections) — `docs/superpowers/specs/2026-11-19-learning-mode-design.md`
 - **ACCESS_CONTROL** (2 connections) — `src/domain/samples/access-control.ts`
 - **AWS_SHOP** (2 connections) — `src/domain/samples/aws-shop.ts`
 - **EKS_MSA** (2 connections) — `src/domain/samples/eks-msa.ts`
 - **GOV_NETSEP** (2 connections) — `src/domain/samples/gov-netsep.ts`
-- *... and 19 more nodes in this community*
+- **IDC_3TIER** (2 connections) — `src/domain/samples/idc-3tier.ts`
+- *... and 21 more nodes in this community*
 
 ## Relationships
 
-- [authoring.ts](authoring.ts.md) (34 shared connections)
-- [vms-onprem.ts](vms-onprem.ts.md) (24 shared connections)
-- [domain/types.ts](domain-types.ts.md) (10 shared connections)
-- [delivery-cloud.ts](delivery-cloud.ts.md) (7 shared connections)
-- [relay-onprem.ts](relay-onprem.ts.md) (6 shared connections)
-- [applyCommand](applyCommand.md) (3 shared connections)
-- [samples.ts](samples.ts.md) (3 shared connections)
-- [EdgePanels.tsx](EdgePanels.tsx.md) (2 shared connections)
-- [mcp/apply.ts](mcp-apply.ts.md) (2 shared connections)
-- [ValidationError](ValidationError.md) (2 shared connections)
+- [authoring.ts](authoring.ts.md) (32 shared connections)
+- [domain/types.ts](domain-types.ts.md) (18 shared connections)
+- [relay-onprem.ts](relay-onprem.ts.md) (14 shared connections)
+- [DiagramState](DiagramState.md) (6 shared connections)
+- [vms-onprem.ts](vms-onprem.ts.md) (4 shared connections)
+- [guides/types.ts](guides-types.ts.md) (2 shared connections)
+- [applyCommand](applyCommand.md) (2 shared connections)
 - [파일 구조](파일_구조.md) (1 shared connections)
-- [chat/route.ts](chat-route.ts.md) (1 shared connections)
+- [Explanation.tsx](Explanation.tsx.md) (1 shared connections)
+- [학습 모드](학습_모드.md) (1 shared connections)
+- [runs.ts](runs.ts.md) (1 shared connections)
+- [start.ts](start.ts.md) (1 shared connections)
 
 ## Source Files
 
 - `docs/superpowers/plans/2026-11-19-learning-mode.md`
 - `docs/superpowers/specs/2026-11-19-learning-mode-design.md`
-- `src/domain/guides/delivery-cloud.ts`
 - `src/domain/samples/access-control.ts`
 - `src/domain/samples/aws-shop.ts`
 - `src/domain/samples/dsl.ts`
@@ -67,12 +66,11 @@ sidebar_position: 31
 - `src/domain/samples/iot-control.ts`
 - `src/domain/samples/llm-rag.ts`
 - `src/domain/samples/serverless.ts`
-- `src/domain/types.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 200 (94%)
-- INFERRED: 13 (6%)
+- EXTRACTED: 176 (92%)
+- INFERRED: 15 (8%)
 - AMBIGUOUS: 0 (0%)
 
 ---

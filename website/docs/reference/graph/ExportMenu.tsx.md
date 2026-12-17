@@ -1,6 +1,6 @@
 ---
 title: "ExportMenu.tsx"
-sidebar_position: 80
+sidebar_position: 82
 ---
 # ExportMenu.tsx
 
@@ -33,12 +33,11 @@ sidebar_position: 80
 ## Relationships
 
 - [Canvas.tsx](Canvas.tsx.md) (5 shared connections)
+- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (5 shared connections)
 - [exportImage.ts](exportImage.ts.md) (4 shared connections)
-- [layoutRequest.ts](layoutRequest.ts.md) (4 shared connections)
 - [exportText.ts](exportText.ts.md) (2 shared connections)
 - [mermaidClient.ts](mermaidClient.ts.md) (1 shared connections)
-- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (1 shared connections)
-- [ref_react](ref_react.md) (1 shared connections)
+- [Shell.tsx](Shell.tsx.md) (1 shared connections)
 
 ## Source Files
 

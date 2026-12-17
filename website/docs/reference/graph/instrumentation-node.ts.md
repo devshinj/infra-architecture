@@ -1,6 +1,6 @@
 ---
 title: "instrumentation-node.ts"
-sidebar_position: 134
+sidebar_position: 140
 ---
 # instrumentation-node.ts
 
@@ -20,8 +20,8 @@ sidebar_position: 134
 
 ## Relationships
 
-- [schema.ts](schema.ts.md) (4 shared connections)
-- [ask.ts](ask.ts.md) (2 shared connections)
+- [ask.ts](ask.ts.md) (4 shared connections)
+- [reset.ts](reset.ts.md) (2 shared connections)
 
 ## Source Files
 

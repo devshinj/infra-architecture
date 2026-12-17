@@ -1,12 +1,12 @@
 ---
 title: "exportImage.ts"
-sidebar_position: 71
+sidebar_position: 58
 ---
 # exportImage.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 23 nodes · cohesion 0.13
+> 26 nodes · cohesion 0.11
 
 ## Key Concepts
 
@@ -25,6 +25,9 @@ sidebar_position: 71
 - **decodeSvgDataUrl()** (2 connections) — `src/canvas/exportImage.ts`
 - **download()** (2 connections) — `src/canvas/exportImage.ts`
 - **LIGHT_TOKENS** (2 connections) — `src/canvas/exportImage.ts`
+- **MAX_CANVAS_AREA** (2 connections) — `src/canvas/exportImage.ts`
+- **MAX_CANVAS_SIDE** (2 connections) — `src/canvas/exportImage.ts`
+- **PNG_PIXEL_RATIO** (2 connections) — `src/canvas/exportImage.ts`
 - **html-to-image** (1 connections) — `html-to-image`
 - **ref_html_to_image** (1 connections)
 - **CHROME** (1 connections) — `src/canvas/exportImage.ts`
@@ -32,22 +35,22 @@ sidebar_position: 71
 - **EXPORT_PADDING** (1 connections) — `src/canvas/exportImage.ts`
 - **exportFrame** (1 connections) — `src/canvas/exportImage.ts`
 - **FrameLimits** (1 connections) — `src/canvas/exportImage.ts`
-- **NEUTRAL_SWAPS** (1 connections) — `src/canvas/exportImage.ts`
+- *... and 1 more nodes in this community*
 
 ## Relationships
 
-- [EdgeLayer.tsx](EdgeLayer.tsx.md) (6 shared connections)
-- [exportText.ts](exportText.ts.md) (6 shared connections)
-- [Canvas.tsx](Canvas.tsx.md) (4 shared connections)
+- [edgeLabels.ts](edgeLabels.ts.md) (5 shared connections)
+- [layout.ts](layout.ts.md) (5 shared connections)
+- [exportText.ts](exportText.ts.md) (5 shared connections)
 - [ExportMenu.tsx](ExportMenu.tsx.md) (4 shared connections)
-- [catalog.ts](catalog.ts.md) (2 shared connections)
-- [edgeLabels.ts](edgeLabels.ts.md) (2 shared connections)
-- [EdgePanels.tsx](EdgePanels.tsx.md) (2 shared connections)
-- [layout.ts](layout.ts.md) (2 shared connections)
+- [Canvas.tsx](Canvas.tsx.md) (3 shared connections)
+- [Review Focus](Review_Focus.md) (2 shared connections)
+- [domain/types.ts](domain-types.ts.md) (2 shared connections)
+- [layoutMetrics.ts](layoutMetrics.ts.md) (2 shared connections)
 - [mermaidClient.ts](mermaidClient.ts.md) (2 shared connections)
 - [구성도 배치 조화 1단계 — 선택 강조와 선 간격](구성도_배치_조화_1단계_—_선택_강조와_선_간격.md) (1 shared connections)
 - [연결선 경로와 가독성 — 줄기 펼치기·겹치지 않는 이름·선 간격](연결선_경로와_가독성_—_줄기_펼치기·겹치지_않는_이름·선_간격.md) (1 shared connections)
-- [layoutMetrics.ts](layoutMetrics.ts.md) (1 shared connections)
+- [useCamera.ts](useCamera.ts.md) (1 shared connections)
 
 ## Source Files
 
@@ -60,8 +63,8 @@ sidebar_position: 71
 
 ## Audit Trail
 
-- EXTRACTED: 55 (80%)
-- INFERRED: 14 (20%)
+- EXTRACTED: 58 (81%)
+- INFERRED: 14 (19%)
 - AMBIGUOUS: 0 (0%)
 
 ---

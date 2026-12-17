@@ -1,12 +1,12 @@
 ---
 title: "guides/sociallogin.ts"
-sidebar_position: 66
+sidebar_position: 50
 ---
 # guides/sociallogin.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 29 nodes · cohesion 0.08
+> 30 nodes · cohesion 0.08
 
 ## Key Concepts
 
@@ -15,6 +15,7 @@ sidebar_position: 66
 - **sociallogin-sequence.ts** (10 connections) — `src/domain/guides/sociallogin-sequence.ts`
 - **sociallogin-state.ts** (8 connections) — `src/domain/guides/sociallogin-state.ts`
 - **sociallogin-flow.ts** (7 connections) — `src/domain/guides/sociallogin-flow.ts`
+- **SOCIAL_LOGIN_CLOUD** (2 connections) — `src/domain/guides/sociallogin-cloud.ts`
 - **SOCIAL_LOGIN_ER** (2 connections) — `src/domain/guides/sociallogin-er.ts`
 - **SOCIAL_LOGIN_FLOW** (2 connections) — `src/domain/guides/sociallogin-flow.ts`
 - **SOCIAL_LOGIN_SEQUENCE** (2 connections) — `src/domain/guides/sociallogin-sequence.ts`
@@ -34,17 +35,16 @@ sidebar_position: 66
 - **lines()** (1 connections) — `src/domain/guides/sociallogin-sequence.ts`
 - **MEMBER** (1 connections) — `src/domain/guides/sociallogin-sequence.ts`
 - **REDIRECT** (1 connections) — `src/domain/guides/sociallogin-sequence.ts`
-- **TOKEN** (1 connections) — `src/domain/guides/sociallogin-sequence.ts`
-- *... and 4 more nodes in this community*
+- *... and 5 more nodes in this community*
 
 ## Relationships
 
-- [guides/types.ts](guides-types.ts.md) (9 shared connections)
-- [runs.ts](runs.ts.md) (3 shared connections)
+- [guides/types.ts](guides-types.ts.md) (12 shared connections)
 - [authoring.ts](authoring.ts.md) (2 shared connections)
 
 ## Source Files
 
+- `src/domain/guides/sociallogin-cloud.ts`
 - `src/domain/guides/sociallogin-er.ts`
 - `src/domain/guides/sociallogin-flow.ts`
 - `src/domain/guides/sociallogin-sequence.ts`
@@ -53,7 +53,7 @@ sidebar_position: 66
 
 ## Audit Trail
 
-- EXTRACTED: 46 (100%)
+- EXTRACTED: 47 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

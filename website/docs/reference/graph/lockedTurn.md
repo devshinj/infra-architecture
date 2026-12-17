@@ -1,6 +1,6 @@
 ---
 title: "lockedTurn()"
-sidebar_position: 151
+sidebar_position: 157
 sidebar_label: "핵심 노드: lockedTurn()"
 ---
 # lockedTurn()
@@ -9,13 +9,13 @@ sidebar_label: "핵심 노드: lockedTurn()"
 
 > God node · 61 connections · `src/server/chat/pipeline.ts`
 
-**Community:** [pipeline.ts](pipeline.ts.md)
+**Community:** [ask.ts](ask.ts.md)
 
 ## Connections by Relation
 
 ### calls
 - [createVersion()](createVersion.md) `EXTRACTED`
-- getOwnedDiagram() `EXTRACTED`
+- [getOwnedDiagram()](getOwnedDiagram.md) `EXTRACTED`
 - emptyState() `EXTRACTED`
 - getLatestInfraState() `EXTRACTED`
 - computeMissing() `EXTRACTED`
@@ -37,7 +37,7 @@ sidebar_label: "핵심 노드: lockedTurn()"
 - *…and 36 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
-- [pipeline.ts](pipeline.ts.md) `EXTRACTED`
+- pipeline.ts `EXTRACTED`
 
 ### references
 - Task 6: 가이드 차례와 대화 경로 연결 `INFERRED`

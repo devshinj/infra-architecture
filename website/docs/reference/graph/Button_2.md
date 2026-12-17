@@ -1,15 +1,15 @@
 ---
 title: "Button()"
-sidebar_position: 150
+sidebar_position: 155
 sidebar_label: "핵심 노드: Button()"
 ---
 # Button()
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> God node · 66 connections · `src/ui/Button.tsx`
+> God node · 70 connections · `src/ui/Button.tsx`
 
-**Community:** [Button](Button.md)
+**Community:** [runs.ts](runs.ts.md)
 
 ## Connections by Relation
 
@@ -26,15 +26,15 @@ sidebar_label: "핵심 노드: Button()"
 - SessionPicker() `EXTRACTED`
 - GuideCard() `EXTRACTED`
 - HistoryPanel() `EXTRACTED`
+- ShareDialog() `EXTRACTED`
 - AuthSubmit() `EXTRACTED`
+- buttonClassName() `EXTRACTED`
 - GlossaryPage() `EXTRACTED`
 - GuideDone() `EXTRACTED`
 - McpKeysPage() `EXTRACTED`
 - CodeTab() `EXTRACTED`
 - ResetRequestPage() `EXTRACTED`
-- buttonClassName() `EXTRACTED`
-- ZoneTypePicker() `EXTRACTED`
-- *…and 17 more `calls` connection(s) not listed (lowest-degree first to go)*
+- *…and 19 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
 - Button.tsx `EXTRACTED`
@@ -50,7 +50,7 @@ sidebar_label: "핵심 노드: Button()"
 - [MissingChecklist.tsx](MissingChecklist.tsx.md) `EXTRACTED`
 - AdminPage.tsx `EXTRACTED`
 - [SessionPicker.tsx](SessionPicker.tsx.md) `EXTRACTED`
-- [FlowPanel.tsx](FlowPanel.tsx.md) `EXTRACTED`
+- FlowPanel.tsx `EXTRACTED`
 - [Shell.tsx](Shell.tsx.md) `EXTRACTED`
 - dialogs.tsx `EXTRACTED`
 - GuideDone.tsx `EXTRACTED`
@@ -60,7 +60,7 @@ sidebar_label: "핵심 노드: Button()"
 - reset/page.tsx `EXTRACTED`
 - [GlossaryPage.tsx](GlossaryPage.tsx.md) `EXTRACTED`
 - CourseStrip.tsx `EXTRACTED`
-- *…and 7 more `imports` connection(s) not listed (lowest-degree first to go)*
+- *…and 9 more `imports` connection(s) not listed (lowest-degree first to go)*
 
 ### references
 - [Global Constraints](Global_Constraints.md) `INFERRED`

@@ -1,6 +1,6 @@
 ---
 title: "mcp/route.ts"
-sidebar_position: 89
+sidebar_position: 92
 ---
 # mcp/route.ts
 
@@ -30,10 +30,9 @@ sidebar_position: 89
 
 ## Relationships
 
-- [read.ts](read.ts.md) (4 shared connections)
-- [auth.ts](auth.ts.md) (2 shared connections)
+- [server.ts](server.ts.md) (4 shared connections)
+- [schema.ts](schema.ts.md) (3 shared connections)
 - [ref_react](ref_react.md) (1 shared connections)
-- [schema.ts](schema.ts.md) (1 shared connections)
 
 ## Source Files
 

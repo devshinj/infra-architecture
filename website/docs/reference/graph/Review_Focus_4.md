@@ -1,41 +1,46 @@
 ---
 title: "Review Focus"
-sidebar_position: 163
+sidebar_position: 169
 ---
 # Review Focus
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 8 nodes · cohesion 0.25
+> 7 nodes · cohesion 0.29
 
 ## Key Concepts
 
-- **Review Focus** (6 connections) — `docs/superpowers/plans/2026-11-01-infrasketch-phase3c2-ask-node.md`
-- **InfraSketch 3C-2단계 — 노드에 대해 물어보기 Implementation Plan** (5 connections) — `docs/superpowers/plans/2026-11-01-infrasketch-phase3c2-ask-node.md`
-- **Task 4: 질문 시작하기(설명 패널·우클릭 메뉴)** (4 connections) — `docs/superpowers/plans/2026-11-01-infrasketch-phase3c2-ask-node.md`
-- **Task 1: 세션 저장** (2 connections) — `docs/superpowers/plans/2026-11-01-infrasketch-phase3c2-ask-node.md`
-- **2026-11-01-infrasketch-phase3c2-ask-node.md** (1 connections) — `docs/superpowers/plans/2026-11-01-infrasketch-phase3c2-ask-node.md`
-- **Global Constraints** (1 connections) — `docs/superpowers/plans/2026-11-01-infrasketch-phase3c2-ask-node.md`
-- **Task 5: E2E — 노드 질문 흐름** (1 connections) — `docs/superpowers/plans/2026-11-01-infrasketch-phase3c2-ask-node.md`
-- **실행 순서** (1 connections) — `docs/superpowers/plans/2026-11-01-infrasketch-phase3c2-ask-node.md`
+- **Review Focus** (11 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
+- **Global Constraints** (5 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
+- **망 종류 지식과 망연계 예상 Implementation Plan** (5 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
+- **Task 2: 구성도 상태 — 망 종류 칸, `set_zone_type`, 망연계 추정 표시 명령** (2 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
+- **2026-11-06-network-knowledge-link-guess.md** (1 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
+- **Task 10: E2E 와 문서** (1 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
+- **Task 1: 망 지식 도메인 — 타입, 기본 제공 목록, 필요한 방식 계산** (1 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
 
 ## Relationships
 
-- [ask.ts](ask.ts.md) (2 shared connections)
-- [MentionInput.tsx](MentionInput.tsx.md) (1 shared connections)
-- [\[sessionId\]/route.ts]([sessionId]-route.ts.md) (1 shared connections)
-- [NodeInfo.tsx](NodeInfo.tsx.md) (1 shared connections)
-- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (1 shared connections)
-- [NodeMenu](NodeMenu.md) (1 shared connections)
+- [DiagramState](DiagramState.md) (2 shared connections)
+- [guides/apply.ts](guides-apply.ts.md) (2 shared connections)
+- [applyCommand](applyCommand.md) (1 shared connections)
+- [normalize.ts](normalize.ts.md) (1 shared connections)
+- [domain/types.ts](domain-types.ts.md) (1 shared connections)
+- [domain/linkGuess.ts](domain-linkGuess.ts.md) (1 shared connections)
+- [drawing/rules.ts](drawing-rules.ts.md) (1 shared connections)
+- [ask.ts](ask.ts.md) (1 shared connections)
+- [(app)/actions.ts](app-actions.ts.md) (1 shared connections)
+- [NetworkKnowledgePage.tsx](NetworkKnowledgePage.tsx.md) (1 shared connections)
+- [catalog.ts](catalog.ts.md) (1 shared connections)
+- [domain/warnings.ts](domain-warnings.ts.md) (1 shared connections)
 
 ## Source Files
 
-- `docs/superpowers/plans/2026-11-01-infrasketch-phase3c2-ask-node.md`
+- `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
 
 ## Audit Trail
 
-- EXTRACTED: 9 (64%)
-- INFERRED: 5 (36%)
+- EXTRACTED: 13 (65%)
+- INFERRED: 7 (35%)
 - AMBIGUOUS: 0 (0%)
 
 ---

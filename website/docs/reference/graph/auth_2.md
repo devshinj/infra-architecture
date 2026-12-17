@@ -1,48 +1,65 @@
 ---
 title: "auth"
-sidebar_position: 158
+sidebar_position: 163
 ---
 # auth
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 11 nodes · cohesion 0.24
+> God node · 54 connections · `src/auth.ts`
 
-## Key Concepts
+**Community:** [\[sessionId\]/route.ts]([sessionId]-route.ts.md)
 
-- **explain/route.ts** (18 connections) — `src/app/api/diagrams/[id]/explain/route.ts`
-- **listSignatures()** (6 connections) — `src/server/explain.ts`
-- **GET()** (4 connections) — `src/app/api/diagrams/[id]/explain/route.ts`
-- **POST()** (4 connections) — `src/app/api/diagrams/[id]/explain/route.ts`
-- **failure()** (3 connections) — `src/app/api/diagrams/[id]/explain/route.ts`
-- **.getOwnedDiagram()** (3 connections) — `src/server/explain.ts`
-- **BodySchema** (1 connections) — `src/app/api/diagrams/[id]/explain/route.ts`
-- **Ctx** (1 connections) — `src/app/api/diagrams/[id]/explain/route.ts`
-- **dynamic** (1 connections) — `src/app/api/diagrams/[id]/explain/route.ts`
-- **maxDuration** (1 connections) — `src/app/api/diagrams/[id]/explain/route.ts`
-- **runtime** (1 connections) — `src/app/api/diagrams/[id]/explain/route.ts`
+## Connections by Relation
 
-## Relationships
+### calls
+- DiagramPage() `EXTRACTED`
+- adminRun() `EXTRACTED`
+- Learn() `EXTRACTED`
+- SharePage() `EXTRACTED`
+- POST() `EXTRACTED`
+- POST() `EXTRACTED`
+- GET() `EXTRACTED`
+- AppLayout() `EXTRACTED`
+- guard() `EXTRACTED`
+- userId() `EXTRACTED`
+- Admin() `EXTRACTED`
+- Glossary() `EXTRACTED`
+- requireUserId() `EXTRACTED`
+- NetworkKnowledge() `EXTRACTED`
+- Home() `EXTRACTED`
+- run() `EXTRACTED`
+- receiveShareAction() `EXTRACTED`
+- confirmEmailChangeAction() `EXTRACTED`
+- GET() `EXTRACTED`
+- POST() `EXTRACTED`
+- *…and 7 more `calls` connection(s) not listed (lowest-degree first to go)*
 
-- [설명 생성과 품질 검사](설명_생성과_품질_검사.md) (6 shared connections)
-- [auth](auth.md) (3 shared connections)
-- [users.ts](users.ts.md) (1 shared connections)
-- [ValidationError](ValidationError.md) (1 shared connections)
-- [ref_react](ref_react.md) (1 shared connections)
-- [chat/route.ts](chat-route.ts.md) (1 shared connections)
-- [auth.ts](auth.ts.md) (1 shared connections)
-- [projects.ts](projects.ts.md) (1 shared connections)
+### contains
+- [auth.ts](auth.ts.md) `EXTRACTED`
 
-## Source Files
-
-- `src/app/api/diagrams/[id]/explain/route.ts`
-- `src/server/explain.ts`
-
-## Audit Trail
-
-- EXTRACTED: 29 (100%)
-- INFERRED: 0 (0%)
-- AMBIGUOUS: 0 (0%)
+### imports
+- [(app)/actions.ts](app-actions.ts.md) `EXTRACTED`
+- [chat/route.ts](chat-route.ts.md) `EXTRACTED`
+- admin/actions.ts `EXTRACTED`
+- [\[sessionId\]/route.ts]([sessionId]-route.ts.md) `EXTRACTED`
+- \[diagramId\]/page.tsx `EXTRACTED`
+- ask/route.ts `EXTRACTED`
+- share/\[token\]/page.tsx `EXTRACTED`
+- account/actions.ts `EXTRACTED`
+- learn/page.tsx `EXTRACTED`
+- [share-actions.ts](share-actions.ts.md) `EXTRACTED`
+- explain/route.ts `EXTRACTED`
+- sessions/route.ts `EXTRACTED`
+- text/route.ts `EXTRACTED`
+- suggest/route.ts `EXTRACTED`
+- (app)/layout.tsx `EXTRACTED`
+- flows/route.ts `EXTRACTED`
+- head/route.ts `EXTRACTED`
+- admin/page.tsx `EXTRACTED`
+- glossary/page.tsx `EXTRACTED`
+- share/\[token\]/actions.ts `EXTRACTED`
+- *…and 6 more `imports` connection(s) not listed (lowest-degree first to go)*
 
 ---
 

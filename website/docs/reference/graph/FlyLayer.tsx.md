@@ -1,6 +1,6 @@
 ---
 title: "FlyLayer.tsx"
-sidebar_position: 61
+sidebar_position: 49
 ---
 # FlyLayer.tsx
 
@@ -43,7 +43,7 @@ sidebar_position: 61
 - [useCamera.ts](useCamera.ts.md) (3 shared connections)
 - [Canvas.tsx](Canvas.tsx.md) (2 shared connections)
 - [ChatPanel.tsx](ChatPanel.tsx.md) (2 shared connections)
-- [ref_react](ref_react.md) (2 shared connections)
+- [Shell.tsx](Shell.tsx.md) (2 shared connections)
 - [useRemoteChanges.ts](useRemoteChanges.ts.md) (1 shared connections)
 
 ## Source Files

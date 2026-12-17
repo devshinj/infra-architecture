@@ -10,20 +10,20 @@ sidebar_position: 1
 - cluster-only mode — file stats not available
 
 ## Summary
-- 3950 nodes · 11298 edges · 145 communities (140 shown, 5 thin omitted)
-- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 998 edges (avg confidence: 0.94)
+- 4036 nodes · 11626 edges · 151 communities (147 shown, 4 thin omitted)
+- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 1029 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b8f723d7`
+- Built from commit: `5c8b4fed`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - Sidebar.tsx
-- authoring.ts
+- shop.ts
 - useFlows
-- listFlows
+- commands.ts
 - MentionInput.tsx
 - users.ts
 - InfraSketch 설계 문서
@@ -34,21 +34,21 @@ sidebar_position: 1
 - auth.ts
 - exportImage.ts
 - 설명 생성과 품질 검사
-- ValidationError
-- samples.ts
+- DiagramState
+- lines.ts
 - useCamera.ts
 - 6. 출처 목록
 - domain/types.ts
 - 라우트 재수출
 - DiagramWorkspace.tsx
 - authoring.ts
-- read.ts
+- server.ts
 - start.ts
 - index.ts
-- auth
+- deps.ts
 - PageSkeleton.tsx
 - runs.ts
-- projects.ts
+- (app)/actions.ts
 - 3C-1 계획 작업 목록
 - FlyLayer.tsx
 - SessionPicker.tsx
@@ -58,7 +58,7 @@ sidebar_position: 1
 - Canvas.tsx
 - glossary.ts
 - mcp/apply.ts
-- domain/types.ts
+- domain/warnings.ts
 - 목표
 - catalog.ts
 - Explanation.tsx
@@ -71,23 +71,23 @@ sidebar_position: 1
 - Review Focus
 - guides/types.ts
 - layoutMetrics.ts
-- 파일 구조
+- InfraSketch 3B단계: 경고·구성 패턴 구현 계획
 - 실패 관측과 대화 저장 안전 (묶음 D) 설계
 - auth
-- server/network.ts
+- schema.ts
 - ask.ts
 - StatusScreen.tsx
 - EdgePanels.tsx
-- 작은 불편 세 가지 (묶음 E1) 설계
+- server/share.ts
 - [sessionId]/route.ts
-- Review Focus
-- EdgeLayer.tsx
+- password.ts
+- chat/warnings.ts
 - domain/linkGuess.ts
 - relay-onprem.ts
 - 다이어그램 종류 확장 1단계 Implementation Plan
 - applyCommand
 - 구성도 배치 조화 1단계 — 선택 강조와 선 간격
-- AssumptionChips.tsx
+- domain/types.ts
 - TextDiagramWorkspace.tsx
 - 흐름 보기와 망 경계 표시 — 설계
 - GlossaryPage.tsx
@@ -98,21 +98,21 @@ sidebar_position: 1
 - 02. 금융·의료·산업제어(OT)·통신/기반시설 분야 망 구분과 망 사이 연결 규칙
 - NetworkKnowledgePage.tsx
 - 배치 가독성 3·4단계 — 처음 접기, 묶음 접기 단추, 엇갈림 줄이기
-- schema.ts
+- reset.ts
 - 요청 범위 넘침 점검
-- withDiagramLock
+- Claude Code 연동(MCP 서버) — 설계
 - Review Focus
 - 대화창 모양 정리 Implementation Plan
 - A) BLE·IoT 기기 통신 — 구성 지식
 - 학습 모드
-- chat/warnings.ts
-- delivery-cloud.ts
+- clef.ts
+- domain/share.ts
 - userTurns.ts
 - 망 지식 · 용어 사전 기본 데이터 리서치 (2026-11-11)
 - 03. 기업·클라우드 망 구분과 망·보안 용어 조사
 - normalize.ts
 - 공공기관 망 구분과 망 사이 연결 규칙 — 조사 결과
-- overlap.ts
+- catalog.ts
 - 4. 용어 사전 후보 (74개)
 - 04. 시스템 소프트웨어 · 하드웨어 · 국내 SI 현업 용어 — 용어 사전 후보
 - 2-A. 소프트웨어·제품 (why·compare 비움)
@@ -129,65 +129,71 @@ sidebar_position: 1
 - 파일 구조
 - guides/streaming.ts
 - runs.ts
-- FlowPanel.tsx
+- diagramKinds.ts
 - MissingChecklist.tsx
 - rules/index.ts
-- guides/cctv.ts
+- AuthStage.tsx
 - guides/sociallogin.ts
-- suggestFlows
+- flowSuggest.ts
 - Legend.tsx
 - exportText.ts
 - mermaidClient.ts
 - 정한 것
 - Review Focus
-- pipeline.ts
+- clarify.ts
 - 계정과 관리자 — 설계
-- 배치 방향 고르기 — 설계
+- 구성도 공유 링크 — 설계
 - 운영 안전망 (묶음 B) 설계
 - useChatTurn.ts
 - useRemoteChanges.ts
-- suggest/route.ts
-- flowSuggest.ts
-- NodeMenu
+- share-actions.ts
+- qwen.ts
+- diff.ts
 - chat/textTurn.ts
 - 운영 배포
 - 다이어그램 종류 확장 1단계: 공통 틀과 Mermaid 엔진
-- next-auth.d.ts
-- app/layout.tsx
-- ShellValue
+- guides/apply.ts
+- failReason
+- 5. 설계
+- CodeTab.tsx
 - ExportMenu.tsx
 - Global Constraints
 - server/health.ts
 - edgeCoalesce.ts
-- TextDiagramWorkspace.tsx
-- 대화창 모양 정리 (짧은 설계)
+- Review Focus
+- useSessions.ts
+- 학습 과정: 한 서비스를 여러 다이어그램으로 이어 배우기 — 설계
 - MCP 그리기를 앱 대화와 맞추기 — 설계
-- Claude Code 연동(MCP 서버) Implementation Plan
+- Review Focus
+- createJsonlParser
+- createFenceSplitter
+- EdgeCoalescer
+- SkipTally
 - guides/messenger.ts
 
 ## God Nodes (most connected - your core abstractions)
-1. `ValidationError` - 95 edges
+1. `ValidationError` - 100 edges
 2. `DiagramState` - 72 edges
-3. `DiagramWorkspace()` - 67 edges
-4. `Button()` - 66 edges
+3. `Button()` - 70 edges
+4. `DiagramWorkspace()` - 68 edges
 5. `lockedTurn()` - 61 edges
-6. `withDiagramLock()` - 56 edges
-7. `NotFoundError` - 52 edges
-8. `createVersion()` - 50 edges
-9. `auth` - 48 edges
-10. `guideView` - 46 edges
+6. `NotFoundError` - 60 edges
+7. `withDiagramLock()` - 56 edges
+8. `createVersion()` - 54 edges
+9. `auth` - 54 edges
+10. `getOwnedDiagram()` - 47 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Review Focus` --references--> `ValidationError`  [INFERRED]
-  docs/superpowers/plans/2026-12-03-layout-direction.md → src/server/projects.ts
-- `6.1 대본 모양 (`src/domain/guides/types.ts`)` --references--> `Guide`  [INFERRED]
-  docs/superpowers/specs/2026-12-15-learning-course-design.md → src/domain/guides/types.ts
 - `Task 4: 진행 상태 저장(`guide_runs`)` --references--> `GuideEnv`  [INFERRED]
   docs/superpowers/plans/2026-11-19-learning-mode.md → src/domain/guides/types.ts
 - `Task 2: 가이드 카드 연두 머리띠와 진행 점, 해설 칩 정리` --references--> `guideView`  [INFERRED]
   docs/superpowers/plans/2026-11-20-chat-look.md → src/domain/guides/view.ts
-- `Task 2: 평소 화면 이름 배치 함수와 측정값` --references--> `LayoutMetrics`  [INFERRED]
-  docs/superpowers/plans/2026-11-16-edge-routing-readability.md → src/canvas/layoutMetrics.ts
+- `Task 2: 링크 만들기·목록·멈추기·미리보기 (서버)` --references--> `NotFoundError`  [INFERRED]
+  docs/superpowers/plans/2026-12-16-share-links.md → src/server/projects.ts
+- `6.1 대본 모양 (`src/domain/guides/types.ts`)` --references--> `Guide`  [INFERRED]
+  docs/superpowers/specs/2026-12-15-learning-course-design.md → src/domain/guides/types.ts
+- `만드는 사람에게 맡기는 것` --references--> `Group`  [INFERRED]
+  docs/superpowers/specs/2026-11-06-network-character-and-link-guess-design.md → src/domain/types.ts
 
 ## Import Cycles
 - None detected.
@@ -196,75 +202,75 @@ sidebar_position: 1
 - **대화 한 차례 흐름** — src_server_llm_clef_createclefclient_classifyintent, src_server_llm_qwen_createqwenclient, src_server_llm_jsonl_createjsonlparser, src_domain_apply_applycommand, src_server_versions_createversion, src_server_chat_pipeline_runchatturn [EXTRACTED 1.00]
 - **구성도 렌더링 흐름** — src_canvas_display_builddisplaygraph, src_canvas_layout_layoutdiagram, src_canvas_segments_buildsegmentbundles, src_canvas_edgelayer_edgelayer, src_canvas_canvas_canvas [EXTRACTED 1.00]
 
-## Communities (145 total, 5 thin omitted)
+## Communities (151 total, 4 thin omitted)
 
 ### Community 0 - "Sidebar.tsx"
-Cohesion: 0.12
-Nodes (32): createDiagramAction(), createProjectAction(), deleteDiagramAction(), deleteProjectAction(), duplicateDiagramAction(), logoutAction(), refreshAll(), renameDiagramAction() (+24 more)
+Cohesion: 0.11
+Nodes (26): freeDiagramName(), LogoMark(), LinkPending(), ShellValue, deleteMessage(), diagramPath(), IconClose(), IconCollapse() (+18 more)
 
-### Community 1 - "authoring.ts"
-Cohesion: 0.18
-Nodes (12): Command, Adr, Def, FEWER, HEADS, MORE, MORE_TAIL, NOUNS (+4 more)
+### Community 1 - "shop.ts"
+Cohesion: 0.08
+Nodes (19): SHOP_CLOUD, FIELDS, ITEMS, KEYS, RELATIONS, SHOP_ER, SHOP_ER_ENTITY, SHOP_FLOW (+11 more)
 
 ### Community 2 - "useFlows"
-Cohesion: 0.11
-Nodes (23): Task 4: 흐름 저장소·조회·이름 바꾸기·삭제·확인, confirmFlowAction(), deleteFlowAction(), removeFlowStepAction(), renameFlowAction(), createdAt(), FlowSource, FlowProblem (+15 more)
+Cohesion: 0.07
+Nodes (33): Task 4: 흐름 저장소·조회·이름 바꾸기·삭제·확인, Task 6: AI 흐름 제안(처음 그린 뒤 자동 + 버튼), Ctx, dynamic, GET(), runtime, Ctx, dynamic (+25 more)
 
-### Community 3 - "listFlows"
-Cohesion: 0.40
-Nodes (5): Ctx, dynamic, GET(), runtime, listFlows()
+### Community 3 - "commands.ts"
+Cohesion: 0.08
+Nodes (22): attrs, commandSchema, direction, edgeKind, edgeLabel, FLOW_OPS, flowName, flowNote (+14 more)
 
 ### Community 4 - "MentionInput.tsx"
-Cohesion: 0.11
-Nodes (17): Task 3: 세션 고르기와 질문 세션 화면, Global Constraints, Review Focus, Task 1: 메시지 한도 상수와 거절 응답이 글을 저장하지 않음, Task 2: 입력칸 되돌리기와 글자 수 안내, Task 3: 거절되면 말풍선을 지우고 입력칸에 되돌린다, Task 4: AI 상태를 띠가 떠 있는 동안 다시 확인한다, Task 5: AI가 살아나면 실패한 설명을 다시 만든다 (+9 more)
+Cohesion: 0.09
+Nodes (18): Global Constraints, Review Focus, Task 1: 메시지 한도 상수와 거절 응답이 글을 저장하지 않음, Task 2: 입력칸 되돌리기와 글자 수 안내, Task 4: AI 상태를 띠가 떠 있는 동안 다시 확인한다, Task 5: AI가 살아나면 실패한 설명을 다시 만든다, 마무리 (계획 밖, 합칠 때), 작은 불편 세 가지 (묶음 E1) 구현 계획 (+10 more)
 
 ### Community 5 - "users.ts"
-Cohesion: 0.09
-Nodes (53): Task 3: 키 만들기·확인, Task 7: 관리자 화면, 작은 것 (1번 점검), AdminActionDto, AdminResult, adminRun(), AdminUserDto, createAccountAction() (+45 more)
+Cohesion: 0.10
+Nodes (46): AdminActionDto, AdminResult, adminRun(), AdminUserDto, createAccountAction(), defer(), deleteInvitedAction(), listAdminActionsAction() (+38 more)
 
 ### Community 6 - "InfraSketch 설계 문서"
-Cohesion: 0.06
-Nodes (43): 1단계 계획: 기반과 캔버스, 표시 파이프라인 (표시 변환 → ELK → React Flow + SVG 연결선), 대화 차례 파이프라인, 2단계 계획: AI 대화, NDJSON 스트리밍 API, 구성도당 한 차례 잠금 (409), 3A단계 계획: 빠진 정보 채우기, 폼 저장 = "직접 입력" 버전 (+35 more)
+Cohesion: 0.08
+Nodes (31): 1단계 계획: 기반과 캔버스, 표시 파이프라인 (표시 변환 → ELK → React Flow + SVG 연결선), 대화 차례 파이프라인, 2단계 계획: AI 대화, NDJSON 스트리밍 API, 구성도당 한 차례 잠금 (409), 3A단계 계획: 빠진 정보 채우기, 폼 저장 = "직접 입력" 버전 (+23 more)
 
 ### Community 7 - "chat/route.ts"
-Cohesion: 0.06
-Nodes (40): Task 5: 설명 API, 구조, 망 지식 (설계자), 진행 상태 (새 표 `guide_runs`), 한 차례의 흐름 (`src/server/guide/`), 화면 (`src/ui/guide/`), 1. 차례 기록 (`turn_logs`), 5.6 대화: AI 가 그리고 고치기 [설계자 판단] (+32 more)
+Cohesion: 0.11
+Nodes (19): BodySchema, dynamic, json(), maxDuration, POST(), runtime, BodySchema, dynamic (+11 more)
 
 ### Community 8 - "layout.ts"
-Cohesion: 0.07
-Nodes (45): Task 6: 영역 이름 크기 보정과 접힌 상자 폭, Task 2: 왼쪽→오른쪽에서 방향을 타는 곳과 기준선, 왜 하는가, ELK 방식, elbowRoute(), Pt, azOf(), BASE_OPTIONS (+37 more)
+Cohesion: 0.06
+Nodes (55): Task 6: 영역 이름 크기 보정과 접힌 상자 폭, Task 5: 모든 선 16px 간격과 교차, Task 2: 왼쪽→오른쪽에서 방향을 타는 곳과 기준선, 왜 하는가, ELK 방식, tagDetail(), azChipWidth(), azOf() (+47 more)
 
 ### Community 9 - "prompt.ts"
-Cohesion: 0.07
-Nodes (40): Task 1: 망 영역·망연계 노드·연결 전달물/방향, LIMITS, GLOSSARY_MATCH_MAX, glossaryBlock(), MatchedTerm, MatchEntry, matchGlossaryTerms(), squash() (+32 more)
+Cohesion: 0.06
+Nodes (49): Task 1: 망 영역·망연계 노드·연결 전달물/방향, GLOSSARY_MATCH_MAX, glossaryBlock(), MatchedTerm, MatchEntry, matchGlossaryTerms(), squash(), byLabel() (+41 more)
 
 ### Community 10 - "Review Focus"
-Cohesion: 0.12
-Nodes (16): Global Constraints, InfraSketch 3D단계: 화면·사용성 개선 구현 계획, Review Focus, Task 10: 재정렬(버튼+대화)과 영역이 노드 감싸기 (사용자 추가 요청, 2026-10-30 — Task 9 보다 먼저), Task 11: 빈 구성도 시작 경험 — 인사말·가이드·예시 질문 (사용자 추가 요청, 2026-10-30), Task 12: 대화에서 캔버스로 날아가는 빛점 (사용자 추가 요청, 2026-10-30), Task 13: 도구 모음 정리와 스크롤 정리 (사용자 추가 요청, 2026-10-30), Task 1: 영역 삭제 명령·빈 영역 정리·구조 가정 규칙 (+8 more)
+Cohesion: 0.11
+Nodes (17): Global Constraints, InfraSketch 3D단계: 화면·사용성 개선 구현 계획, Review Focus, Task 10: 재정렬(버튼+대화)과 영역이 노드 감싸기 (사용자 추가 요청, 2026-10-30 — Task 9 보다 먼저), Task 11: 빈 구성도 시작 경험 — 인사말·가이드·예시 질문 (사용자 추가 요청, 2026-10-30), Task 12: 대화에서 캔버스로 날아가는 빛점 (사용자 추가 요청, 2026-10-30), Task 13: 도구 모음 정리와 스크롤 정리 (사용자 추가 요청, 2026-10-30), Task 1: 영역 삭제 명령·빈 영역 정리·구조 가정 규칙 (+9 more)
 
 ### Community 11 - "auth.ts"
 Cohesion: 0.09
-Nodes (31): Task 2: 로그인·세션·MCP 의 멈춤과 마지막 로그인, MCP 키 작은 고침, 목표와 범위 밖, 배포할 때 볼 것, 보안 작은 고침 (개선 묶음 A), 왜, 접근, 항목, 확인 (+23 more)
+Nodes (20): 목표와 범위 밖, 배포할 때 볼 것, 보안 작은 고침 (개선 묶음 A), 왜, 접근, 항목, 확인, authConfig (+12 more)
 
 ### Community 12 - "exportImage.ts"
-Cohesion: 0.13
-Nodes (20): Task 5: 같은 연결 이름 합치기, Task 4: 화면과 내보내기가 같은 이름 자리를 쓴다, 제약, 제약, buildStage(), CHROME, decodeSvgDataUrl(), diagramBounds() (+12 more)
+Cohesion: 0.11
+Nodes (23): Task 5: 같은 연결 이름 합치기, Task 4: 화면과 내보내기가 같은 이름 자리를 쓴다, 제약, 제약, buildStage(), CHROME, decodeSvgDataUrl(), diagramBounds() (+15 more)
 
 ### Community 13 - "설명 생성과 품질 검사"
-Cohesion: 0.08
-Nodes (36): Task 5: 대본 설명 저장과 설명 다시 쓰기 막기, explanations, ExplanationTargetKind, targetTermCandidates(), buildExplainMessages(), cachedNodeExplanation(), codePoints(), dbRepo (+28 more)
+Cohesion: 0.09
+Nodes (28): explanations, ExplanationTargetKind, TermCandidate, codePoints(), dbRepo, DepsInput, Draft, draftOf() (+20 more)
 
-### Community 14 - "ValidationError"
-Cohesion: 0.20
-Nodes (31): Task 7: 서버 액션 — 망 종류 확인·바꾸기, 망연계 맞아요·아니에요, Task 8: 학습 중 가이드 밖 변경 막기, listMcpKeysAction(), NetworkKnowledgeData, TextPatch, toKeyRow(), confirmAssumption(), noLinkKey() (+23 more)
+### Community 14 - "DiagramState"
+Cohesion: 0.09
+Nodes (55): Task 4: "의도된 구성" 저장, Task 7: 서버 액션 — 망 종류 확인·바꾸기, 망연계 맞아요·아니에요, Task 8: 학습 중 가이드 밖 변경 막기, importSampleAction(), flows, noLinkKey(), parseNoLinkKey(), STRUCTURAL_KEYS (+47 more)
 
-### Community 15 - "samples.ts"
-Cohesion: 0.11
-Nodes (19): 대본이 넣은 것은 확정으로 저장한다 (설계자), flows, buildSample(), SAMPLE_LIST, AddEdge, AddGroup, AddNode, AUX_NODE_KINDS (+11 more)
+### Community 15 - "lines.ts"
+Cohesion: 0.15
+Nodes (20): MessageRole, DIGIT, eunNeun(), Final, finalOf(), fixLegacyJosa(), gwaWa(), latinWordFinal() (+12 more)
 
 ### Community 16 - "useCamera.ts"
 Cohesion: 0.07
-Nodes (37): Task 7: 카메라 첫 화면, 화면 밖 표시, 키보드 순서, 고르지 않은 방식, 고른 방식: 길찾기 앞뒤만 좌표 돌리기 (기준 틀 + 두 이음매), 방식, LaidOutGroup, LaidOutNode, Rect, HintBase (+29 more)
+Nodes (41): Task 7: 카메라 첫 화면, 화면 밖 표시, 키보드 순서, GROUP_PAD, LaidOutGroup, LaidOutNode, Rect, HintBase, OffscreenHint, offscreenHints() (+33 more)
 
 ### Community 17 - "6. 출처 목록"
 Cohesion: 0.08
@@ -272,43 +278,43 @@ Nodes (23): 1. 전형적인 구성 4가지, 2. 구성요소 사전, 3.1 어디�
 
 ### Community 18 - "domain/types.ts"
 Cohesion: 0.11
-Nodes (38): Review Focus, Task 2: 망 경계 판정·경고·채워야 할 정보, Task 3: 흐름 도메인(모양·검사·끊김), Task 7: 캔버스 흐름 강조·단계 글자·경계 표시, Task 8: "흐름" 탭·지나는 흐름·연동, Task 9: E2E·화면 확인·문서, Task 3: 판정 — 통신 길, 연결 방식 예상 경고, 빠진 정보, BOUNDARY_NODE_KINDS (+30 more)
+Nodes (32): Review Focus, Task 2: 망 경계 판정·경고·채워야 할 정보, Task 3: 흐름 도메인(모양·검사·끊김), Task 8: "흐름" 탭·지나는 흐름·연동, Task 9: E2E·화면 확인·문서, Task 3: 판정 — 통신 길, 연결 방식 예상 경고, 빠진 정보, BOUNDARY_NODE_KINDS, crossesBoundary() (+24 more)
 
 ### Community 20 - "DiagramWorkspace.tsx"
 Cohesion: 0.10
-Nodes (35): Task 4: 방향 저장, Task 4: 인프라 전용 기능을 서버에서 막는다, clearPinnedAction(), confirmAssumptionAction(), importSampleAction(), refreshDiagram(), removeNoLinkAction(), runResult() (+27 more)
+Nodes (28): assumptionChangeMessage(), confirmAssumption(), DiagramWorkspace(), DIFF_KINDS, diffItems(), DiffKind, escapeBelongsElsewhere(), hasId() (+20 more)
 
 ### Community 21 - "authoring.ts"
-Cohesion: 0.12
-Nodes (22): countConflicts(), edgeText(), G(), groupText(), N(), nodeText(), update(), api() (+14 more)
+Cohesion: 0.08
+Nodes (39): Task 3: 거절되면 말풍선을 지우고 입력칸에 되돌린다, Adr, countConflicts(), Def, E(), edgeText(), FEWER, G() (+31 more)
 
-### Community 22 - "read.ts"
-Cohesion: 0.10
-Nodes (42): File Structure, Task 10: E2E와 문서, Task 6: 읽기 서비스와 안내서, Task 7: MCP 라우트와 도구, engineOf(), applyMcpCommands(), restoreMcpVersion(), setMcpDiagramText() (+34 more)
+### Community 22 - "server.ts"
+Cohesion: 0.16
+Nodes (19): NOT_ARRAY_MESSAGE, createDiagramForMcp(), createProjectForMcp(), listDiagramsForMcp(), listProjectsForMcp(), listVersionsForMcp(), lookupTermsForMcp(), baseVersion (+11 more)
 
 ### Community 23 - "start.ts"
 Cohesion: 0.09
-Nodes (52): Task 5: 단계 시작·처음부터 다시·그만두기, Task 7: 학습 중 글 잠금과 되돌리기 맞추기, 6.1 대본 모양 (`src/domain/guides/types.ts`), 6.3 단계 시작 (`src/server/guide/start.ts`), 6.4 글 단계의 한 차례 (`src/server/guide/textTurn.ts` 새 파일), 6.5 학습 중 잠금과 되돌리기, 6.6 화면, 6.7 글 다이어그램 샘플 (+44 more)
+Nodes (57): 6.3 단계 시작 (`src/server/guide/start.ts`), ClarifyQuestion, stepFlowIds(), getGuide(), StepVerdict, AuthoredExplains, GuideNote, GuideVariant (+49 more)
 
 ### Community 24 - "index.ts"
-Cohesion: 0.12
-Nodes (34): Task 3: 대형 쇼핑몰 대본 두 벌 (초안 → 사용자 검토), 대본 (`src/domain/guides/`), redis(), ACCESS_CONTROL, SERVER, API, AWS_SHOP, assume() (+26 more)
-
-### Community 25 - "auth"
 Cohesion: 0.10
-Nodes (25): Qwen URL 정규화, Ctx, dynamic, GET(), runtime, GET(), createMcpKeyAction(), deleteMcpKeyAction() (+17 more)
+Nodes (37): Task 3: 대형 쇼핑몰 대본 두 벌 (초안 → 사용자 검토), 구조, 대본 (`src/domain/guides/`), 대본이 넣은 것은 확정으로 저장한다 (설계자), 망 지식 (설계자), 진행 상태 (새 표 `guide_runs`), 한 차례의 흐름 (`src/server/guide/`), 화면 (`src/ui/guide/`) (+29 more)
+
+### Community 25 - "deps.ts"
+Cohesion: 0.19
+Nodes (12): Task 5: 설명 API, GET(), parseEnv(), defaultChatDeps(), setChatDepsForTest(), resolveDeps(), resolveDeps(), llmConfig (+4 more)
 
 ### Community 26 - "PageSkeleton.tsx"
-Cohesion: 0.14
+Cohesion: 0.13
 Nodes (20): Loading(), Loading(), Loading(), Loading(), CELL_WIDTHS, PageSkeleton(), PageSkeletonProps, ChatSkeleton() (+12 more)
 
 ### Community 27 - "runs.ts"
-Cohesion: 0.10
-Nodes (49): Review Focus, Task 2: 진행 상태의 단계 칸 (마이그레이션 0016), Task 3: 진행 보기와 단계 줄 모으기, 6.2 진행 상태 (`guide_runs`, 마이그레이션 `0016`), Learn(), GuideMark, DiagramKind, CourseRow (+41 more)
+Cohesion: 0.08
+Nodes (53): Task 9: 화면, Task 11: 글 걸음 판정 평가, Task 12: E2E, Task 1: 단계 목록과 대본 타입, Task 2: 진행 상태의 단계 칸 (마이그레이션 0016), Task 3: 진행 보기와 단계 줄 모으기, Task 8: 글 다이어그램 학습 화면, Task 9: 단계 줄·다음 단계·주제 카드 (+45 more)
 
-### Community 28 - "projects.ts"
-Cohesion: 0.13
-Nodes (34): Task 3: 만들기·복제·목록이 종류를 안다, 저장, emptyTextState(), isDiagramKind(), copyFlows(), assertKind(), assertOwnedProject(), assertUniqueDiagramName() (+26 more)
+### Community 28 - "(app)/actions.ts"
+Cohesion: 0.06
+Nodes (95): Task 8: 구성도 화면 — 지식 전달, 안내 카드, 빠진 정보 줄, 망연계 노드 표시, Task 3: 키 만들기·확인, Task 8: 키 화면, Task 4: 방향 저장, Task 12: 새 작업 화면, Task 3: 만들기·복제·목록이 종류를 안다, Task 5: 단계 시작·처음부터 다시·그만두기, Task 3: 링크로 받기 (서버) (+87 more)
 
 ### Community 29 - "3C-1 계획 작업 목록"
 Cohesion: 0.14
@@ -319,48 +325,48 @@ Cohesion: 0.09
 Nodes (21): prefersReducedMotion(), FADE_MS, FLY_MS, FLY_ORIGIN_ATTR, FlyLayer, FlyLayerHandle, FlyOptions, flyOrigin() (+13 more)
 
 ### Community 31 - "SessionPicker.tsx"
-Cohesion: 0.14
-Nodes (16): Action, byRecent(), Chevron(), MAIN_LABEL, menuRootId(), MORE_LABEL, pad(), Plus() (+8 more)
+Cohesion: 0.10
+Nodes (30): createMcpKeyAction(), McpKeyRow, FlowOrigin, Action, byRecent(), Chevron(), MAIN_LABEL, menuRootId() (+22 more)
 
 ### Community 32 - "ref_react"
-Cohesion: 0.08
-Nodes (45): AuthField(), AuthSubmit(), FormAlert(), Props, Action, AuthStage(), Box, BUILD (+37 more)
+Cohesion: 0.11
+Nodes (39): AuthField(), AuthSubmit(), FormAlert(), Props, AuthStage(), FieldErrors, Options, useAuthForm() (+31 more)
 
 ### Community 33 - "edgeLabels.ts"
-Cohesion: 0.06
-Nodes (66): Global Constraints, Task 2: 평소 화면 이름 배치 함수와 측정값, 연결선 경로와 가독성 Implementation Plan, 겹치지 않는 이름, 동작 상세, 선 간격과 엇갈림, 줄기 펼치기, alongCandidates() (+58 more)
+Cohesion: 0.05
+Nodes (79): Task 2: 마우스 강조·흐리기, Task 7: 캔버스 흐름 강조·단계 글자·경계 표시, Global Constraints, Review Focus, Task 1: 사용자포털 기준 구성도와 지금 값 기록, Task 6: 줄기 펼치기 상태 모듈, Task 7: EdgeLayer — 공유 조각 누르기, 펼침 겹선·꼬리표, 토큰, 내보내기, Task 9: e2e와 전후 보고 (+71 more)
 
 ### Community 34 - "NodeInfo.tsx"
-Cohesion: 0.08
-Nodes (39): confirmLinkGuessAction(), rejectLinkGuessAction(), categoryOf(), Flow, managedBasis(), yesNo(), isEmpty(), Arrow() (+31 more)
+Cohesion: 0.07
+Nodes (43): Flow, MANAGED_NAMES, MANAGED_RE, managedBasis(), MULTI_AZ_KINDS, namedManaged(), NO, SERVER_ONLY_ATTRS (+35 more)
 
 ### Community 35 - "Canvas.tsx"
-Cohesion: 0.04
-Nodes (68): Task 5: 화면 — 경고 배지, 설명 패널 "주의할 점", 대화 줄, Task 3: 강조 토큰과 노드·영역 흐림, 설계에 없던 것으로 구현하며 정한 것, canvasAriaLabels(), DIRECTION, zoneDescription(), Canvas(), CanvasOptions (+60 more)
+Cohesion: 0.05
+Nodes (61): Task 5: 화면 — 경고 배지, 설명 패널 "주의할 점", 대화 줄, Task 3: 강조 토큰과 노드·영역 흐림, Task 8: 펼침 상태 연결 — 선택과 배타, 풀기, 설명 탭 목록, canvasAriaLabels(), DIRECTION, zoneDescription(), Canvas(), CanvasOptions (+53 more)
 
 ### Community 36 - "glossary.ts"
-Cohesion: 0.14
-Nodes (19): glossaryTerms, GLOSSARY_SEED_BATCH3, GLOSSARY_SEED_BATCH4, GLOSSARY_SEED_EXTRA, GLOSSARY_SEED_CORE, GlossarySeedEntry, TERMS, TERMS (+11 more)
+Cohesion: 0.15
+Nodes (18): GLOSSARY_SEED_BATCH3, GLOSSARY_SEED_BATCH4, GLOSSARY_SEED_EXTRA, GLOSSARY_SEED_CORE, GlossarySeedEntry, TERMS, TERMS, GLOSSARY_SEED_GUIDE2 (+10 more)
 
 ### Community 37 - "mcp/apply.ts"
-Cohesion: 0.05
-Nodes (52): attrs, COMMAND_OPS, commandSchema, createFlowRetarget(), direction, edgeKind, edgeLabel, FLOW_OPS (+44 more)
-
-### Community 38 - "domain/types.ts"
 Cohesion: 0.07
-Nodes (47): NodeKind, infoCounts, LABELS, isManaged(), MANAGED_NAMES, MANAGED_RE, MULTI_AZ_KINDS, namedManaged() (+39 more)
+Nodes (43): File Structure, Task 10: E2E와 문서, Task 2: 키 테이블과 버전 칸, Task 5: MCP 고치기·되돌리기 서비스, Task 6: 읽기 서비스와 안내서, DiagramPage(), COMMAND_OPS, SERVER_ONLY_OPS (+35 more)
+
+### Community 38 - "domain/warnings.ts"
+Cohesion: 0.14
+Nodes (24): categoryOf(), isManaged(), Edge, WarningLevel, ancestorKinds(), azOf(), baseLabel(), CLOUD_GROUPS (+16 more)
 
 ### Community 39 - "목표"
 Cohesion: 0.11
 Nodes (17): 1-1. 망 종류, 1-2. 연결 규칙, 1-3. 망 지식 화면, 1. 망 지식 (지식베이스), 2. 망 영역에 종류 붙이기, 3. 고려가 시작되는 시점, 4. 연결 방식 예상 (안내), 5. AI가 망연계를 넣어 그리기 (+9 more)
 
 ### Community 40 - "catalog.ts"
-Cohesion: 0.09
-Nodes (36): Global Constraints, Review Focus, Task 1: 배치 측정 모듈과 기준선 테스트, Task 2: 평소 화면 평행선 16px, Task 4: 강조 겹선 층(선택·호버)과 갈림점·움직임 층, Task 7: 화면 확인, 전후 비교, E2E, 문서 동기화, 구성도 배치 조화 1단계 — 선택 강조와 선 간격 Implementation Plan, 연결선 모양과 움직임 (+28 more)
+Cohesion: 0.11
+Nodes (31): Task 2: 평소 화면 평행선 16px, 연결선 모양과 움직임, bundleSpeed(), CAPSULE, COMET_LAYERS, dashAlong(), def(), hostOf() (+23 more)
 
 ### Community 41 - "Explanation.tsx"
 Cohesion: 0.12
-Nodes (30): AnyExplanation, TermedExplanation, ADR_LABELS, DEFAULT_LINES, DefinitionPart(), detailParts(), Details(), DETAILS_OPEN_KEY (+22 more)
+Nodes (30): 설명 탭 글 (설계자), EdgeExplanation, GroupExplanation, NodeExplanation, ADR_LABELS, DEFAULT_LINES, DefinitionPart(), detailParts() (+22 more)
 
 ### Community 42 - "3. 망·보안 관점"
 Cohesion: 0.10
@@ -371,20 +377,20 @@ Cohesion: 0.11
 Nodes (18): 1. 전형적인 구성, 2. 구성요소 사전, 3.1 망 배치, 3.2 암호화·인증, 3.3 국내 규정 (직접 열어 확인한 것), 3.4 망분리 완화(N²SF)와의 관계, 3.5 흔한 실수, 3. 망·보안 관점 (+10 more)
 
 ### Community 44 - "Shell.tsx"
-Cohesion: 0.11
-Nodes (22): 5.3 문법 검사 (서버) [설계자 판단], AppLayout(), Home(), isActiveAdmin(), lastActiveDiagram(), listProjects(), LinkPending(), COMPACT_QUERY (+14 more)
+Cohesion: 0.12
+Nodes (21): 5.3 문법 검사 (서버) [설계자 판단], AppLayout(), Home(), isActiveAdmin(), lastActiveDiagram(), listProjects(), COMPACT_QUERY, CreateButton() (+13 more)
 
 ### Community 45 - "RightPanel.tsx"
 Cohesion: 0.08
-Nodes (18): ChatPanel(), ChatPanelProps, renderText(), toBlocks(), TurnActions, SendOptions, HistoryPanel(), HistoryPanelProps (+10 more)
+Nodes (17): ChatPanelProps, SendOptions, FlowPanel(), FlowPanelProps, menuRootId(), HistoryPanel(), HistoryPanelProps, relativeTime() (+9 more)
 
 ### Community 46 - "ChatPanel.tsx"
-Cohesion: 0.08
-Nodes (27): choicesSummary(), CLARIFY_AUTO, Block, BUILD_STEPS, CardView(), Check(), CHIP_KINDS, Dots() (+19 more)
+Cohesion: 0.05
+Nodes (42): Task 3: 세션 고르기와 질문 세션 화면, 노드 참조 (@WAS#1 칩), 대화창 모양 정리 (짧은 설계), 만드는 사람에게 남기는 것, 목표 / 하지 않는 것, 방식 (고려한 것과 고른 것), 왜, 정한 것 (+34 more)
 
 ### Community 47 - "drawing/rules.ts"
-Cohesion: 0.10
-Nodes (31): Task 1: 그리기 규칙 공용 모듈, Task 2: 영상관제(VMS) 구성 패턴, 1. 누가 그리나, FIELD_LABELS, GRADE_RULES, Pattern, patternPromptBlock(), PATTERNS (+23 more)
+Cohesion: 0.09
+Nodes (41): Task 5: DB와 서버 — 망 지식 테이블, 기본 제공 채우기, 읽기·고치기, Task 1: 그리기 규칙 공용 모듈, GRADE_LABELS, GRADE_RULES, gradeMethod(), METHOD_LABELS, NetworkKnowledge, pairKey() (+33 more)
 
 ### Community 48 - "Review Focus"
 Cohesion: 0.22
@@ -392,131 +398,131 @@ Nodes (8): Global Constraints, InfraSketch 3E단계 — 연결선·글자·주�
 
 ### Community 49 - "guides/types.ts"
 Cohesion: 0.03
-Nodes (69): DELIVERY_CLOUD, DELIVERY, CORE, DELIVERY_ER, DELIVERY_ER_ENTITY, FIELDS, KEYS, MENU (+61 more)
+Nodes (76): Command, CCTV, CCTV_ER, CCTV_ER_ENTITY, FIELDS, KEYS, RELATIONS, VIEW (+68 more)
 
 ### Community 50 - "layoutMetrics.ts"
-Cohesion: 0.10
-Nodes (41): Task 3: 배치에서 이름 자리 확보, countCrossings(), END_TRIM, inside(), isHorizontal(), isVertical(), NAME_PX, PathSeg (+33 more)
+Cohesion: 0.07
+Nodes (66): Task 2: 평소 화면 이름 배치 함수와 측정값, Task 3: 배치에서 이름 자리 확보, Box, clusterByEnd(), NODE_RING, ExportRequest, countCrossings(), END_TRIM (+58 more)
 
-### Community 51 - "파일 구조"
-Cohesion: 0.20
-Nodes (9): 3C 로 넘기는 것, Global Constraints, InfraSketch 3B단계: 경고·구성 패턴 구현 계획, Review Focus, Task 1: 경고 규칙과 구성 패턴(도메인), Task 3: 대화 차례에 점검 단계 넣기, Task 6: smoke 와 가짜 AI 서버, Task 7: E2E — 경고 흐름 (+1 more)
+### Community 51 - "InfraSketch 3B단계: 경고·구성 패턴 구현 계획"
+Cohesion: 0.40
+Nodes (4): 3C 로 넘기는 것, Global Constraints, InfraSketch 3B단계: 경고·구성 패턴 구현 계획, Review Focus
 
 ### Community 52 - "실패 관측과 대화 저장 안전 (묶음 D) 설계"
-Cohesion: 0.20
-Nodes (9): 목표, 배포할 때 볼 것, 빌더에게 남긴 것, 사용자가 정한 것 (2026-11-30, "가"), 실패 관측과 대화 저장 안전 (묶음 D) 설계, 왜, 접근, 하지 않는 것 (+1 more)
+Cohesion: 0.15
+Nodes (12): 4. 중복 연결, 7. 운영 로그 크기, 목표, 배포할 때 볼 것, 빌더에게 남긴 것, 사용자가 정한 것 (2026-11-30, "가"), 세부, 실패 관측과 대화 저장 안전 (묶음 D) 설계 (+4 more)
 
 ### Community 53 - "auth"
-Cohesion: 0.24
+Cohesion: 0.21
 Nodes (9): BodySchema, Ctx, dynamic, failure(), GET(), maxDuration, POST(), runtime (+1 more)
 
-### Community 54 - "server/network.ts"
-Cohesion: 0.11
-Nodes (29): Task 8: 구성도 화면 — 지식 전달, 안내 카드, 빠진 정보 줄, 망연계 노드 표시, networkRules, networkTypes, projects, LinkMethod, METHOD_LABELS, NetGrade, NetRule (+21 more)
+### Community 54 - "schema.ts"
+Cohesion: 0.09
+Nodes (22): Task 7: MCP 라우트와 도구, accounts, adminActions, createdAt(), emailChangeTokens, GlossarySource, glossaryTerms, guideRuns (+14 more)
 
 ### Community 55 - "ask.ts"
-Cohesion: 0.08
-Nodes (49): Task 2: 질문 차례(서버), Global Constraints, Review Focus, Task 2: 같은 연결 다시 만들지 않기, Task 4: `turn_logs` 표와 기록 객체, Task 5: 대화 차례를 한 트랜잭션으로 저장하고 기록에 연결, Task 6: 노드 질문 차례 기록, Task 8: 운영 로그 크기, 조회 예시, 옛 주석 (+41 more)
+Cohesion: 0.05
+Nodes (86): Task 2: 질문 차례(서버), Task 6: 대화 차례 — 프롬프트, 종류 검사, 망연계 추정 기록, 흐름 나누기, 경고 점검, Global Constraints, Review Focus, Task 2: 같은 연결 다시 만들지 않기, Task 4: `turn_logs` 표와 기록 객체, Task 5: 대화 차례를 한 트랜잭션으로 저장하고 기록에 연결, Task 6: 노드 질문 차례 기록 (+78 more)
 
 ### Community 56 - "StatusScreen.tsx"
-Cohesion: 0.21
-Nodes (11): AppError(), DiagramNotFound(), RootError(), GlobalError(), NotFound(), LogoMark(), ErrorProps, ErrorScreen() (+3 more)
+Cohesion: 0.15
+Nodes (13): AppError(), DiagramNotFound(), RootError(), GlobalError(), metadata, suit, viewport, NotFound() (+5 more)
 
 ### Community 57 - "EdgePanels.tsx"
 Cohesion: 0.07
-Nodes (41): ALB, EdgePanels(), n(), Panel, PanelEdge, PanelNode, PANELS, PanelView() (+33 more)
+Nodes (37): ALB, EdgePanels(), n(), Panel, PanelEdge, PanelNode, PANELS, PanelView() (+29 more)
 
-### Community 58 - "작은 불편 세 가지 (묶음 E1) 설계"
-Cohesion: 0.20
-Nodes (9): 1. 거절되면 입력칸에 되돌림, 2. 띠 자동 복구와 실패한 설명 다시 만들기, 3. 대화 인사에 시작 길 넷, 만드는 사람에게 남기는 것, 목표 / 하지 않는 것, 사용자가 고른 것 (2026-12-01, 모두 추천안), 왜, 작은 불편 세 가지 (묶음 E1) 설계 (+1 more)
+### Community 58 - "server/share.ts"
+Cohesion: 0.18
+Nodes (17): Task 6: 받는 화면 — `/share/[token]`, 데이터 (마이그레이션 0018), receiveShareAction(), shareLinks, ShareSnapshot, attemptKey, ensureReceivedProject(), findUsableLink() (+9 more)
 
 ### Community 59 - "[sessionId]/route.ts"
-Cohesion: 0.08
-Nodes (41): dynamic, GET(), json(), runtime, Ctx, DELETE(), dynamic, failed() (+33 more)
+Cohesion: 0.09
+Nodes (37): dynamic, GET(), json(), runtime, Ctx, DELETE(), dynamic, failed() (+29 more)
 
-### Community 60 - "Review Focus"
-Cohesion: 0.18
-Nodes (11): Global Constraints, Review Focus, Task 1: 마이그레이션 0017과 스키마, Task 3: 비밀번호 링크(재설정·초대) 함께 쓰기, Task 5: 내 계정 서버 기능, Task 8: E2E 와 문서, 계정과 관리자 Implementation Plan, ResetPasswordPage() (+3 more)
+### Community 60 - "password.ts"
+Cohesion: 0.11
+Nodes (25): Global Constraints, Review Focus, Task 1: 마이그레이션 0017과 스키마, Task 2: 로그인·세션·MCP 의 멈춤과 마지막 로그인, MCP 키 작은 고침, Task 5: 내 계정 서버 기능, Task 7: 관리자 화면, Task 8: E2E 와 문서, 계정과 관리자 Implementation Plan (+17 more)
 
-### Community 61 - "EdgeLayer.tsx"
-Cohesion: 0.06
-Nodes (49): Task 2: 마우스 강조·흐리기, Review Focus, Task 1: 사용자포털 기준 구성도와 지금 값 기록, Task 5: 모든 선 16px 간격과 교차, Task 6: 줄기 펼치기 상태 모듈, Task 7: EdgeLayer — 공유 조각 누르기, 펼침 겹선·꼬리표, 토큰, 내보내기, Task 8: 펼침 상태 연결 — 선택과 배타, 풀기, 설명 탭 목록, Task 9: e2e와 전후 보고 (+41 more)
+### Community 61 - "chat/warnings.ts"
+Cohesion: 0.27
+Nodes (17): Task 3: DB 노출 판정 지문, 3. DB 노출 판정, carryExposed(), checkCodeWarnings(), checkWarnings(), describeTarget(), ExposedCounts, exposedFingerprint() (+9 more)
 
 ### Community 62 - "domain/linkGuess.ts"
-Cohesion: 0.23
-Nodes (18): Task 4: 되돌리기 도메인 — 대신한 연결 기록, 되돌리기, 흐름 단계 나누기·합치기, Task 6: 대화 차례 — 프롬프트, 종류 검사, 망연계 추정 기록, 흐름 나누기, 경고 점검, Task 4: 차례 끝 정리 공용화와 코드 경고 점검, FlowStep, has(), incident(), recordReplaced(), revertLinkGuess() (+10 more)
+Cohesion: 0.25
+Nodes (17): Task 4: 되돌리기 도메인 — 대신한 연결 기록, 되돌리기, 흐름 단계 나누기·합치기, Task 4: 차례 끝 정리 공용화와 코드 경고 점검, isEmptyGroup(), pruneEmptyGroups(), FlowStep, has(), incident(), recordReplaced() (+9 more)
 
 ### Community 63 - "relay-onprem.ts"
-Cohesion: 0.13
-Nodes (14): back(), CENTER_RELAY_DEF, EV(), fwd(), HUB_DEF, LINK_DEF, LOCAL_RELAY_DEF, TWO_WAY (+6 more)
+Cohesion: 0.08
+Nodes (26): 6. 영향 받는 기존 코드, CCTV_ONPREM, forward(), recorder(), reverse(), server(), VIDEO, back() (+18 more)
 
 ### Community 64 - "다이어그램 종류 확장 1단계 Implementation Plan"
-Cohesion: 0.25
-Nodes (5): Global Constraints, Review Focus, 끝난 뒤(이 계획 밖, 합칠 때 할 일), 다이어그램 종류 확장 1단계 Implementation Plan, JSDOM
+Cohesion: 0.22
+Nodes (6): Global Constraints, Review Focus, Task 1: 서버 문법 검사와 운영 빌드 확인, 끝난 뒤(이 계획 밖, 합칠 때 할 일), 다이어그램 종류 확장 1단계 Implementation Plan, JSDOM
 
 ### Community 65 - "applyCommand"
-Cohesion: 0.09
-Nodes (38): Global Constraints, Task 5: 대화 차례의 흐름 명령, 흐름 보기와 망 경계 표시 Implementation Plan, Task 2: 구성도 상태 — 망 종류 칸, `set_zone_type`, 망연계 추정 표시 명령, Global Constraints, Task 2: 단계 적용(순수 함수)과 대본 검사 틀, Claude Code 연동(MCP 서버) — 설계, 만드는 사람에게 맡기는 것 (+30 more)
+Cohesion: 0.23
+Nodes (14): Global Constraints, 흐름 보기와 망 경계 표시 Implementation Plan, applyCommand(), applyCommands(), ApplyResult, endpointOk(), fail(), freeEdgeId() (+6 more)
 
 ### Community 66 - "구성도 배치 조화 1단계 — 선택 강조와 선 간격"
 Cohesion: 0.12
 Nodes (15): 1. 강조 방식: "굵게 + 은은한 빛, 선 종류 색 유지", 2. 함께 지나는 구간: "한 줄기로 묶기", 3. 반복되는 연결 이름: "같은 이름은 한 번만, 개수와 함께", 4. 평행선 간격, 5. 영역 이름 크기: "확대에 맞춰 보정", 6. 접힌 영역 상자: "상자 폭을 이름에 맞춤", 구성도 배치 조화 1단계 — 선택 강조와 선 간격, 내가 정한 것 (사용자 확인 필요) (+7 more)
 
-### Community 67 - "AssumptionChips.tsx"
-Cohesion: 0.31
-Nodes (7): DisplayGroup, Assumption, Group, AssumptionChips(), AssumptionChipsProps, labelOf(), orderedKeys()
+### Community 67 - "domain/types.ts"
+Cohesion: 0.19
+Nodes (19): drawnId(), buildDisplayGraph(), DisplayEdge, DisplayGroup, isBus(), isEgressNode(), outermostCollapsedAncestor(), GroupKind (+11 more)
 
 ### Community 68 - "TextDiagramWorkspace.tsx"
-Cohesion: 0.10
-Nodes (28): Task 12: 새 작업 화면, getVersionAction(), importTextSampleAction(), listVersionsAction(), restoreVersionAction(), run(), validVersion(), PANEL_DEFAULT (+20 more)
+Cohesion: 0.11
+Nodes (25): Task 6: 대화 인사에 시작 길 넷, Task 10: 글 다이어그램 샘플, SamplePicker(), moveMenuFocus(), usePopover(), LlmHealth, fetchHealth(), useLlmHealth() (+17 more)
 
 ### Community 69 - "흐름 보기와 망 경계 표시 — 설계"
 Cohesion: 0.14
 Nodes (13): A. 흐름, B. 망 경계, 만드는 사람에게 맡기는 것, 목표, 사용자가 정한 것(설계 검토 뒤), 실패로 보는 것, 왜 하는가, 이미 있는 것 (+5 more)
 
 ### Community 70 - "GlossaryPage.tsx"
-Cohesion: 0.19
-Nodes (16): ActionResult, listGlossaryAction(), setTermReviewedAction(), updateTermAction(), Glossary(), GlossaryItem, toGlossaryItem(), ensureSeeded() (+8 more)
+Cohesion: 0.15
+Nodes (21): listGlossaryAction(), setTermReviewedAction(), updateTermAction(), Glossary(), GlossaryItem, toGlossaryItem(), ensureSeeded(), escapeLike() (+13 more)
 
 ### Community 71 - "layoutRequest.ts"
-Cohesion: 0.08
-Nodes (40): Task 6: 대화 인사에 시작 길 넷, Global Constraints, Review Focus, Task 1: 위→아래 지문과 기준 틀 이음매, Task 3: 정렬 요청 해석, Task 5: 대화의 정렬 경로, Task 6: 화면 — 방향 상태, 메뉴, 화면에 맞게, Task 8: 눈으로 보기와 배치 시간 기록 (+32 more)
+Cohesion: 0.05
+Nodes (59): Global Constraints, Review Focus, Task 1: 위→아래 지문과 기준 틀 이음매, Task 3: 정렬 요청 해석, Task 5: 대화의 정렬 경로, Task 6: 화면 — 방향 상태, 메뉴, 화면에 맞게, Task 8: 눈으로 보기와 배치 시간 기록, 배치 방향 고르기 구현 계획 (+51 more)
 
 ### Community 72 - "versions.ts"
-Cohesion: 0.12
-Nodes (28): Task 2: 키 테이블과 버전 칸, Task 2: 저장 — 종류 칸과 상태 타입, 4. 도구, 5.10 인프라 전용 API 막기 [설계자 판단], 5.11 MCP [설계자 판단], 5.1 종류 목록 [설계자 판단], 5.2 저장 [설계자 판단], 5.4 그리기 (화면) [설계자 판단] (+20 more)
+Cohesion: 0.09
+Nodes (46): Task 10: MCP, Task 11: 그리기와 내보내기(화면 부품), Task 2: 저장 — 종류 칸과 상태 타입, Task 4: 인프라 전용 기능을 서버에서 막는다, Task 5: 글 저장(직접 수정), Task 9: 이력 — 미리 보기·되돌리기, 파일 구조, Task 7: 학습 중 글 잠금과 되돌리기 맞추기 (+38 more)
 
 ### Community 73 - "auth/rules.ts"
-Cohesion: 0.18
-Nodes (17): Task 4: 관리자 서버 모듈과 첫 관리자 명령, createAccount(), errorCode(), grantAdminByUsername(), requestResetAction(), checkEmail(), checkUsername(), EMAIL_CHANGE_TTL_HOURS (+9 more)
+Cohesion: 0.15
+Nodes (22): Task 4: 관리자 서버 모듈과 첫 관리자 명령, validate(), createAccount(), errorCode(), grantAdminByUsername(), hashPassword(), checkEmail(), checkUsername() (+14 more)
 
 ### Community 74 - "Button"
-Cohesion: 0.15
-Nodes (30): Task 6: 내 계정 화면과 이메일 확인 화면, changePasswordAction(), deleteAccountAction(), requestEmailChangeAction(), requireUserId(), text(), Account(), NOTICES (+22 more)
+Cohesion: 0.11
+Nodes (38): Task 6: 내 계정 화면과 이메일 확인 화면, changePasswordAction(), deleteAccountAction(), requestEmailChangeAction(), requireUserId(), text(), Account(), NOTICES (+30 more)
 
 ### Community 75 - "02. 금융·의료·산업제어(OT)·통신/기반시설 분야 망 구분과 망 사이 연결 규칙"
 Cohesion: 0.15
 Nodes (13): 02. 금융·의료·산업제어(OT)·통신/기반시설 분야 망 구분과 망 사이 연결 규칙, 1. 요약, 2. 망 종류 제안 표, 3. 망 짝 규칙 제안 표 (등급 기본값과 다른 경우만), 4.1 금융권, 4.2 의료, 4.3 산업 제어 (OT/ICS), 4.4 통신·데이터센터·일반 기반시설 (+5 more)
 
 ### Community 76 - "NetworkKnowledgePage.tsx"
-Cohesion: 0.10
-Nodes (39): Task 9: 망 지식 화면, addNetworkTypeAction(), bad(), countNetworkTypeUsageAction(), deleteNetworkRuleAction(), deleteNetworkTypeAction(), NetworkRuleRow, reqBool() (+31 more)
+Cohesion: 0.07
+Nodes (64): Task 9: 망 지식 화면, Task 7: 시작·그만두기·되돌리기 맞추기, ActionResult, addNetworkTypeAction(), bad(), countNetworkTypeUsageAction(), deleteNetworkRuleAction(), deleteNetworkTypeAction() (+56 more)
 
 ### Community 77 - "배치 가독성 3·4단계 — 처음 접기, 묶음 접기 단추, 엇갈림 줄이기"
 Cohesion: 0.11
 Nodes (20): 1. 처음 접기: 깊은 영역부터, 보이는 상자 40개 이하, 2. 이중화 묶음 접기 단추, 3. 배치 엔진 탐색 강화, 남은 과제 (이번에 하지 않음), 목표, 받아들이는 변화 (승인 필요), 배치 가독성 3·4단계 — 처음 접기, 묶음 접기 단추, 엇갈림 줄이기, 배치 엔진 설정 (+12 more)
 
-### Community 78 - "schema.ts"
-Cohesion: 0.07
-Nodes (56): db, holder, accounts, adminActions, authAttempts, emailChangeTokens, GlossarySource, guideRuns (+48 more)
+### Community 78 - "reset.ts"
+Cohesion: 0.14
+Nodes (18): Task 3: 비밀번호 링크(재설정·초대) 함께 쓰기, ResetPasswordPage(), PasswordLinkPurpose, passwordResetTokens, AUTH_SECRET_MIN, env, envSchema, revokePendingLinks() (+10 more)
 
 ### Community 79 - "요청 범위 넘침 점검"
 Cohesion: 0.25
 Nodes (7): 넘침 (사용자), 만드는 법 (사용자), 왜, 요청 범위 넘침 점검, 정한 것, 제 판단, 하지 않는 것
 
-### Community 80 - "withDiagramLock"
-Cohesion: 0.11
-Nodes (21): Task 4: "의도된 구성" 저장, Task 7: 시작·그만두기·되돌리기 맞추기, 2. 어디서 띄우나, 3. 키 관리 (제 판단), 5. 기록과 동시 작업, 6. 브라우저에서 보기 (사용자: "어렵지 않으면 시각 효과도"), 목표, TEXT_SAMPLES (+13 more)
+### Community 80 - "Claude Code 연동(MCP 서버) — 설계"
+Cohesion: 0.15
+Nodes (12): 1. 누가 그리나, 2. 어디서 띄우나, 3. 키 관리 (제 판단), 5. 기록과 동시 작업, 6. 브라우저에서 보기 (사용자: "어렵지 않으면 시각 효과도"), Claude Code 연동(MCP 서버) — 설계, 만드는 사람에게 맡기는 것, 목표 (+4 more)
 
 ### Community 81 - "Review Focus"
 Cohesion: 0.25
@@ -534,13 +540,13 @@ Nodes (11): 1. 전형적인 구성, 2. 구성요소 사전, 3. 망·보안 관�
 Cohesion: 0.12
 Nodes (16): 검증, 그만두기·이어서 하기·되돌리기, 끝, 단계, 들어가기, 만드는 사람에게 남기는 것, 목표, 방법 (사용자 선택: 1) (+8 more)
 
-### Community 85 - "chat/warnings.ts"
-Cohesion: 0.09
-Nodes (46): Task 1: 실패 원인 한 줄 (`failReason`, `logGaveUp`), Task 3: DB 노출 판정 지문, 2. 원인 없이 사라지는 실패, 3. DB 노출 판정, 7. 운영 로그 크기, 세부, buildWarningMessages(), carryExposed() (+38 more)
+### Community 85 - "clef.ts"
+Cohesion: 0.15
+Nodes (18): abortError(), ClefAnswer, ClefAnswers, ClefConnectionError, createClefClient(), acquire(), classifyIntent(), decide() (+10 more)
 
-### Community 86 - "delivery-cloud.ts"
+### Community 86 - "domain/share.ts"
 Cohesion: 0.20
-Nodes (8): ALB_RULES, ASG_DEF, back(), flowOf(), FlowStepCmd, FlowStepRow, SNS_ADR, SNS_DEF
+Nodes (13): SharePage(), ExplainTargetKind, RECEIVED_PROJECT_NAME, SHARE_LIMITS, SHARE_MESSAGES, SHARE_TOKEN_RE, ShareCounts, SharedExplanation (+5 more)
 
 ### Community 87 - "userTurns.ts"
 Cohesion: 0.13
@@ -555,16 +561,16 @@ Cohesion: 0.18
 Nodes (11): 03. 기업·클라우드 망 구분과 망·보안 용어 조사, 1. 요약, 2.1 기업 사내 망, 2.2 클라우드 망, 2.3 데이터센터 망, 2. 망 종류 제안 표, 3. 망 짝 규칙 제안 표, 5. 확인 못 한 것 / 출처가 엇갈리는 것 (+3 more)
 
 ### Community 90 - "normalize.ts"
-Cohesion: 0.18
-Nodes (13): DIRECTIONS, DROP_NULL, flattenAttr(), HAS_ATTRS, HAS_STEPS, ID_FIELDS, isPlainObject(), MEDIA (+5 more)
+Cohesion: 0.16
+Nodes (14): DIRECTIONS, DROP_NULL, flattenAttr(), HAS_ATTRS, HAS_STEPS, ID_FIELDS, isPlainObject(), MEDIA (+6 more)
 
 ### Community 91 - "공공기관 망 구분과 망 사이 연결 규칙 — 조사 결과"
 Cohesion: 0.22
 Nodes (8): 1. 요약, 2-1. 기존 13개 보완, 2-2. 새로 넣을 것, 2. 망 종류 제안 표, 3. 망 짝 규칙 제안 표 (등급 기본값과 다른 것만), 5. 확인 못 한 것 / 출처가 엇갈리는 것, 6. 출처 목록, 공공기관 망 구분과 망 사이 연결 규칙 — 조사 결과
 
-### Community 92 - "overlap.ts"
-Cohesion: 0.39
-Nodes (7): GROUP_PAD, circleHitsRect(), findOverlaps(), grow(), intersects(), PAIR_BADGE_OFFSET, strictlyInside()
+### Community 92 - "catalog.ts"
+Cohesion: 0.17
+Nodes (14): DATA, GUARD, NODE_KINDS, NodeKindDef, SERVER, infoCounts, LABELS, computeMissing() (+6 more)
 
 ### Community 93 - "4. 용어 사전 후보 (74개)"
 Cohesion: 0.22
@@ -595,8 +601,8 @@ Cohesion: 0.17
 Nodes (11): 1. 줄기를 누르면: "가지 전체를 펼쳐 보인다"(C), 2. 이름은 늘, 겹치지 않게, 3. 엇갈림과 간격도 이번에, 내가 정한 것 (사용자 확인 필요), 만드는 사람에게 맡기는 것, 목표, 사용자가 정한 것, 실패로 보는 것 (+3 more)
 
 ### Community 100 - "domain/explain.ts"
-Cohesion: 0.07
-Nodes (45): Task 2: 용어 사전 시드와 서버 함수, Task 4: 서버 설명 생성, Task 7: 설명 큐와 연결, 설명 탭 글 (설계자), listTermsAction(), attrText(), authoredExplanation(), EdgeExplanation (+37 more)
+Cohesion: 0.10
+Nodes (40): Task 2: 용어 사전 시드와 서버 함수, Task 4: 서버 설명 생성, Task 5: 대본 설명 저장과 설명 다시 쓰기 막기, listTermsAction(), AnyExplanation, attrText(), authoredExplanation(), endpointOf() (+32 more)
 
 ### Community 101 - "현장 기기 · 영상 관제 · 실시간 통신 · AI 결합 구성 지식 리서치 (2026-11-12)"
 Cohesion: 0.29
@@ -615,52 +621,56 @@ Cohesion: 0.07
 Nodes (22): APPROVAL, FIELDS, KEYS, RELATIONS, VMS_ER, VMS_ER_ENTITY, APPROVE, SEARCH (+14 more)
 
 ### Community 105 - "vms-onprem.ts"
-Cohesion: 0.18
-Nodes (15): E(), forward(), recorder(), reverse(), server(), VIDEO, forward(), MEDIA_DEF (+7 more)
+Cohesion: 0.29
+Nodes (7): forward(), MEDIA_DEF, REC_DEF, recorder(), reverse(), server(), VIDEO
 
 ### Community 106 - "파일 구조"
-Cohesion: 0.08
-Nodes (39): Task 2: 서버 점검 — Clef 판정과 Qwen 문구, Global Constraints, Review Focus, Task 0: 작업 공간, Task 10: 판정 평가 스크립트, Task 11: E2E, Task 12: 마무리, Task 1: 대본 타입과 판정 함수 (+31 more)
+Cohesion: 0.06
+Nodes (49): Task 1: 경고 규칙과 구성 패턴(도메인), Task 2: 서버 점검 — Clef 판정과 Qwen 문구, Task 3: 대화 차례에 점검 단계 넣기, Task 6: smoke 와 가짜 AI 서버, Task 7: E2E — 경고 흐름, 파일 구조, Global Constraints, Review Focus (+41 more)
 
 ### Community 107 - "guides/streaming.ts"
 Cohesion: 0.07
 Nodes (21): STREAMING_CLOUD, FIELDS, KEYS, RELATIONS, STREAMING_ER, STREAMING_ER_ENTITY, FAIL, STREAMING_FLOW (+13 more)
 
 ### Community 108 - "runs.ts"
-Cohesion: 0.07
-Nodes (36): Task 9: 단계 줄·다음 단계·주제 카드, startGuideStageAction(), CourseStatus, ENV_LABEL, DIGIT, eunNeun(), euro(), Final (+28 more)
+Cohesion: 0.08
+Nodes (30): CourseStatus, ENV_LABEL, NOTE_LABEL, iGa(), Button(), ButtonSize, ButtonVariant, Look (+22 more)
 
-### Community 109 - "FlowPanel.tsx"
-Cohesion: 0.11
-Nodes (17): Task 8: 키 화면, defaultDiagramName(), DIAGRAM_KINDS, freeDiagramName(), FlowOrigin, DeleteDialog, Dialog, DialogView() (+9 more)
+### Community 109 - "diagramKinds.ts"
+Cohesion: 0.18
+Nodes (10): Task 13: 사이드바 — 종류 표시·종류 고르기·총칭 문구, defaultDiagramName(), DIAGRAM_KINDS, TEXT_MAX, TextKind, SHOP, TextStageId, SHOP_CLASS (+2 more)
 
 ### Community 110 - "MissingChecklist.tsx"
-Cohesion: 0.06
-Nodes (36): Task 5: 주의 항목 바로 가기, setZoneTypeAction(), parseLinkWarningId(), ZoneType, CardMeasure, Chevron(), Count(), GuessedZones() (+28 more)
+Cohesion: 0.07
+Nodes (32): Task 5: 주의 항목 바로 가기, MissingItem, parseLinkWarningId(), ZoneType, CardMeasure, Chevron(), Count(), GuessedZones() (+24 more)
 
 ### Community 111 - "rules/index.ts"
 Cohesion: 0.23
 Nodes (8): classRules, erRules, flowchartRules, COMMON_MUSTS, KindRules, RULES, sequenceRules, stateRules
 
-### Community 112 - "guides/cctv.ts"
-Cohesion: 0.08
-Nodes (19): CCTV, CCTV_ER, CCTV_ER_ENTITY, FIELDS, KEYS, RELATIONS, VIEW, CCTV_FLOW (+11 more)
+### Community 112 - "AuthStage.tsx"
+Cohesion: 0.12
+Nodes (15): Action, Box, BUILD, BUILT, Chat, EMPTY, flag(), FlowKey (+7 more)
 
 ### Community 113 - "guides/sociallogin.ts"
 Cohesion: 0.08
-Nodes (19): FIELDS, KEYS, RELATIONS, SOCIAL_LOGIN_ER, SOCIAL_LOGIN_ER_ENTITY, CONSENT, LINKED, SOCIAL_LOGIN_FLOW (+11 more)
+Nodes (20): SOCIAL_LOGIN_CLOUD, FIELDS, KEYS, RELATIONS, SOCIAL_LOGIN_ER, SOCIAL_LOGIN_ER_ENTITY, CONSENT, LINKED (+12 more)
+
+### Community 114 - "flowSuggest.ts"
+Cohesion: 0.12
+Nodes (16): BodySchema, Ctx, dynamic, maxDuration, POST(), runtime, FLOW_BUSY_MESSAGE, AddFlowOp (+8 more)
 
 ### Community 116 - "Legend.tsx"
-Cohesion: 0.13
-Nodes (17): GLYPH, MEDIUM_LABELS, MEDIUM_R, MediumMark(), pointAlong(), Pt, Chevron(), EdgeSample() (+9 more)
+Cohesion: 0.14
+Nodes (17): GLYPH, MarkedMedium, MEDIUM_LABELS, MEDIUM_R, MediumMark(), Pt, Chevron(), EdgeSample() (+9 more)
 
 ### Community 117 - "exportText.ts"
-Cohesion: 0.17
-Nodes (17): 5.8 내보내기 [설계자 판단], exportFileName(), MAX_CANVAS_AREA, MAX_CANVAS_SIDE, PNG_PIXEL_RATIO, sanitizeFileName(), Box, darkBackground() (+9 more)
+Cohesion: 0.27
+Nodes (12): sanitizeFileName(), Box, darkBackground(), downloadText(), pngSize(), save(), svgToPng(), svgWithBackground() (+4 more)
 
 ### Community 118 - "mermaidClient.ts"
-Cohesion: 0.10
-Nodes (23): TEXT_MAX, TextKind, SHOP, TextStageId, blank(), checkMermaidWith(), MermaidCheck, normalizeText() (+15 more)
+Cohesion: 0.17
+Nodes (14): blank(), checkMermaidWith(), MermaidCheck, MermaidCheckFail, normalizeText(), ParseFn, Parser, prepare() (+6 more)
 
 ### Community 119 - "정한 것"
 Cohesion: 0.20
@@ -668,110 +678,134 @@ Nodes (9): AI 설명 (사용자), 고르기 (사용자), 물어보기 (제 판�
 
 ### Community 120 - "Review Focus"
 Cohesion: 0.29
-Nodes (6): Global Constraints, Review Focus, Task 10: E2E 와 문서, Task 1: 망 지식 도메인 — 타입, 기본 제공 목록, 필요한 방식 계산, Task 5: DB와 서버 — 망 지식 테이블, 기본 제공 채우기, 읽기·고치기, 망 종류 지식과 망연계 예상 Implementation Plan
+Nodes (6): Global Constraints, Review Focus, Task 10: E2E 와 문서, Task 1: 망 지식 도메인 — 타입, 기본 제공 목록, 필요한 방식 계산, Task 2: 구성도 상태 — 망 종류 칸, `set_zone_type`, 망연계 추정 표시 명령, 망 종류 지식과 망연계 예상 Implementation Plan
 
-### Community 121 - "pipeline.ts"
-Cohesion: 0.06
-Nodes (52): Task 6: AI 흐름 제안(처음 그린 뒤 자동 + 버튼), Task 5: 그리기 전에 물을 것·첫 그리기 흐름·가정 key 안내, 노드 참조 (@WAS#1 칩), 4. 중복 연결, ASSUMPTION_CHOICES, ASSUMPTION_LABELS, isAssumptionChangeMessage(), choicesNote() (+44 more)
+### Community 121 - "clarify.ts"
+Cohesion: 0.10
+Nodes (22): Task 5: 그리기 전에 물을 것·첫 그리기 흐름·가정 key 안내, 가정 목록 (구조 결정), ASSUMPTION_CHOICES, ASSUMPTION_LABELS, choicesOf(), CLARIFY_AUTO, CLARIFY_AUTO_VALUE, CLARIFY_KEYS (+14 more)
 
 ### Community 122 - "계정과 관리자 — 설계"
 Cohesion: 0.12
 Nodes (15): 계정과 관리자 — 설계, 관리자 페이지 `/admin`, 남은 것(빌더 몫), 내 계정 화면 `/account`, 데이터 (마이그레이션 0017), 목표, 문서, 방식 (+7 more)
 
-### Community 123 - "배치 방향 고르기 — 설계"
-Cohesion: 0.13
-Nodes (14): `fit` 시간, 구현 기록 (2026-12-07), 대화, 목표, 배치 방향 고르기 — 설계, 보조 연결 꺾는 순서, 사용자가 정한 것 (2026-12-02), 왜 (+6 more)
+### Community 123 - "구성도 공유 링크 — 설계"
+Cohesion: 0.14
+Nodes (13): 구성도 공유 링크 — 설계, 남은 것(빌더 몫), 목표, 문서, 방식, 보내는 쪽, 보안, 사용자 결정 (2026-12-16) (+5 more)
 
 ### Community 124 - "운영 안전망 (묶음 B) 설계"
 Cohesion: 0.11
 Nodes (17): CI (`.github/workflows/ci.yml`), Docker·compose (`deploy/`), 목표, 배포 절차 (`deploy/deploy.sh`), 배포할 때 볼 것, 백업, 빌더에게 남긴 것, 사용자가 정한 것 (2026-11-27, "추천대로") (+9 more)
 
 ### Community 125 - "useChatTurn.ts"
-Cohesion: 0.08
-Nodes (39): Task 7: 대화창 — 말풍선과 진행 카드, Task 9: 화면, Task 8: 글 다이어그램 학습 화면, quitGuideAction(), restartGuideStageAction(), startGuideAction(), ClarifyQuestion, GuideNote (+31 more)
+Cohesion: 0.09
+Nodes (20): ANSWER_INTENTS, CardStep, DoneEvent, isAbort(), MAIN, nextId(), ProgressCard, REJECTED_STATUS (+12 more)
 
 ### Community 126 - "useRemoteChanges.ts"
-Cohesion: 0.22
+Cohesion: 0.24
 Nodes (9): Task 9: 열어 둔 브라우저가 변경을 알아채기, Head, isHead(), POLL_MS, read(), REMOTE_CHANGED, REMOTE_LOAD, useRemoteChanges() (+1 more)
 
-### Community 127 - "suggest/route.ts"
-Cohesion: 0.22
-Nodes (8): BodySchema, Ctx, dynamic, maxDuration, POST(), runtime, FLOW_BUSY_MESSAGE, FLOW_SUGGEST_BUSY_MESSAGE
+### Community 127 - "share-actions.ts"
+Cohesion: 0.30
+Nodes (12): createShareLinkAction(), listShareLinksAction(), revokeShareLinkAction(), run(), ShareActionResult, ShareLinkItem, toItem(), ShareLinkRow (+4 more)
 
-### Community 128 - "flowSuggest.ts"
-Cohesion: 0.22
-Nodes (8): AddFlowOp, dbRepo, DepsInput, FLOW_SUGGEST_FAIL_MESSAGE, FLOW_SUGGEST_LIMIT_MESSAGE, FlowSuggestDeps, resolveDeps(), SuggestResult
+### Community 128 - "qwen.ts"
+Cohesion: 0.21
+Nodes (10): ChatDeps, ExplainDeps, FlowSuggestDeps, abortError(), ChatMessage, createQwenClient(), attempt(), isRetryable() (+2 more)
 
-### Community 129 - "NodeMenu"
-Cohesion: 0.48
-Nodes (3): NodeMenu(), NodeMenuProps, placeMenu()
+### Community 129 - "diff.ts"
+Cohesion: 0.24
+Nodes (11): commandsBetween(), depth(), diffStates(), equal(), changeDelta(), plusMinus(), REQUEST_MAX, turnVersionSummary() (+3 more)
 
 ### Community 130 - "chat/textTurn.ts"
-Cohesion: 0.07
-Nodes (55): Task 10: MCP, Task 11: 그리기와 내보내기(화면 부품), Task 13: 사이드바 — 종류 표시·종류 고르기·총칭 문구, Task 14: E2E 와 모델 점검 스크립트, Task 1: 서버 문법 검사와 운영 빌드 확인, Task 5: 글 저장(직접 수정), Task 7: 작성 규칙·프롬프트·답 가르기(순수 코드), Task 8: 글 차례(`runTextTurn`)와 대화 경로 분기 (+47 more)
+Cohesion: 0.15
+Nodes (22): kindDef(), checkMessage(), TIMEOUT_MESSAGE, buildGuideAnswerMessages(), buildTextMessages(), currentText(), fenceFor(), retryMessage() (+14 more)
 
 ### Community 131 - "운영 배포"
 Cohesion: 0.14
 Nodes (13): DB 까지 되돌리기, 되돌리기, 문제 해결, 백업, 복구 연습, 새 버전 배포, 설정 메모, 옛 서버에서 옮기기 (+5 more)
 
 ### Community 132 - "다이어그램 종류 확장 1단계: 공통 틀과 Mermaid 엔진"
-Cohesion: 0.11
-Nodes (14): 10. 위험, 1. 의도, 2. 목표 · 하지 않는 것 · 피해야 할 결과, 3. 접근 방식, 4. 제약과 확인한 사실, 6. 영향 받는 기존 코드, 7. 시험, 8. 배포 순서 (+6 more)
+Cohesion: 0.15
+Nodes (12): 10. 위험, 1. 의도, 2. 목표 · 하지 않는 것 · 피해야 할 결과, 3. 접근 방식, 4. 제약과 확인한 사실, 7. 시험, 8. 배포 순서, 9. 구현하는 사람에게 맡기는 것 (+4 more)
 
-### Community 133 - "next-auth.d.ts"
-Cohesion: 0.33
-Nodes (5): @auth/core/jwt, JWT, next-auth, Session, User
+### Community 133 - "guides/apply.ts"
+Cohesion: 0.28
+Nodes (12): Task 5: 대화 차례의 흐름 명령, Task 2: 단계 적용(순수 함수)과 대본 검사 틀, ApplyOptions, isFlowCommand(), isStructural(), parseCommand(), toFlowOp(), applyGuideStep() (+4 more)
 
-### Community 134 - "app/layout.tsx"
-Cohesion: 0.40
-Nodes (3): metadata, suit, viewport
+### Community 134 - "failReason"
+Cohesion: 0.31
+Nodes (10): Task 1: 실패 원인 한 줄 (`failReason`, `logGaveUp`), 2. 원인 없이 사라지는 실패, writeTexts(), complete(), easeScore(), complete(), ClefHttpError, scoreValue() (+2 more)
+
+### Community 135 - "5. 설계"
+Cohesion: 0.22
+Nodes (9): 5.10 인프라 전용 API 막기 [설계자 판단], 5.11 MCP [설계자 판단], 5.1 종류 목록 [설계자 판단], 5.4 그리기 (화면) [설계자 판단], 5.5 코드 탭: 직접 고치기 [설계자 판단], 5.8 내보내기 [설계자 판단], 5.9 사이드바와 만들기 [사용자 결정: 같은 프로젝트 안에 섞어 둔다], 5. 설계 (+1 more)
+
+### Community 136 - "CodeTab.tsx"
+Cohesion: 0.36
+Nodes (4): CHECK_DELAY_MS, CodeTab(), CodeTabProps, errorOf()
 
 ### Community 137 - "ExportMenu.tsx"
 Cohesion: 0.13
 Nodes (17): ExportBackground, ExportFormat, LIGHT_BACKGROUND, BACKGROUNDS, EXPORT_BUSY_MESSAGE, EXPORT_DONE_MESSAGE, EXPORT_EMPTY_REASON, EXPORT_FAILED_MESSAGE (+9 more)
 
 ### Community 138 - "Global Constraints"
-Cohesion: 0.33
-Nodes (5): Global Constraints, MCP 그리기를 앱 대화와 맞추기 — 구현 계획, Task 1: 영상·미디어 연결 규칙과 가이드 길이 상한, Task 3: 이름 검사와 create_project 의 첫 구성도 이름, Task 4: lookup_terms 도구
+Cohesion: 0.29
+Nodes (6): Global Constraints, MCP 그리기를 앱 대화와 맞추기 — 구현 계획, Task 1: 영상·미디어 연결 규칙과 가이드 길이 상한, Task 2: 영상관제(VMS) 구성 패턴, Task 3: 이름 검사와 create_project 의 첫 구성도 이름, Task 4: lookup_terms 도구
 
 ### Community 139 - "server/health.ts"
-Cohesion: 0.39
-Nodes (6): dynamic, GET(), checkHealth(), Health, HEALTH_TIMEOUT_MS, pingDb()
+Cohesion: 0.22
+Nodes (8): dynamic, GET(), db, holder, checkHealth(), Health, HEALTH_TIMEOUT_MS, pingDb()
 
 ### Community 140 - "edgeCoalesce.ts"
 Cohesion: 0.27
-Nodes (7): Task 5: MCP 고치기·되돌리기 서비스, AddEdge, createEdgeCoalescer(), EdgeCoalescer, has(), idTaken(), UpdateEdge
+Nodes (8): Claude Code 연동(MCP 서버) Implementation Plan, Global Constraints, Review Focus, AddEdge, createEdgeCoalescer(), has(), idTaken(), UpdateEdge
 
-### Community 142 - "TextDiagramWorkspace.tsx"
-Cohesion: 0.08
-Nodes (28): 1. 의도, 2. 목표 · 하지 않을 것 · 실패로 보는 것, 4. 접근, 5. 사용자가 정한 것 (2026-12-15), 7. 빌더에게 맡기는 것, 8. 배포, 학습 과정: 한 서비스를 여러 다이어그램으로 이어 배우기 — 설계, ProgressCard (+20 more)
-
-### Community 143 - "대화창 모양 정리 (짧은 설계)"
+### Community 141 - "Review Focus"
 Cohesion: 0.25
-Nodes (7): 대화창 모양 정리 (짧은 설계), 만드는 사람에게 남기는 것, 목표 / 하지 않는 것, 방식 (고려한 것과 고른 것), 왜, 정한 것, GuideNotes()
+Nodes (7): Global Constraints, Review Focus, Task 1: 마이그레이션 0018 과 공유 도메인 타입, Task 2: 링크 만들기·목록·멈추기·미리보기 (서버), Task 4: 로그인·가입 뒤 링크로 돌아오기, Task 7: E2E 와 문서, 구성도 공유 링크 Implementation Plan
+
+### Community 142 - "useSessions.ts"
+Cohesion: 0.12
+Nodes (15): SessionPickerProps, errorOf(), Lines, mergeSessions(), MoreState, NEW_CHAT_TITLE, NO_PAGING, Row (+7 more)
+
+### Community 143 - "학습 과정: 한 서비스를 여러 다이어그램으로 이어 배우기 — 설계"
+Cohesion: 0.25
+Nodes (7): 1. 의도, 2. 목표 · 하지 않을 것 · 실패로 보는 것, 4. 접근, 5. 사용자가 정한 것 (2026-12-15), 7. 빌더에게 맡기는 것, 8. 배포, 학습 과정: 한 서비스를 여러 다이어그램으로 이어 배우기 — 설계
 
 ### Community 144 - "MCP 그리기를 앱 대화와 맞추기 — 설계"
-Cohesion: 0.33
-Nodes (5): MCP 그리기를 앱 대화와 맞추기 — 설계, 배경, 범위 밖, 사용자가 정한 것 (바꾸지 않는다), matchUserTerms()
+Cohesion: 0.40
+Nodes (4): MCP 그리기를 앱 대화와 맞추기 — 설계, 배경, 범위 밖, 사용자가 정한 것 (바꾸지 않는다)
+
+### Community 145 - "Review Focus"
+Cohesion: 0.29
+Nodes (6): Global Constraints, Review Focus, Task 1: 배치 측정 모듈과 기준선 테스트, Task 4: 강조 겹선 층(선택·호버)과 갈림점·움직임 층, Task 7: 화면 확인, 전후 비교, E2E, 문서 동기화, 구성도 배치 조화 1단계 — 선택 강조와 선 간격 Implementation Plan
+
+### Community 146 - "createJsonlParser"
+Cohesion: 0.52
+Nodes (6): createJsonlParser(), isCommandLine(), Scan, scanLine(), step(), stripWrap()
+
+### Community 147 - "createFenceSplitter"
+Cohesion: 0.60
+Nodes (5): Task 14: E2E 와 모델 점검 스크립트, createFenceSplitter(), isOpenLine(), mayBecomeOpen(), stripCr()
 
 ### Community 152 - "guides/messenger.ts"
 Cohesion: 0.07
 Nodes (22): MESSENGER_CLOUD, CORE, FIELDS, KEYS, MESSENGER_ER, MESSENGER_ER_ENTITY, RELATIONS, ROOM_MEMBER (+14 more)
 
 ## Knowledge Gaps
-- **1121 isolated node(s):** `MenuAction`, `MenuItem`, `MenuTarget`, `Adr`, `Def` (+1116 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1304 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **1142 isolated node(s):** `MenuAction`, `MenuItem`, `MenuTarget`, `TermOrigin`, `ExplanationView` (+1137 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1329 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `DiagramState` connect `ValidationError` to `flowSuggest.ts`, `useFlows`, `InfraSketch 설계 문서`, `prompt.ts`, `edgeCoalesce.ts`, `설명 생성과 품질 검사`, `samples.ts`, `domain/types.ts`, `DiagramWorkspace.tsx`, `read.ts`, `start.ts`, `index.ts`, `runs.ts`, `projects.ts`, `NodeInfo.tsx`, `Canvas.tsx`, `mcp/apply.ts`, `domain/types.ts`, `RightPanel.tsx`, `layoutMetrics.ts`, `server/network.ts`, `ask.ts`, `domain/linkGuess.ts`, `applyCommand`, `versions.ts`, `chat/warnings.ts`, `domain/explain.ts`, `FlowPanel.tsx`, `MissingChecklist.tsx`, `suggestFlows`, `mermaidClient.ts`, `pipeline.ts`?**
-  _High betweenness centrality (0.049) - this node is a cross-community bridge._
-- **Why does `Button()` connect `Button` to `Sidebar.tsx`, `users.ts`, `DiagramWorkspace.tsx`, `auth`, `SessionPicker.tsx`, `ref_react`, `NodeInfo.tsx`, `Explanation.tsx`, `Shell.tsx`, `RightPanel.tsx`, `ChatPanel.tsx`, `StatusScreen.tsx`, `TextDiagramWorkspace.tsx`, `GlossaryPage.tsx`, `NetworkKnowledgePage.tsx`, `파일 구조`, `runs.ts`, `FlowPanel.tsx`, `MissingChecklist.tsx`, `mermaidClient.ts`?**
+- **Why does `DiagramState` connect `DiagramState` to `diff.ts`, `useFlows`, `guides/apply.ts`, `prompt.ts`, `edgeCoalesce.ts`, `설명 생성과 품질 검사`, `domain/types.ts`, `EdgeCoalescer`, `DiagramWorkspace.tsx`, `start.ts`, `index.ts`, `runs.ts`, `(app)/actions.ts`, `SessionPicker.tsx`, `NodeInfo.tsx`, `Canvas.tsx`, `mcp/apply.ts`, `domain/warnings.ts`, `RightPanel.tsx`, `drawing/rules.ts`, `layoutMetrics.ts`, `ask.ts`, `chat/warnings.ts`, `domain/linkGuess.ts`, `applyCommand`, `domain/types.ts`, `layoutRequest.ts`, `versions.ts`, `NetworkKnowledgePage.tsx`, `catalog.ts`, `domain/explain.ts`, `diagramKinds.ts`, `MissingChecklist.tsx`, `flowSuggest.ts`, `clarify.ts`?**
+  _High betweenness centrality (0.046) - this node is a cross-community bridge._
+- **Why does `ValidationError` connect `NetworkKnowledgePage.tsx` to `useFlows`, `chat/textTurn.ts`, `users.ts`, `chat/route.ts`, `설명 생성과 품질 검사`, `DiagramState`, `server.ts`, `start.ts`, `deps.ts`, `runs.ts`, `(app)/actions.ts`, `glossary.ts`, `drawing/rules.ts`, `auth`, `schema.ts`, `ask.ts`, `server/share.ts`, `password.ts`, `GlossaryPage.tsx`, `layoutRequest.ts`, `versions.ts`, `auth/rules.ts`, `domain/explain.ts`, `flowSuggest.ts`, `share-actions.ts`?**
+  _High betweenness centrality (0.024) - this node is a cross-community bridge._
+- **Why does `구성도 공유 링크 — 설계` connect `구성도 공유 링크 — 설계` to `server/share.ts`, `(app)/actions.ts`?**
   _High betweenness centrality (0.022) - this node is a cross-community bridge._
-- **Why does `NotFoundError` connect `users.ts` to `chat/textTurn.ts`, `listFlows`, `useFlows`, `chat/route.ts`, `auth.ts`, `ValidationError`, `DiagramWorkspace.tsx`, `read.ts`, `auth`, `projects.ts`, `glossary.ts`, `auth`, `server/network.ts`, `ask.ts`, `[sessionId]/route.ts`, `GlossaryPage.tsx`, `auth/rules.ts`, `NetworkKnowledgePage.tsx`, `schema.ts`, `domain/explain.ts`, `Review Focus`, `suggest/route.ts`?**
-  _High betweenness centrality (0.016) - this node is a cross-community bridge._
 - **Are the 12 inferred relationships involving `ValidationError` (e.g. with `Task 2: 용어 사전 시드와 서버 함수` and `Task 5: 설명 API`) actually correct?**
   _`ValidationError` has 12 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 3 inferred relationships involving `DiagramState` (e.g. with `흐름 보기와 망 경계 표시 Implementation Plan` and `Task 3: DB 노출 판정 지문`) actually correct?**
@@ -779,4 +813,4 @@ _Questions this graph is uniquely positioned to answer:_
 - **Are the 9 inferred relationships involving `DiagramWorkspace()` (e.g. with `InfraSketch 3D단계: 화면·사용성 개선 구현 계획` and `Task 4: 질문 시작하기(설명 패널·우클릭 메뉴)`) actually correct?**
   _`DiagramWorkspace()` has 9 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `MenuAction`, `MenuItem`, `MenuTarget` to the rest of the system?**
-  _1121 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _1142 weakly-connected nodes found - possible documentation gaps or missing edges._

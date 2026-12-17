@@ -1,17 +1,18 @@
 ---
 title: "RightPanel.tsx"
-sidebar_position: 43
+sidebar_position: 34
 ---
 # RightPanel.tsx
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 37 nodes · cohesion 0.08
+> 40 nodes · cohesion 0.08
 
 ## Key Concepts
 
-- **ChatPanel()** (30 connections) — `src/ui/chat/ChatPanel.tsx`
 - **RightPanel.tsx** (27 connections) — `src/ui/RightPanel.tsx`
+- **FlowPanel()** (18 connections) — `src/ui/flows/FlowPanel.tsx`
+- **FlowPanelProps** (14 connections) — `src/ui/flows/FlowPanel.tsx`
 - **HistoryPanel.tsx** (13 connections) — `src/ui/HistoryPanel.tsx`
 - **HistoryPanel()** (13 connections) — `src/ui/HistoryPanel.tsx`
 - **RightPanelProps** (12 connections) — `src/ui/RightPanel.tsx`
@@ -20,7 +21,6 @@ sidebar_position: 43
 - **Tab** (7 connections) — `src/ui/panelTabs.ts`
 - **HistoryPanelProps** (6 connections) — `src/ui/HistoryPanel.tsx`
 - **SendOptions** (5 connections) — `src/ui/chat/useChatTurn.ts`
-- **TurnActions** (4 connections) — `src/ui/chat/ChatPanel.tsx`
 - **panelTabs.ts** (4 connections) — `src/ui/panelTabs.ts`
 - **.lineExtra()** (3 connections) — `src/ui/chat/ChatPanel.tsx`
 - **.onSend()** (3 connections) — `src/ui/chat/ChatPanel.tsx`
@@ -29,28 +29,28 @@ sidebar_position: 43
 - **TABS** (3 connections) — `src/ui/panelTabs.ts`
 - **.onTabChange()** (3 connections) — `src/ui/RightPanel.tsx`
 - **.onShowSamples()** (2 connections) — `src/ui/chat/ChatPanel.tsx`
-- **renderText()** (2 connections) — `src/ui/chat/ChatPanel.tsx`
-- **toBlocks()** (2 connections) — `src/ui/chat/ChatPanel.tsx`
-- **.onCompare()** (2 connections) — `src/ui/chat/ChatPanel.tsx`
-- **.onUndo()** (2 connections) — `src/ui/chat/ChatPanel.tsx`
-- **.onCompare()** (2 connections) — `src/ui/HistoryPanel.tsx`
-- **.onRestore()** (2 connections) — `src/ui/HistoryPanel.tsx`
-- *... and 12 more nodes in this community*
+- **.onActivate()** (2 connections) — `src/ui/flows/FlowPanel.tsx`
+- **.onConfirm()** (2 connections) — `src/ui/flows/FlowPanel.tsx`
+- **.onDelete()** (2 connections) — `src/ui/flows/FlowPanel.tsx`
+- **.onFocusStep()** (2 connections) — `src/ui/flows/FlowPanel.tsx`
+- **.onRemoveStep()** (2 connections) — `src/ui/flows/FlowPanel.tsx`
+- **.onRename()** (2 connections) — `src/ui/flows/FlowPanel.tsx`
+- *... and 15 more nodes in this community*
 
 ## Relationships
 
-- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (12 shared connections)
-- [ChatPanel.tsx](ChatPanel.tsx.md) (11 shared connections)
-- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (9 shared connections)
+- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (13 shared connections)
+- [ChatPanel.tsx](ChatPanel.tsx.md) (7 shared connections)
+- [SessionPicker.tsx](SessionPicker.tsx.md) (7 shared connections)
+- [runs.ts](runs.ts.md) (6 shared connections)
+- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (6 shared connections)
 - [NodeInfo.tsx](NodeInfo.tsx.md) (6 shared connections)
-- [FlowPanel.tsx](FlowPanel.tsx.md) (5 shared connections)
-- [MentionInput.tsx](MentionInput.tsx.md) (4 shared connections)
-- [useChatTurn.ts](useChatTurn.ts.md) (4 shared connections)
-- [runs.ts](runs.ts.md) (3 shared connections)
-- [Button](Button.md) (3 shared connections)
-- [PageSkeleton.tsx](PageSkeleton.tsx.md) (3 shared connections)
-- [ref_react](ref_react.md) (3 shared connections)
+- [domain/types.ts](domain-types.ts.md) (3 shared connections)
+- [DiagramState](DiagramState.md) (3 shared connections)
 - [Explanation.tsx](Explanation.tsx.md) (3 shared connections)
+- [Shell.tsx](Shell.tsx.md) (2 shared connections)
+- [PageSkeleton.tsx](PageSkeleton.tsx.md) (2 shared connections)
+- [useSessions.ts](useSessions.ts.md) (1 shared connections)
 
 ## Source Files
 
@@ -58,12 +58,13 @@ sidebar_position: 43
 - `src/ui/RightPanel.tsx`
 - `src/ui/chat/ChatPanel.tsx`
 - `src/ui/chat/useChatTurn.ts`
+- `src/ui/flows/FlowPanel.tsx`
 - `src/ui/panelTabs.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 124 (92%)
-- INFERRED: 11 (8%)
+- EXTRACTED: 127 (96%)
+- INFERRED: 5 (4%)
 - AMBIGUOUS: 0 (0%)
 
 ---

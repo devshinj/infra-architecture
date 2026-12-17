@@ -1,13 +1,13 @@
 ---
 title: "DiagramWorkspace()"
-sidebar_position: 149
+sidebar_position: 156
 sidebar_label: "핵심 노드: DiagramWorkspace()"
 ---
 # DiagramWorkspace()
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> God node · 67 connections · `src/ui/DiagramWorkspace.tsx`
+> God node · 68 connections · `src/ui/DiagramWorkspace.tsx`
 
 **Community:** [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md)
 
@@ -20,11 +20,12 @@ sidebar_label: "핵심 노드: DiagramWorkspace()"
 - useChatTurn() `EXTRACTED`
 - restoreVersionAction() `EXTRACTED`
 - useShell() `EXTRACTED`
+- isTextState() `EXTRACTED`
 - [useFlows](useFlows.md) `EXTRACTED`
 - DiagramPage() `EXTRACTED`
-- isTextState() `EXTRACTED`
 - isFlowCommand() `EXTRACTED`
 - InfoCard() `EXTRACTED`
+- ShareDialog() `EXTRACTED`
 - checkFlow() `EXTRACTED`
 - getVersionAction() `EXTRACTED`
 - useExplanations() `EXTRACTED`
@@ -33,8 +34,7 @@ sidebar_label: "핵심 노드: DiagramWorkspace()"
 - buildDisplayGraph() `EXTRACTED`
 - clearPinnedAction() `EXTRACTED`
 - RightPanel() `EXTRACTED`
-- useGuide() `EXTRACTED`
-- *…and 36 more `calls` connection(s) not listed (lowest-degree first to go)*
+- *…and 37 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) `EXTRACTED`

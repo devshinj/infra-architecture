@@ -1,78 +1,67 @@
 ---
 title: "schema.ts"
-sidebar_position: 4
+sidebar_position: 63
 ---
 # schema.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 74 nodes · cohesion 0.07
+> 25 nodes · cohesion 0.09
 
 ## Key Concepts
 
-- **schema.ts** (85 connections) — `src/db/schema.ts`
-- **account.ts** (53 connections) — `src/server/auth/account.ts`
-- **reset.ts** (43 connections) — `src/server/auth/reset.ts`
-- **client.ts** (35 connections) — `src/db/client.ts`
-- **db** (28 connections) — `src/db/client.ts`
-- **password.ts** (27 connections) — `src/server/auth/password.ts`
-- **ref_drizzle_orm** (26 connections)
-- **rateLimit.ts** (24 connections) — `src/server/auth/rateLimit.ts`
-- **signup.ts** (24 connections) — `src/server/auth/signup.ts`
-- **chat/messages.ts** (22 connections) — `src/server/chat/messages.ts`
+- **schema.ts** (89 connections) — `src/db/schema.ts`
 - **mcpKeys.ts** (20 connections) — `src/server/mcpKeys.ts`
-- **turnLogs.ts** (16 connections) — `src/server/turnLogs.ts`
-- **claimAttempt()** (15 connections) — `src/server/auth/rateLimit.ts`
-- **env.ts** (14 connections) — `src/env.ts`
-- **links.ts** (10 connections) — `src/server/auth/links.ts`
-- **attemptLogin()** (9 connections) — `src/server/auth/password.ts`
-- **resetPassword()** (9 connections) — `src/server/auth/reset.ts`
-- **env** (8 connections) — `src/env.ts`
-- **revokePendingLinks()** (8 connections) — `src/server/auth/links.ts`
-- **sendMail()** (8 connections) — `src/server/auth/mailer.ts`
-- **issuePasswordLink()** (8 connections) — `src/server/auth/reset.ts`
-- **MESSAGES** (8 connections) — `src/server/auth/rules.ts`
-- **users** (7 connections) — `src/db/schema.ts`
-- **confirmEmailChange()** (7 connections) — `src/server/auth/account.ts`
-- **hashPassword()** (7 connections) — `src/server/auth/password.ts`
-- *... and 49 more nodes in this community*
+- **users** (8 connections) — `src/db/schema.ts`
+- **verifyMcpKey()** (8 connections) — `src/server/mcpKeys.ts`
+- **createMcpKey()** (7 connections) — `src/server/mcpKeys.ts`
+- **ref_node_crypto** (6 connections)
+- **emailChangeTokens** (3 connections) — `src/db/schema.ts`
+- **mcpKeys** (3 connections) — `src/db/schema.ts`
+- **hashKey()** (3 connections) — `src/server/mcpKeys.ts`
+- **Task 7: MCP 라우트와 도구** (2 connections) — `docs/superpowers/plans/2026-11-09-mcp-server.md`
+- **adminActions** (2 connections) — `src/db/schema.ts`
+- **createdAt()** (2 connections) — `src/db/schema.ts`
+- **glossaryTerms** (2 connections) — `src/db/schema.ts`
+- **guideRuns** (2 connections) — `src/db/schema.ts`
+- **messages** (2 connections) — `src/db/schema.ts`
+- **networkRules** (2 connections) — `src/db/schema.ts`
+- **networkTypes** (2 connections) — `src/db/schema.ts`
+- **RejectReason** (2 connections) — `src/server/chat/turnLog.ts`
+- **TurnKind** (2 connections) — `src/server/chat/turnLog.ts`
+- **TurnStatus** (2 connections) — `src/server/chat/turnLog.ts`
+- **accounts** (1 connections) — `src/db/schema.ts`
+- **GlossarySource** (1 connections) — `src/db/schema.ts`
+- **GuideRunStatus** (1 connections) — `src/db/schema.ts`
+- **NetworkTypeSource** (1 connections) — `src/db/schema.ts`
+- **MCP_KEY_LIMITS** (1 connections) — `src/server/mcpKeys.ts`
 
 ## Relationships
 
-- [users.ts](users.ts.md) (34 shared connections)
-- [auth/rules.ts](auth-rules.ts.md) (23 shared connections)
-- [auth.ts](auth.ts.md) (21 shared connections)
-- [Button](Button.md) (20 shared connections)
-- [ask.ts](ask.ts.md) (15 shared connections)
-- [runs.ts](runs.ts.md) (12 shared connections)
-- [versions.ts](versions.ts.md) (12 shared connections)
-- [\[sessionId\]/route.ts]([sessionId]-route.ts.md) (10 shared connections)
-- [start.ts](start.ts.md) (10 shared connections)
-- [server/network.ts](server-network.ts.md) (10 shared connections)
-- [ref_react](ref_react.md) (9 shared connections)
-- [Review Focus](Review_Focus.md) (9 shared connections)
+- [reset.ts](reset.ts.md) (10 shared connections)
+- [NetworkKnowledgePage.tsx](NetworkKnowledgePage.tsx.md) (9 shared connections)
+- [(app)/actions.ts](app-actions.ts.md) (8 shared connections)
+- [runs.ts](runs.ts.md) (7 shared connections)
+- [ask.ts](ask.ts.md) (7 shared connections)
+- [password.ts](password.ts.md) (7 shared connections)
+- [users.ts](users.ts.md) (6 shared connections)
+- [server/share.ts](server-share.ts.md) (5 shared connections)
+- [start.ts](start.ts.md) (5 shared connections)
+- [\[sessionId\]/route.ts]([sessionId]-route.ts.md) (5 shared connections)
+- [Button](Button.md) (4 shared connections)
+- [versions.ts](versions.ts.md) (4 shared connections)
 
 ## Source Files
 
-- `src/db/client.ts`
+- `docs/superpowers/plans/2026-11-09-mcp-server.md`
 - `src/db/schema.ts`
-- `src/env.ts`
-- `src/server/auth/account.ts`
-- `src/server/auth/links.ts`
-- `src/server/auth/mailer.ts`
-- `src/server/auth/password.ts`
-- `src/server/auth/rateLimit.ts`
-- `src/server/auth/reset.ts`
-- `src/server/auth/rules.ts`
-- `src/server/auth/signup.ts`
-- `src/server/chat/messages.ts`
+- `src/server/chat/turnLog.ts`
 - `src/server/mcpKeys.ts`
-- `src/server/turnLogs.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 446 (98%)
-- INFERRED: 7 (2%)
+- EXTRACTED: 139 (95%)
+- INFERRED: 7 (5%)
 - AMBIGUOUS: 0 (0%)
 
 ---

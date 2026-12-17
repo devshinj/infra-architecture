@@ -1,15 +1,15 @@
 ---
 title: "createVersion()"
-sidebar_position: 154
+sidebar_position: 160
 sidebar_label: "핵심 노드: createVersion()"
 ---
 # createVersion()
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> God node · 50 connections · `src/server/versions.ts`
+> God node · 54 connections · `src/server/versions.ts`
 
-**Community:** [ValidationError](ValidationError.md)
+**Community:** [DiagramState](DiagramState.md)
 
 ## Connections by Relation
 
@@ -24,30 +24,31 @@ sidebar_label: "핵심 노드: createVersion()"
 - saveFieldsFor() `EXTRACTED`
 - restoreMcpVersion() `EXTRACTED`
 - createDiagram() `EXTRACTED`
-- confirmGuideEnv() `EXTRACTED`
 - duplicateDiagram() `EXTRACTED`
+- confirmGuideEnv() `EXTRACTED`
 - confirmAssumptionFor() `EXTRACTED`
 - setWarningIgnoredFor() `EXTRACTED`
 - removeNoLinkFor() `EXTRACTED`
+- receiveShareLink() `EXTRACTED`
 - setZoneTypeFor() `EXTRACTED`
 - confirmLinkGuessFor() `EXTRACTED`
 - importSample() `EXTRACTED`
 - lockLatestNumber() `EXTRACTED`
-- stepTurn() `EXTRACTED`
-- *…and 4 more `calls` connection(s) not listed (lowest-degree first to go)*
+- *…and 5 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
 - [versions.ts](versions.ts.md) `EXTRACTED`
 
 ### imports
-- [pipeline.ts](pipeline.ts.md) `EXTRACTED`
-- [projects.ts](projects.ts.md) `EXTRACTED`
+- pipeline.ts `EXTRACTED`
+- projects.ts `EXTRACTED`
 - [mcp/apply.ts](mcp-apply.ts.md) `EXTRACTED`
 - [start.ts](start.ts.md) `EXTRACTED`
 - [chat/textTurn.ts](chat-textTurn.ts.md) `EXTRACTED`
 - turn.ts `EXTRACTED`
+- [server/share.ts](server-share.ts.md) `EXTRACTED`
 - guide/textTurn.ts `EXTRACTED`
-- [samples.ts](samples.ts.md) `EXTRACTED`
+- samples.ts `EXTRACTED`
 - server/linkGuess.ts `EXTRACTED`
 - diagramText.ts `EXTRACTED`
 - fields.ts `EXTRACTED`
@@ -63,6 +64,8 @@ sidebar_label: "핵심 노드: createVersion()"
 - Task 6: 글 단계 학습 차례 `INFERRED`
 - Task 5: MCP 고치기·되돌리기 서비스 `INFERRED`
 - 5.2 저장 \[설계자 판단\] `INFERRED`
+- Task 3: 링크로 받기 (서버) `INFERRED`
+- 받는 쪽 `INFERRED`
 - 변경 이력과 비파괴 되돌리기 `EXTRACTED`
 - [Global Constraints](Global_Constraints.md) `INFERRED`
 - Task 3: 대화 차례에 점검 단계 넣기 `INFERRED`
