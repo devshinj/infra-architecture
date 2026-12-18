@@ -1,13 +1,14 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 
 import { auth } from "@/auth";
 import { listAdminActions, listUsers, requireAdmin } from "@/server/admin/users";
+import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { NotFoundError } from "@/server/projects";
 import { AdminPage } from "@/ui/admin/AdminPage";
 
 export default async function Admin() {
   const session = await auth();
-  if (!session?.user?.id) redirect("/login");
+  if (!session?.user?.id) return redirectToLogin();
   const uid = session.user.id;
   try {
     await requireAdmin(uid);

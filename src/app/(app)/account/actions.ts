@@ -4,19 +4,13 @@ import { AuthError } from "next-auth";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
 
-import { auth, signIn, signOut } from "@/auth";
+import { signIn, signOut } from "@/auth";
+import { requireUserId } from "@/server/actionResult";
 import { changePassword, deleteAccount, requestEmailChange } from "@/server/auth/account";
 import type { FormState } from "@/server/auth/actions";
 import { checkNewPassword, normalizeEmail } from "@/server/auth/rules";
 
 const text = (data: FormData, key: string) => String(data.get(key) ?? "");
-
-/** 입구마다 자기 세션으로 사용자 id 를 얻는다. 없으면 로그인 화면으로. */
-async function requireUserId(): Promise<string> {
-  const session = await auth();
-  if (!session?.user?.id) redirect("/login");
-  return session.user.id;
-}
 
 export async function changePasswordAction(_prev: FormState, data: FormData): Promise<FormState> {
   const userId = await requireUserId();

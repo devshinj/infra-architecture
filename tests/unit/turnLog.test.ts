@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import { LEARNING_LOCKED_MESSAGE } from "@/server/guide/runs";
 import { NotFoundError, ValidationError } from "@/server/projects";
-import { endStatus, errorText, rejectReasonOf, startTurnLog } from "@/server/chat/turnLog";
+import { endStatus, errorText, guideLogFields, rejectReasonOf, startTurnLog } from "@/server/chat/turnLog";
 
 const U = "00000000-0000-0000-0000-000000000001";
 const D = "00000000-0000-0000-0000-000000000002";
@@ -23,6 +23,19 @@ describe("turnLog", () => {
     expect(endStatus("aborted", outer.signal, timeout.signal)).toBe("aborted");
     expect(endStatus("complete", outer.signal, timeout.signal)).toBe("complete");
     expect(endStatus("error", outer.signal, timeout.signal)).toBe("error");
+  });
+
+  test("guideLogFields records the learning outcome, splitting timeout from user abort", () => {
+    const outer = new AbortController();
+    const timeout = new AbortController();
+    const s = [outer.signal, timeout.signal] as const;
+    expect(guideLogFields({ handled: true, status: "complete", version: 4 }, ...s)).toEqual({ route: "guide", status: "complete", version: 4 });
+    expect(guideLogFields({ handled: true, status: "complete", version: null }, ...s)).toEqual({ route: "guide", status: "complete", version: null });
+    expect(guideLogFields({ handled: true, status: "error", version: null, error: "guide broken" }, ...s)).toEqual({ route: "guide", status: "error", version: null, error: "guide broken" });
+    expect(guideLogFields({ handled: true, status: "stale", version: null, error: "StaleVersionError: x" }, ...s)).toEqual({ route: "guide", status: "stale", version: null, error: "StaleVersionError: x" });
+    expect(guideLogFields({ handled: true, status: "aborted", version: null }, ...s)).toEqual({ route: "guide", status: "aborted", version: null });
+    timeout.abort();
+    expect(guideLogFields({ handled: true, status: "aborted", version: null }, ...s)).toEqual({ route: "guide", status: "timeout", version: null });
   });
 
   test("rejectReasonOf maps errors", () => {

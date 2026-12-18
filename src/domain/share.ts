@@ -37,6 +37,7 @@ export const RECEIVED_PROJECT_NAME = "받은 구성도";
 export const SHARE_MESSAGES = {
   unusable: "만료됐거나 멈춘 링크예요. 보낸 사람에게 새 링크를 부탁해 주세요",
   tooBig: "구성도가 너무 커서 공유 링크를 만들 수 없어요",
+  projectGone: "고른 프로젝트가 없어요. 다른 프로젝트를 골라 주세요",
   tooManyLinks: "링크는 구성도마다 10개까지 만들 수 있어요. 안 쓰는 링크를 멈춰 주세요",
 } as const;
 

@@ -7,6 +7,7 @@ import { db } from "@/db/client";
 import { emailChangeTokens, users } from "@/db/schema";
 import { env } from "@/env";
 import { countActiveAdmins } from "@/server/admin/users";
+import { isUniqueViolation } from "@/server/db-errors";
 
 import { sendMail } from "./mailer";
 import { revokePendingLinks } from "./links";
@@ -161,9 +162,6 @@ async function sendConfirmMail(to: string, link: string): Promise<MailOutcome> {
     return "failed";
   }
 }
-
-const isUniqueViolation = (e: unknown) =>
-  ((e as { code?: string }).code ?? (e as { cause?: { code?: string } }).cause?.code) === "23505";
 
 /**
  * 확인 링크를 한 번 쓰고 이메일을 바꾼다. 저장해 둔 새 주소만 쓴다(링크를 연 쪽이 주소를 정하지 못한다).

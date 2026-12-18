@@ -1,3 +1,6 @@
+import { decideStep, findConflict, type StepVerdict } from "@/domain/guides/judge";
+import { GUIDE_MIN_CONFIDENCE, type GuideStep } from "@/domain/guides/types";
+import type { ChatEvent } from "@/server/chat/events";
 import { noulProbability, type ClefClient } from "@/server/llm/clef";
 
 /** Clef 판정 전체(대기열 대기 포함)의 상한. 재시도는 하지 않는다. 넘으면 키워드 판정으로 간다. */
@@ -40,4 +43,38 @@ export async function askClef(
     clearTimeout(handle);
     stage.abort(); // 남은 리스너·요청 정리
   }
+}
+
+const NO_CLEF = { match: null, question: null } as const;
+
+/**
+ * 학습 차례의 이번 단계 판정. 구성도·글 차례가 같이 쓴다.
+ * 흔한 어긋남(충돌)을 Clef 보다 먼저 한 번만 보고, 걸리면 Clef 를 부르지 않는다. 아니면 thinking 을 보낸 뒤 Clef(최대 3초)에 묻는다.
+ * 판정 중에 중단됐으면(askClef 는 null 둘을 돌려준다) 키워드로 넘어가지 않고 "aborted" 를 돌려준다.
+ * start 는 보내지 않는다(언제 보낼지는 호출자가 정한다).
+ */
+export async function judgeStep(args: {
+  text: string;
+  step: Pick<GuideStep, "goal" | "conflicts" | "keywords">;
+  clef: ClefClient;
+  signal: AbortSignal;
+  emit(e: ChatEvent): void;
+  diagramId: string;
+  /** 사람이 읽는 단계 번호(1부터). 기록에만 쓴다. */
+  n: number;
+}): Promise<StepVerdict | "aborted"> {
+  const { text, step, signal, diagramId, n } = args;
+  const started = Date.now();
+  const reply = findConflict(text, step);
+  // Clef 판정 동안 진행 표시가 멈춰 보이지 않게 평소 차례처럼 thinking 을 먼저 보낸다.
+  if (reply === null) args.emit({ t: "status", phase: "thinking" });
+  const clef = reply === null ? await askClef(args.clef, text, step.goal, signal) : NO_CLEF;
+  if (signal.aborted) {
+    console.info("[guide] aborted while judging", { diagramId, step: n, ms: Date.now() - started });
+    return "aborted";
+  }
+  const verdict = decideStep(text, step, clef, GUIDE_MIN_CONFIDENCE, reply);
+  // 판정이 어디서 틀리는지 나중에 볼 수 있게 남긴다. 사용자 글은 남기지 않는다.
+  console.info("[guide] verdict", { diagramId, step: n, kind: verdict.kind, clefMatch: clef.match, clefQuestion: clef.question, ms: Date.now() - started });
+  return verdict;
 }

@@ -20,7 +20,7 @@ import { LogoMark } from "@/ui/brand/Logo";
 import styles from "./app.module.css";
 import { Button } from "./Button";
 import { ShareDialog } from "./share/ShareDialog";
-import { type Dialog, DialogView, GENERIC_ERROR, type NameDialog, RowMenu, type RowMenuItem } from "./dialogs";
+import { type Dialog, DialogView, GENERIC_ERROR, isRedirect, type NameDialog, RowMenu, type RowMenuItem } from "./dialogs";
 import { LinkPending } from "./LinkPending";
 import { useShell } from "./Shell";
 
@@ -43,12 +43,6 @@ type MenuItem = RowMenuItem<MenuAction>;
 
 
 const diagramPath = (projectId: string, diagramId: string) => `/p/${projectId}/d/${diagramId}`;
-
-/** 서버 액션의 redirect() 는 클라이언트에서 NEXT_REDIRECT 오류로 끝난다(이동은 라우터가 이미 했다). */
-export const isRedirect = (e: unknown): boolean => {
-  const digest = (e as { digest?: unknown } | null)?.digest;
-  return typeof digest === "string" && digest.startsWith("NEXT_REDIRECT");
-};
 
 export function deleteMessage(t: Pick<MenuTarget, "type" | "name" | "project">): string {
   if (t.type === "diagram") {

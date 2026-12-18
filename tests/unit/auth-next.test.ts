@@ -39,3 +39,15 @@ describe("loginRedirectPath", () => {
     expect(loginRedirectPath("/")).toBe("/login");
   });
 });
+
+const U1 = "0b1c2d3e-0000-4000-8000-123456789abc";
+const U2 = "ABCDEF01-0000-4000-8000-123456789abc";
+describe("safeNext diagram", () => {
+  test("accepts /p/<uuid>/d/<uuid>", () => {
+    expect(safeNext(`/p/${U1}/d/${U2}`)).toBe(`/p/${U1}/d/${U2}`);
+  });
+  test.each([
+    `/p/${U1}/d/${U2}/x`, `/p/${U1}/d/${U2}?a=1`, `/p/${U1}/d/${U2}/`, `/p/${U1}/d/${U2}#x`, "//evil.com",
+    "/p/abc/d/def", `/p/${U1}/d/../../x`, `/p/${U1}/d/${U2}\n`, `//p/${U1}/d/${U2}`,
+  ])("rejects %s", (v) => expect(safeNext(v)).toBeNull());
+});

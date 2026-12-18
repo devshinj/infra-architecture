@@ -49,7 +49,7 @@ test("글 단계 view(환경 없음)의 배지는 학습 n/N", async () => {
 // 학습 과정 줄(courseFor): 구성도 화면이 부른다. 못 읽어도 화면을 막지 않는다.
 test("courseFor builds the stage rows of one topic from that user's runs", async () => {
   const { courseFor } = await import("@/server/guide/runs");
-  const rows = await courseFor("u", "shop", async () => [
+  const rows = await courseFor("u", "shop", undefined, async () => [
     run("a", { updatedAt: new Date("2026-12-01") }),
     run("f", { stage: "flow", env: null, step: 0, stepVersions: [], status: "done", updatedAt: new Date("2026-12-02") }),
     run("x", { guideId: "messenger" }),
@@ -66,12 +66,19 @@ test("courseFor builds the stage rows of one topic from that user's runs", async
 // 단계가 하나뿐인 주제는 courseRows(guide-course.test)가 본다. 지금은 여덟 주제 모두 단계가 다섯이다.
 test("courseFor is null for unknown topics and unreadable runs", async () => {
   const { courseFor } = await import("@/server/guide/runs");
-  expect(await courseFor("u", "nope", async () => [])).toBeNull();
+  expect(await courseFor("u", "nope", undefined, async () => [])).toBeNull();
   const err = vi.spyOn(console, "error").mockImplementation(() => {});
   expect(
-    await courseFor("u", "shop", async () => {
+    await courseFor("u", "shop", undefined, async () => {
       throw new Error("boom");
     }),
   ).toBeNull();
   expect(err).toHaveBeenCalledTimes(1);
+});
+
+test("courseFor 는 이 요청에서 quit 로 바뀐 구성도 줄을, 먼저 읽은 목록이 active 여도 quit 으로 본다", async () => {
+  const { courseFor } = await import("@/server/guide/runs");
+  const stale = async () => [run("a")];
+  expect((await courseFor("u", "shop", undefined, stale))?.[1]).toMatchObject({ stage: "infra", status: "active", diagramId: "a" });
+  expect((await courseFor("u", "shop", { diagramId: "a", status: "quit" }, stale))?.[1]).toMatchObject({ stage: "infra", status: "todo", diagramId: null });
 });

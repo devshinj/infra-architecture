@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 
 import { db } from "@/db/client";
 import { users } from "@/db/schema";
+import { isUniqueViolation } from "@/server/db-errors";
 
 import { hashPassword } from "./password";
 import { attemptKey, claimAttempt, LIMITS, UNKNOWN_IP } from "./rateLimit";
@@ -56,8 +57,7 @@ async function createAccount(username: string, email: string, password: string):
     return { ok: true, userId: row.id };
   } catch (e) {
     // 동시 가입으로 unique 제약에 걸린 경우.
-    const code = (e as { code?: string; cause?: { code?: string } }).code ?? (e as { cause?: { code?: string } }).cause?.code;
-    if (code === "23505") return { ok: false, field: "username", message: MESSAGES.usernameTaken };
+    if (isUniqueViolation(e)) return { ok: false, field: "username", message: MESSAGES.usernameTaken };
     throw e;
   }
 }

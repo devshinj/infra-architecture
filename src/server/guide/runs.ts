@@ -1,4 +1,5 @@
 import { and, desc, eq, ne } from "drizzle-orm";
+import { cache } from "react";
 
 import { db, type Tx } from "@/db/client";
 import type { DiagramKind } from "@/domain/diagramKinds";
@@ -127,7 +128,8 @@ export async function findStageRun(userId: string, guideId: string, stage: Guide
   return row ?? null;
 }
 
-export async function listGuideRuns(userId: string): Promise<(GuideRun & { projectId: string; diagramName: string; kind: DiagramKind; updatedAt: Date })[]> {
+/** 한 요청 안에서는 한 번만 읽는다(앱 셸 배지와 화면이 같은 목록을 쓴다). 요청 밖(시험)에서는 React cache 가 그대로 통과시킨다. */
+export const listGuideRuns = cache(async (userId: string): Promise<(GuideRun & { projectId: string; diagramName: string; kind: DiagramKind; updatedAt: Date })[]> => {
   const rows = await db
     .select({ run: guideRuns, projectId: projects.id, diagramName: diagrams.name, kind: diagrams.kind })
     .from(guideRuns)
@@ -135,7 +137,7 @@ export async function listGuideRuns(userId: string): Promise<(GuideRun & { proje
     .innerJoin(projects, eq(projects.id, diagrams.projectId))
     .where(eq(projects.ownerId, userId));
   return rows.map((r) => ({ ...toRun(r.run), projectId: r.projectId, diagramName: r.diagramName, kind: r.kind, updatedAt: r.run.updatedAt }));
-}
+});
 
 /**
  * 사이드바 학습 배지: 학습 중인 구성도 id → "학습 3/12". 앱 셸이 페이지마다 부르므로, 진행 상태를 못 읽어도
@@ -173,11 +175,18 @@ export function courseFromRuns(guideId: string, runs: ListedRun[]): CourseRow[] 
 
 /**
  * 구성도 화면의 학습 과정 줄. 학습 배지처럼 읽지 못해도(마이그레이션 전 등) 화면을 막지 않는다: 오류를 남기고 null(줄 없이) 로 돌려준다.
+ * current: 이 요청에서 방금 getLiveGuideRun 이 읽거나 quit 로 바꾼 그 구성도의 상태. 목록이 그보다 먼저 읽혔어도(요청 안 공유) 그 구성도 줄은 이 상태를 따른다.
  * load 는 테스트에서만 바꾼다.
  */
-export async function courseFor(userId: string, guideId: string, load: (userId: string) => Promise<ListedRun[]> = listGuideRuns): Promise<CourseRow[] | null> {
+export async function courseFor(
+  userId: string,
+  guideId: string,
+  current?: { diagramId: string; status: GuideRun["status"] },
+  load: (userId: string) => Promise<ListedRun[]> = listGuideRuns,
+): Promise<CourseRow[] | null> {
   try {
-    return courseFromRuns(guideId, await load(userId));
+    const runs = await load(userId);
+    return courseFromRuns(guideId, current ? runs.map((r) => (r.diagramId === current.diagramId ? { ...r, status: current.status } : r)) : runs);
   } catch (err) {
     console.error("[guide] course failed", err);
     return null;

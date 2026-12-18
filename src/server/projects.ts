@@ -9,6 +9,7 @@ import { emptyState } from "@/domain/types";
 import { emptyTextState, isDiagramKind } from "@/domain/diagramKinds";
 import type { DiagramKind, VersionState } from "@/domain/diagramKinds";
 import type { DiagramState } from "@/domain/types";
+import { isUniqueViolation } from "@/server/db-errors";
 import { copyFlows } from "@/server/flows";
 import { createVersion, getLatestState } from "@/server/versions";
 
@@ -56,15 +57,6 @@ const DIAGRAM_NAME_TAKEN = "이 프로젝트에 같은 이름의 다이어그램
 // DB 가 마지막으로 막는 자리(schema.ts 의 유니크 인덱스). 미리 검사한 뒤 동시에 들어온 요청이 같은 이름을 넣으면 여기서 걸린다.
 const PROJECT_NAME_INDEX = "projects_owner_name_uidx";
 const DIAGRAM_NAME_INDEX = "diagrams_project_name_uidx";
-
-/** Postgres 유니크 위반(23505)이 그 인덱스에서 났는가. drizzle 은 드라이버 오류를 cause 로 감싼다. */
-function isUniqueViolation(e: unknown, index: string): boolean {
-  for (let cur = e, depth = 0; cur && typeof cur === "object" && depth < 5; cur = (cur as { cause?: unknown }).cause, depth++) {
-    const pg = cur as { code?: unknown; constraint_name?: unknown };
-    if (pg.code === "23505" && pg.constraint_name === index) return true;
-  }
-  return false;
-}
 
 /** fn 이 그 인덱스의 유니크 위반으로 실패하면 미리 검사할 때와 같은 안내로 바꿔 던진다. */
 async function mapNameTaken<T>(index: string, message: string, fn: () => Promise<T>): Promise<T> {

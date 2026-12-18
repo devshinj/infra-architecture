@@ -7,6 +7,7 @@ import { revokePendingLinks } from "@/server/auth/links";
 import { issuePasswordLink, type Defer, type MailOutcome } from "@/server/auth/reset";
 import { checkEmail, checkUsername, MESSAGES, normalizeEmail, normalizeUsername } from "@/server/auth/rules";
 import { assertUuid, NotFoundError, ValidationError } from "@/server/projects";
+import { uniqueViolation } from "@/server/db-errors";
 
 /** 관리 일을 한 쪽. 화면에서는 관리자 계정, 명령(scripts/admin-grant.ts)에서는 `{ id: null, name: "명령" }`. */
 export type AdminActor = { id: string | null; name: string };
@@ -140,12 +141,12 @@ export async function setAdmin(actor: AdminActor, rawId: string, isAdmin: boolea
 /** 로그인 실패로 잠긴 계정을 푼다(그 아이디의 실패 기록만 지운다 — IP 기록은 그대로). */
 export async function unlockUser(actor: AdminActor, rawId: string): Promise<void> {
   const targetId = canonicalId(rawId);
-  const target = await db.transaction(async (tx) => {
+  // 관리 기록과 실제 풀기를 한 트랜잭션에: 풀기가 실패하면 "unlock" 기록도 남지 않는다.
+  await db.transaction(async (tx) => {
     const t = await findTarget(tx, targetId);
+    await clearAttempts(attemptKey.loginUser(t.username), tx);
     await record(tx, actor, { id: t.id, name: t.username }, "unlock");
-    return t;
   });
-  await clearAttempts(attemptKey.loginUser(target.username));
 }
 
 /**
@@ -169,11 +170,6 @@ export async function sendPasswordMail(actor: AdminActor, rawId: string, defer?:
   await db.transaction((tx) => record(tx, actor, { id: target.id, name: target.username }, invite ? "send_invite" : "send_reset"));
   return outcome;
 }
-
-const errorCode = (e: unknown): { code?: string; constraint?: string } => {
-  const err = e as { code?: string; constraint_name?: string; cause?: { code?: string; constraint_name?: string } };
-  return { code: err.code ?? err.cause?.code, constraint: err.constraint_name ?? err.cause?.constraint_name };
-};
 
 /** 비밀번호 없는 계정을 만들고 초대 링크를 보낸다. 이름·주소 규칙과 문구는 가입과 같다(가입 IP 한도는 세지 않는다). */
 export async function createAccount(
@@ -200,8 +196,8 @@ export async function createAccount(
     });
   } catch (e) {
     // 동시에 같은 아이디·주소로 만들다 unique 제약에 걸린 경우.
-    const { code, constraint } = errorCode(e);
-    if (code === "23505") throw new ValidationError(constraint?.includes("email") ? MESSAGES.emailTaken : MESSAGES.usernameTaken);
+    const violation = uniqueViolation(e);
+    if (violation) throw new ValidationError(violation.constraint?.includes("email") ? MESSAGES.emailTaken : MESSAGES.usernameTaken);
     throw e;
   }
   return { userId, mail: await issuePasswordLink(userId, email, "invite", defer) };

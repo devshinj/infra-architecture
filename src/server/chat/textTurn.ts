@@ -22,7 +22,7 @@ import {
   type ChatDeps,
 } from "./pipeline";
 import { buildGuideAnswerMessages, buildTextMessages, retryMessage, TEXT_SAVED_FALLBACK, TEXT_STALE_TURN_MESSAGE } from "./textPrompt";
-import { endStatus, errorText, type TurnRecorder } from "./turnLog";
+import { endStatus, errorText, guideLogFields, type TurnRecorder } from "./turnLog";
 import { runTurnShell, type ChatSessionTarget, type ChatTurnResult } from "./turnShell";
 
 /** 검사에 실패한 글을 다시 쓰게 하는 최대 횟수. 처음 요청까지 최대 1+2 번 부른다. */
@@ -102,7 +102,7 @@ async function lockedTextTurn(args: TextTurnArgs, sessionId: string | null, foll
       { clef: deps.clef },
     );
     if (guided.handled) {
-      log.set({ route: "guide", status: "complete" });
+      log.set(guideLogFields(guided, args.signal, timeout));
       return;
     }
     asking = textGuideContext(guideRun);

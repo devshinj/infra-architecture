@@ -1,12 +1,11 @@
-import { redirect } from "next/navigation";
-
 import { auth } from "@/auth";
+import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { listMcpKeys } from "@/server/mcpKeys";
 import { McpKeysPage } from "@/ui/mcp/McpKeysPage";
 
 export default async function McpConnection() {
   const session = await auth();
-  if (!session?.user?.id) redirect("/login");
+  if (!session?.user?.id) return redirectToLogin();
   const keys = await listMcpKeys(session.user.id);
   return (
     <McpKeysPage

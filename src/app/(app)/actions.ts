@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 
-import { auth, signOut } from "@/auth";
+import { notFoundTo404, requireUserId, resultOf, type ActionResult as BaseActionResult } from "@/server/actionResult";
+import { signOut } from "@/auth";
 import type { DiagramKind, VersionState } from "@/domain/diagramKinds";
 import type { TermEntry } from "@/domain/explain";
 import type { GuideEnv, GuideStageId } from "@/domain/guides/types";
@@ -62,36 +63,18 @@ import { getVersion, listVersions, restoreVersionLocked, type RestoreMessageOpts
 
 const DIAGRAM_ROUTE = "/p/[projectId]/d/[diagramId]";
 
-async function userId(): Promise<string> {
-  const session = await auth();
-  const id = session?.user?.id;
-  if (!id) redirect("/login");
-  return id;
-}
-
 /** Every action runs as the signed-in owner; a missing/foreign resource becomes a 404. */
 async function run<T>(fn: (uid: string) => Promise<T>): Promise<T> {
-  const uid = await userId();
-  try {
-    return await fn(uid);
-  } catch (e) {
-    if (e instanceof NotFoundError) notFound();
-    throw e;
-  }
+  const uid = await requireUserId();
+  return notFoundTo404(() => fn(uid));
 }
 
 /** Expected validation failures come back as data: Next hides thrown messages in production. */
-export type ActionResult<T extends object = object> = ({ ok: true } & T) | { ok: false; error: string };
+export type ActionResult<T extends object = object> = BaseActionResult<T>;
 
 async function runResult<T extends object>(fn: (uid: string) => Promise<T>): Promise<ActionResult<T>> {
-  return run(async (uid) => {
-    try {
-      return { ok: true as const, ...(await fn(uid)) };
-    } catch (e) {
-      if (e instanceof ValidationError || e instanceof BusyError) return { ok: false as const, error: e.message };
-      throw e;
-    }
-  });
+  const uid = await requireUserId();
+  return resultOf(() => fn(uid), { alsoData: [BusyError] });
 }
 
 const validVersion = (n: number) => {

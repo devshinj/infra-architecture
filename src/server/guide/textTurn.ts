@@ -1,18 +1,18 @@
 import { db } from "@/db/client";
 import type { TextKind } from "@/domain/diagramKinds";
 import { getGuide, stageTitleOf, textStageOf } from "@/domain/guides";
-import { decideStep, findConflict, type StepVerdict } from "@/domain/guides/judge";
 import type { Guide, TextGuideStage, TextGuideStep } from "@/domain/guides/types";
 import { guideView } from "@/domain/guides/view";
 import type { ChatEvent, MessageMeta } from "@/server/chat/events";
 import { createMessage } from "@/server/chat/messages";
 import { TEXT_STALE_TURN_MESSAGE } from "@/server/chat/textPrompt";
+import { errorText } from "@/server/chat/turnLog";
 import { validateMermaid } from "@/server/mermaid/validate";
 import { createVersion, lockLatestNumber, StaleVersionError } from "@/server/versions";
 
-import { askClef } from "./judge";
+import { judgeStep } from "./judge";
 import { GUIDE_BROKEN_MESSAGE, saveGuideRun, type GuideRun } from "./runs";
-import type { GuideTurnDeps, GuideTurnOutcome } from "./turn";
+import { GUIDE_ABORTED, GUIDE_BROKEN, guideComplete, type GuideTurnDeps, type GuideTurnEnd, type GuideTurnOutcome } from "./turn";
 
 export interface TextGuideTurnArgs {
   diagramId: string;
@@ -25,8 +25,6 @@ export interface TextGuideTurnArgs {
   signal: AbortSignal;
   emit(e: ChatEvent): void;
 }
-
-const HANDLED: GuideTurnOutcome = { handled: true };
 
 /** 그림을 바꾸지 않은 학습 글의 메타(구성도의 quietMeta 대응). */
 const QUIET: MessageMeta = { version: null, status: "complete" };
@@ -52,50 +50,35 @@ export async function runTextGuideTurn(args: TextGuideTurnArgs, deps: GuideTurnD
   const stage = guide ? textStageOf(guide, run.stage) : undefined;
   const step = stage?.steps[run.step];
   const n = run.step + 1;
-  if (!guide || !stage || !step) {
-    await quitTurn(args, guide, n);
-    return HANDLED;
-  }
+  if (!guide || !stage || !step) return quitTurn(args, guide, n);
 
-  const started = Date.now();
-  // 흔한 어긋남은 Clef 보다 먼저 본다. 걸리면 Clef 를 부르지 않는다.
-  const reply = findConflict(args.text, step);
-  // Clef 판정(최대 3초) 동안 진행 표시가 멈춰 보이지 않게 thinking 을 먼저 보낸다.
-  if (reply === null) args.emit({ t: "status", phase: "thinking" });
-  const clef = reply === null ? await askClef(deps.clef, args.text, step.goal, args.signal) : { match: null, question: null };
-  // 판정 중에 중단했으면 키워드로 넘어가 그리지 않고 중단됨으로 끝낸다.
-  if (args.signal.aborted) {
-    console.info("[guide] aborted while judging", { diagramId: args.diagramId, step: n, ms: Date.now() - started });
-    await abortedTurn(args);
-    return HANDLED;
-  }
-  const verdict: StepVerdict = reply !== null ? { kind: "conflict", reply } : decideStep(args.text, step, clef);
-  // 판정이 어디서 틀리는지 나중에 볼 수 있게 남긴다. 사용자 글은 남기지 않는다.
-  console.info("[guide] verdict", { diagramId: args.diagramId, step: n, kind: verdict.kind, clefMatch: clef.match, clefQuestion: clef.question, ms: Date.now() - started });
+  const verdict = await judgeStep({ text: args.text, step, clef: deps.clef, signal: args.signal, emit: args.emit, diagramId: args.diagramId, n });
+  // 판정 중에 중단했으면 그리지 않고 중단됨으로 끝낸다.
+  if (verdict === "aborted") return abortedTurn(args);
   if (verdict.kind === "question") return { handled: false, intent: "question" };
-
-  if (verdict.kind === "match") await stepTurn(args, guide, stage, step);
-  else await missTurn(args, guide, n, verdict.kind === "conflict" ? verdict.reply : step.miss);
-  return HANDLED;
+  if (verdict.kind === "match") return stepTurn(args, guide, stage, step);
+  return missTurn(args, guide, n, verdict.kind === "conflict" ? verdict.reply : step.miss);
 }
 
 /** 안 맞음·충돌: 안내 글만 남긴다. 버전·진행 상태는 그대로다. */
-async function missTurn(args: TextGuideTurnArgs, guide: Guide, n: number, text: string): Promise<void> {
+async function missTurn(args: TextGuideTurnArgs, guide: Guide, n: number, text: string): Promise<GuideTurnEnd> {
   const { diagramId, emit } = args;
   emit({ t: "say", text });
   const msg = await createMessage(diagramId, "assistant", text, { guide: { kind: "miss", step: n }, says: [text], ...QUIET });
   emit({ t: "guide", view: guideView(args.run, guide) });
   emit({ t: "text_done", version: null, status: "complete", assistantMessageId: msg.id });
+  return guideComplete(null);
 }
 
 /** 판정 중 중단: 아무것도 바꾸지 않고 평소 글 차례가 중단됐을 때처럼 빈 응답(status aborted)을 남긴다. */
-async function abortedTurn(args: TextGuideTurnArgs): Promise<void> {
+async function abortedTurn(args: TextGuideTurnArgs): Promise<GuideTurnEnd> {
   const msg = await createMessage(args.diagramId, "assistant", "", { version: null, status: "aborted" });
   args.emit({ t: "text_done", version: null, status: "aborted", assistantMessageId: msg.id });
+  return GUIDE_ABORTED;
 }
 
 /** 대본 글이 검사를 통과하지 못했거나 대본이 사라졌다: 학습을 그만두고 알린다. */
-async function quitTurn(args: TextGuideTurnArgs, guide: Guide | undefined, n: number): Promise<void> {
+async function quitTurn(args: TextGuideTurnArgs, guide: Guide | undefined, n: number): Promise<GuideTurnEnd> {
   const { diagramId, emit } = args;
   const quit: GuideRun = { ...args.run, status: "quit" };
   await saveGuideRun(quit);
@@ -103,17 +86,17 @@ async function quitTurn(args: TextGuideTurnArgs, guide: Guide | undefined, n: nu
   const msg = await createMessage(diagramId, "assistant", GUIDE_BROKEN_MESSAGE, { guide: { kind: "quit", step: n }, ...QUIET });
   if (guide) emit({ t: "guide", view: guideView(quit, guide) });
   emit({ t: "text_done", version: null, status: "complete", assistantMessageId: msg.id });
+  return GUIDE_BROKEN;
 }
 
 /** 맞음: 대본 글을 한 번 더 검사하고 새 버전·진행 상태를 한 트랜잭션으로 저장한 뒤 걸음 글(마지막이면 완료 글도)을 남긴다. */
-async function stepTurn(args: TextGuideTurnArgs, guide: Guide, stage: TextGuideStage, step: TextGuideStep): Promise<void> {
+async function stepTurn(args: TextGuideTurnArgs, guide: Guide, stage: TextGuideStage, step: TextGuideStep): Promise<GuideTurnEnd> {
   const { diagramId, emit, run, current } = args;
   const n = run.step + 1;
   const check = await validateMermaid(args.kind, step.text);
   if (!check.ok) {
     console.error("[guide] step text rejected", { diagramId, guideId: run.guideId, stage: run.stage, step: n, reason: check.reason });
-    await quitTurn(args, guide, n);
-    return;
+    return quitTurn(args, guide, n);
   }
   const last = n === stage.steps.length;
 
@@ -139,7 +122,8 @@ async function stepTurn(args: TextGuideTurnArgs, guide: Guide, stage: TextGuideS
     const notice = await createMessage(diagramId, "assistant", TEXT_STALE_TURN_MESSAGE, { version: null, status: "error" });
     emit({ t: "error", message: TEXT_STALE_TURN_MESSAGE });
     emit({ t: "text_done", version: null, status: "aborted", assistantMessageId: notice.id });
-    return;
+    // 평소 글 차례의 버전 충돌처럼 stale 과 오류 글을 남긴다.
+    return { handled: true, status: "stale", version: null, error: errorText(err) };
   }
 
   emit({ t: "say", text: step.say });
@@ -156,4 +140,5 @@ async function stepTurn(args: TextGuideTurnArgs, guide: Guide, stage: TextGuideS
   }
   emit({ t: "guide", view: guideView(saved.run, guide) });
   emit({ t: "text_done", version: saved.version, status: "complete", text: check.text, assistantMessageId: lastMessage.id });
+  return guideComplete(saved.version);
 }

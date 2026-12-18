@@ -6,6 +6,7 @@ import { changePasswordAction, deleteAccountAction, requestEmailChangeAction } f
 import { useAuthForm, type FieldErrors } from "@/app/(auth)/_components/useAuthForm";
 import { checkEmail, checkNewPassword, HINTS } from "@/server/auth/rules";
 import { Button } from "@/ui/Button";
+import { useClearNotice } from "@/ui/useClearNotice";
 
 import styles from "./AccountPage.module.css";
 
@@ -159,6 +160,7 @@ function DeleteSection({ username }: { username: string }) {
 }
 
 export function AccountPage({ username, email, hasPassword, notice }: { username: string; email: string; hasPassword: boolean; notice?: string }) {
+  useClearNotice(!!notice);
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>내 계정</h1>

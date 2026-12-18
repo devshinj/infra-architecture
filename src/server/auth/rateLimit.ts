@@ -1,6 +1,6 @@
 import { and, count, eq, gt, inArray, lt } from "drizzle-orm";
 
-import { db } from "@/db/client";
+import { db, type Tx } from "@/db/client";
 import { authAttempts } from "@/db/schema";
 import { env } from "@/env";
 
@@ -84,8 +84,8 @@ export async function claimAttempt(...entries: { key: string; limit: Limit }[]):
   return { limited: false, release };
 }
 
-export async function clearAttempts(key: string): Promise<void> {
-  await db.delete(authAttempts).where(eq(authAttempts.key, key));
+export async function clearAttempts(key: string, tx?: Tx): Promise<void> {
+  await (tx ?? db).delete(authAttempts).where(eq(authAttempts.key, key));
 }
 
 /** 요청한 쪽 IP 를 알 수 없을 때의 값. 이 값으로는 IP 한도를 세지 않는다. */

@@ -2,7 +2,7 @@ import { db } from "@/db/client";
 import { isStructural, type Command } from "@/domain/commands";
 import { getGuide, guideEnvs } from "@/domain/guides";
 import { applyGuideStep, confirmEnvironment } from "@/domain/guides/apply";
-import { decideStep, findConflict, readEnv, type StepVerdict } from "@/domain/guides/judge";
+import { readEnv } from "@/domain/guides/judge";
 import { ENV_LABEL, type AuthoredExplains, type Guide, type GuideEnv, type GuideStep, type GuideVariant } from "@/domain/guides/types";
 import { guideView } from "@/domain/guides/view";
 import { euro } from "@/domain/josa";
@@ -18,10 +18,20 @@ import { saveGuideFlows } from "@/server/flows";
 import type { ClefClient } from "@/server/llm/clef";
 import { createVersion } from "@/server/versions";
 
-import { askClef } from "./judge";
+import { judgeStep } from "./judge";
 import { GUIDE_BROKEN_MESSAGE, saveGuideRun, type GuideRun } from "./runs";
 
-export type GuideTurnOutcome = { handled: true } | { handled: false; intent: "question" };
+/**
+ * 학습 차례가 끝난 모양(차례 기록에 그대로 남긴다). version 은 이 차례가 만든 버전 번호다.
+ * aborted 는 판정 중 중단이다. 사용자 중단인지 차례 상한인지는 호출자가 endStatus 로 나눈다.
+ */
+export type GuideTurnEnd = { handled: true; status: "complete" | "aborted" | "stale" | "error"; version: number | null; error?: string };
+export type GuideTurnOutcome = GuideTurnEnd | { handled: false; intent: "question" };
+
+/** 대본이 깨져(명령 거절·글 검사 실패·대본 없음) 학습을 그만둔 차례. */
+export const GUIDE_BROKEN: GuideTurnEnd = { handled: true, status: "error", version: null, error: "guide broken" };
+export const GUIDE_ABORTED: GuideTurnEnd = { handled: true, status: "aborted", version: null };
+export const guideComplete = (version: number | null): GuideTurnEnd => ({ handled: true, status: "complete", version });
 
 export interface GuideTurnArgs {
   userId: string;
@@ -40,8 +50,6 @@ export interface GuideTurnDeps {
   /** 대본 찾기. 테스트에서만 바꾼다(기본 getGuide). */
   guides?: (id: string) => Guide | undefined;
 }
-
-const HANDLED: GuideTurnOutcome = { handled: true };
 
 const counts = (s: DiagramState) => ({ nodes: Object.keys(s.nodes).length, edges: Object.keys(s.edges).length });
 
@@ -103,50 +111,36 @@ export async function runGuideTurn(args: GuideTurnArgs, deps: GuideTurnDeps): Pr
   const start = () => args.emit({ t: "start", messageId: args.userMessageId, intent: null });
   if (!guide) {
     start();
-    await quitTurn(args, undefined, run.step + 1);
-    return HANDLED;
+    return quitTurn(args, undefined, run.step + 1);
   }
   if (run.env === null) {
     start();
-    await envTurn(args, guide);
-    return HANDLED;
+    return envTurn(args, guide);
   }
   const variant = guide.variants[run.env];
   const step = variant?.steps[run.step];
   if (!variant || !step) {
     start();
-    await quitTurn(args, guide, run.step + 1);
-    return HANDLED;
+    return quitTurn(args, guide, run.step + 1);
   }
 
   const n = run.step + 1;
-  const started = Date.now();
-  // 흔한 어긋남(수량 등)은 Clef 보다 먼저 본다. 걸리면 Clef 를 부르지 않는다.
-  const reply = findConflict(args.text, step);
-  // Clef 판정(최대 3초) 동안 진행 카드가 멈춰 보이지 않게 평소 차례처럼 thinking 을 먼저 보낸다.
   // start 는 판정 뒤에 보낸다: 질문이면 의도(question)를 실은 start 를 대화 경로가 보낸다.
-  if (reply === null) args.emit({ t: "status", phase: "thinking" });
-  const clef = reply === null ? await askClef(deps.clef, args.text, step.goal, args.signal) : { match: null, question: null };
-  // 판정 중에 중단했으면(askClef 는 null 둘을 돌려준다) 키워드로 넘어가 그리지 않고, 평소 차례처럼 중단됨으로 끝낸다.
-  if (args.signal.aborted) {
-    console.info("[guide] aborted while judging", { diagramId: args.diagramId, step: n, ms: Date.now() - started });
+  const verdict = await judgeStep({ text: args.text, step, clef: deps.clef, signal: args.signal, emit: args.emit, diagramId: args.diagramId, n });
+  // 판정 중에 중단했으면 그리지 않고, 평소 차례처럼 중단됨으로 끝낸다.
+  if (verdict === "aborted") {
     start();
-    await abortedTurn(args);
-    return HANDLED;
+    return abortedTurn(args);
   }
-  const verdict: StepVerdict = reply !== null ? { kind: "conflict", reply } : decideStep(args.text, step, clef);
-  // 판정이 어디서 틀리는지 나중에 볼 수 있게 남긴다. 사용자 글은 남기지 않는다.
-  console.info("[guide] verdict", { diagramId: args.diagramId, step: n, kind: verdict.kind, clefMatch: clef.match, clefQuestion: clef.question, ms: Date.now() - started });
   if (verdict.kind === "question") return { handled: false, intent: "question" };
 
   start();
-  if (verdict.kind === "match") await stepTurn(args, deps, guide, run.env, variant, step);
-  else await missTurn(args, guide, n, verdict.kind === "conflict" ? verdict.reply : step.miss);
-  return HANDLED;
+  if (verdict.kind === "match") return stepTurn(args, deps, guide, run.env, variant, step);
+  return missTurn(args, guide, n, verdict.kind === "conflict" ? verdict.reply : step.miss);
 }
 
-/** 환경을 읽어 확정하거나, 못 읽으면 환경 설명을 다시 보낸다. */
-async function envTurn(args: GuideTurnArgs, guide: Guide): Promise<void> {
+/** 환경을 읽어 확정하거나, 못 읽으면 환경 설명을 다시 보낸다. 확정하면 만든 버전 번호를 돌려준다. */
+async function envTurn(args: GuideTurnArgs, guide: Guide): Promise<GuideTurnEnd> {
   const { diagramId, emit, state, knowledge } = args;
   const envChoices = guideEnvs(guide);
   const env = readEnv(args.text, envChoices);
@@ -156,7 +150,7 @@ async function envTurn(args: GuideTurnArgs, guide: Guide): Promise<void> {
     const msg = await createMessage(diagramId, "assistant", guide.envIntro, { guide: { kind: "env", envChoices }, says: [guide.envIntro], ...quietMeta(state) });
     emit({ t: "guide", view: guideView(args.run, guide) });
     emit(quietDone(state, knowledge, msg.id));
-    return;
+    return guideComplete(null);
   }
   const r = await confirmGuideEnv(diagramId, args.run, env, state, args.userMessageId, { guide });
   emit({ t: "cmd", cmd: r.cmd });
@@ -164,29 +158,33 @@ async function envTurn(args: GuideTurnArgs, guide: Guide): Promise<void> {
   emit({ t: "guide", view: guideView(r.run, guide) });
   // 환경 가정만 바꾼 차례라 평소 변경 없는 차례처럼 버전 없이 끝낸다(화면은 done 뒤 서버 상태를 다시 읽는다).
   emit(quietDone(r.state, knowledge, r.assistantMessageId, 1));
+  // 기록에는 실제로 만든 버전을 남긴다.
+  return guideComplete(r.version);
 }
 
 /** 안 맞음·충돌: 안내 글만 남긴다. 버전·진행 상태는 그대로다. */
-async function missTurn(args: GuideTurnArgs, guide: Guide, n: number, text: string): Promise<void> {
+async function missTurn(args: GuideTurnArgs, guide: Guide, n: number, text: string): Promise<GuideTurnEnd> {
   const { diagramId, emit, state, knowledge } = args;
   emit({ t: "say", text });
   const msg = await createMessage(diagramId, "assistant", text, { guide: { kind: "miss", step: n }, says: [text], ...quietMeta(state) });
   emit({ t: "guide", view: guideView(args.run, guide) });
   emit(quietDone(state, knowledge, msg.id));
+  return guideComplete(null);
 }
 
 /**
  * 판정 중 중단: 아무것도 그리지 않고 진행 상태도 그대로 둔다. 평소 차례가 중단됐을 때처럼 빈 응답(status aborted)을 남기고
  * done(status aborted, 버전 없음)으로 끝낸다. 다시 불러온 대화에도 중단된 차례로 보인다.
  */
-async function abortedTurn(args: GuideTurnArgs): Promise<void> {
+async function abortedTurn(args: GuideTurnArgs): Promise<GuideTurnEnd> {
   const { diagramId, emit, state, knowledge } = args;
   const msg = await createMessage(diagramId, "assistant", "", { ...quietMeta(state), status: "aborted" });
   emit(quietDone(state, knowledge, msg.id, 0, "aborted"));
+  return GUIDE_ABORTED;
 }
 
 /** 대본 명령이 거절됐거나 대본이 사라졌다: 학습을 그만두고 알린다. */
-async function quitTurn(args: GuideTurnArgs, guide: Guide | undefined, n: number): Promise<void> {
+async function quitTurn(args: GuideTurnArgs, guide: Guide | undefined, n: number): Promise<GuideTurnEnd> {
   const { diagramId, emit, state, knowledge } = args;
   const quit: GuideRun = { ...args.run, status: "quit" };
   await saveGuideRun(quit);
@@ -194,17 +192,17 @@ async function quitTurn(args: GuideTurnArgs, guide: Guide | undefined, n: number
   const msg = await createMessage(diagramId, "assistant", GUIDE_BROKEN_MESSAGE, { guide: { kind: "quit", step: n }, ...quietMeta(state) });
   if (guide) emit({ t: "guide", view: guideView(quit, guide) });
   emit(quietDone(state, knowledge, msg.id));
+  return GUIDE_BROKEN;
 }
 
 /** 맞음: 대본 명령을 확정으로 적용하고, 버전·흐름·진행 상태·설명을 저장한 뒤 단계 글(마지막이면 완료 글도)을 남긴다. */
-async function stepTurn(args: GuideTurnArgs, deps: GuideTurnDeps, guide: Guide, env: GuideEnv, variant: GuideVariant, step: GuideStep): Promise<void> {
+async function stepTurn(args: GuideTurnArgs, deps: GuideTurnDeps, guide: Guide, env: GuideEnv, variant: GuideVariant, step: GuideStep): Promise<GuideTurnEnd> {
   const { diagramId, emit, state, knowledge, run } = args;
   const n = run.step + 1;
   const applied = applyGuideStep(state, step, knowledge ? { netTypes: knowledge.types } : {});
   if (!applied.ok) {
     console.error("[guide] step rejected", { diagramId, guideId: run.guideId, env: run.env, step: n, error: applied.error });
-    await quitTurn(args, guide, n);
-    return;
+    return quitTurn(args, guide, n);
   }
   emit({ t: "status", phase: "drawing" });
   for (const cmd of applied.emitted) emit({ t: "cmd", cmd });
@@ -285,4 +283,5 @@ async function stepTurn(args: GuideTurnArgs, deps: GuideTurnDeps, guide: Guide, 
       assistantMessageId: lastMessage.id,
     }),
   );
+  return guideComplete(saved.version);
 }
