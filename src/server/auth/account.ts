@@ -11,6 +11,7 @@ import { countActiveAdmins } from "@/server/admin/users";
 import { sendMail } from "./mailer";
 import { revokePendingLinks } from "./links";
 import { compareAgainstFakeHash, hashPassword } from "./password";
+import { isUniqueViolation } from "@/server/db-errors";
 import { attemptKey, claimAttempt, LIMITS } from "./rateLimit";
 import type { Defer, MailOutcome } from "./reset";
 import { checkEmail, checkNewPassword, EMAIL_CHANGE_TTL_HOURS, MESSAGES, normalizeEmail, normalizeUsername } from "./rules";
@@ -161,9 +162,6 @@ async function sendConfirmMail(to: string, link: string): Promise<MailOutcome> {
     return "failed";
   }
 }
-
-const isUniqueViolation = (e: unknown) =>
-  ((e as { code?: string }).code ?? (e as { cause?: { code?: string } }).cause?.code) === "23505";
 
 /**
  * 확인 링크를 한 번 쓰고 이메일을 바꾼다. 저장해 둔 새 주소만 쓴다(링크를 연 쪽이 주소를 정하지 못한다).

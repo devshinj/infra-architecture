@@ -3,17 +3,14 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
-import { redirectToLogin } from "@/server/auth/loginRedirect";
-import { auth } from "@/auth";
+import { requireUserId } from "@/server/actionResult";
 import { NotFoundError, ValidationError } from "@/server/projects";
 import { SHARE_MESSAGES } from "@/domain/share";
 import { receiveShareLink, type ReceiveTarget } from "@/server/share";
 
 /** 받기. 실패는 데이터로, 성공은 새 구성도로 이동한다(redirect 는 try 밖). */
 export async function receiveShareAction(token: string, target: ReceiveTarget): Promise<{ ok: false; error: string; refresh?: true }> {
-  const session = await auth();
-  const uid = session?.user?.id;
-  if (!uid) return redirectToLogin();
+  const uid = await requireUserId();
   const t: ReceiveTarget =
     target && target.kind === "project" ? { kind: "project", projectId: String(target.projectId ?? "") } : { kind: "received" };
   let done: { projectId: string; diagramId: string };

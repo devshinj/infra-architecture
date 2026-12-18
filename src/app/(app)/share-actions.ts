@@ -1,16 +1,12 @@
 "use server";
 
-import { notFound } from "next/navigation";
-
-import { redirectToLogin } from "@/server/auth/loginRedirect";
-import { auth } from "@/auth";
+import { requireUserId, resultOf, type ActionResult } from "@/server/actionResult";
 import { createShareLink, listShareLinks, revokeShareLink, type ShareLinkRow } from "@/server/share";
-import { NotFoundError, ValidationError } from "@/server/projects";
 
 /** 화면으로 넘기는 링크 한 줄. 날짜는 ISO 문자열이다. */
 export type ShareLinkItem = { id: string; url: string; createdAt: string; expiresAt: string; receivedCount: number };
 
-export type ShareActionResult<T extends object = object> = ({ ok: true } & T) | { ok: false; error: string };
+export type ShareActionResult<T extends object = object> = ActionResult<T>;
 
 const toItem = (r: ShareLinkRow): ShareLinkItem => ({
   id: r.id,
@@ -22,16 +18,8 @@ const toItem = (r: ShareLinkRow): ShareLinkItem => ({
 
 /** 각 입구가 자기 로그인 확인을 한다. 없거나 남의 것이면 404, 검증 실패는 데이터로 돌려준다. */
 async function run<T extends object>(fn: (uid: string) => Promise<T>): Promise<ShareActionResult<T>> {
-  const session = await auth();
-  const uid = session?.user?.id;
-  if (!uid) return redirectToLogin();
-  try {
-    return { ok: true as const, ...(await fn(uid)) };
-  } catch (e) {
-    if (e instanceof NotFoundError) notFound();
-    if (e instanceof ValidationError) return { ok: false as const, error: e.message };
-    throw e;
-  }
+  const uid = await requireUserId();
+  return resultOf(() => fn(uid));
 }
 
 export async function createShareLinkAction(diagramId: string): Promise<ShareActionResult<{ link: ShareLinkItem }>> {
