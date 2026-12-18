@@ -320,8 +320,8 @@ export function ChatPanel({
     mentionRef.current?.setText(fill.text);
   }, [fill, ask, mentionRef]);
 
-  // 학습 중 기본 대화가 아닌 세션은 읽기만(서버도 학습 대화는 기본 대화에서만 받는다). 바깥이 준 잠금(이전 버전 보기 등)이 먼저다.
-  const learningElsewhere = guide?.view?.status === "active" && !!picker && picker.active !== "main";
+  // 학습 중 기본 대화가 아닌 일반 세션은 읽기만(서버도 학습 대화는 기본 대화에서만 받는다). 노드 질문 세션은 학습 중에도 허용한다. 바깥이 준 잠금(이전 버전 보기 등)이 먼저다.
+  const learningElsewhere = guide?.view?.status === "active" && !!picker && picker.active !== "main" && !ask;
   const disabledReason = disabledReasonProp ?? (learningElsewhere ? LEARNING_ELSEWHERE : undefined);
   const disabledAction =
     disabledReasonProp !== undefined

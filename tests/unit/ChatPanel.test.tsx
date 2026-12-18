@@ -475,6 +475,24 @@ test("learning: other sessions are read-only with a way back to the default chat
   expect(screen.queryByText(REASON)).not.toBeInTheDocument();
 });
 
+test("learning: 노드 질문 세션은 학습 중에도 잠기지 않고, 일반 다른 대화는 입력까지 막힌다", () => {
+  const view = { guideId: "shop", title: "대형 쇼핑몰", stage: "infra" as const, stageTitle: "시스템 구성", env: "onprem" as const, envChoices: ["onprem" as const, "cloud" as const], step: 0, total: 12, status: "active" as const, current: { goal: "입구 만들기", example: "방화벽 넣어 줘" } };
+  const guide = (status: "active" | "quit") => ({ view: { ...view, status }, onQuit: vi.fn(async () => undefined) });
+  const REASON = "학습 대화는 기본 대화에서만 해요";
+  const { rerender } = render(<ChatPanel {...base({ ask: ASK, picker: picker("n1"), guide: guide("active") })} />);
+  expect(screen.queryByText(REASON)).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "기본 대화로" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("region", { name: "학습 단계" })).not.toBeInTheDocument();
+  expect(screen.getByRole("textbox")).not.toHaveAttribute("aria-disabled", "true");
+  expect(screen.getByRole("textbox")).toBeEnabled();
+  rerender(<ChatPanel {...base({ picker: picker("s1"), guide: guide("active") })} />);
+  expect(screen.getByText(REASON)).toBeInTheDocument();
+  const box = screen.getByRole("textbox");
+  expect(box.getAttribute("contenteditable") === "false" || box.hasAttribute("disabled") || box.getAttribute("aria-disabled") === "true").toBe(true);
+  rerender(<ChatPanel {...base({ picker: picker("s1"), guide: guide("quit") })} />);
+  expect(screen.queryByText(REASON)).not.toBeInTheDocument();
+});
+
 test("ChatPanel hides new session while learning", () => {
   const view = { guideId: "shop", title: "대형 쇼핑몰", stage: "infra" as const, stageTitle: "시스템 구성", env: "onprem" as const, envChoices: ["onprem" as const, "cloud" as const], step: 0, total: 12, status: "active" as const, current: { goal: "입구 만들기", example: "방화벽 넣어 줘" } };
   const onNew = vi.fn();
