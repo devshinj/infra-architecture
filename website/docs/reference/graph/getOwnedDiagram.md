@@ -1,6 +1,6 @@
 ---
 title: "getOwnedDiagram()"
-sidebar_position: 162
+sidebar_position: 156
 sidebar_label: "핵심 노드: getOwnedDiagram()"
 ---
 # getOwnedDiagram()
@@ -9,7 +9,7 @@ sidebar_label: "핵심 노드: getOwnedDiagram()"
 
 > God node · 47 connections · `src/server/projects.ts`
 
-**Community:** [(app)/actions.ts](app-actions.ts.md)
+**Community:** [mcp/apply.ts](mcp-apply.ts.md)
 
 ## Connections by Relation
 
@@ -37,17 +37,17 @@ sidebar_label: "핵심 노드: getOwnedDiagram()"
 - *…and 13 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
-- projects.ts `EXTRACTED`
+- [projects.ts](projects.ts.md) `EXTRACTED`
 
 ### imports
 - [(app)/actions.ts](app-actions.ts.md) `EXTRACTED`
-- pipeline.ts `EXTRACTED`
+- [pipeline.ts](pipeline.ts.md) `EXTRACTED`
 - [mcp/apply.ts](mcp-apply.ts.md) `EXTRACTED`
 - read.ts `EXTRACTED`
 - [start.ts](start.ts.md) `EXTRACTED`
 - [server/share.ts](server-share.ts.md) `EXTRACTED`
 - server/flows.ts `EXTRACTED`
-- [chat/route.ts](chat-route.ts.md) `EXTRACTED`
+- chat/route.ts `EXTRACTED`
 - [\[sessionId\]/route.ts]([sessionId]-route.ts.md) `EXTRACTED`
 - turnShell.ts `EXTRACTED`
 - diagramText.ts `EXTRACTED`

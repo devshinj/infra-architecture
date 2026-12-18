@@ -1,75 +1,70 @@
 ---
 title: "NetworkKnowledgePage.tsx"
-sidebar_position: 7
+sidebar_position: 24
 ---
 # NetworkKnowledgePage.tsx
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 72 nodes · cohesion 0.07
+> 49 nodes · cohesion 0.09
 
 ## Key Concepts
 
-- **ValidationError** (100 connections) — `src/server/projects.ts`
-- **server/network.ts** (59 connections) — `src/server/network.ts`
 - **NetworkKnowledgePage.tsx** (51 connections) — `src/ui/network/NetworkKnowledgePage.tsx`
 - **NetworkKnowledgePage()** (22 connections) — `src/ui/network/NetworkKnowledgePage.tsx`
-- **network-seed.ts** (12 connections) — `src/domain/network-seed.ts`
-- **addNetworkType()** (12 connections) — `src/server/network.ts`
-- **Task 9: 망 지식 화면** (11 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
 - **reqString()** (11 connections) — `src/app/(app)/actions.ts`
-- **updateNetworkType()** (11 connections) — `src/server/network.ts`
-- **Task 7: 시작·그만두기·되돌리기 맞추기** (10 connections) — `docs/superpowers/plans/2026-11-19-learning-mode.md`
+- **Task 9: 망 지식 화면** (10 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
 - **addNetworkTypeAction()** (10 connections) — `src/app/(app)/actions.ts`
 - **updateNetworkTypeAction()** (10 connections) — `src/app/(app)/actions.ts`
+- **network/page.tsx** (10 connections) — `src/app/(app)/network/page.tsx`
 - **upsertNetworkRuleAction()** (9 connections) — `src/app/(app)/actions.ts`
-- **network/page.tsx** (9 connections) — `src/app/(app)/network/page.tsx`
 - **listNetworkRules()** (9 connections) — `src/server/network.ts`
 - **bad()** (8 connections) — `src/app/(app)/actions.ts`
 - **countNetworkTypeUsageAction()** (8 connections) — `src/app/(app)/actions.ts`
 - **deleteNetworkRuleAction()** (8 connections) — `src/app/(app)/actions.ts`
 - **deleteNetworkTypeAction()** (8 connections) — `src/app/(app)/actions.ts`
 - **setNetworkTypeHiddenAction()** (8 connections) — `src/app/(app)/actions.ts`
-- **NetGrade** (8 connections) — `src/domain/network.ts`
+- **useNotesPanel.ts** (8 connections) — `src/ui/useNotesPanel.ts`
 - **resetNetworkTypeAction()** (7 connections) — `src/app/(app)/actions.ts`
-- **ensureNetworkSeeded()** (7 connections) — `src/server/network.ts`
 - **listNetworkTypes()** (7 connections) — `src/server/network.ts`
-- **ActionResult** (6 connections) — `src/app/(app)/actions.ts`
-- *... and 47 more nodes in this community*
+- **useNotesPanel()** (7 connections) — `src/ui/useNotesPanel.ts`
+- **NetworkKnowledge()** (6 connections) — `src/app/(app)/network/page.tsx`
+- **getOwnedType()** (6 connections) — `src/server/network.ts`
+- **resetNetworkType()** (6 connections) — `src/server/network.ts`
+- **setNetworkTypeHidden()** (6 connections) — `src/server/network.ts`
+- **toRow()** (6 connections) — `src/server/network.ts`
+- **closeOnEscape()** (6 connections) — `src/ui/useNotesPanel.ts`
+- **deleteNetworkType()** (5 connections) — `src/server/network.ts`
+- *... and 24 more nodes in this community*
 
 ## Relationships
 
-- [(app)/actions.ts](app-actions.ts.md) (66 shared connections)
-- [DiagramState](DiagramState.md) (24 shared connections)
-- [drawing/rules.ts](drawing-rules.ts.md) (20 shared connections)
-- [ask.ts](ask.ts.md) (12 shared connections)
-- [GlossaryPage.tsx](GlossaryPage.tsx.md) (11 shared connections)
-- [start.ts](start.ts.md) (9 shared connections)
-- [schema.ts](schema.ts.md) (9 shared connections)
-- [runs.ts](runs.ts.md) (7 shared connections)
-- [users.ts](users.ts.md) (7 shared connections)
-- [useFlows](useFlows.md) (6 shared connections)
+- [(app)/actions.ts](app-actions.ts.md) (31 shared connections)
+- [server/network.ts](server-network.ts.md) (27 shared connections)
+- [runs.ts](runs.ts.md) (9 shared connections)
+- [GlossaryPage.tsx](GlossaryPage.tsx.md) (7 shared connections)
+- [DiagramState](DiagramState.md) (4 shared connections)
 - [server/share.ts](server-share.ts.md) (4 shared connections)
-- [versions.ts](versions.ts.md) (4 shared connections)
+- [redirectToLogin](redirectToLogin.md) (3 shared connections)
+- [domain/assumptions.ts](domain-assumptions.ts.md) (3 shared connections)
+- [SessionPicker.tsx](SessionPicker.tsx.md) (3 shared connections)
+- [Shell.tsx](Shell.tsx.md) (3 shared connections)
+- [\[sessionId\]/route.ts]([sessionId]-route.ts.md) (2 shared connections)
+- [Review Focus](Review_Focus.md) (1 shared connections)
 
 ## Source Files
 
 - `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
-- `docs/superpowers/plans/2026-11-19-learning-mode.md`
 - `src/app/(app)/actions.ts`
 - `src/app/(app)/network/page.tsx`
-- `src/db/schema.ts`
-- `src/domain/network-seed.ts`
-- `src/domain/network.ts`
-- `src/server/guide/start.ts`
 - `src/server/network.ts`
-- `src/server/projects.ts`
 - `src/ui/network/NetworkKnowledgePage.tsx`
+- `src/ui/useNotesPanel.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 360 (91%)
-- INFERRED: 34 (9%)
+- EXTRACTED: 194 (95%)
+- INFERRED: 10 (5%)
 - AMBIGUOUS: 0 (0%)
 
 ---

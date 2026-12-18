@@ -1,12 +1,12 @@
 ---
 title: "edgeLabels.ts"
-sidebar_position: 5
+sidebar_position: 3
 ---
 # edgeLabels.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 88 nodes · cohesion 0.05
+> 87 nodes · cohesion 0.04
 
 ## Key Concepts
 
@@ -24,39 +24,39 @@ sidebar_position: 5
 - **겹치지 않는 이름** (8 connections) — `docs/superpowers/specs/2026-11-16-edge-routing-readability-design.md`
 - **tagSpots()** (8 connections) — `src/canvas/edgeLabels.ts`
 - **boundaryDotAt()** (7 connections) — `src/canvas/edgeLabels.ts`
-- **tooClose()** (7 connections) — `src/canvas/edgeLabels.ts`
 - **branchSpot()** (7 connections) — `src/canvas/trunk.ts`
 - **연결선 경로와 가독성 Implementation Plan** (6 connections) — `docs/superpowers/plans/2026-11-16-edge-routing-readability.md`
 - **stepLabels()** (6 connections) — `src/canvas/edgeLabels.ts`
 - **farEnd()** (6 connections) — `src/canvas/trunk.ts`
 - **trunkColor()** (6 connections) — `src/canvas/trunk.ts`
 - **Task 2: 마우스 강조·흐리기** (5 connections) — `docs/superpowers/plans/2026-10-31-infrasketch-phase3e-readability.md`
-- **Task 7: 캔버스 흐름 강조·단계 글자·경계 표시** (5 connections) — `docs/superpowers/plans/2026-11-05-flows-and-network-boundaries.md`
 - **Global Constraints** (5 connections) — `docs/superpowers/plans/2026-11-16-edge-routing-readability.md`
 - **.onTrunkClick()** (5 connections) — `src/canvas/EdgeLayer.tsx`
 - **TrunkClick** (5 connections) — `src/canvas/trunk.ts`
-- *... and 63 more nodes in this community*
+- **Task 6: 줄기 펼치기 상태 모듈** (4 connections) — `docs/superpowers/plans/2026-11-16-edge-routing-readability.md`
+- **동작 상세** (4 connections) — `docs/superpowers/specs/2026-11-16-edge-routing-readability-design.md`
+- *... and 62 more nodes in this community*
 
 ## Relationships
 
-- [Canvas.tsx](Canvas.tsx.md) (21 shared connections)
-- [layoutMetrics.ts](layoutMetrics.ts.md) (21 shared connections)
-- [layout.ts](layout.ts.md) (18 shared connections)
-- [catalog.ts](catalog.ts.md) (11 shared connections)
-- [domain/types.ts](domain-types.ts.md) (9 shared connections)
-- [exportImage.ts](exportImage.ts.md) (5 shared connections)
-- [Legend.tsx](Legend.tsx.md) (5 shared connections)
-- [EdgePanels.tsx](EdgePanels.tsx.md) (5 shared connections)
+- [layoutMetrics.ts](layoutMetrics.ts.md) (23 shared connections)
+- [Canvas.tsx](Canvas.tsx.md) (22 shared connections)
+- [layout.ts](layout.ts.md) (17 shared connections)
+- [catalog.ts](catalog.ts.md) (9 shared connections)
+- [EdgePanels.tsx](EdgePanels.tsx.md) (8 shared connections)
+- [Legend.tsx](Legend.tsx.md) (7 shared connections)
+- [exportImage.ts](exportImage.ts.md) (6 shared connections)
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (4 shared connections)
+- [layoutRequest.ts](layoutRequest.ts.md) (4 shared connections)
+- [domain/types.ts](domain-types.ts.md) (4 shared connections)
 - [useCamera.ts](useCamera.ts.md) (3 shared connections)
-- [Review Focus](Review_Focus.md) (2 shared connections)
-- [layoutRequest.ts](layoutRequest.ts.md) (2 shared connections)
+- [ref_react](ref_react.md) (2 shared connections)
 
 ## Source Files
 
 - `docs/superpowers/plans/2026-10-31-infrasketch-phase3e-readability.md`
-- `docs/superpowers/plans/2026-11-05-flows-and-network-boundaries.md`
 - `docs/superpowers/plans/2026-11-16-edge-routing-readability.md`
+- `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
 - `docs/superpowers/specs/2026-11-16-edge-routing-readability-design.md`
 - `src/app/(auth)/_components/AuthStage.tsx`
 - `src/canvas/EdgeLayer.tsx`
@@ -64,13 +64,12 @@ sidebar_position: 5
 - `src/canvas/edgeLabels.ts`
 - `src/canvas/emphasis.ts`
 - `src/canvas/layout.ts`
-- `src/canvas/mediumMark.tsx`
 - `src/canvas/trunk.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 233 (82%)
-- INFERRED: 51 (18%)
+- EXTRACTED: 233 (83%)
+- INFERRED: 48 (17%)
 - AMBIGUOUS: 0 (0%)
 
 ---

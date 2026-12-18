@@ -1,12 +1,12 @@
 ---
 title: "domain/linkGuess.ts"
-sidebar_position: 81
+sidebar_position: 87
 ---
 # domain/linkGuess.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 19 nodes · cohesion 0.25
+> 20 nodes · cohesion 0.23
 
 ## Key Concepts
 
@@ -21,6 +21,7 @@ sidebar_position: 81
 - **splitsFor()** (7 connections) — `src/domain/linkGuess.ts`
 - **has()** (6 connections) — `src/domain/linkGuess.ts`
 - **incident()** (5 connections) — `src/domain/linkGuess.ts`
+- **StepSplit** (4 connections) — `src/domain/linkGuess.ts`
 - **ReplacedEdge** (4 connections) — `src/domain/types.ts`
 - **FlowStep** (3 connections) — `src/domain/flows.ts`
 - **sameSet()** (3 connections) — `src/domain/linkGuess.ts`
@@ -33,16 +34,16 @@ sidebar_position: 81
 ## Relationships
 
 - [applyCommand](applyCommand.md) (10 shared connections)
-- [mcp/apply.ts](mcp-apply.ts.md) (8 shared connections)
-- [ask.ts](ask.ts.md) (8 shared connections)
-- [DiagramState](DiagramState.md) (7 shared connections)
-- [domain/types.ts](domain-types.ts.md) (6 shared connections)
-- [chat/warnings.ts](chat-warnings.ts.md) (2 shared connections)
+- [mcp/apply.ts](mcp-apply.ts.md) (7 shared connections)
+- [domain/types.ts](domain-types.ts.md) (7 shared connections)
+- [pipeline.ts](pipeline.ts.md) (6 shared connections)
+- [DiagramState](DiagramState.md) (5 shared connections)
+- [chat/warnings.ts](chat-warnings.ts.md) (4 shared connections)
+- [diff.ts](diff.ts.md) (2 shared connections)
 - [Review Focus](Review_Focus.md) (1 shared connections)
 - [index.ts](index.ts.md) (1 shared connections)
 - [domain/explain.ts](domain-explain.ts.md) (1 shared connections)
-- [NodeInfo.tsx](NodeInfo.tsx.md) (1 shared connections)
-- [domain/warnings.ts](domain-warnings.ts.md) (1 shared connections)
+- [schema.ts](schema.ts.md) (1 shared connections)
 - [catalog.ts](catalog.ts.md) (1 shared connections)
 
 ## Source Files
@@ -57,8 +58,8 @@ sidebar_position: 81
 
 ## Audit Trail
 
-- EXTRACTED: 72 (79%)
-- INFERRED: 19 (21%)
+- EXTRACTED: 74 (80%)
+- INFERRED: 19 (20%)
 - AMBIGUOUS: 0 (0%)
 
 ---

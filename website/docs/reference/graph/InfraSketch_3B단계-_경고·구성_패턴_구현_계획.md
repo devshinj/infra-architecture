@@ -1,6 +1,6 @@
 ---
 title: "InfraSketch 3B단계: 경고·구성 패턴 구현 계획"
-sidebar_position: 147
+sidebar_position: 144
 ---
 # InfraSketch 3B단계: 경고·구성 패턴 구현 계획
 

@@ -1,6 +1,6 @@
 ---
 title: "Review Focus"
-sidebar_position: 169
+sidebar_position: 161
 ---
 # Review Focus
 
@@ -11,7 +11,7 @@ sidebar_position: 169
 ## Key Concepts
 
 - **Review Focus** (11 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
-- **Global Constraints** (5 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
+- **Task 8: 구성도 화면 — 지식 전달, 안내 카드, 빠진 정보 줄, 망연계 노드 표시** (8 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
 - **망 종류 지식과 망연계 예상 Implementation Plan** (5 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
 - **Task 2: 구성도 상태 — 망 종류 칸, `set_zone_type`, 망연계 추정 표시 명령** (2 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
 - **2026-11-06-network-knowledge-link-guess.md** (1 connections) — `docs/superpowers/plans/2026-11-06-network-knowledge-link-guess.md`
@@ -20,18 +20,18 @@ sidebar_position: 169
 
 ## Relationships
 
-- [DiagramState](DiagramState.md) (2 shared connections)
-- [guides/apply.ts](guides-apply.ts.md) (2 shared connections)
-- [applyCommand](applyCommand.md) (1 shared connections)
-- [normalize.ts](normalize.ts.md) (1 shared connections)
-- [domain/types.ts](domain-types.ts.md) (1 shared connections)
+- [MissingChecklist.tsx](MissingChecklist.tsx.md) (3 shared connections)
+- [networkRules.ts](networkRules.ts.md) (1 shared connections)
 - [domain/linkGuess.ts](domain-linkGuess.ts.md) (1 shared connections)
-- [drawing/rules.ts](drawing-rules.ts.md) (1 shared connections)
-- [ask.ts](ask.ts.md) (1 shared connections)
-- [(app)/actions.ts](app-actions.ts.md) (1 shared connections)
+- [server/share.ts](server-share.ts.md) (1 shared connections)
+- [chat/warnings.ts](chat-warnings.ts.md) (1 shared connections)
+- [DiagramState](DiagramState.md) (1 shared connections)
 - [NetworkKnowledgePage.tsx](NetworkKnowledgePage.tsx.md) (1 shared connections)
-- [catalog.ts](catalog.ts.md) (1 shared connections)
-- [domain/warnings.ts](domain-warnings.ts.md) (1 shared connections)
+- [guides/apply.ts](guides-apply.ts.md) (1 shared connections)
+- [SessionPicker.tsx](SessionPicker.tsx.md) (1 shared connections)
+- [server/network.ts](server-network.ts.md) (1 shared connections)
+- [mcp/apply.ts](mcp-apply.ts.md) (1 shared connections)
+- [domain/assumptions.ts](domain-assumptions.ts.md) (1 shared connections)
 
 ## Source Files
 
@@ -39,8 +39,8 @@ sidebar_position: 169
 
 ## Audit Trail
 
-- EXTRACTED: 13 (65%)
-- INFERRED: 7 (35%)
+- EXTRACTED: 13 (57%)
+- INFERRED: 10 (43%)
 - AMBIGUOUS: 0 (0%)
 
 ---

@@ -1,6 +1,6 @@
 ---
 title: "guides/streaming.ts"
-sidebar_position: 48
+sidebar_position: 58
 ---
 # guides/streaming.ts
 
@@ -39,7 +39,9 @@ sidebar_position: 48
 
 ## Relationships
 
-- [guides/types.ts](guides-types.ts.md) (12 shared connections)
+- [guides/sociallogin.ts](guides-sociallogin.ts.md) (5 shared connections)
+- [TextGuideStage](TextGuideStage.md) (4 shared connections)
+- [turn.ts](turn.ts.md) (3 shared connections)
 - [authoring.ts](authoring.ts.md) (2 shared connections)
 
 ## Source Files

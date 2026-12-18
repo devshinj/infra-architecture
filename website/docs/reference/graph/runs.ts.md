@@ -1,84 +1,79 @@
 ---
 title: "runs.ts"
-sidebar_position: 12
+sidebar_position: 8
 ---
 # runs.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 64 nodes · cohesion 0.08
+> 70 nodes · cohesion 0.07
 
 ## Key Concepts
 
-- **runs.ts** (68 connections) — `src/server/guide/runs.ts`
-- **guideView** (46 connections) — `src/domain/guides/view.ts`
-- **view.ts** (31 connections) — `src/domain/guides/view.ts`
-- **파일 구조** (26 connections) — `docs/superpowers/plans/2026-12-15-learning-course.md`
+- **ref_react** (74 connections)
+- **Button()** (70 connections) — `src/ui/Button.tsx`
+- **Button.tsx** (40 connections) — `src/ui/Button.tsx`
+- **dialogs.tsx** (31 connections) — `src/ui/dialogs.tsx`
+- **GuideDone.tsx** (28 connections) — `src/ui/guide/GuideDone.tsx`
+- **GuidePicker.tsx** (28 connections) — `src/ui/guide/GuidePicker.tsx`
 - **course.ts** (24 connections) — `src/domain/guides/course.ts`
-- **GuideEnv** (23 connections) — `src/domain/guides/types.ts`
+- **GuideCard.tsx** (24 connections) — `src/ui/guide/GuideCard.tsx`
+- **learn/page.tsx** (22 connections) — `src/app/(app)/learn/page.tsx`
 - **GuideStageId** (22 connections) — `src/domain/guides/types.ts`
-- **learn/page.tsx** (21 connections) — `src/app/(app)/learn/page.tsx`
-- **DiagramKind** (21 connections) — `src/domain/diagramKinds.ts`
-- **ChatLine** (19 connections) — `src/ui/chat/useChatTurn.ts`
-- **useGuide.ts** (18 connections) — `src/ui/guide/useGuide.ts`
+- **CourseStrip.tsx** (21 connections) — `src/ui/guide/CourseStrip.tsx`
 - **CourseRow** (17 connections) — `src/domain/guides/course.ts`
-- **guideEnvs()** (14 connections) — `src/domain/guides/index.ts`
-- **textStageOf()** (13 connections) — `src/domain/guides/index.ts`
-- **guideStages()** (11 connections) — `src/domain/guides/index.ts`
-- **Task 8: 글 다이어그램 학습 화면** (10 connections) — `docs/superpowers/plans/2026-12-15-learning-course.md`
-- **Learn()** (10 connections) — `src/app/(app)/learn/page.tsx`
-- **guideSummary** (10 connections) — `src/domain/guides/view.ts`
-- **useGuide()** (10 connections) — `src/ui/guide/useGuide.ts`
-- **Task 2: 진행 상태의 단계 칸 (마이그레이션 0016)** (9 connections) — `docs/superpowers/plans/2026-12-15-learning-course.md`
-- **Task 9: 단계 줄·다음 단계·주제 카드** (9 connections) — `docs/superpowers/plans/2026-12-15-learning-course.md`
-- **restartGuideStageAction()** (9 connections) — `src/app/(app)/actions.ts`
-- **startGuideAction()** (9 connections) — `src/app/(app)/actions.ts`
+- **ReceiveShare.tsx** (15 connections) — `src/ui/share/ReceiveShare.tsx`
+- **GuideCard()** (14 connections) — `src/ui/guide/GuideCard.tsx`
+- **useStageStart.ts** (13 connections) — `src/ui/guide/useStageStart.ts`
+- **GENERIC_ERROR** (12 connections) — `src/ui/dialogs.tsx`
+- **Learn()** (11 connections) — `src/app/(app)/learn/page.tsx`
+- **GuideDone()** (11 connections) — `src/ui/guide/GuideDone.tsx`
 - **progress.ts** (9 connections) — `src/domain/guides/progress.ts`
 - **stepCount()** (9 connections) — `src/domain/guides/progress.ts`
-- *... and 39 more nodes in this community*
+- **CourseStrip()** (9 connections) — `src/ui/guide/CourseStrip.tsx`
+- **GuidePicker()** (9 connections) — `src/ui/guide/GuidePicker.tsx`
+- **Task 9: 단계 줄·다음 단계·주제 카드** (8 connections) — `docs/superpowers/plans/2026-12-15-learning-course.md`
+- **useStageStart()** (8 connections) — `src/ui/guide/useStageStart.ts`
+- **courseRows()** (7 connections) — `src/domain/guides/course.ts`
+- *... and 45 more nodes in this community*
 
 ## Relationships
 
-- [start.ts](start.ts.md) (68 shared connections)
-- [runs.ts](runs.ts.md) (42 shared connections)
-- [(app)/actions.ts](app-actions.ts.md) (28 shared connections)
-- [guides/types.ts](guides-types.ts.md) (25 shared connections)
-- [파일 구조](파일_구조.md) (16 shared connections)
-- [useChatTurn.ts](useChatTurn.ts.md) (14 shared connections)
-- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (13 shared connections)
-- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (10 shared connections)
-- [DiagramState](DiagramState.md) (10 shared connections)
-- [ChatPanel.tsx](ChatPanel.tsx.md) (8 shared connections)
-- [schema.ts](schema.ts.md) (7 shared connections)
-- [diagramKinds.ts](diagramKinds.ts.md) (6 shared connections)
+- [turn.ts](turn.ts.md) (41 shared connections)
+- [ref_react](ref_react.md) (21 shared connections)
+- [SessionPicker.tsx](SessionPicker.tsx.md) (20 shared connections)
+- [Sidebar.tsx](Sidebar.tsx.md) (18 shared connections)
+- [ChatPanel.tsx](ChatPanel.tsx.md) (15 shared connections)
+- [schema.ts](schema.ts.md) (12 shared connections)
+- [Shell.tsx](Shell.tsx.md) (12 shared connections)
+- [MissingChecklist.tsx](MissingChecklist.tsx.md) (10 shared connections)
+- [guides/sociallogin.ts](guides-sociallogin.ts.md) (10 shared connections)
+- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (9 shared connections)
+- [NetworkKnowledgePage.tsx](NetworkKnowledgePage.tsx.md) (9 shared connections)
+- [server/share.ts](server-share.ts.md) (9 shared connections)
 
 ## Source Files
 
-- `docs/superpowers/plans/2026-11-19-learning-mode.md`
 - `docs/superpowers/plans/2026-12-15-learning-course.md`
-- `src/app/(app)/actions.ts`
 - `src/app/(app)/learn/page.tsx`
-- `src/db/schema.ts`
-- `src/domain/diagramKinds.ts`
 - `src/domain/guides/course.ts`
-- `src/domain/guides/index.ts`
 - `src/domain/guides/progress.ts`
 - `src/domain/guides/types.ts`
-- `src/domain/guides/view.ts`
-- `src/server/chat/events.ts`
 - `src/server/guide/runs.ts`
-- `src/server/guide/textTurn.ts`
-- `src/ui/DiagramWorkspace.tsx`
-- `src/ui/chat/ChatPanel.tsx`
-- `src/ui/chat/useChatTurn.ts`
-- `src/ui/chat/useSessions.ts`
+- `src/ui/Button.tsx`
+- `src/ui/Shell.tsx`
+- `src/ui/dialogs.tsx`
 - `src/ui/guide/CourseStrip.tsx`
+- `src/ui/guide/GuideCard.tsx`
 - `src/ui/guide/GuideDone.tsx`
+- `src/ui/guide/GuidePicker.tsx`
+- `src/ui/guide/useStageStart.ts`
+- `src/ui/share/ReceiveShare.tsx`
 
 ## Audit Trail
 
-- EXTRACTED: 419 (88%)
-- INFERRED: 59 (12%)
+- EXTRACTED: 473 (97%)
+- INFERRED: 17 (3%)
 - AMBIGUOUS: 0 (0%)
 
 ---

@@ -1,6 +1,6 @@
 ---
 title: "useRemoteChanges.ts"
-sidebar_position: 117
+sidebar_position: 114
 ---
 # useRemoteChanges.ts
 
@@ -26,13 +26,14 @@ sidebar_position: 117
 ## Relationships
 
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (5 shared connections)
-- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (3 shared connections)
+- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (2 shared connections)
 - [mcp/apply.ts](mcp-apply.ts.md) (1 shared connections)
 - [FlyLayer.tsx](FlyLayer.tsx.md) (1 shared connections)
 - [mermaidClient.ts](mermaidClient.ts.md) (1 shared connections)
-- [EdgeCoalescer](EdgeCoalescer.md) (1 shared connections)
-- [Shell.tsx](Shell.tsx.md) (1 shared connections)
-- [(app)/actions.ts](app-actions.ts.md) (1 shared connections)
+- [diff.ts](diff.ts.md) (1 shared connections)
+- [runs.ts](runs.ts.md) (1 shared connections)
+- [lines.ts](lines.ts.md) (1 shared connections)
+- [versions.ts](versions.ts.md) (1 shared connections)
 
 ## Source Files
 

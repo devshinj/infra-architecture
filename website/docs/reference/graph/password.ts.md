@@ -1,70 +1,65 @@
 ---
 title: "password.ts"
-sidebar_position: 52
+sidebar_position: 73
 ---
 # password.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 29 nodes · cohesion 0.11
+> 24 nodes · cohesion 0.15
 
 ## Key Concepts
 
 - **password.ts** (27 connections) — `src/server/auth/password.ts`
-- **rateLimit.ts** (25 connections) — `src/server/auth/rateLimit.ts`
+- **rateLimit.ts** (26 connections) — `src/server/auth/rateLimit.ts`
+- **signup.ts** (26 connections) — `src/server/auth/signup.ts`
 - **claimAttempt()** (17 connections) — `src/server/auth/rateLimit.ts`
-- **Task 2: 로그인·세션·MCP 의 멈춤과 마지막 로그인, MCP 키 작은 고침** (10 connections) — `docs/superpowers/plans/2026-12-16-accounts-admin.md`
-- **Review Focus** (9 connections) — `docs/superpowers/plans/2026-12-16-accounts-admin.md`
 - **attemptLogin()** (9 connections) — `src/server/auth/password.ts`
-- **로그인·세션에 미치는 것** (8 connections) — `docs/superpowers/specs/2026-12-16-accounts-admin-design.md`
-- **MailOutcome** (8 connections) — `src/server/auth/reset.ts`
-- **Task 7: 관리자 화면** (7 connections) — `docs/superpowers/plans/2026-12-16-accounts-admin.md`
+- **users** (8 connections) — `src/db/schema.ts`
+- **hashPassword()** (7 connections) — `src/server/auth/password.ts`
+- **attemptKey** (7 connections) — `src/server/auth/rateLimit.ts`
 - **LIMITS** (7 connections) — `src/server/auth/rateLimit.ts`
 - **verifyCredentials()** (5 connections) — `src/server/auth/password.ts`
 - **compareAgainstFakeHash()** (4 connections) — `src/server/auth/password.ts`
-- **currentSessionVersion()** (4 connections) — `src/server/auth/password.ts`
-- **Task 5: 내 계정 서버 기능** (3 connections) — `docs/superpowers/plans/2026-12-16-accounts-admin.md`
-- **계정과 관리자 Implementation Plan** (3 connections) — `docs/superpowers/plans/2026-12-16-accounts-admin.md`
+- **createAccount()** (4 connections) — `src/server/auth/signup.ts`
 - **authAttempts** (3 connections) — `src/db/schema.ts`
 - **UNKNOWN_IP** (3 connections) — `src/server/auth/rateLimit.ts`
-- **Global Constraints** (2 connections) — `docs/superpowers/plans/2026-12-16-accounts-admin.md`
-- **Task 1: 마이그레이션 0017과 스키마** (2 connections) — `docs/superpowers/plans/2026-12-16-accounts-admin.md`
 - **ref_bcryptjs** (2 connections)
 - **LoginResult** (2 connections) — `src/server/auth/password.ts`
 - **countRecent()** (2 connections) — `src/server/auth/rateLimit.ts`
 - **Limit** (2 connections) — `src/server/auth/rateLimit.ts`
 - **NO_RELEASE()** (2 connections) — `src/server/auth/rateLimit.ts`
-- **2026-12-16-accounts-admin.md** (1 connections) — `docs/superpowers/plans/2026-12-16-accounts-admin.md`
-- *... and 4 more nodes in this community*
+- **FAKE_HASH** (1 connections) — `src/server/auth/password.ts`
+- **VerifiedUser** (1 connections) — `src/server/auth/password.ts`
+- **Claim** (1 connections) — `src/server/auth/rateLimit.ts`
+- **SignupInput** (1 connections) — `src/server/auth/signup.ts`
+- **SignupResult** (1 connections) — `src/server/auth/signup.ts`
 
 ## Relationships
 
-- [users.ts](users.ts.md) (14 shared connections)
-- [reset.ts](reset.ts.md) (13 shared connections)
-- [auth/rules.ts](auth-rules.ts.md) (13 shared connections)
-- [Button](Button.md) (11 shared connections)
-- [schema.ts](schema.ts.md) (7 shared connections)
-- [auth.ts](auth.ts.md) (7 shared connections)
-- [server/share.ts](server-share.ts.md) (6 shared connections)
-- [(app)/actions.ts](app-actions.ts.md) (4 shared connections)
-- [server/health.ts](server-health.ts.md) (4 shared connections)
-- [ref_react](ref_react.md) (3 shared connections)
-- [NetworkKnowledgePage.tsx](NetworkKnowledgePage.tsx.md) (2 shared connections)
-- [계정과 관리자 — 설계](계정과_관리자_—_설계.md) (1 shared connections)
+- [account.ts](account.ts.md) (14 shared connections)
+- [checkEmail](checkEmail.md) (13 shared connections)
+- [auth.ts](auth.ts.md) (13 shared connections)
+- [users.ts](users.ts.md) (10 shared connections)
+- [reset.ts](reset.ts.md) (10 shared connections)
+- [server/health.ts](server-health.ts.md) (9 shared connections)
+- [server/share.ts](server-share.ts.md) (7 shared connections)
+- [schema.ts](schema.ts.md) (5 shared connections)
+- [requireAdmin](requireAdmin.md) (2 shared connections)
+- [Button](Button.md) (2 shared connections)
+- [versions.ts](versions.ts.md) (1 shared connections)
 
 ## Source Files
 
-- `docs/superpowers/plans/2026-12-16-accounts-admin.md`
-- `docs/superpowers/specs/2026-12-16-accounts-admin-design.md`
 - `src/db/schema.ts`
 - `src/server/auth/password.ts`
 - `src/server/auth/rateLimit.ts`
-- `src/server/auth/reset.ts`
+- `src/server/auth/signup.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 99 (77%)
-- INFERRED: 29 (23%)
+- EXTRACTED: 120 (94%)
+- INFERRED: 7 (6%)
 - AMBIGUOUS: 0 (0%)
 
 ---

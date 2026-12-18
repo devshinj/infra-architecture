@@ -11,178 +11,173 @@ sidebar_label: "개요"
 
 [인터랙티브 그래프 열기](pathname:///graph/graph.html) — 노드를 끌고 확대해서 전체 연결을 볼 수 있습니다.
 
-**4036 nodes · 11626 edges · 151 communities**
+**4076 nodes · 11787 edges · 146 communities**
 
 ---
 
 ## Communities
 (sorted by size, largest first)
 
-- [guides/types.ts](guides-types.ts.md) — 109 nodes
-- [ask.ts](ask.ts.md) — 107 nodes
-- [(app)/actions.ts](app-actions.ts.md) — 99 nodes
-- [edgeLabels.ts](edgeLabels.ts.md) — 88 nodes
-- [Canvas.tsx](Canvas.tsx.md) — 87 nodes
-- [NetworkKnowledgePage.tsx](NetworkKnowledgePage.tsx.md) — 72 nodes
+- [Canvas.tsx](Canvas.tsx.md) — 91 nodes
+- [edgeLabels.ts](edgeLabels.ts.md) — 87 nodes
+- [ask.ts](ask.ts.md) — 79 nodes
+- [turn.ts](turn.ts.md) — 78 nodes
+- [authoring.ts](authoring.ts.md) — 72 nodes
 - [layoutMetrics.ts](layoutMetrics.ts.md) — 71 nodes
+- [runs.ts](runs.ts.md) — 70 nodes
 - [layoutRequest.ts](layoutRequest.ts.md) — 68 nodes
-- [DiagramState](DiagramState.md) — 66 nodes
-- [start.ts](start.ts.md) — 64 nodes
-- [runs.ts](runs.ts.md) — 64 nodes
-- [ref_react](ref_react.md) — 60 nodes
-- [layout.ts](layout.ts.md) — 58 nodes
-- [NodeInfo.tsx](NodeInfo.tsx.md) — 57 nodes
-- [ChatPanel.tsx](ChatPanel.tsx.md) — 56 nodes
-- [파일 구조](파일_구조.md) — 55 nodes
-- [prompt.ts](prompt.ts.md) — 52 nodes
-- [authoring.ts](authoring.ts.md) — 52 nodes
-- [users.ts](users.ts.md) — 51 nodes
-- [versions.ts](versions.ts.md) — 49 nodes
-- [MissingChecklist.tsx](MissingChecklist.tsx.md) — 49 nodes
-- [EdgePanels.tsx](EdgePanels.tsx.md) — 48 nodes
-- [mcp/apply.ts](mcp-apply.ts.md) — 47 nodes
-- [useFlows](useFlows.md) — 46 nodes
-- [useCamera.ts](useCamera.ts.md) — 46 nodes
-- [index.ts](index.ts.md) — 46 nodes
-- [runs.ts](runs.ts.md) — 46 nodes
-- [drawing/rules.ts](drawing-rules.ts.md) — 45 nodes
-- [Button](Button.md) — 43 nodes
-- [domain/explain.ts](domain-explain.ts.md) — 43 nodes
-- [\[sessionId\]/route.ts]([sessionId]-route.ts.md) — 41 nodes
-- [InfraSketch 설계 문서](InfraSketch_설계_문서.md) — 40 nodes
-- [RightPanel.tsx](RightPanel.tsx.md) — 40 nodes
-- [useChatTurn.ts](useChatTurn.ts.md) — 38 nodes
-- [설명 생성과 품질 검사](설명_생성과_품질_검사.md) — 37 nodes
-- [SessionPicker.tsx](SessionPicker.tsx.md) — 36 nodes
-- [domain/types.ts](domain-types.ts.md) — 35 nodes
-- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) — 35 nodes
-- [Explanation.tsx](Explanation.tsx.md) — 34 nodes
-- [Sidebar.tsx](Sidebar.tsx.md) — 33 nodes
-- [catalog.ts](catalog.ts.md) — 33 nodes
-- [glossary.ts](glossary.ts.md) — 32 nodes
+- [mcp/apply.ts](mcp-apply.ts.md) — 67 nodes
+- [\[sessionId\]/route.ts]([sessionId]-route.ts.md) — 67 nodes
+- [(app)/actions.ts](app-actions.ts.md) — 61 nodes
+- [server/share.ts](server-share.ts.md) — 58 nodes
+- [layout.ts](layout.ts.md) — 56 nodes
+- [MissingChecklist.tsx](MissingChecklist.tsx.md) — 54 nodes
+- [flowSuggest.ts](flowSuggest.ts.md) — 54 nodes
+- [chat/textTurn.ts](chat-textTurn.ts.md) — 54 nodes
+- [ref_react](ref_react.md) — 53 nodes
+- [EdgePanels.tsx](EdgePanels.tsx.md) — 52 nodes
+- [DiagramState](DiagramState.md) — 51 nodes
+- [chat/warnings.ts](chat-warnings.ts.md) — 51 nodes
+- [파일 구조](파일_구조.md) — 50 nodes
+- [pipeline.ts](pipeline.ts.md) — 50 nodes
+- [NetworkKnowledgePage.tsx](NetworkKnowledgePage.tsx.md) — 49 nodes
+- [SessionPicker.tsx](SessionPicker.tsx.md) — 47 nodes
+- [설명 생성과 품질 검사](설명_생성과_품질_검사.md) — 46 nodes
+- [NodeInfo.tsx](NodeInfo.tsx.md) — 46 nodes
+- [prompt.ts](prompt.ts.md) — 43 nodes
+- [index.ts](index.ts.md) — 43 nodes
+- [ChatPanel.tsx](ChatPanel.tsx.md) — 42 nodes
+- [useSessions.ts](useSessions.ts.md) — 42 nodes
+- [domain/types.ts](domain-types.ts.md) — 41 nodes
+- [mermaidClient.ts](mermaidClient.ts.md) — 40 nodes
+- [schema.ts](schema.ts.md) — 38 nodes
+- [domain/explain.ts](domain-explain.ts.md) — 38 nodes
+- [guides/sociallogin.ts](guides-sociallogin.ts.md) — 38 nodes
+- [ExportMenu.tsx](ExportMenu.tsx.md) — 37 nodes
+- [redirectToLogin](redirectToLogin.md) — 36 nodes
+- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) — 36 nodes
+- [glossary.ts](glossary.ts.md) — 36 nodes
+- [drawing/rules.ts](drawing-rules.ts.md) — 36 nodes
+- [Sidebar.tsx](Sidebar.tsx.md) — 35 nodes
+- [domain/warnings.ts](domain-warnings.ts.md) — 35 nodes
+- [5. 설계](5._설계.md) — 35 nodes
+- [exportImage.ts](exportImage.ts.md) — 34 nodes
+- [useCamera.ts](useCamera.ts.md) — 34 nodes
+- [projects.ts](projects.ts.md) — 32 nodes
+- [guides/relay.ts](guides-relay.ts.md) — 32 nodes
+- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) — 32 nodes
 - [guides/vms.ts](guides-vms.ts.md) — 32 nodes
 - [guides/messenger.ts](guides-messenger.ts.md) — 32 nodes
-- [PageSkeleton.tsx](PageSkeleton.tsx.md) — 31 nodes
-- [relay-onprem.ts](relay-onprem.ts.md) — 31 nodes
+- [users.ts](users.ts.md) — 31 nodes
+- [auth.ts](auth.ts.md) — 31 nodes
+- [catalog.ts](catalog.ts.md) — 31 nodes
+- [Explanation.tsx](Explanation.tsx.md) — 31 nodes
+- [guides/delivery.ts](guides-delivery.ts.md) — 31 nodes
+- [versions.ts](versions.ts.md) — 31 nodes
 - [guides/streaming.ts](guides-streaming.ts.md) — 31 nodes
+- [shop.ts](shop.ts.md) — 30 nodes
+- [MentionInput.tsx](MentionInput.tsx.md) — 30 nodes
+- [PageSkeleton.tsx](PageSkeleton.tsx.md) — 30 nodes
 - [FlyLayer.tsx](FlyLayer.tsx.md) — 30 nodes
-- [guides/sociallogin.ts](guides-sociallogin.ts.md) — 30 nodes
-- [shop.ts](shop.ts.md) — 29 nodes
-- [password.ts](password.ts.md) — 29 nodes
-- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) — 29 nodes
-- [clarify.ts](clarify.ts.md) — 29 nodes
-- [auth.ts](auth.ts.md) — 28 nodes
-- [chat/route.ts](chat-route.ts.md) — 27 nodes
-- [Shell.tsx](Shell.tsx.md) — 27 nodes
-- [exportImage.ts](exportImage.ts.md) — 26 nodes
-- [GlossaryPage.tsx](GlossaryPage.tsx.md) — 26 nodes
-- [reset.ts](reset.ts.md) — 26 nodes
-- [flowSuggest.ts](flowSuggest.ts.md) — 26 nodes
-- [domain/warnings.ts](domain-warnings.ts.md) — 25 nodes
-- [schema.ts](schema.ts.md) — 25 nodes
-- [commands.ts](commands.ts.md) — 24 nodes
-- [MentionInput.tsx](MentionInput.tsx.md) — 24 nodes
+- [TextGuideStage](TextGuideStage.md) — 30 nodes
+- [server/network.ts](server-network.ts.md) — 30 nodes
+- [Button](Button.md) — 30 nodes
+- [account.ts](account.ts.md) — 27 nodes
+- [clarify.ts](clarify.ts.md) — 27 nodes
+- [Shell.tsx](Shell.tsx.md) — 26 nodes
+- [commands.ts](commands.ts.md) — 25 nodes
+- [start.ts](start.ts.md) — 25 nodes
+- [networkRules.ts](networkRules.ts.md) — 25 nodes
 - [6. 출처 목록](6._출처_목록.md) — 24 nodes
-- [auth/rules.ts](auth-rules.ts.md) — 24 nodes
-- [chat/textTurn.ts](chat-textTurn.ts.md) — 24 nodes
-- [useSessions.ts](useSessions.ts.md) — 23 nodes
-- [lines.ts](lines.ts.md) — 22 nodes
+- [password.ts](password.ts.md) — 24 nodes
+- [GlossaryPage.tsx](GlossaryPage.tsx.md) — 24 nodes
+- [useChatTurn.ts](useChatTurn.ts.md) — 24 nodes
+- [domain/assumptions.ts](domain-assumptions.ts.md) — 23 nodes
+- [turnLog.ts](turnLog.ts.md) — 23 nodes
+- [Legend.tsx](Legend.tsx.md) — 23 nodes
+- [server.ts](server.ts.md) — 22 nodes
+- [RightPanel.tsx](RightPanel.tsx.md) — 22 nodes
 - [StatusScreen.tsx](StatusScreen.tsx.md) — 22 nodes
-- [domain/types.ts](domain-types.ts.md) — 22 nodes
-- [Legend.tsx](Legend.tsx.md) — 22 nodes
-- [배치 가독성 3·4단계 — 처음 접기, 묶음 접기 단추, 엇갈림 줄이기](배치_가독성_3·4단계_—_처음_접기,_묶음_접기_단추,_엇갈림_줄이기.md) — 21 nodes
-- [mermaidClient.ts](mermaidClient.ts.md) — 21 nodes
-- [server.ts](server.ts.md) — 20 nodes
+- [users.ts](users.ts.md) — 22 nodes
+- [lines.ts](lines.ts.md) — 21 nodes
+- [reset.ts](reset.ts.md) — 21 nodes
+- [학습 모드](학습_모드.md) — 21 nodes
 - [3. 망·보안 관점](3._망·보안_관점.md) — 20 nodes
-- [clef.ts](clef.ts.md) — 20 nodes
+- [domain/linkGuess.ts](domain-linkGuess.ts.md) — 20 nodes
+- [samples.ts](samples.ts.md) — 20 nodes
+- [diff.ts](diff.ts.md) — 20 nodes
 - [B) CCTV·영상 관제 — 구성 지식](B_CCTV·영상_관제_—_구성_지식.md) — 19 nodes
-- [server/share.ts](server-share.ts.md) — 19 nodes
-- [domain/linkGuess.ts](domain-linkGuess.ts.md) — 19 nodes
-- [ExportMenu.tsx](ExportMenu.tsx.md) — 19 nodes
-- [Review Focus](Review_Focus.md) — 18 nodes
-- [목표](목표.md) — 18 nodes
-- [chat/warnings.ts](chat-warnings.ts.md) — 18 nodes
-- [domain/share.ts](domain-share.ts.md) — 18 nodes
-- [catalog.ts](catalog.ts.md) — 18 nodes
+- [useFlows](useFlows.md) — 18 nodes
+- [InfraSketch 설계 문서](InfraSketch_설계_문서.md) — 18 nodes
+- [배치 가독성 3·4단계 — 처음 접기, 묶음 접기 단추, 엇갈림 줄이기](배치_가독성_3·4단계_—_처음_접기,_묶음_접기_단추,_엇갈림_줄이기.md) — 18 nodes
 - [운영 안전망 (묶음 B) 설계](운영_안전망_묶음_B_설계.md) — 18 nodes
-- [deps.ts](deps.ts.md) — 17 nodes
-- [applyCommand](applyCommand.md) — 17 nodes
-- [학습 모드](학습_모드.md) — 17 nodes
+- [relay-onprem.ts](relay-onprem.ts.md) — 17 nodes
+- [구성도 배치 조화 1단계 — 선택 강조와 선 간격](구성도_배치_조화_1단계_—_선택_강조와_선_간격.md) — 17 nodes
 - [mcp/route.ts](mcp-route.ts.md) — 17 nodes
-- [AuthStage.tsx](AuthStage.tsx.md) — 17 nodes
-- [구성도 배치 조화 1단계 — 선택 강조와 선 간격](구성도_배치_조화_1단계_—_선택_강조와_선_간격.md) — 16 nodes
-- [userTurns.ts](userTurns.ts.md) — 16 nodes
+- [server/health.ts](server-health.ts.md) — 17 nodes
+- [exportText.ts](exportText.ts.md) — 16 nodes
 - [계정과 관리자 — 설계](계정과_관리자_—_설계.md) — 16 nodes
-- [normalize.ts](normalize.ts.md) — 15 nodes
+- [checkEmail](checkEmail.md) — 15 nodes
 - [rules/index.ts](rules-index.ts.md) — 15 nodes
+- [구성도 공유 링크 — 설계](구성도_공유_링크_—_설계.md) — 15 nodes
+- [Review Focus](Review_Focus.md) — 14 nodes
 - [3C-1 계획 작업 목록](3C-1_계획_작업_목록.md) — 14 nodes
+- [applyCommand](applyCommand.md) — 14 nodes
 - [흐름 보기와 망 경계 표시 — 설계](흐름_보기와_망_경계_표시_—_설계.md) — 14 nodes
-- [구성도 공유 링크 — 설계](구성도_공유_링크_—_설계.md) — 14 nodes
 - [share-actions.ts](share-actions.ts.md) — 14 nodes
-- [diff.ts](diff.ts.md) — 14 nodes
 - [운영 배포](운영_배포.md) — 14 nodes
-- [실패 관측과 대화 저장 안전 (묶음 D) 설계](실패_관측과_대화_저장_안전_묶음_D_설계.md) — 13 nodes
+- [guides/apply.ts](guides-apply.ts.md) — 14 nodes
 - [02. 금융·의료·산업제어(OT)·통신/기반시설 분야 망 구분과 망 사이 연결 규칙](02._금융·의료·산업제어OT·통신-기반시설_분야_망_구분과_망_사이_연결_규칙.md) — 13 nodes
 - [Claude Code 연동(MCP 서버) — 설계](Claude_Code_연동MCP_서버_—_설계.md) — 13 nodes
-- [diagramKinds.ts](diagramKinds.ts.md) — 13 nodes
-- [exportText.ts](exportText.ts.md) — 13 nodes
-- [다이어그램 종류 확장 1단계: 공통 틀과 Mermaid 엔진](다이어그램_종류_확장_1단계-_공통_틀과_Mermaid_엔진.md) — 13 nodes
-- [guides/apply.ts](guides-apply.ts.md) — 13 nodes
-- [failReason](failReason.md) — 13 nodes
-- [server/health.ts](server-health.ts.md) — 13 nodes
-- [auth](auth.md) — 12 nodes
 - [A) BLE·IoT 기기 통신 — 구성 지식](A_BLE·IoT_기기_통신_—_구성_지식.md) — 12 nodes
-- [연결선 경로와 가독성 — 줄기 펼치기·겹치지 않는 이름·선 간격](연결선_경로와_가독성_—_줄기_펼치기·겹치지_않는_이름·선_간격.md) — 12 nodes
 - [useRemoteChanges.ts](useRemoteChanges.ts.md) — 12 nodes
-- [qwen.ts](qwen.ts.md) — 12 nodes
+- [목표](목표.md) — 11 nodes
 - [망 지식 · 용어 사전 기본 데이터 리서치 (2026-11-11)](망_지식_·_용어_사전_기본_데이터_리서치_2026-11-11.md) — 11 nodes
 - [03. 기업·클라우드 망 구분과 망·보안 용어 조사](03._기업·클라우드_망_구분과_망·보안_용어_조사.md) — 11 nodes
+- [NODE_KINDS](NODE_KINDS.md) — 11 nodes
+- [실패 관측과 대화 저장 안전 (묶음 D) 설계](실패_관측과_대화_저장_안전_묶음_D_설계.md) — 10 nodes
+- [requireAdmin](requireAdmin.md) — 10 nodes
+- [작은 불편 세 가지 (묶음 E1) 설계](작은_불편_세_가지_묶음_E1_설계.md) — 10 nodes
 - [정한 것](정한_것.md) — 10 nodes
-- [edgeCoalesce.ts](edgeCoalesce.ts.md) — 10 nodes
 - [Review Focus](Review_Focus.md) — 9 nodes
-- [다이어그램 종류 확장 1단계 Implementation Plan](다이어그램_종류_확장_1단계_Implementation_Plan.md) — 9 nodes
 - [공공기관 망 구분과 망 사이 연결 규칙 — 조사 결과](공공기관_망_구분과_망_사이_연결_규칙_—_조사_결과.md) — 9 nodes
 - [4. 용어 사전 후보 (74개)](4._용어_사전_후보_74개.md) — 9 nodes
-- [5. 설계](5._설계.md) — 9 nodes
-- [CodeTab.tsx](CodeTab.tsx.md) — 9 nodes
+- [McpKeysPage.tsx](McpKeysPage.tsx.md) — 9 nodes
 - [요청 범위 넘침 점검](요청_범위_넘침_점검.md) — 8 nodes
-- [Review Focus](Review_Focus.md) — 8 nodes
 - [04. 시스템 소프트웨어 · 하드웨어 · 국내 SI 현업 용어 — 용어 사전 후보](04._시스템_소프트웨어_·_하드웨어_·_국내_SI_현업_용어_—_용어_사전_후보.md) — 8 nodes
 - [2-A. 소프트웨어·제품 (why·compare 비움)](2-A._소프트웨어·제품_why·compare_비움.md) — 8 nodes
 - [2-C. 현업 개념 (why·compare 채움)](2-C._현업_개념_why·compare_채움.md) — 8 nodes
-- [vms-onprem.ts](vms-onprem.ts.md) — 8 nodes
-- [Review Focus](Review_Focus.md) — 8 nodes
-- [학습 과정: 한 서비스를 여러 다이어그램으로 이어 배우기 — 설계](학습_과정-_한_서비스를_여러_다이어그램으로_이어_배우기_—_설계.md) — 8 nodes
+- [overlap.ts](overlap.ts.md) — 8 nodes
+- [edgeCoalesce.ts](edgeCoalesce.ts.md) — 8 nodes
+- [Review Focus](Review_Focus.md) — 7 nodes
+- [자원 한도 (개선 묶음 C)](자원_한도_개선_묶음_C.md) — 7 nodes
 - [4. 분야별 설명](4._분야별_설명.md) — 7 nodes
 - [2-B. 하드웨어 · 물리 인프라 (why·compare 채움)](2-B._하드웨어_·_물리_인프라_why·compare_채움.md) — 7 nodes
 - [현장 기기 · 영상 관제 · 실시간 통신 · AI 결합 구성 지식 리서치 (2026-11-12)](현장_기기_·_영상_관제_·_실시간_통신_·_AI_결합_구성_지식_리서치_2026-11-12.md) — 7 nodes
-- [instrumentation-node.ts](instrumentation-node.ts.md) — 7 nodes
 - [Review Focus](Review_Focus.md) — 7 nodes
-- [Global Constraints](Global_Constraints.md) — 7 nodes
-- [Review Focus](Review_Focus.md) — 7 nodes
-- [createJsonlParser](createJsonlParser.md) — 7 nodes
-- [대화창 모양 정리 Implementation Plan](대화창_모양_정리_Implementation_Plan.md) — 6 nodes
-- [createFenceSplitter](createFenceSplitter.md) — 6 nodes
+- [망 종류 지식과 망연계 예상 — 설계](망_종류_지식과_망연계_예상_—_설계.md) — 7 nodes
+- [2단계 계획: AI 대화](2단계_계획-_AI_대화.md) — 6 nodes
+- [Clef-Flash 판정 모델](Clef-Flash_판정_모델.md) — 6 nodes
+- [대화창 모양 정리 (짧은 설계)](대화창_모양_정리_짧은_설계.md) — 6 nodes
+- [next-auth.d.ts](next-auth.d.ts.md) — 6 nodes
 - [InfraSketch 3B단계: 경고·구성 패턴 구현 계획](InfraSketch_3B단계-_경고·구성_패턴_구현_계획.md) — 5 nodes
 - [MCP 그리기를 앱 대화와 맞추기 — 설계](MCP_그리기를_앱_대화와_맞추기_—_설계.md) — 5 nodes
-- [EdgeCoalescer](EdgeCoalescer.md) — 4 nodes
-- [SkipTally](SkipTally.md) — 4 nodes
 - [라우트 재수출](라우트_재수출.md) — 1 nodes
 - [docs_superpowers_spike_spike_results](docs_superpowers_spike_spike_results.md) — 1 nodes
 
 ## God Nodes
 (most connected concepts — the load-bearing abstractions)
 
-- [ValidationError](ValidationError.md) — 100 connections
+- [ValidationError](ValidationError.md) — 99 connections
 - [DiagramState](DiagramState.md) — 72 connections
 - [Button()](Button_2.md) — 70 connections
 - [DiagramWorkspace()](DiagramWorkspace.md) — 68 connections
-- [lockedTurn()](lockedTurn.md) — 61 connections
-- [NotFoundError](NotFoundError.md) — 60 connections
+- [lockedTurn()](lockedTurn.md) — 62 connections
+- [NotFoundError](NotFoundError.md) — 61 connections
 - [withDiagramLock()](withDiagramLock.md) — 56 connections
 - [createVersion()](createVersion.md) — 54 connections
-- [auth](auth.md) — 54 connections
 - [getOwnedDiagram()](getOwnedDiagram.md) — 47 connections
+- [guideView](guideView.md) — 46 connections
 
 ---
 

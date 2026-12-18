@@ -1,12 +1,12 @@
 ---
 title: "shop.ts"
-sidebar_position: 51
+sidebar_position: 59
 ---
 # shop.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 29 nodes · cohesion 0.08
+> 30 nodes · cohesion 0.08
 
 ## Key Concepts
 
@@ -15,6 +15,7 @@ sidebar_position: 51
 - **shop-state.ts** (10 connections) — `src/domain/guides/shop-state.ts`
 - **shop-sequence.ts** (8 connections) — `src/domain/guides/shop-sequence.ts`
 - **shop-flow.ts** (5 connections) — `src/domain/guides/shop-flow.ts`
+- **SHOP** (3 connections) — `src/domain/guides/shop.ts`
 - **SHOP_CLOUD** (2 connections) — `src/domain/guides/shop-cloud.ts`
 - **SHOP_ER** (2 connections) — `src/domain/guides/shop-er.ts`
 - **SHOP_FLOW** (2 connections) — `src/domain/guides/shop-flow.ts`
@@ -34,14 +35,15 @@ sidebar_position: 51
 - **REQUEST** (1 connections) — `src/domain/guides/shop-sequence.ts`
 - **RESERVE** (1 connections) — `src/domain/guides/shop-sequence.ts`
 - **CANCEL_MOVES** (1 connections) — `src/domain/guides/shop-state.ts`
-- **DELIVERY** (1 connections) — `src/domain/guides/shop-state.ts`
-- *... and 4 more nodes in this community*
+- *... and 5 more nodes in this community*
 
 ## Relationships
 
-- [guides/types.ts](guides-types.ts.md) (11 shared connections)
+- [guides/sociallogin.ts](guides-sociallogin.ts.md) (5 shared connections)
 - [authoring.ts](authoring.ts.md) (4 shared connections)
-- [diagramKinds.ts](diagramKinds.ts.md) (2 shared connections)
+- [TextGuideStage](TextGuideStage.md) (4 shared connections)
+- [turn.ts](turn.ts.md) (3 shared connections)
+- [mermaidClient.ts](mermaidClient.ts.md) (2 shared connections)
 
 ## Source Files
 
@@ -55,7 +57,7 @@ sidebar_position: 51
 
 ## Audit Trail
 
-- EXTRACTED: 49 (100%)
+- EXTRACTED: 51 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

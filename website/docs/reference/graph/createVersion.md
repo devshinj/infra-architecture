@@ -1,6 +1,6 @@
 ---
 title: "createVersion()"
-sidebar_position: 160
+sidebar_position: 155
 sidebar_label: "핵심 노드: createVersion()"
 ---
 # createVersion()
@@ -16,39 +16,39 @@ sidebar_label: "핵심 노드: createVersion()"
 ### calls
 - [lockedTurn()](lockedTurn.md) `EXTRACTED`
 - lockedTextTurn() `EXTRACTED`
-- lockedApply() `EXTRACTED`
 - stepTurn() `EXTRACTED`
+- lockedApply() `EXTRACTED`
 - restartTextStage() `EXTRACTED`
 - rejectLinkGuessFor() `EXTRACTED`
 - saveDiagramText() `EXTRACTED`
 - saveFieldsFor() `EXTRACTED`
+- receiveShareLink() `EXTRACTED`
 - restoreMcpVersion() `EXTRACTED`
 - createDiagram() `EXTRACTED`
 - duplicateDiagram() `EXTRACTED`
 - confirmGuideEnv() `EXTRACTED`
 - confirmAssumptionFor() `EXTRACTED`
+- stepTurn() `EXTRACTED`
 - setWarningIgnoredFor() `EXTRACTED`
 - removeNoLinkFor() `EXTRACTED`
-- receiveShareLink() `EXTRACTED`
 - setZoneTypeFor() `EXTRACTED`
 - confirmLinkGuessFor() `EXTRACTED`
 - importSample() `EXTRACTED`
-- lockLatestNumber() `EXTRACTED`
 - *…and 5 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
 - [versions.ts](versions.ts.md) `EXTRACTED`
 
 ### imports
-- pipeline.ts `EXTRACTED`
-- projects.ts `EXTRACTED`
+- [pipeline.ts](pipeline.ts.md) `EXTRACTED`
+- [projects.ts](projects.ts.md) `EXTRACTED`
 - [mcp/apply.ts](mcp-apply.ts.md) `EXTRACTED`
 - [start.ts](start.ts.md) `EXTRACTED`
 - [chat/textTurn.ts](chat-textTurn.ts.md) `EXTRACTED`
-- turn.ts `EXTRACTED`
+- [turn.ts](turn.ts.md) `EXTRACTED`
 - [server/share.ts](server-share.ts.md) `EXTRACTED`
 - guide/textTurn.ts `EXTRACTED`
-- samples.ts `EXTRACTED`
+- [samples.ts](samples.ts.md) `EXTRACTED`
 - server/linkGuess.ts `EXTRACTED`
 - diagramText.ts `EXTRACTED`
 - fields.ts `EXTRACTED`
@@ -67,7 +67,7 @@ sidebar_label: "핵심 노드: createVersion()"
 - Task 3: 링크로 받기 (서버) `INFERRED`
 - 받는 쪽 `INFERRED`
 - 변경 이력과 비파괴 되돌리기 `EXTRACTED`
-- [Global Constraints](Global_Constraints.md) `INFERRED`
+- Global Constraints `INFERRED`
 - Task 3: 대화 차례에 점검 단계 넣기 `INFERRED`
 - 접근 `INFERRED`
 

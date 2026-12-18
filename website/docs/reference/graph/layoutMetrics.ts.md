@@ -1,6 +1,6 @@
 ---
 title: "layoutMetrics.ts"
-sidebar_position: 8
+sidebar_position: 7
 ---
 # layoutMetrics.ts
 
@@ -24,6 +24,7 @@ sidebar_position: 8
 - **segmentsCross()** (9 connections) — `src/canvas/geometry.ts`
 - **rectHit()** (8 connections) — `src/canvas/geometry.ts`
 - **fits()** (8 connections) — `src/canvas/restingLabels.ts`
+- **tooClose()** (7 connections) — `src/canvas/edgeLabels.ts`
 - **obstaclesOf()** (7 connections) — `src/canvas/restingLabels.ts`
 - **orient()** (7 connections) — `src/canvas/separate.ts`
 - **countCrossings()** (6 connections) — `src/canvas/geometry.ts`
@@ -34,29 +35,27 @@ sidebar_position: 8
 - **restingLabelGroups()** (6 connections) — `src/canvas/restingLabels.ts`
 - **pathSegments()** (5 connections) — `src/canvas/geometry.ts`
 - **trimmedRange()** (5 connections) — `src/canvas/geometry.ts`
-- **MeasuredView** (5 connections) — `src/canvas/layoutMetrics.ts`
 - *... and 46 more nodes in this community*
 
 ## Relationships
 
 - [layout.ts](layout.ts.md) (28 shared connections)
-- [edgeLabels.ts](edgeLabels.ts.md) (21 shared connections)
-- [layoutRequest.ts](layoutRequest.ts.md) (12 shared connections)
-- [Canvas.tsx](Canvas.tsx.md) (5 shared connections)
-- [domain/types.ts](domain-types.ts.md) (4 shared connections)
-- [useCamera.ts](useCamera.ts.md) (3 shared connections)
-- [exportImage.ts](exportImage.ts.md) (2 shared connections)
+- [edgeLabels.ts](edgeLabels.ts.md) (23 shared connections)
+- [layoutRequest.ts](layoutRequest.ts.md) (16 shared connections)
+- [Canvas.tsx](Canvas.tsx.md) (6 shared connections)
+- [domain/types.ts](domain-types.ts.md) (2 shared connections)
 - [EdgePanels.tsx](EdgePanels.tsx.md) (2 shared connections)
-- [Review Focus](Review_Focus.md) (2 shared connections)
-- [배치 가독성 3·4단계 — 처음 접기, 묶음 접기 단추, 엇갈림 줄이기](배치_가독성_3·4단계_—_처음_접기,_묶음_접기_단추,_엇갈림_줄이기.md) (2 shared connections)
-- [DiagramState](DiagramState.md) (1 shared connections)
-- [catalog.ts](catalog.ts.md) (1 shared connections)
+- [useCamera.ts](useCamera.ts.md) (2 shared connections)
+- [exportImage.ts](exportImage.ts.md) (1 shared connections)
+- [overlap.ts](overlap.ts.md) (1 shared connections)
+- [diff.ts](diff.ts.md) (1 shared connections)
+- [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (1 shared connections)
+- [(app)/actions.ts](app-actions.ts.md) (1 shared connections)
 
 ## Source Files
 
 - `docs/superpowers/plans/2026-11-16-edge-routing-readability.md`
 - `src/canvas/edgeLabels.ts`
-- `src/canvas/exportImage.ts`
 - `src/canvas/geometry.ts`
 - `src/canvas/layout.ts`
 - `src/canvas/layoutMetrics.ts`
@@ -65,8 +64,8 @@ sidebar_position: 8
 
 ## Audit Trail
 
-- EXTRACTED: 216 (87%)
-- INFERRED: 31 (13%)
+- EXTRACTED: 218 (87%)
+- INFERRED: 32 (13%)
 - AMBIGUOUS: 0 (0%)
 
 ---

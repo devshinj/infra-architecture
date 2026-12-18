@@ -1,69 +1,57 @@
 ---
 title: "InfraSketch 설계 문서"
-sidebar_position: 33
+sidebar_position: 92
 ---
 # InfraSketch 설계 문서
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 40 nodes · cohesion 0.08
+> 18 nodes · cohesion 0.16
 
 ## Key Concepts
 
 - **InfraSketch 설계 문서** (34 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
-- **변경 이력과 비파괴 되돌리기** (8 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
-- **2단계 계획: AI 대화** (7 connections) — `docs/superpowers/plans/2026-10-29-infrasketch-phase2-ai-chat.md`
-- **빠진 정보 채우기** (6 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
-- **Clef-Flash 판정 모델** (5 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
-- **1단계 계획: 기반과 캔버스** (4 connections) — `docs/superpowers/plans/2026-10-29-infrasketch-phase1-foundation-canvas.md`
-- **대화 차례 파이프라인** (4 connections) — `docs/superpowers/plans/2026-10-29-infrasketch-phase2-ai-chat.md`
-- **3A단계 계획: 빠진 정보 채우기** (4 connections) — `docs/superpowers/plans/2026-10-29-infrasketch-phase3a-missing-info.md`
-- **요청 의도 분류** (4 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
-- **폼 저장 = "직접 입력" 버전** (3 connections) — `docs/superpowers/plans/2026-10-29-infrasketch-phase3a-missing-info.md`
-- **빈 칸 계산은 순수 함수 하나** (3 connections) — `docs/superpowers/plans/2026-10-29-infrasketch-phase3a-missing-info.md`
-- **이상한 구성 경고** (3 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
 - **반목표 (장황한 설명·엉킨 캔버스·자유 드래그)** (3 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
+- **가정 목록 (구조 결정)** (3 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
 - **자동 배치 (ELK layered)** (3 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
 - **변경 명령 (add_node·add_edge·set_assumption 등)** (3 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
 - **구조 변경은 대화로만** (3 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
 - **JSON Lines 전달 방식** (3 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
-- **노드 종류 목록 (kind·group_kind·edge_kind)** (3 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
 - **Qwen 생성 모델 (qwen3.8-flash-next)** (3 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
 - **가독성 규칙과 겹침 검사** (3 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
 - **실시간 생성 (노드가 하나씩 나타남)** (3 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
 - **스파이크 결과** (3 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
 - **기본 정리 옵션 4종** (3 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
-- **"모름" 표시** (3 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
-- **표시 파이프라인 (표시 변환 → ELK → React Flow + SVG 연결선)** (2 connections) — `docs/superpowers/plans/2026-10-29-infrasketch-phase1-foundation-canvas.md`
-- *... and 15 more nodes in this community*
+- **AZ 는 그룹이 아닌 속성** (2 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
+- **설명 패널** (2 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
+- **용어 사전 (DB, 미검수)** (2 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
+- **로그인·회원 (Auth.js Credentials)** (1 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
+- **영역 접기/펼치기** (1 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
+- **디자인 토큰 "미드나잇 다이얼"** (1 connections) — `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
 
 ## Relationships
 
-- [catalog.ts](catalog.ts.md) (4 shared connections)
-- [DiagramState](DiagramState.md) (3 shared connections)
-- [applyCommand](applyCommand.md) (2 shared connections)
-- [clef.ts](clef.ts.md) (2 shared connections)
-- [Canvas.tsx](Canvas.tsx.md) (1 shared connections)
-- [ask.ts](ask.ts.md) (1 shared connections)
-- [useChatTurn.ts](useChatTurn.ts.md) (1 shared connections)
+- [NODE_KINDS](NODE_KINDS.md) (7 shared connections)
+- [Clef-Flash 판정 모델](Clef-Flash_판정_모델.md) (6 shared connections)
+- [2단계 계획: AI 대화](2단계_계획-_AI_대화.md) (2 shared connections)
+- [DiagramState](DiagramState.md) (1 shared connections)
+- [domain/assumptions.ts](domain-assumptions.ts.md) (1 shared connections)
 - [layout.ts](layout.ts.md) (1 shared connections)
-- [clarify.ts](clarify.ts.md) (1 shared connections)
-- [ChatPanel.tsx](ChatPanel.tsx.md) (1 shared connections)
-- [createJsonlParser](createJsonlParser.md) (1 shared connections)
-- [MissingChecklist.tsx](MissingChecklist.tsx.md) (1 shared connections)
+- [applyCommand](applyCommand.md) (1 shared connections)
+- [edgeLabels.ts](edgeLabels.ts.md) (1 shared connections)
+- [MentionInput.tsx](MentionInput.tsx.md) (1 shared connections)
+- [\[sessionId\]/route.ts]([sessionId]-route.ts.md) (1 shared connections)
+- [pipeline.ts](pipeline.ts.md) (1 shared connections)
+- [chat/textTurn.ts](chat-textTurn.ts.md) (1 shared connections)
 
 ## Source Files
 
-- `docs/superpowers/plans/2026-10-29-infrasketch-phase1-foundation-canvas.md`
-- `docs/superpowers/plans/2026-10-29-infrasketch-phase2-ai-chat.md`
-- `docs/superpowers/plans/2026-10-29-infrasketch-phase3a-missing-info.md`
 - `docs/superpowers/specs/2026-10-29-infra-architecture-visualizer-design.md`
-- `src/domain/missing.ts`
 
 ## Audit Trail
 
-- EXTRACTED: 83 (95%)
-- INFERRED: 4 (5%)
+- EXTRACTED: 49 (96%)
+- INFERRED: 2 (4%)
 - AMBIGUOUS: 0 (0%)
 
 ---

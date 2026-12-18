@@ -1,12 +1,12 @@
 ---
 title: "exportText.ts"
-sidebar_position: 109
+sidebar_position: 99
 ---
 # exportText.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 13 nodes · cohesion 0.27
+> 16 nodes · cohesion 0.20
 
 ## Key Concepts
 
@@ -17,6 +17,9 @@ sidebar_position: 109
 - **svgWithBackground()** (4 connections) — `src/ui/textDiagram/exportText.ts`
 - **textExportFileName()** (4 connections) — `src/ui/textDiagram/exportText.ts`
 - **viewBoxOf()** (3 connections) — `src/ui/textDiagram/exportText.ts`
+- **MAX_CANVAS_AREA** (2 connections) — `src/canvas/exportImage.ts`
+- **MAX_CANVAS_SIDE** (2 connections) — `src/canvas/exportImage.ts`
+- **PNG_PIXEL_RATIO** (2 connections) — `src/canvas/exportImage.ts`
 - **darkBackground()** (2 connections) — `src/ui/textDiagram/exportText.ts`
 - **pngSize()** (2 connections) — `src/ui/textDiagram/exportText.ts`
 - **save()** (2 connections) — `src/ui/textDiagram/exportText.ts`
@@ -26,11 +29,12 @@ sidebar_position: 109
 
 ## Relationships
 
-- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (6 shared connections)
 - [exportImage.ts](exportImage.ts.md) (5 shared connections)
+- [TextDiagramWorkspace.tsx](TextDiagramWorkspace.tsx.md) (4 shared connections)
 - [ExportMenu.tsx](ExportMenu.tsx.md) (2 shared connections)
-- [5. 설계](5._설계.md) (1 shared connections)
-- [(app)/actions.ts](app-actions.ts.md) (1 shared connections)
+- [lines.ts](lines.ts.md) (2 shared connections)
+- [Canvas.tsx](Canvas.tsx.md) (1 shared connections)
+- [versions.ts](versions.ts.md) (1 shared connections)
 
 ## Source Files
 
@@ -39,7 +43,7 @@ sidebar_position: 109
 
 ## Audit Trail
 
-- EXTRACTED: 35 (97%)
+- EXTRACTED: 38 (97%)
 - INFERRED: 1 (3%)
 - AMBIGUOUS: 0 (0%)
 

@@ -1,19 +1,20 @@
 ---
 title: "commands.ts"
-sidebar_position: 64
+sidebar_position: 69
 ---
 # commands.ts
 
 > 이 문서는 graphify 가 코드에서 자동 생성했습니다. 직접 고치지 마세요. `INFERRED` 로 표시된 관계는 추론이므로 코드로 확인하세요.
 
-> 24 nodes · cohesion 0.08
+> 25 nodes · cohesion 0.08
 
 ## Key Concepts
 
 - **commands.ts** (60 connections) — `src/domain/commands.ts`
+- **COMMAND_OPS** (3 connections) — `src/domain/commands.ts`
+- **SERVER_ONLY_OPS** (3 connections) — `src/domain/commands.ts`
 - **EDGE_MEDIA** (3 connections) — `src/domain/types.ts`
 - **FLOW_OPS** (2 connections) — `src/domain/commands.ts`
-- **name** (2 connections) — `src/domain/commands.ts`
 - **attrs** (1 connections) — `src/domain/commands.ts`
 - **commandSchema** (1 connections) — `src/domain/commands.ts`
 - **direction** (1 connections) — `src/domain/commands.ts`
@@ -37,18 +38,18 @@ sidebar_position: 64
 
 ## Relationships
 
-- [mcp/apply.ts](mcp-apply.ts.md) (5 shared connections)
 - [guides/apply.ts](guides-apply.ts.md) (5 shared connections)
-- [domain/types.ts](domain-types.ts.md) (4 shared connections)
-- [catalog.ts](catalog.ts.md) (3 shared connections)
-- [authoring.ts](authoring.ts.md) (3 shared connections)
-- [guides/types.ts](guides-types.ts.md) (2 shared connections)
-- [start.ts](start.ts.md) (2 shared connections)
-- [ask.ts](ask.ts.md) (2 shared connections)
+- [authoring.ts](authoring.ts.md) (4 shared connections)
+- [pipeline.ts](pipeline.ts.md) (4 shared connections)
+- [mcp/apply.ts](mcp-apply.ts.md) (4 shared connections)
+- [domain/types.ts](domain-types.ts.md) (3 shared connections)
+- [EdgePanels.tsx](EdgePanels.tsx.md) (2 shared connections)
+- [edgeCoalesce.ts](edgeCoalesce.ts.md) (2 shared connections)
+- [index.ts](index.ts.md) (2 shared connections)
+- [turn.ts](turn.ts.md) (2 shared connections)
+- [flowSuggest.ts](flowSuggest.ts.md) (2 shared connections)
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) (2 shared connections)
-- [EdgePanels.tsx](EdgePanels.tsx.md) (1 shared connections)
-- [applyCommand](applyCommand.md) (1 shared connections)
-- [auth](auth.md) (1 shared connections)
+- [Legend.tsx](Legend.tsx.md) (1 shared connections)
 
 ## Source Files
 
@@ -57,7 +58,7 @@ sidebar_position: 64
 
 ## Audit Trail
 
-- EXTRACTED: 64 (100%)
+- EXTRACTED: 67 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

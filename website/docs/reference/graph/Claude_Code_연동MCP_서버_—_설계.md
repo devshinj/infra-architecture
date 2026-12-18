@@ -1,6 +1,6 @@
 ---
 title: "Claude Code 연동(MCP 서버) — 설계"
-sidebar_position: 107
+sidebar_position: 112
 ---
 # Claude Code 연동(MCP 서버) — 설계
 
@@ -30,7 +30,7 @@ sidebar_position: 107
 - [drawing/rules.ts](drawing-rules.ts.md) (1 shared connections)
 - [DiagramState](DiagramState.md) (1 shared connections)
 - [versions.ts](versions.ts.md) (1 shared connections)
-- [guides/apply.ts](guides-apply.ts.md) (1 shared connections)
+- [flowSuggest.ts](flowSuggest.ts.md) (1 shared connections)
 
 ## Source Files
 

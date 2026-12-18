@@ -1,6 +1,6 @@
 ---
 title: "rules/index.ts"
-sidebar_position: 98
+sidebar_position: 102
 ---
 # rules/index.ts
 
@@ -28,9 +28,11 @@ sidebar_position: 98
 
 ## Relationships
 
-- [chat/textTurn.ts](chat-textTurn.ts.md) (3 shared connections)
-- [diagramKinds.ts](diagramKinds.ts.md) (2 shared connections)
+- [chat/textTurn.ts](chat-textTurn.ts.md) (2 shared connections)
+- [Sidebar.tsx](Sidebar.tsx.md) (1 shared connections)
+- [mermaidClient.ts](mermaidClient.ts.md) (1 shared connections)
 - [drawing/rules.ts](drawing-rules.ts.md) (1 shared connections)
+- [versions.ts](versions.ts.md) (1 shared connections)
 
 ## Source Files
 

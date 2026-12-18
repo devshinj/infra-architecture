@@ -1,6 +1,6 @@
 ---
 title: "StatusScreen.tsx"
-sidebar_position: 71
+sidebar_position: 81
 ---
 # StatusScreen.tsx
 
@@ -36,9 +36,8 @@ sidebar_position: 71
 ## Relationships
 
 - [ref_react](ref_react.md) (5 shared connections)
+- [runs.ts](runs.ts.md) (4 shared connections)
 - [Sidebar.tsx](Sidebar.tsx.md) (3 shared connections)
-- [runs.ts](runs.ts.md) (3 shared connections)
-- [Shell.tsx](Shell.tsx.md) (1 shared connections)
 
 ## Source Files
 

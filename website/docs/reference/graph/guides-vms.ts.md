@@ -1,6 +1,6 @@
 ---
 title: "guides/vms.ts"
-sidebar_position: 44
+sidebar_position: 50
 ---
 # guides/vms.ts
 
@@ -39,8 +39,10 @@ sidebar_position: 44
 
 ## Relationships
 
-- [guides/types.ts](guides-types.ts.md) (12 shared connections)
-- [vms-onprem.ts](vms-onprem.ts.md) (2 shared connections)
+- [guides/sociallogin.ts](guides-sociallogin.ts.md) (5 shared connections)
+- [TextGuideStage](TextGuideStage.md) (4 shared connections)
+- [turn.ts](turn.ts.md) (3 shared connections)
+- [authoring.ts](authoring.ts.md) (2 shared connections)
 
 ## Source Files
 

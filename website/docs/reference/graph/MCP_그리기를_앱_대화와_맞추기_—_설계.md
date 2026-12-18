@@ -1,6 +1,6 @@
 ---
 title: "MCP 그리기를 앱 대화와 맞추기 — 설계"
-sidebar_position: 148
+sidebar_position: 145
 ---
 # MCP 그리기를 앱 대화와 맞추기 — 설계
 
@@ -18,7 +18,7 @@ sidebar_position: 148
 
 ## Relationships
 
-- [ask.ts](ask.ts.md) (1 shared connections)
+- [pipeline.ts](pipeline.ts.md) (1 shared connections)
 
 ## Source Files
 

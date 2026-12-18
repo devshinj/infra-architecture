@@ -1,6 +1,6 @@
 ---
 title: "DiagramState"
-sidebar_position: 165
+sidebar_position: 158
 ---
 # DiagramState
 
@@ -8,7 +8,7 @@ sidebar_position: 165
 
 > God node · 72 connections · `src/domain/types.ts`
 
-**Community:** [DiagramState](DiagramState.md)
+**Community:** [diff.ts](diff.ts.md)
 
 ## Connections by Relation
 
@@ -18,24 +18,24 @@ sidebar_position: 165
 ### imports
 - [(app)/actions.ts](app-actions.ts.md) `EXTRACTED`
 - [DiagramWorkspace.tsx](DiagramWorkspace.tsx.md) `EXTRACTED`
-- pipeline.ts `EXTRACTED`
+- [pipeline.ts](pipeline.ts.md) `EXTRACTED`
 - [Canvas.tsx](Canvas.tsx.md) `EXTRACTED`
-- projects.ts `EXTRACTED`
+- [projects.ts](projects.ts.md) `EXTRACTED`
 - [mcp/apply.ts](mcp-apply.ts.md) `EXTRACTED`
 - server/explain.ts `EXTRACTED`
 - [prompt.ts](prompt.ts.md) `EXTRACTED`
 - [NodeInfo.tsx](NodeInfo.tsx.md) `EXTRACTED`
 - read.ts `EXTRACTED`
-- turn.ts `EXTRACTED`
+- [turn.ts](turn.ts.md) `EXTRACTED`
 - [ask.ts](ask.ts.md) `EXTRACTED`
 - [versions.ts](versions.ts.md) `EXTRACTED`
 - [flowSuggest.ts](flowSuggest.ts.md) `EXTRACTED`
 - [domain/warnings.ts](domain-warnings.ts.md) `EXTRACTED`
 - server/flows.ts `EXTRACTED`
-- server/network.ts `EXTRACTED`
-- [diagramKinds.ts](diagramKinds.ts.md) `EXTRACTED`
+- [server/network.ts](server-network.ts.md) `EXTRACTED`
+- diagramKinds.ts `EXTRACTED`
 - [domain/explain.ts](domain-explain.ts.md) `EXTRACTED`
-- samples.ts `EXTRACTED`
+- [samples.ts](samples.ts.md) `EXTRACTED`
 - *…and 31 more `imports` connection(s) not listed (lowest-degree first to go)*
 
 ### references

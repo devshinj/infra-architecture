@@ -1,6 +1,6 @@
 ---
 title: "DiagramWorkspace()"
-sidebar_position: 156
+sidebar_position: 151
 sidebar_label: "핵심 노드: DiagramWorkspace()"
 ---
 # DiagramWorkspace()
@@ -20,9 +20,9 @@ sidebar_label: "핵심 노드: DiagramWorkspace()"
 - useChatTurn() `EXTRACTED`
 - restoreVersionAction() `EXTRACTED`
 - useShell() `EXTRACTED`
+- DiagramPage() `EXTRACTED`
 - isTextState() `EXTRACTED`
 - [useFlows](useFlows.md) `EXTRACTED`
-- DiagramPage() `EXTRACTED`
 - isFlowCommand() `EXTRACTED`
 - InfoCard() `EXTRACTED`
 - ShareDialog() `EXTRACTED`

@@ -1,6 +1,6 @@
 ---
 title: "withDiagramLock()"
-sidebar_position: 159
+sidebar_position: 154
 sidebar_label: "핵심 노드: withDiagramLock()"
 ---
 # withDiagramLock()
@@ -45,7 +45,7 @@ sidebar_label: "핵심 노드: withDiagramLock()"
 - [ask.ts](ask.ts.md) `EXTRACTED`
 - [versions.ts](versions.ts.md) `EXTRACTED`
 - server/flows.ts `EXTRACTED`
-- samples.ts `EXTRACTED`
+- [samples.ts](samples.ts.md) `EXTRACTED`
 - [\[sessionId\]/route.ts]([sessionId]-route.ts.md) `EXTRACTED`
 - turnShell.ts `EXTRACTED`
 - server/linkGuess.ts `EXTRACTED`

@@ -1,6 +1,6 @@
 ---
 title: "Button()"
-sidebar_position: 155
+sidebar_position: 150
 sidebar_label: "핵심 노드: Button()"
 ---
 # Button()
@@ -50,12 +50,12 @@ sidebar_label: "핵심 노드: Button()"
 - [MissingChecklist.tsx](MissingChecklist.tsx.md) `EXTRACTED`
 - AdminPage.tsx `EXTRACTED`
 - [SessionPicker.tsx](SessionPicker.tsx.md) `EXTRACTED`
+- dialogs.tsx `EXTRACTED`
 - FlowPanel.tsx `EXTRACTED`
 - [Shell.tsx](Shell.tsx.md) `EXTRACTED`
-- dialogs.tsx `EXTRACTED`
+- AccountPage.tsx `EXTRACTED`
 - GuideDone.tsx `EXTRACTED`
 - GuidePicker.tsx `EXTRACTED`
-- AccountPage.tsx `EXTRACTED`
 - GuideCard.tsx `EXTRACTED`
 - reset/page.tsx `EXTRACTED`
 - [GlossaryPage.tsx](GlossaryPage.tsx.md) `EXTRACTED`
@@ -63,7 +63,7 @@ sidebar_label: "핵심 노드: Button()"
 - *…and 9 more `imports` connection(s) not listed (lowest-degree first to go)*
 
 ### references
-- [Global Constraints](Global_Constraints.md) `INFERRED`
+- Global Constraints `INFERRED`
 
 ---
 
