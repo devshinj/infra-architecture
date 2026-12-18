@@ -6,6 +6,7 @@ import { loginAction } from "@/server/auth/actions";
 import { withNext } from "@/server/auth/next";
 import { MESSAGES, normalizeUsername } from "@/server/auth/rules";
 import { Logo } from "@/ui/brand/Logo";
+import { useClearNotice } from "@/ui/useClearNotice";
 
 import { AuthField, AuthSubmit, FormAlert } from "../_components/AuthField";
 import { useAuthForm, type FieldErrors } from "../_components/useAuthForm";
@@ -25,6 +26,7 @@ export function LoginForm({ notice, next }: { notice?: string; next?: string }) 
     validate,
     focusOnFormError: "password",
   });
+  useClearNotice(!!notice);
   return (
     <main className={styles.page}>
       <AuthStage />
