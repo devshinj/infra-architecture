@@ -1,6 +1,5 @@
-
-import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { auth } from "@/auth";
+import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { listMcpKeys } from "@/server/mcpKeys";
 import { McpKeysPage } from "@/ui/mcp/McpKeysPage";
 

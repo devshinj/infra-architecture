@@ -1,7 +1,6 @@
-
-import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { auth } from "@/auth";
 import { isActiveAdmin } from "@/server/admin/users";
+import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { learnBadges } from "@/server/guide/runs";
 import { listProjects } from "@/server/projects";
 import { ShellProvider } from "@/ui/Shell";

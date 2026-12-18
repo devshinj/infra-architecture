@@ -1,7 +1,6 @@
-
-import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { auth } from "@/auth";
 import { toGlossaryItem } from "@/domain/glossary-types";
+import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { ensureSeeded, listTerms } from "@/server/glossary";
 import { GlossaryPage } from "@/ui/glossary/GlossaryPage";
 

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 
 import { notFoundTo404, requireUserId, resultOf, type ActionResult as BaseActionResult } from "@/server/actionResult";
-import { auth, signOut } from "@/auth";
+import { signOut } from "@/auth";
 import type { DiagramKind, VersionState } from "@/domain/diagramKinds";
 import type { TermEntry } from "@/domain/explain";
 import type { GuideEnv, GuideStageId } from "@/domain/guides/types";

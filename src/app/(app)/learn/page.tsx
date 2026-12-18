@@ -1,10 +1,9 @@
-
-import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { auth } from "@/auth";
 import { kindDef } from "@/domain/diagramKinds";
 import { GUIDE_LIST, getGuide, guideEnvs } from "@/domain/guides";
 import { stepCount } from "@/domain/guides/progress";
 import { guideSummary, guideView } from "@/domain/guides/view";
+import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { courseFromRuns, listGuideRuns } from "@/server/guide/runs";
 import { type GuideRunRow, GuidePicker } from "@/ui/guide/GuidePicker";
 

@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 
-import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { auth } from "@/auth";
 import { listAdminActions, listUsers, requireAdmin } from "@/server/admin/users";
+import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { NotFoundError } from "@/server/projects";
 import { AdminPage } from "@/ui/admin/AdminPage";
 

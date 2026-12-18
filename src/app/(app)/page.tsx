@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
-import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { auth } from "@/auth";
+import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { lastActiveDiagram, listProjects } from "@/server/projects";
 import { CreateButton } from "@/ui/Shell";
 

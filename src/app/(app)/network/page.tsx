@@ -1,6 +1,5 @@
-
-import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { auth } from "@/auth";
+import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { listNetworkRules, listNetworkTypes } from "@/server/network";
 import { NetworkKnowledgePage } from "@/ui/network/NetworkKnowledgePage";
 

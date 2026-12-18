@@ -1,7 +1,6 @@
-
-import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { auth } from "@/auth";
 import { getAccount } from "@/server/auth/account";
+import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { AccountPage } from "@/ui/account/AccountPage";
 
 const NOTICES: Record<string, string> = {

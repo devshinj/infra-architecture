@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 
-import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { auth } from "@/auth";
 import { engineOf, isTextState, type TextKind } from "@/domain/diagramKinds";
 import { textSamplesFor } from "@/domain/samples/text";
+import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { sessionPayload } from "@/server/chat/events";
 import { listMessages } from "@/server/chat/messages";
 import { listSessionPage } from "@/server/chat/sessions";
