@@ -2,6 +2,7 @@
 // 사용자 글·AI 답 글·노드 이름은 어디에도 넣지 않는다.
 import type { turnLogs } from "@/db/schema";
 import { LEARNING_LOCKED_MESSAGE } from "@/server/guide/runs";
+import type { GuideTurnEnd } from "@/server/guide/turn";
 import { NotFoundError, ValidationError } from "@/server/projects";
 
 export type TurnKind = "chat" | "ask";
@@ -57,6 +58,15 @@ export function endStatus(
 ): TurnStatus {
   if (s === "aborted" && timeout.aborted && !outer.aborted) return "timeout";
   return s;
+}
+
+/**
+ * 학습 차례가 끝난 모양을 기록 칸으로 바꾼다. 판정 중 중단은 일반 차례와 같은 규칙(endStatus)으로
+ * 사용자 중단(aborted)과 차례 상한(timeout)을 나눈다. version 은 이 차례가 만든 버전(없으면 null)이다.
+ */
+export function guideLogFields(end: GuideTurnEnd, outer: AbortSignal, timeout: AbortSignal): Partial<TurnLogRow> {
+  const status = end.status === "aborted" ? endStatus("aborted", outer, timeout) : end.status;
+  return { route: "guide", status, version: end.version, ...(end.error ? { error: end.error } : {}) };
 }
 
 export function startTurnLog(

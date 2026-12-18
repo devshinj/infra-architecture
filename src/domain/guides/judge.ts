@@ -55,14 +55,17 @@ export type StepVerdict =
   | { kind: "question" }
   | { kind: "conflict"; reply: string };
 
+/**
+ * conflict 는 호출자가 이미 찾은 충돌 답(없으면 null)이다. 넘기면 다시 찾지 않고, 넘기지 않으면 여기서 찾는다.
+ */
 export function decideStep(
   text: string,
   step: StepJudgeable,
   clef: { match: number | null; question: number | null },
   threshold = GUIDE_MIN_CONFIDENCE,
+  conflict: string | null = findConflict(text, step),
 ): StepVerdict {
-  const reply = findConflict(text, step);
-  if (reply !== null) return { kind: "conflict", reply };
+  if (conflict !== null) return { kind: "conflict", reply: conflict };
   if (clef.match !== null) {
     if (clef.question !== null && clef.question >= GUIDE_QUESTION_WINS) return { kind: "question" };
     if (clef.match >= threshold) return { kind: "match" };

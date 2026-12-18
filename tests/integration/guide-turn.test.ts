@@ -2,8 +2,9 @@ import { and, eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { db } from "@/db/client";
-import { explanations, flows } from "@/db/schema";
+import { explanations, flows, turnLogs } from "@/db/schema";
 import { getGuide } from "@/domain/guides";
+import { buildGuideState } from "@/domain/guides/apply";
 import type { ChatEvent } from "@/server/chat/events";
 import { listMessages } from "@/server/chat/messages";
 import { runChatTurn, type ChatDeps, type ChatSessionTarget } from "@/server/chat/pipeline";
@@ -11,7 +12,7 @@ import { createGuideRun, getGuideRun, LEARNING_LOCKED_MESSAGE, saveGuideRun } fr
 import type { ClefClient, Intent } from "@/server/llm/clef";
 import type { QwenClient } from "@/server/llm/qwen";
 import { ValidationError } from "@/server/projects";
-import { getLatestInfraState, listVersions } from "@/server/versions";
+import { createVersion, getLatestInfraState, listVersions } from "@/server/versions";
 
 import { makeOwnedDiagram } from "./helpers";
 
@@ -57,6 +58,17 @@ async function turn(ids: { userId: string; diagramId: string }, text: string, de
   const result = await runChatTurn({ ...ids, text, ...(session ? { session } : {}), signal: new AbortController().signal, emit: (e) => events.push(e) }, deps);
   return { events, result };
 }
+
+/** 판정이 신호가 끊길 때까지 돌아오지 않는 Clef. */
+const hangingClef: ClefClient = {
+  decide: (_s, _q, signal) =>
+    new Promise((_r, reject) => signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")), { once: true })),
+  async classifyIntent() {
+    throw new Error("classifyIntent must not be called while learning");
+  },
+};
+
+const logsOf = (userId: string) => db.select().from(turnLogs).where(eq(turnLogs.userId, userId)).orderBy(turnLogs.createdAt);
 
 beforeEach(() => {
   vi.spyOn(console, "info").mockImplementation(() => {});
@@ -146,6 +158,73 @@ describe("guide turn through runChatTurn", () => {
     await expect(r).rejects.toBeInstanceOf(ValidationError);
     await expect(r).rejects.toThrow(LEARNING_LOCKED_MESSAGE);
     expect(await listMessages(ids.diagramId)).toEqual([]);
+  });
+
+  test("turn logs record the learning outcome: a step match keeps its version, a miss has none", async () => {
+    const ids = await makeOwnedDiagram();
+    await createGuideRun({ diagramId: ids.diagramId, guideId: "shop", env: "onprem" });
+    const deps: ChatDeps = { qwen: neverQwen, clef: clefDown };
+    const step = ONPREM.steps[0]!;
+    const hit = await turn(ids, step.example, deps);
+    expect(hit.events.at(-1)).toMatchObject({ t: "done", version: 1, status: "complete" });
+    // 같은 글을 다시 보내면 다음 단계에 안 맞는다.
+    const miss = await turn(ids, step.example, deps);
+    expect(miss.events.at(-1)).toMatchObject({ t: "done", version: null, status: "complete" });
+    const rows = await logsOf(ids.userId);
+    expect(rows.map((r) => ({ route: r.route, status: r.status, version: r.version, error: r.error }))).toEqual([
+      { route: "guide", status: "complete", version: 1, error: null },
+      { route: "guide", status: "complete", version: null, error: null },
+    ]);
+  });
+
+  test("turn logs record an abort while judging as aborted, the turn cap as timeout", async () => {
+    const ids = await makeOwnedDiagram();
+    await createGuideRun({ diagramId: ids.diagramId, guideId: "shop", env: "onprem" });
+    const step = ONPREM.steps[0]!;
+
+    // 사용자가 판정 중에 중단했다.
+    const ctrl = new AbortController();
+    const events: ChatEvent[] = [];
+    await runChatTurn(
+      {
+        ...ids,
+        text: step.example,
+        signal: ctrl.signal,
+        emit(e) {
+          events.push(e);
+          if (e.t === "status") ctrl.abort();
+        },
+      },
+      { qwen: neverQwen, clef: hangingClef },
+    );
+    // 화면에 가는 이벤트는 그대로다(thinking → start → done aborted).
+    expect(events.map((e) => e.t)).toEqual(["status", "start", "done"]);
+    expect(events.at(-1)).toMatchObject({ t: "done", version: null, status: "aborted" });
+
+    // 차례 상한이 먼저 끝났다.
+    const capped = await turn(ids, step.example, { qwen: neverQwen, clef: hangingClef, turnTimeoutMs: 100 });
+    expect(capped.events.map((e) => e.t)).toEqual(["status", "start", "done"]);
+    expect(capped.events.at(-1)).toMatchObject({ t: "done", version: null, status: "aborted" });
+
+    const rows = await logsOf(ids.userId);
+    expect(rows.map((r) => ({ route: r.route, status: r.status, version: r.version }))).toEqual([
+      { route: "guide", status: "aborted", version: null },
+      { route: "guide", status: "timeout", version: null },
+    ]);
+    expect(await getGuideRun(ids.diagramId)).toMatchObject({ step: 0, status: "active" });
+  });
+
+  test("turn logs record a broken script quit as error guide broken", async () => {
+    const ids = await makeOwnedDiagram();
+    await createGuideRun({ diagramId: ids.diagramId, guideId: "shop", env: "onprem" });
+    // 구성도에 이번 단계가 놓을 노드가 이미 있으면 대본 명령이 거절돼 학습을 그만둔다.
+    await createVersion(ids.diagramId, buildGuideState(ONPREM, 1).state, { source: "form" });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { events } = await turn(ids, ONPREM.steps[0]!.example, { qwen: neverQwen, clef: clefDown });
+    expect(events.map((e) => e.t)).toEqual(["status", "start", "error", "guide", "done"]);
+    const [row] = await logsOf(ids.userId);
+    expect(row).toMatchObject({ route: "guide", status: "error", version: null, error: "guide broken" });
+    expect(await getGuideRun(ids.diagramId)).toMatchObject({ status: "quit" });
   });
 
   test("a finished run goes back to the normal chat", async () => {

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { decideStep, findConflict, keywordMatch, looksLikeQuestion, normalizeUtterance, readEnv } from "@/domain/guides/judge";
-import type { GuideStep } from "@/domain/guides/types";
+import { GUIDE_MIN_CONFIDENCE, type GuideStep } from "@/domain/guides/types";
 
 const step = {
   id: "was",
@@ -49,6 +49,24 @@ describe("guide judge", () => {
     expect(decideStep("WAS 넣어 줘", step, { match: 0.38, question: 0.02 })).toEqual({ kind: "miss" });
     // 질문은 키워드가 다 들어 있어도 질문이다.
     expect(decideStep("WAS 두 대는 왜 둬?", step, { match: 0.3, question: 0.7 })).toEqual({ kind: "question" });
+  });
+  test("decideStep uses a conflict the caller already looked up instead of looking again", () => {
+    let reads = 0;
+    const counted = { ...step };
+    Object.defineProperty(counted, "conflicts", {
+      get() {
+        reads++;
+        return step.conflicts;
+      },
+    });
+    // 호출자가 이미 충돌 없음(null)을 봤으면 다시 찾지 않는다.
+    expect(decideStep("WAS 세 대 넣어 줘", counted, { match: 0.9, question: 0.1 }, GUIDE_MIN_CONFIDENCE, null)).toEqual({ kind: "match" });
+    expect(reads).toBe(0);
+    expect(decideStep("아무 말", counted, { match: null, question: null }, GUIDE_MIN_CONFIDENCE, "이미 찾은 답")).toEqual({ kind: "conflict", reply: "이미 찾은 답" });
+    expect(reads).toBe(0);
+    // 넘기지 않으면 지금처럼 스스로 찾는다.
+    expect(decideStep("WAS 세 대 넣어 줘", counted, { match: 0.9, question: 0.1 })).toEqual({ kind: "conflict", reply: "이번에는 두 대로 합니다." });
+    expect(reads).toBe(1);
   });
   test("keywords decide when clef is absent", () => {
     expect(decideStep("WAS 두 대 넣어 줘", step, { match: null, question: null })).toEqual({ kind: "match" });

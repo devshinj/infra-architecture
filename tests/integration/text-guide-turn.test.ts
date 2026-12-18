@@ -1,20 +1,31 @@
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
+// 대본 글 검사를 실패시킬 수 있게 감싼다(평소에는 진짜 검사를 그대로 부른다).
+const validateHook = vi.hoisted(() => ({ fail: false }));
+vi.mock("@/server/mermaid/validate", async (orig) => {
+  const real = await orig<typeof import("@/server/mermaid/validate")>();
+  return {
+    ...real,
+    validateMermaid: (...args: Parameters<typeof real.validateMermaid>) =>
+      validateHook.fail ? Promise.resolve({ ok: false as const, reason: "syntax" as const, message: "broken" }) : real.validateMermaid(...args),
+  };
+});
+
 import { db } from "@/db/client";
 import { turnLogs } from "@/db/schema";
 import { getGuide } from "@/domain/guides";
 import type { Guide, TextGuideStage } from "@/domain/guides/types";
 import type { ChatEvent } from "@/server/chat/events";
 import { createMessage, listMessages } from "@/server/chat/messages";
-import { runTextTurn } from "@/server/chat/textTurn";
+import { runTextTurn, TEXT_STALE_TURN_MESSAGE } from "@/server/chat/textTurn";
 import { getGuideRun, GUIDE_BROKEN_MESSAGE, LEARNING_LOCKED_MESSAGE } from "@/server/guide/runs";
 import { startGuideStage } from "@/server/guide/start";
 import { runTextGuideTurn } from "@/server/guide/textTurn";
 import type { ClefClient } from "@/server/llm/clef";
 import type { ChatMessage, QwenClient } from "@/server/llm/qwen";
 import { ValidationError } from "@/server/projects";
-import { getLatestText, listVersions } from "@/server/versions";
+import { createVersion, getLatestText, listVersions } from "@/server/versions";
 
 import { makeOwnedDiagram } from "./helpers";
 
@@ -72,7 +83,7 @@ async function startSequence() {
 async function turn(
   ids: { userId: string; diagramId: string; kind: "sequence" },
   text: string,
-  deps: { qwen: QwenClient | null; clef: ClefClient },
+  deps: { qwen: QwenClient | null; clef: ClefClient; turnTimeoutMs?: number },
   opts: { session?: "new"; signal?: AbortSignal; onEvent?: (e: ChatEvent) => void } = {},
 ) {
   const events: ChatEvent[] = [];
@@ -97,6 +108,7 @@ const answerText = (events: ChatEvent[]) => of(events, "answer").map((e) => e.de
 const logsOf = (userId: string) => db.select().from(turnLogs).where(eq(turnLogs.userId, userId)).orderBy(turnLogs.createdAt);
 
 beforeEach(() => {
+  validateHook.fail = false;
   vi.spyOn(console, "info").mockImplementation(() => {});
 });
 afterEach(() => {
@@ -129,7 +141,7 @@ describe("글 단계 학습 차례", () => {
     expect(msgs[2]).toMatchObject({ id: done.assistantMessageId, content: step.say, meta: { guide: { kind: "step", step: 1 }, version: 2, status: "complete" } });
 
     const [row] = await logsOf(ids.userId);
-    expect(row).toMatchObject({ kind: "chat", route: "guide", status: "complete" });
+    expect(row).toMatchObject({ kind: "chat", route: "guide", status: "complete", version: 2, error: null });
   });
 
   test("키워드도 안 맞고 Clef 도 아니라면 안내만 하고 버전·진행은 그대로", async () => {
@@ -142,6 +154,8 @@ describe("글 단계 학습 차례", () => {
     expect(await listVersions(ids.diagramId)).toHaveLength(1);
     expect(await getGuideRun(ids.diagramId)).toMatchObject({ step: 0, status: "active" });
     expect((await listMessages(ids.diagramId)).at(-1)).toMatchObject({ content: SEQUENCE.steps[0]!.miss, meta: { guide: { kind: "miss", step: 1 }, version: null } });
+    const [row] = await logsOf(ids.userId);
+    expect(row).toMatchObject({ route: "guide", status: "complete", version: null, error: null });
   });
 
   test("질문이면 답만 하는 프롬프트로 답하고, 블록이 섞여 와도 버리고 버전을 만들지 않는다", async () => {
@@ -227,7 +241,7 @@ describe("글 단계 학습 차례", () => {
       { clef: judgeClef(0.95, 0.05), guides: (id) => (id === "shop" ? guide : undefined) },
     );
 
-    expect(out).toEqual({ handled: true });
+    expect(out).toEqual({ handled: true, status: "error", version: null, error: "guide broken" });
     expect(of(events, "error")).toEqual([{ t: "error", message: GUIDE_BROKEN_MESSAGE }]);
     expect(of(events, "guide")[0]!.view).toMatchObject({ status: "quit" });
     expect(events.at(-1)).toMatchObject({ t: "text_done", version: null, status: "complete" });
@@ -249,6 +263,52 @@ describe("글 단계 학습 차례", () => {
     expect(await listVersions(ids.diagramId)).toHaveLength(1);
     expect(await getGuideRun(ids.diagramId)).toMatchObject({ step: 0, status: "active" });
     expect((await listMessages(ids.diagramId)).at(-1)).toMatchObject({ role: "assistant", content: "", meta: { status: "aborted" } });
+    // 화면에 가는 이벤트는 그대로다(start → thinking → text_done aborted).
+    expect(events.map((e) => e.t)).toEqual(["start", "status", "text_done"]);
+    const [row] = await logsOf(ids.userId);
+    expect(row).toMatchObject({ route: "guide", status: "aborted", version: null });
+  });
+
+  test("판정 중에 차례 상한이 끝나면 기록은 timeout 이다", async () => {
+    const ids = await startSequence();
+    const { events } = await turn(ids, SEQUENCE.steps[0]!.example, { qwen: neverQwen, clef: hangingClef, turnTimeoutMs: 100 });
+    expect(events.map((e) => e.t)).toEqual(["start", "status", "text_done"]);
+    expect(events.at(-1)).toMatchObject({ t: "text_done", version: null, status: "aborted" });
+    const [row] = await logsOf(ids.userId);
+    expect(row).toMatchObject({ route: "guide", status: "timeout", version: null });
+    expect(await getGuideRun(ids.diagramId)).toMatchObject({ step: 0, status: "active" });
+  });
+
+  test("판정 사이에 다른 쓰기가 버전을 만들면 버리고 기록은 stale 이다", async () => {
+    const ids = await startSequence();
+    // Clef 가 판정하는 사이에 다른 곳에서 새 버전을 만든다(차례 시작 때 읽은 번호가 낡는다).
+    const clef: ClefClient = {
+      async decide() {
+        await createVersion(ids.diagramId, { format: "mermaid", text: "sequenceDiagram\n  a->>b: 끼어든 글" }, { source: "form" });
+        return { match: { noul: 0.95 }, question: { noul: 0.05 } };
+      },
+      async classifyIntent(): Promise<never> {
+        throw new Error("classifyIntent must not be called while learning");
+      },
+    };
+    const { events } = await turn(ids, SEQUENCE.steps[0]!.example, { qwen: neverQwen, clef });
+    expect(events.map((e) => e.t)).toEqual(["start", "status", "error", "text_done"]);
+    expect(of(events, "error")).toEqual([{ t: "error", message: TEXT_STALE_TURN_MESSAGE }]);
+    expect(events.at(-1)).toMatchObject({ t: "text_done", version: null, status: "aborted" });
+    expect(await getGuideRun(ids.diagramId)).toMatchObject({ step: 0, status: "active" });
+    const [row] = await logsOf(ids.userId);
+    expect(row).toMatchObject({ route: "guide", status: "stale", version: null, error: "StaleVersionError: latest version is 2" });
+  });
+
+  test("대본 글이 검사를 통과하지 못해 학습을 그만두면 기록은 error guide broken 이다", async () => {
+    const ids = await startSequence();
+    validateHook.fail = true;
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { events } = await turn(ids, SEQUENCE.steps[0]!.example, { qwen: neverQwen, clef: judgeClef(0.95, 0.05) });
+    expect(events.map((e) => e.t)).toEqual(["start", "status", "error", "guide", "text_done"]);
+    expect(await getGuideRun(ids.diagramId)).toMatchObject({ status: "quit" });
+    const [row] = await logsOf(ids.userId);
+    expect(row).toMatchObject({ route: "guide", status: "error", version: null, error: "guide broken" });
   });
 
   test("학습 중인 글 다이어그램에 새 대화 세션으로 보내면 거절한다", async () => {

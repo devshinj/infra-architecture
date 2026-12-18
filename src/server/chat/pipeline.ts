@@ -33,7 +33,7 @@ import { settleTurn } from "./settle";
 import { createSkipTally, skipKey } from "./skips";
 import { buildMessages, parseMentions, REPLAY_COMMANDS_MAX, type HistoryItem } from "./prompt";
 import { failReason } from "@/server/llm/failReason";
-import { endStatus, errorText, type TurnRecorder } from "./turnLog";
+import { endStatus, errorText, guideLogFields, type TurnRecorder } from "./turnLog";
 import { guardEmit, runTurnShell, type ChatSessionTarget, type ChatTurnResult } from "./turnShell";
 
 export interface ChatDeps {
@@ -182,7 +182,7 @@ async function lockedTurn(args: TurnArgs, sessionId: string | null, followUp: bo
       { clef: deps.clef },
     );
     if (guided.handled) {
-      log.set({ route: "guide", status: "complete" });
+      log.set(guideLogFields(guided, args.signal, timeout));
       return;
     }
     guideIntent = guided.intent;
