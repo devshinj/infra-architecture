@@ -32,7 +32,7 @@ export default async function DiagramPage({ params }: { params: Promise<{ projec
   if (engineOf(d.kind) === "mermaid") {
     if (!isTextState(d.latest.state)) throw new Error(`diagram ${d.id}: ${d.kind} 종류인데 최신 버전이 글 상태가 아님`);
     const [messages, diagramPage, guide] = await Promise.all([listMessages(d.id, 100), listSessionPage(d.id, "diagram"), liveGuideView(d.id)]);
-    const course = guide ? await courseFor(session.user.id, guide.guideId) : null;
+    const course = guide ? await courseFor(session.user.id, guide.guideId, { diagramId: d.id, status: guide.status }) : null;
     return (
       <TextDiagramWorkspace
         key={d.id}
@@ -69,7 +69,7 @@ export default async function DiagramPage({ params }: { params: Promise<{ projec
     }),
     liveGuideView(d.id),
   ]);
-  const course = guide ? await courseFor(userId, guide.guideId) : null;
+  const course = guide ? await courseFor(userId, guide.guideId, { diagramId: d.id, status: guide.status }) : null;
   const initialSessions = [...diagramPage.items, ...nodePage.items].map(sessionPayload);
   const initialPaging = {
     diagram: { cursor: diagramPage.nextCursor, syncedAt: diagramPage.syncedAt },
