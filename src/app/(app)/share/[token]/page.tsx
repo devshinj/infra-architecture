@@ -3,10 +3,10 @@ import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
 import { kindDef } from "@/domain/diagramKinds";
-import { RECEIVED_PROJECT_NAME, SHARE_MESSAGES } from "@/domain/share";
+import { SHARE_MESSAGES } from "@/domain/share";
 import { withNext } from "@/server/auth/next";
 import { listProjects } from "@/server/projects";
-import { previewShareLink } from "@/server/share";
+import { findReceivedProjectId, previewShareLink } from "@/server/share";
 import { ReceiveShare } from "@/ui/share/ReceiveShare";
 import { expiresText, summaryText } from "@/ui/share/receiveText";
 import { buttonClassName } from "@/ui/Button";
@@ -33,7 +33,8 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
     );
   }
   const all = await listProjects(uid);
-  const isReceived = (n: string) => n.toLowerCase() === RECEIVED_PROJECT_NAME.toLowerCase();
+  // 서버가 받을 때 쓰는 판정과 같은 함수(SQL lower())로 「받은 구성도」를 찾는다.
+  const receivedId = await findReceivedProjectId(uid);
   return (
     <ReceiveShare
       token={token}
@@ -41,8 +42,8 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
       sender={preview.senderName}
       summary={summaryText(preview.kind, preview.counts)}
       expires={expiresText(preview.expiresAt)}
-      receivedExists={all.some((p) => isReceived(p.name))}
-      projects={all.filter((p) => !isReceived(p.name)).map((p) => ({ id: p.id, name: p.name }))}
+      receivedExists={receivedId !== null}
+      projects={all.filter((p) => p.id !== receivedId).map((p) => ({ id: p.id, name: p.name }))}
     />
   );
 }

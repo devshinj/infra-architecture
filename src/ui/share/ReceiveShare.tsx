@@ -1,12 +1,13 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { receiveShareAction } from "@/app/(app)/share/[token]/actions";
 import { RECEIVED_PROJECT_NAME } from "@/domain/share";
 
 import { Button } from "../Button";
-import { GENERIC_ERROR } from "../dialogs";
+import { GENERIC_ERROR, isRedirect } from "../dialogs";
 import styles from "./share.module.css";
 
 type Props = {
@@ -26,6 +27,7 @@ export function ReceiveShare({ token, title, sender, summary, expires, projects,
   const [choice, setChoice] = useState(RECEIVED);
   const [error, setError] = useState<string | null>(null);
   const [busy, startTransition] = useTransition();
+  const router = useRouter();
 
   const receive = () => {
     if (busy) return;
@@ -35,10 +37,14 @@ export function ReceiveShare({ token, title, sender, summary, expires, projects,
     startTransition(async () => {
       try {
         const r = await receiveShareAction(token, choice === RECEIVED ? { kind: "received" } : { kind: "project", projectId: choice });
-        if (r && r.ok === false) setError(r.error);
+        if (r && r.ok === false) {
+          setError(r.error);
+          // 고른 프로젝트가 사라졌으면 목록을 다시 받아 온다.
+          if (r.refresh) router.refresh();
+        }
       } catch (e) {
-        // redirect·notFound 는 Next 가 처리한다. 진짜 실패만 알린다.
-        if (!(e && typeof e === "object" && "digest" in e)) setError(GENERIC_ERROR);
+        // 성공 이동(redirect)만 Next 가 처리한다. digest 는 모든 서버 오류에 붙으므로 그 밖은 실패로 알린다.
+        if (!isRedirect(e)) setError(GENERIC_ERROR);
       }
     });
   };

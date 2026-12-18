@@ -10,7 +10,10 @@ const actions = vi.hoisted(() => {
   return { spy, state, receiveShareAction: (...a: unknown[]) => (state.rejecting ? (spy(...a), state.rejecting()) : spy(...a)) };
 });
 vi.mock("@/app/(app)/share/[token]/actions", () => ({ receiveShareAction: actions.receiveShareAction }));
+const router = vi.hoisted(() => ({ refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
+import { SHARE_MESSAGES } from "@/domain/share";
 import { ReceiveShare } from "@/ui/share/ReceiveShare";
 import { expiresText, summaryText } from "@/ui/share/receiveText";
 
@@ -29,6 +32,7 @@ const base = {
 
 beforeEach(() => {
   actions.spy.mockReset();
+  router.refresh.mockReset();
   actions.state.rejecting = null;
 });
 afterEach(cleanup);
@@ -110,4 +114,28 @@ test("redirect 가 아닌 진짜 실패는 일반 오류 문구를 보인다", a
   fireEvent.click(screen.getByRole("button", { name: "받기" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("처리하지 못했어요");
   expect(screen.getByRole("button", { name: "받기" })).toBeEnabled();
+});
+
+test("프로젝트가 사라졌다는 결과는 문구를 보이고 목록을 새로고침한다", async () => {
+  actions.spy.mockResolvedValue({ ok: false, error: SHARE_MESSAGES.projectGone, refresh: true });
+  render(<ReceiveShare {...base} />);
+  fireEvent.click(screen.getByRole("button", { name: "받기" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(SHARE_MESSAGES.projectGone);
+  expect(router.refresh).toHaveBeenCalledTimes(1);
+});
+
+test("digest 가 붙은 일반 서버 오류도 일반 오류 문구를 보인다", async () => {
+  actions.state.rejecting = () => Promise.reject(Object.assign(new Error("x"), { digest: "123" }));
+  render(<ReceiveShare {...base} />);
+  fireEvent.click(screen.getByRole("button", { name: "받기" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("처리하지 못했어요");
+});
+
+test("NEXT_REDIRECT digest 는 오류 문구 없이 무시한다", async () => {
+  actions.state.rejecting = () => Promise.reject(Object.assign(new Error("NEXT_REDIRECT"), { digest: "NEXT_REDIRECT;replace;/p/a/d/b;307;" }));
+  render(<ReceiveShare {...base} />);
+  fireEvent.click(screen.getByRole("button", { name: "받기" }));
+  await waitFor(() => expect(actions.spy).toHaveBeenCalled());
+  await new Promise((r) => setTimeout(r, 20));
+  expect(screen.queryByRole("alert")).toBeNull();
 });

@@ -1,14 +1,15 @@
 "use server";
 
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
 import { auth } from "@/auth";
 import { NotFoundError, ValidationError } from "@/server/projects";
+import { SHARE_MESSAGES } from "@/domain/share";
 import { receiveShareLink, type ReceiveTarget } from "@/server/share";
 
 /** 받기. 실패는 데이터로, 성공은 새 구성도로 이동한다(redirect 는 try 밖). */
-export async function receiveShareAction(token: string, target: ReceiveTarget): Promise<{ ok: false; error: string }> {
+export async function receiveShareAction(token: string, target: ReceiveTarget): Promise<{ ok: false; error: string; refresh?: true }> {
   const session = await auth();
   const uid = session?.user?.id;
   if (!uid) redirect("/login");
@@ -18,7 +19,7 @@ export async function receiveShareAction(token: string, target: ReceiveTarget): 
   try {
     done = await receiveShareLink(uid, String(token ?? ""), t);
   } catch (e) {
-    if (e instanceof NotFoundError) notFound();
+    if (e instanceof NotFoundError) return { ok: false, error: SHARE_MESSAGES.projectGone, refresh: true };
     if (e instanceof ValidationError) return { ok: false, error: e.message };
     throw e;
   }

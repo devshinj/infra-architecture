@@ -35,6 +35,12 @@ export type RowMenuItem<A extends string> = { action: A; label: string; disabled
 /** 서버 액션이 던진 오류는 운영 환경에서 영어 안내로 바뀌므로, 화면에는 늘 같은 한국어 문장을 보인다. */
 export const GENERIC_ERROR = "처리하지 못했어요. 잠시 후 다시 시도해 주세요.";
 
+/** 서버 액션의 redirect() 는 클라이언트에서 NEXT_REDIRECT 오류로 끝난다(이동은 라우터가 이미 했다). */
+export const isRedirect = (e: unknown): boolean => {
+  const digest = (e as { digest?: unknown } | null)?.digest;
+  return typeof digest === "string" && digest.startsWith("NEXT_REDIRECT");
+};
+
 /** 행의 ⋯ 메뉴. 열면 첫 항목에 포커스, ↑↓·Home·End 로 옮기고, Esc 는 닫고 ⋯ 버튼으로 돌아간다. Tab 은 닫는다. */
 export function RowMenu<A extends string>({ id, label, open, onOpenChange, buttonRef, buttonClassName, items, onSelect }: {
   id: string;

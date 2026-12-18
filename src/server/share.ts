@@ -115,7 +115,8 @@ export async function findUsableLink(token: string, tx?: Tx) {
     .from(shareLinks)
     .innerJoin(users, eq(users.id, shareLinks.createdBy))
     .where(and(eq(shareLinks.token, token), live(), isNull(users.suspendedAt)));
-  return row ? { ...row.link, senderName: row.senderName } : null;
+  // 읽을 줄 아는 스냅숏 형식만 쓸 수 있다.
+  return row && row.link.snapshot.v === 1 ? { ...row.link, senderName: row.senderName } : null;
 }
 
 export async function previewShareLink(token: string): Promise<SharePreview | null> {
@@ -127,16 +128,19 @@ export async function previewShareLink(token: string): Promise<SharePreview | nu
 
 export type ReceiveTarget = { kind: "received" } | { kind: "project"; projectId: string };
 
+/** 받는 사람의 「받은 구성도」 프로젝트 id. 없으면 null. 이름 비교는 유니크 인덱스와 같은 SQL lower() 로 한다. */
+export async function findReceivedProjectId(userId: string, tx?: Tx): Promise<string | null> {
+  const [row] = await (tx ?? db)
+    .select({ id: projects.id })
+    .from(projects)
+    .where(and(eq(projects.ownerId, userId), sql`lower(${projects.name}) = lower(${RECEIVED_PROJECT_NAME})`))
+    .limit(1);
+  return row?.id ?? null;
+}
+
 /** 받는 사람의 「받은 구성도」 프로젝트. 없으면 만든다. 동시에 만들어 겹치면 먼저 생긴 것을 다시 찾는다. */
 async function ensureReceivedProject(tx: Tx, userId: string): Promise<string> {
-  const find = async () => {
-    const [row] = await tx
-      .select({ id: projects.id })
-      .from(projects)
-      .where(and(eq(projects.ownerId, userId), sql`lower(${projects.name}) = lower(${RECEIVED_PROJECT_NAME})`))
-      .limit(1);
-    return row?.id ?? null;
-  };
+  const find = () => findReceivedProjectId(userId, tx);
   const found = await find();
   if (found) return found;
   // 유니크 인덱스에 걸리면 아무것도 넣지 않고 넘어간다(세이브포인트가 필요 없다).
@@ -157,7 +161,7 @@ export async function receiveShareLink(userId: string, token: string, target: Re
   try {
     return await db.transaction(async (tx) => {
       const found = await findUsableLink(token, tx);
-      if (!found || found.snapshot.v !== 1) throw new ValidationError(SHARE_MESSAGES.unusable);
+      if (!found) throw new ValidationError(SHARE_MESSAGES.unusable);
       const bumped = await tx
         .update(shareLinks)
         .set({ receivedCount: sql`${shareLinks.receivedCount} + 1` })
@@ -190,6 +194,16 @@ export async function receiveShareLink(userId: string, token: string, target: Re
     });
   } catch (e) {
     await claim.release().catch(() => {});
+    // 고른 프로젝트가 확인 뒤 받는 사이에 지워졌다(FK 위반)면 처음부터 없던 것과 같게 본다.
+    if (target.kind === "project" && isForeignKeyViolation(e)) throw new NotFoundError();
     throw e;
   }
+}
+
+/** Postgres 외래키 위반(23503). drizzle 은 드라이버 오류를 cause 로 감싼다. */
+function isForeignKeyViolation(e: unknown): boolean {
+  for (let cur = e, depth = 0; cur && typeof cur === "object" && depth < 5; cur = (cur as { cause?: unknown }).cause, depth++) {
+    if ((cur as { code?: unknown }).code === "23503") return true;
+  }
+  return false;
 }
