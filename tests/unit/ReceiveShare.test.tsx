@@ -139,3 +139,16 @@ test("NEXT_REDIRECT digest 는 오류 문구 없이 무시한다", async () => {
   await new Promise((r) => setTimeout(r, 20));
   expect(screen.queryByRole("alert")).toBeNull();
 });
+
+test("프로젝트가 사라진 뒤 목록에서 빠지면 선택이 「받은 구성도」로 돌아가 다시 받아도 지운 id 를 보내지 않는다", async () => {
+  actions.spy.mockResolvedValueOnce({ ok: false, error: SHARE_MESSAGES.projectGone, refresh: true });
+  const { rerender } = render(<ReceiveShare {...base} />);
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: "p2" } });
+  fireEvent.click(screen.getByRole("button", { name: "받기" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(SHARE_MESSAGES.projectGone);
+  rerender(<ReceiveShare {...base} projects={[{ id: "p1", name: "내 프로젝트" }]} />);
+  actions.spy.mockResolvedValueOnce({ ok: true });
+  fireEvent.click(screen.getByRole("button", { name: "받기" }));
+  await waitFor(() => expect(actions.spy).toHaveBeenCalledTimes(2));
+  expect(actions.spy).toHaveBeenLastCalledWith(base.token, { kind: "received" });
+});
