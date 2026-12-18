@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
 
+import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { auth } from "@/auth";
 import { kindDef } from "@/domain/diagramKinds";
 import { GUIDE_LIST, getGuide, guideEnvs } from "@/domain/guides";
@@ -11,7 +11,7 @@ import { type GuideRunRow, GuidePicker } from "@/ui/guide/GuidePicker";
 /** 학습 모드: 주제 고르기와 진행 중·끝낸 학습. 그만둔 학습(quit)은 일반 구성도라 보이지 않는다. */
 export default async function Learn() {
   const session = await auth();
-  if (!session?.user?.id) redirect("/login");
+  if (!session?.user?.id) return redirectToLogin();
   const runs = await listGuideRuns(session.user.id);
   const rows: GuideRunRow[] = runs.flatMap((r) => {
     const guide = getGuide(r.guideId);

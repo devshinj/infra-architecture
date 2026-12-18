@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 
+import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { auth, signOut } from "@/auth";
 import type { DiagramKind, VersionState } from "@/domain/diagramKinds";
 import type { TermEntry } from "@/domain/explain";
@@ -65,7 +66,7 @@ const DIAGRAM_ROUTE = "/p/[projectId]/d/[diagramId]";
 async function userId(): Promise<string> {
   const session = await auth();
   const id = session?.user?.id;
-  if (!id) redirect("/login");
+  if (!id) return redirectToLogin();
   return id;
 }
 

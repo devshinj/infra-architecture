@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
 
+import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { auth } from "@/auth";
 import { getAccount } from "@/server/auth/account";
 import { AccountPage } from "@/ui/account/AccountPage";
@@ -11,9 +11,9 @@ const NOTICES: Record<string, string> = {
 
 export default async function Account({ searchParams }: { searchParams: Promise<{ notice?: string | string[] }> }) {
   const session = await auth();
-  if (!session?.user?.id) redirect("/login");
+  if (!session?.user?.id) return redirectToLogin();
   const account = await getAccount(session.user.id);
-  if (!account) redirect("/login");
+  if (!account) return redirectToLogin();
   const { notice } = await searchParams;
   return <AccountPage {...account} notice={typeof notice === "string" && Object.hasOwn(NOTICES, notice) ? NOTICES[notice] : undefined} />;
 }

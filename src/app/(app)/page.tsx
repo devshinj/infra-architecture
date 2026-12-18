@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { auth } from "@/auth";
 import { lastActiveDiagram, listProjects } from "@/server/projects";
 import { CreateButton } from "@/ui/Shell";
@@ -8,7 +9,7 @@ import styles from "@/ui/app.module.css";
 
 export default async function Home() {
   const session = await auth();
-  if (!session?.user?.id) redirect("/login");
+  if (!session?.user?.id) return redirectToLogin();
   // 이어서 작업하던 구성도로 보낸다(가장 최근에 손댄 것).
   const last = await lastActiveDiagram(session.user.id);
   if (last) redirect(`/p/${last.projectId}/d/${last.id}`);

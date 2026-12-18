@@ -1,8 +1,9 @@
 "use server";
 
 import { after } from "next/server";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 
+import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { auth } from "@/auth";
 import type { AdminActionKind } from "@/db/schema";
 import {
@@ -48,7 +49,7 @@ export type AdminActionDto = { at: string; adminName: string; targetName: string
 async function adminRun<T extends object>(fn: (admin: AdminActor & { id: string }) => Promise<T>): Promise<AdminResult<T>> {
   const session = await auth();
   const uid = session?.user?.id;
-  if (!uid) redirect("/login");
+  if (!uid) return redirectToLogin();
   try {
     const admin = await requireAdmin(uid);
     return { ok: true as const, ...(await fn({ id: admin.id, name: admin.name })) };

@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
+import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { auth } from "@/auth";
 import { NotFoundError, ValidationError } from "@/server/projects";
 import { SHARE_MESSAGES } from "@/domain/share";
@@ -12,7 +13,7 @@ import { receiveShareLink, type ReceiveTarget } from "@/server/share";
 export async function receiveShareAction(token: string, target: ReceiveTarget): Promise<{ ok: false; error: string; refresh?: true }> {
   const session = await auth();
   const uid = session?.user?.id;
-  if (!uid) redirect("/login");
+  if (!uid) return redirectToLogin();
   const t: ReceiveTarget =
     target && target.kind === "project" ? { kind: "project", projectId: String(target.projectId ?? "") } : { kind: "received" };
   let done: { projectId: string; diagramId: string };

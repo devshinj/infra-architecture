@@ -1,5 +1,6 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 
+import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { auth } from "@/auth";
 import { engineOf, isTextState, type TextKind } from "@/domain/diagramKinds";
 import { textSamplesFor } from "@/domain/samples/text";
@@ -17,7 +18,7 @@ import { TextDiagramWorkspace } from "@/ui/textDiagram/TextDiagramWorkspace";
 
 export default async function DiagramPage({ params }: { params: Promise<{ projectId: string; diagramId: string }> }) {
   const session = await auth();
-  if (!session?.user?.id) redirect("/login");
+  if (!session?.user?.id) return redirectToLogin();
   const { projectId, diagramId } = await params;
   let d;
   try {

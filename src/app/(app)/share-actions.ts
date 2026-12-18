@@ -1,7 +1,8 @@
 "use server";
 
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 
+import { redirectToLogin } from "@/server/auth/loginRedirect";
 import { auth } from "@/auth";
 import { createShareLink, listShareLinks, revokeShareLink, type ShareLinkRow } from "@/server/share";
 import { NotFoundError, ValidationError } from "@/server/projects";
@@ -23,7 +24,7 @@ const toItem = (r: ShareLinkRow): ShareLinkItem => ({
 async function run<T extends object>(fn: (uid: string) => Promise<T>): Promise<ShareActionResult<T>> {
   const session = await auth();
   const uid = session?.user?.id;
-  if (!uid) redirect("/login");
+  if (!uid) return redirectToLogin();
   try {
     return { ok: true as const, ...(await fn(uid)) };
   } catch (e) {
