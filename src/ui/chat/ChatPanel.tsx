@@ -105,6 +105,8 @@ const PLACEHOLDER = `${PLACEHOLDER_BASE} 노드를 오른쪽 클릭하면 참조
 const PLACEHOLDER_NARROW = PLACEHOLDER_BASE;
 const ASK_PLACEHOLDER = "이 노드에 대해 더 물어보기";
 export const ELSEWHERE_BUSY = "다른 대화가 답하는 중이에요.";
+const LEARNING_ELSEWHERE = "학습 대화는 기본 대화에서만 해요";
+const LEARNING_BACK = "기본 대화로";
 const HANDOFF_LABEL = "구성도 대화로 보내기";
 const DOWN = "AI 서버에 연결할 수 없어요. 잠시 뒤 다시 시도하거나 관리자에게 문의해 주세요.";
 const NEAR_BOTTOM = 40;
@@ -249,8 +251,8 @@ export function ChatPanel({
   onSend,
   onStop,
   health,
-  disabledReason,
-  disabledAction,
+  disabledReason: disabledReasonProp,
+  disabledAction: disabledActionProp,
   mentionRef,
   emptyDiagram = false,
   onShowSamples,
@@ -318,6 +320,15 @@ export function ChatPanel({
     mentionRef.current?.setText(fill.text);
   }, [fill, ask, mentionRef]);
 
+  // 학습 중 기본 대화가 아닌 세션은 읽기만(서버도 학습 대화는 기본 대화에서만 받는다). 바깥이 준 잠금(이전 버전 보기 등)이 먼저다.
+  const learningElsewhere = guide?.view?.status === "active" && !!picker && picker.active !== "main";
+  const disabledReason = disabledReasonProp ?? (learningElsewhere ? LEARNING_ELSEWHERE : undefined);
+  const disabledAction =
+    disabledReasonProp !== undefined
+      ? disabledActionProp
+      : learningElsewhere && picker
+        ? { label: LEARNING_BACK, run: () => picker.onSelect("main") }
+        : undefined;
   const reason = disabledReason ?? (elsewhereBusy ? ELSEWHERE_BUSY : undefined);
   const blocked = busy || elsewhereBusy || loading || !!disabledReason;
   // 인사의 시작 길: 처음엔 아무것도 펼치지 않는다. 인사가 사라지면 이 상태도 같이 사라진다.
@@ -332,8 +343,8 @@ export function ChatPanel({
   const lastCard = lines.findLast((l) => l.kind === "card" && l.card)?.card;
   const down = health !== null && health.qwen !== "ok";
   // 학습 중: 단계 카드(노드 질문 세션은 제외)와 `새 대화` 숨김. 학습 대화는 기본 대화에만 쌓는다.
-  const learning = guide?.view?.status === "active" ? guide.view : null;
-  const shownPicker = picker && learning ? { ...picker, onNew: undefined } : picker;
+  const learning = guide?.view?.status === "active" && !learningElsewhere ? guide.view : null;
+  const shownPicker = picker && guide?.view?.status === "active" ? { ...picker, onNew: undefined } : picker;
 
   const renderChip = (l: ChatLine) => {
     const tone = l.kind === "summary" ? styles.chipSummary : styles.chipWarning;

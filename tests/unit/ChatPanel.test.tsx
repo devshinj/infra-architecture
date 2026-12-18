@@ -453,6 +453,28 @@ test("comparing another version keeps 바뀐 곳 보기 for this turn", () => {
   expect(screen.queryByRole("button", { name: "비교 끝내기" })).not.toBeInTheDocument();
 });
 
+test("learning: other sessions are read-only with a way back to the default chat", async () => {
+  const view = { guideId: "shop", title: "대형 쇼핑몰", stage: "infra" as const, stageTitle: "시스템 구성", env: "onprem" as const, envChoices: ["onprem" as const, "cloud" as const], step: 0, total: 12, status: "active" as const, current: { goal: "입구 만들기", example: "방화벽 넣어 줘" } };
+  const guide = (status: "active" | "done") => ({ view: { ...view, status }, onQuit: vi.fn(async () => undefined) });
+  const REASON = "학습 대화는 기본 대화에서만 해요";
+  const onSelect = vi.fn();
+  const { rerender } = render(<ChatPanel {...base({ picker: picker("s1", onSelect), guide: guide("active") })} />);
+  expect(screen.getByText(REASON)).toBeInTheDocument();
+  expect(screen.queryByRole("region", { name: "학습 단계" })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "기본 대화로" }));
+  expect(onSelect).toHaveBeenCalledWith("main");
+  // 기본 대화는 그대로: 카드가 보이고 입력할 수 있다.
+  rerender(<ChatPanel {...base({ picker: picker("main", onSelect), guide: guide("active") })} />);
+  expect(screen.queryByText(REASON)).not.toBeInTheDocument();
+  expect(screen.getByRole("region", { name: "학습 단계" })).toBeInTheDocument();
+  // 학습이 아니면 어느 세션이든 입력할 수 있다.
+  rerender(<ChatPanel {...base({ picker: picker("s1", onSelect), guide: guide("done") })} />);
+  expect(screen.queryByText(REASON)).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "기본 대화로" })).not.toBeInTheDocument();
+  rerender(<ChatPanel {...base({ picker: picker("s1", onSelect) })} />);
+  expect(screen.queryByText(REASON)).not.toBeInTheDocument();
+});
+
 test("ChatPanel hides new session while learning", () => {
   const view = { guideId: "shop", title: "대형 쇼핑몰", stage: "infra" as const, stageTitle: "시스템 구성", env: "onprem" as const, envChoices: ["onprem" as const, "cloud" as const], step: 0, total: 12, status: "active" as const, current: { goal: "입구 만들기", example: "방화벽 넣어 줘" } };
   const onNew = vi.fn();
