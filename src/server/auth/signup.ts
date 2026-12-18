@@ -2,8 +2,8 @@ import { eq } from "drizzle-orm";
 
 import { db } from "@/db/client";
 import { users } from "@/db/schema";
-
 import { isUniqueViolation } from "@/server/db-errors";
+
 import { hashPassword } from "./password";
 import { attemptKey, claimAttempt, LIMITS, UNKNOWN_IP } from "./rateLimit";
 import { checkEmail, checkNewPassword, checkUsername, MESSAGES, normalizeEmail, normalizeUsername } from "./rules";

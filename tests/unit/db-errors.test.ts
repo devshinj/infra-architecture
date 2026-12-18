@@ -30,6 +30,15 @@ describe("isUniqueViolation", () => {
   });
 });
 
+describe("제약 이름 지정", () => {
+  it("바깥 23505 가 다른 제약이어도 안쪽의 이름 맞는 단을 찾는다", () => {
+    const e = { ...pg("23505", "other_uidx"), cause: pg("23505", "a_uidx") };
+    expect(isUniqueViolation(e, "a_uidx")).toBe(true);
+    expect(uniqueViolation(e, "a_uidx")).toEqual({ constraint: "a_uidx" });
+    expect(isUniqueViolation(e, "c_uidx")).toBe(false);
+  });
+});
+
 describe("uniqueViolation", () => {
   it("위반이 아니면 null, 맞으면 제약 이름을 돌려준다", () => {
     expect(uniqueViolation(new Error("x"))).toBeNull();

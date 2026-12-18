@@ -7,11 +7,11 @@ import { db } from "@/db/client";
 import { emailChangeTokens, users } from "@/db/schema";
 import { env } from "@/env";
 import { countActiveAdmins } from "@/server/admin/users";
+import { isUniqueViolation } from "@/server/db-errors";
 
 import { sendMail } from "./mailer";
 import { revokePendingLinks } from "./links";
 import { compareAgainstFakeHash, hashPassword } from "./password";
-import { isUniqueViolation } from "@/server/db-errors";
 import { attemptKey, claimAttempt, LIMITS } from "./rateLimit";
 import type { Defer, MailOutcome } from "./reset";
 import { checkEmail, checkNewPassword, EMAIL_CHANGE_TTL_HOURS, MESSAGES, normalizeEmail, normalizeUsername } from "./rules";
