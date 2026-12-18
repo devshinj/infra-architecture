@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isUniqueViolation, uniqueViolation } from "@/server/db-errors";
+import { hasPgCode, isUniqueViolation, uniqueViolation } from "@/server/db-errors";
 
 const pg = (code: string, constraint_name?: string) => ({ code, constraint_name });
 const wrap = (inner: unknown, levels: number) => {
@@ -43,5 +43,15 @@ describe("uniqueViolation", () => {
   it("위반이 아니면 null, 맞으면 제약 이름을 돌려준다", () => {
     expect(uniqueViolation(new Error("x"))).toBeNull();
     expect(uniqueViolation(wrap(pg("23505", "users_email_unique"), 1))).toEqual({ constraint: "users_email_unique" });
+  });
+});
+
+describe("hasPgCode", () => {
+  it("외래키 위반(23503)을 cause 5단까지 찾는다", () => {
+    expect(hasPgCode(pg("23503"), "23503")).toBe(true);
+    expect(hasPgCode(wrap(pg("23503"), 4), "23503")).toBe(true);
+    expect(hasPgCode(wrap(pg("23503"), 6), "23503")).toBe(false);
+    expect(hasPgCode(pg("23505"), "23503")).toBe(false);
+    expect(hasPgCode(null, "23503")).toBe(false);
   });
 });

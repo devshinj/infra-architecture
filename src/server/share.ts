@@ -11,6 +11,7 @@ import { emptyState } from "@/domain/types";
 import { env } from "@/env";
 import { attemptKey, claimAttempt, LIMITS } from "@/server/auth/rateLimit";
 import { MESSAGES } from "@/server/auth/rules";
+import { hasPgCode } from "@/server/db-errors";
 import { assertOwnedProject, assertUuid, getOwnedDiagram, insertCopy, NotFoundError, ValidationError } from "@/server/projects";
 import { createVersion, getLatestState } from "@/server/versions";
 
@@ -200,10 +201,5 @@ export async function receiveShareLink(userId: string, token: string, target: Re
   }
 }
 
-/** Postgres 외래키 위반(23503). drizzle 은 드라이버 오류를 cause 로 감싼다. */
-function isForeignKeyViolation(e: unknown): boolean {
-  for (let cur = e, depth = 0; cur && typeof cur === "object" && depth < 5; cur = (cur as { cause?: unknown }).cause, depth++) {
-    if ((cur as { code?: unknown }).code === "23503") return true;
-  }
-  return false;
-}
+/** Postgres 외래키 위반(23503). */
+const isForeignKeyViolation = (e: unknown): boolean => hasPgCode(e, "23503");
