@@ -144,6 +144,26 @@ test("rail buttons have labels", () => {
   path = "/";
 });
 
+test("접힌 레일: 관리자이면 계정 창에 「관리자」 링크(/admin)가 있고, 아니면 없다", () => {
+  window.localStorage.setItem(COLLAPSE_KEY, "1");
+  const rail = (isAdmin: boolean) => (
+    <ShellProvider>
+      <Sidebar projects={[]} userName="재석" isAdmin={isAdmin} />
+    </ShellProvider>
+  );
+  render(rail(true));
+  const btn = screen.getByRole("button", { name: "계정" });
+  fireEvent.click(btn);
+  const pop = document.getElementById(btn.getAttribute("aria-controls")!)!;
+  expect(within(pop).getByRole("link", { name: "관리자" })).toHaveAttribute("href", "/admin");
+  cleanup();
+  render(rail(false));
+  const btn2 = screen.getByRole("button", { name: "계정" });
+  fireEvent.click(btn2);
+  expect(screen.queryByRole("link", { name: "관리자" })).toBeNull();
+  window.localStorage.clear();
+});
+
 test("toggling keeps keyboard focus on the counterpart button, but not on restore", () => {
   window.localStorage.setItem(COLLAPSE_KEY, "1");
   render(shell());

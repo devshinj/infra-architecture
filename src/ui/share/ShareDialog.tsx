@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { createShareLinkAction, listShareLinksAction, revokeShareLinkAction, type ShareLinkItem } from "@/app/(app)/share-actions";
 
@@ -31,6 +31,7 @@ export function ShareDialog({ diagramId, onClose }: { diagramId: string; onClose
   const [note, setNote] = useState<{ id: string | null; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const hintId = useId();
   const urls = useRef(new Map<string, HTMLElement>());
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -68,9 +69,16 @@ export function ShareDialog({ diagramId, onClose }: { diagramId: string; onClose
       e.stopPropagation();
       onCloseRef.current();
     };
+    // 포커스가 대화상자 밖으로 나가면(바탕 클릭 등) 다시 안으로 데려온다.
+    const onFocusIn = (e: FocusEvent) => {
+      const b = box.current;
+      if (b && e.target instanceof Node && !b.contains(e.target)) focusables(b)[0]?.focus();
+    };
     document.addEventListener("keydown", onKey, true);
+    document.addEventListener("focusin", onFocusIn);
     return () => {
       document.removeEventListener("keydown", onKey, true);
+      document.removeEventListener("focusin", onFocusIn);
       if (opener?.isConnected) opener.focus();
     };
   }, []);
@@ -144,9 +152,9 @@ export function ShareDialog({ diagramId, onClose }: { diagramId: string; onClose
         if (e.target === e.currentTarget) e.preventDefault();
       }}
     >
-      <div ref={box} className={styles.dialog} role="dialog" aria-modal="true" aria-label={SHARE_TITLE} onKeyDown={trap}>
+      <div ref={box} className={styles.dialog} role="dialog" aria-modal="true" aria-label={SHARE_TITLE} aria-describedby={hintId} onKeyDown={trap}>
         <h2>{SHARE_TITLE}</h2>
-        <p className={styles.hint}>{HINT}</p>
+        <p id={hintId} className={styles.hint}>{HINT}</p>
         <div>
           <Button variant="primary" onClick={create} disabled={busy}>새 링크 만들기</Button>
         </div>

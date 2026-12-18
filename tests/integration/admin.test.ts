@@ -19,6 +19,7 @@ import {
   unlockUser,
   type AdminActor,
 } from "@/server/admin/users";
+import * as rateLimit from "@/server/auth/rateLimit";
 import { attemptKey, LIMITS } from "@/server/auth/rateLimit";
 import { MESSAGES } from "@/server/auth/rules";
 import { signup } from "@/server/auth/signup";
@@ -209,6 +210,17 @@ describe("잠김 풀기", () => {
     const left = await db.select().from(authAttempts);
     expect(left.map((r) => r.key)).toEqual([attemptKey.loginIp("1.2.3.4")]);
     expect((await actions())[0]).toMatchObject({ action: "unlock", targetName: "target" });
+    expect(await actions()).toHaveLength(1);
+  });
+
+  test("기록 지우기가 실패하면 unlock 관리 기록도 남지 않는다", async () => {
+    const boss = await makeUser("boss", { admin: true });
+    const target = await makeUser("target");
+    await db.insert(authAttempts).values({ key: attemptKey.loginUser("target") });
+    vi.spyOn(rateLimit, "clearAttempts").mockRejectedValue(new Error("boom"));
+    await expect(unlockUser(actorOf(boss, "boss"), target)).rejects.toThrow("boom");
+    expect(await actions()).toHaveLength(0);
+    expect(await db.select().from(authAttempts)).toHaveLength(1);
   });
 });
 

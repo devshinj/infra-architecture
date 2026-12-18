@@ -105,3 +105,24 @@ test("Esc 와 「닫기」는 닫는다", async () => {
   fireEvent.click(screen.getByRole("button", { name: "닫기" }));
   expect(onClose).toHaveBeenCalledTimes(2);
 });
+
+test("대화상자는 안내문을 aria-describedby 로 가리킨다", async () => {
+  actions.listShareLinksAction.mockResolvedValue({ ok: true, links: [] });
+  render(<ShareDialog diagramId="d1" onClose={vi.fn()} />);
+  const dlg = screen.getByRole("dialog", { name: "공유 링크" });
+  const id = dlg.getAttribute("aria-describedby");
+  expect(id).toBeTruthy();
+  expect(document.getElementById(id!)).toHaveTextContent(/7일 동안 쓸 수 있어요/);
+  await screen.findByText("아직 만든 링크가 없어요");
+});
+
+test("대화상자 밖 요소에 포커스가 가면 안쪽 첫 단추로 돌아온다", async () => {
+  actions.listShareLinksAction.mockResolvedValue({ ok: true, links: [] });
+  const outside = document.createElement("button");
+  document.body.appendChild(outside);
+  render(<ShareDialog diagramId="d1" onClose={vi.fn()} />);
+  await screen.findByText("아직 만든 링크가 없어요");
+  outside.focus();
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "새 링크 만들기" }));
+  outside.remove();
+});

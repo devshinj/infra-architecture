@@ -141,12 +141,12 @@ export async function setAdmin(actor: AdminActor, rawId: string, isAdmin: boolea
 /** 로그인 실패로 잠긴 계정을 푼다(그 아이디의 실패 기록만 지운다 — IP 기록은 그대로). */
 export async function unlockUser(actor: AdminActor, rawId: string): Promise<void> {
   const targetId = canonicalId(rawId);
-  const target = await db.transaction(async (tx) => {
+  // 관리 기록과 실제 풀기를 한 트랜잭션에: 풀기가 실패하면 "unlock" 기록도 남지 않는다.
+  await db.transaction(async (tx) => {
     const t = await findTarget(tx, targetId);
+    await clearAttempts(attemptKey.loginUser(t.username), tx);
     await record(tx, actor, { id: t.id, name: t.username }, "unlock");
-    return t;
   });
-  await clearAttempts(attemptKey.loginUser(target.username));
 }
 
 /**
